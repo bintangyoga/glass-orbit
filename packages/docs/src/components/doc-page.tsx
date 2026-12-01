@@ -22,16 +22,19 @@ export function DocPage({
 }
 
 export function DocSection({
+  id,
   title,
   description,
   children,
 }: {
+  /** Anchor for links like /docs/web-view#keyboard */
+  id?: string;
   title: string;
   description?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <section className="space-y-4">
+    <section id={id} className="scroll-mt-20 space-y-4">
       <h2 className="text-2xl font-semibold">{title}</h2>
       {description && (
         <p className="text-sm text-[var(--orbit-muted-foreground)]">{description}</p>

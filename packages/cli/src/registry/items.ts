@@ -8,7 +8,7 @@
 
 export interface RegistryEntry {
   name: string;
-  type: "registry:ui" | "registry:lib" | "registry:style";
+  type: "registry:ui" | "registry:lib" | "registry:style" | "registry:hook";
   description: string;
   dependencies?: string[];
   registryDependencies?: string[];
@@ -37,6 +37,14 @@ export const registryEntries: RegistryEntry[] = [
     description: "Keyframes for sheets, modals and menus",
     files: [],
     css: "styles/motion.css",
+  },
+  {
+    name: "webview",
+    type: "registry:hook",
+    description: "Safe area, keyboard-aware viewport height, web view detection, status bar and scroll lock helpers",
+    registryDependencies: ["utils"],
+    files: [{ source: "ui/webview.tsx", path: "webview.tsx", type: "registry:component" }],
+    css: "styles/webview.css",
   },
   {
     name: "button",

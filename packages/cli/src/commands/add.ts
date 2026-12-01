@@ -135,6 +135,11 @@ export function addCommand(): Command {
         for (const item of allItems) {
           console.log(chalk.gray(`  ✓ ${item.name}`));
         }
+        if (allItems.some((item) => item.name === "webview")) {
+          console.log();
+          console.log(chalk.gray("  Web view: add ") + chalk.cyan("viewport-fit=cover") + chalk.gray(" to your viewport meta tag"));
+          console.log(chalk.gray("  and mount ") + chalk.cyan("<WebViewSetup />") + chalk.gray(" once near the root of your app."));
+        }
         console.log();
       } catch (err: any) {
         spinner.fail(chalk.red("Failed to add components"));
