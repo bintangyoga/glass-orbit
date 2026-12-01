@@ -27,14 +27,25 @@ function TitleSync() {
 }
 
 export function App() {
+  const { pathname } = useLocation();
+
+  // The landing page has its own full-screen layout, without the docs chrome.
+  if (pathname === "/") {
+    return (
+      <>
+        <TitleSync />
+        <Home />
+      </>
+    );
+  }
+
   return (
     <>
       <TitleSync />
       <Navbar />
       <Sidebar />
-      <main className="ml-64 mt-16 min-h-[calc(100vh-4rem)]">
+      <main className="mt-16 min-h-[calc(100vh-4rem)] md:ml-64">
         <Routes>
-          <Route path="/" element={<Home />} />
           <Route path="/docs" element={<Introduction />} />
           <Route path="/docs/installation" element={<Installation />} />
           <Route path="/docs/theming" element={<Theming />} />
