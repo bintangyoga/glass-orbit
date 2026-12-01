@@ -144,14 +144,14 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
             ref={ref}
             data-layout="sheet"
             aria-describedby={undefined}
-            className="orbit-surface fixed inset-x-0 bottom-0 z-50 flex flex-col gap-2 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] focus:outline-none"
+            className="orbit-surface fixed inset-x-0 bottom-0 z-50 flex flex-col gap-2 px-2 pb-[max(0.5rem,var(--orbit-safe-bottom,env(safe-area-inset-bottom)))] focus:outline-none"
           >
             <div
               role="menu"
               aria-label={title}
               className={cn(
                 GLASS,
-                "max-h-[70dvh] overflow-y-auto overscroll-contain rounded-[calc(var(--orbit-radius)*1.5)] p-1.5",
+                "max-h-[calc(var(--orbit-viewport-height,100dvh)*0.7)] overflow-y-auto overscroll-contain rounded-[calc(var(--orbit-radius)*1.5)] p-1.5",
                 className
               )}
             >

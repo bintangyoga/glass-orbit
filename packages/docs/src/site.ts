@@ -80,6 +80,11 @@ export const pages: PageMeta[] = [
     title: "Tabs — Glass Orbit",
     description: "Glass segmented and underline tabs for React. Full width and swipeable on phones with 44px tap targets. Built on Radix Tabs.",
   },
+  {
+    path: "/docs/web-view",
+    title: "Web View — Glass Orbit",
+    description: "React helpers for apps in a web view or in-app browser: safe area for the notch and status bar, keyboard-aware viewport height, web view detection and an iOS scroll lock.",
+  },
 ];
 
 export const notFoundMeta: PageMeta = {

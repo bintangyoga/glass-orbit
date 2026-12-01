@@ -1,0 +1,67 @@
+/* glass-orbit webview */
+/* Safe area, viewport height and touch resets for apps in a web view. Added once by `glass-orbit add webview`. */
+/* Needs viewport-fit=cover in the viewport meta tag, or the safe area reads as 0. */
+
+:root {
+  /* Native code can override the insets with setSafeAreaInsets() (sets --orbit-native-safe-*).
+     Set --orbit-safe-area-multiple to 0 when the app already pads its web view for the
+     status bar and home indicator, so the space is not added twice. */
+  --orbit-safe-top: calc(var(--orbit-native-safe-top, env(safe-area-inset-top, 0px)) * var(--orbit-safe-area-multiple, 1));
+  --orbit-safe-right: calc(var(--orbit-native-safe-right, env(safe-area-inset-right, 0px)) * var(--orbit-safe-area-multiple, 1));
+  --orbit-safe-bottom: calc(var(--orbit-native-safe-bottom, env(safe-area-inset-bottom, 0px)) * var(--orbit-safe-area-multiple, 1));
+  --orbit-safe-left: calc(var(--orbit-native-safe-left, env(safe-area-inset-left, 0px)) * var(--orbit-safe-area-multiple, 1));
+  /* <WebViewSetup /> replaces these with live pixel values */
+  --orbit-viewport-height: 100vh;
+  --orbit-keyboard-inset: 0px;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --orbit-viewport-height: 100dvh;
+  }
+}
+
+/* Padding for the notch, status bar and home indicator */
+.orbit-safe-top { padding-top: var(--orbit-safe-top); }
+.orbit-safe-bottom { padding-bottom: var(--orbit-safe-bottom); }
+.orbit-safe-x { padding-left: var(--orbit-safe-left); padding-right: var(--orbit-safe-right); }
+.orbit-safe {
+  padding: var(--orbit-safe-top) var(--orbit-safe-right) var(--orbit-safe-bottom) var(--orbit-safe-left);
+}
+
+/* Full visible height that does not jump when browser bars or the keyboard come and go */
+.orbit-h-screen { height: var(--orbit-viewport-height); }
+.orbit-min-h-screen { min-height: var(--orbit-viewport-height); }
+
+/* A fixed bottom bar that rides on top of the keyboard */
+.orbit-keyboard-bottom { bottom: var(--orbit-keyboard-inset, 0px); }
+
+/* No text selection or long-press callout, for app-like controls */
+.orbit-no-select {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Everywhere: no grey flash on tap, no text resizing on rotation */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Inside a web view or installed app: no rubber-band bounce or pull to refresh on the page,
+   and buttons and links behave like native controls. */
+html[data-orbit-webview],
+html[data-orbit-standalone],
+html[data-orbit-webview] body,
+html[data-orbit-standalone] body {
+  overscroll-behavior-y: none;
+}
+
+html[data-orbit-webview] :is(button, [role="button"], [role="tab"], [role="menuitem"], a),
+html[data-orbit-standalone] :is(button, [role="button"], [role="tab"], [role="menuitem"], a) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}

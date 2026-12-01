@@ -22,7 +22,7 @@ export interface RegistryItem {
   /** Component name (kebab-case) */
   name: string;
   /** Component type */
-  type: "registry:ui" | "registry:lib" | "registry:style";
+  type: "registry:ui" | "registry:lib" | "registry:style" | "registry:hook";
   /** One-line summary shown by `glass-orbit list` */
   description?: string;
   /** npm dependencies to install */

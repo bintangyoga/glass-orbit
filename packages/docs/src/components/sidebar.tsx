@@ -27,6 +27,17 @@ export const navItems = [
       { title: "Tabs", href: "/docs/components/tabs" },
     ],
   },
+  {
+    title: "Web View",
+    items: [
+      { title: "Setup", href: "/docs/web-view" },
+      { title: "Safe Area", href: "/docs/web-view#safe-area" },
+      { title: "Keyboard", href: "/docs/web-view#keyboard" },
+      { title: "Detection", href: "/docs/web-view#detection" },
+      { title: "Status Bar", href: "/docs/web-view#status-bar" },
+      { title: "Scroll Lock", href: "/docs/web-view#scroll-lock" },
+    ],
+  },
 ];
 
 /** The docs navigation list, used by the sidebar and by the phone menu sheet. */

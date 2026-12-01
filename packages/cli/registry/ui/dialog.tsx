@@ -76,16 +76,19 @@ const DialogOverlay = React.forwardRef<
 DialogOverlay.displayName = "DialogOverlay";
 
 // ── Content ──
+// The sheet rides on top of the on-screen keyboard and keeps clear of the notch and
+// home indicator. The --orbit-* variables come from <WebViewSetup /> (glass-orbit add webview);
+// without it the fallbacks apply.
 const SHEET = [
-  "inset-x-0 bottom-0 w-full",
-  "max-h-[calc(100dvh-env(safe-area-inset-top)-1.5rem)]",
+  "inset-x-0 bottom-[var(--orbit-keyboard-inset,0px)] w-full",
+  "max-h-[calc(var(--orbit-viewport-height,100dvh)-var(--orbit-safe-top,env(safe-area-inset-top))-1.5rem)]",
   "rounded-t-[calc(var(--orbit-radius)*2)] border-b-0",
-  "px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+  "px-5 pt-2 pb-[max(1.25rem,var(--orbit-safe-bottom,env(safe-area-inset-bottom)))]",
 ];
 
 const MODAL = [
   "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2",
-  "w-[calc(100%-2rem)] max-h-[85dvh]",
+  "w-[calc(100%-2rem)] max-h-[calc(var(--orbit-viewport-height,100dvh)*0.85)]",
   "rounded-[calc(var(--orbit-radius)*1.5)] p-6",
 ];
 
@@ -103,7 +106,7 @@ const dialogContentVariants = cva(
         responsive: [
           ...SHEET,
           "md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2",
-          "md:w-[calc(100%-2rem)] md:max-h-[85dvh] md:rounded-[calc(var(--orbit-radius)*1.5)] md:border-b md:p-6",
+          "md:w-[calc(100%-2rem)] md:max-h-[calc(var(--orbit-viewport-height,100dvh)*0.85)] md:rounded-[calc(var(--orbit-radius)*1.5)] md:border-b md:p-6",
         ].join(" "),
         sheet: SHEET.join(" "),
         modal: MODAL.join(" "),

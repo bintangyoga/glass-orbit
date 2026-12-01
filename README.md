@@ -73,6 +73,27 @@ npx glass-orbit theme show
 - **gradient-opacity** — visibility of the shine line (0-1)
 - **glow-intensity** — outer glow shadow strength (0-1)
 
+## Web View
+
+For apps inside a native web view, an in-app browser or an installed PWA:
+
+```bash
+npx glass-orbit add webview
+```
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+```
+
+```tsx
+import { WebViewSetup, StatusBarSpacer, useViewport, useWebView } from "@/components/glass-orbit/webview";
+
+<WebViewSetup />      // once, near the root
+<StatusBarSpacer />   // keeps content clear of the status bar
+```
+
+Safe area variables and classes (`--orbit-safe-top`, `.orbit-safe-bottom`...), a viewport height that follows the keyboard (`--orbit-viewport-height`, `useViewport()`), web view detection, theme color and an iOS-proof scroll lock. Dialog and Dropdown Menu use them. Docs: https://orbitdesign.vercel.app/docs/web-view
+
 ## Button Variants
 
 ```tsx
