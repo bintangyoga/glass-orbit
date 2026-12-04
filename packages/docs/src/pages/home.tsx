@@ -387,6 +387,7 @@ export default function Home() {
                 <div className="spin s2">
                   <div className="moon" />
                 </div>
+                <div className="halo" aria-hidden />
                 <button type="button" className="core" aria-label="Brand core: change colours" onClick={nextCore}>
                   <span>Your brand</span>
                 </button>
