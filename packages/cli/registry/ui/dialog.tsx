@@ -95,7 +95,7 @@ const MODAL = [
 const dialogContentVariants = cva(
   [
     "orbit-surface fixed z-50 grid gap-4 overflow-y-auto overscroll-contain",
-    "border border-[var(--orbit-border)] text-[var(--orbit-card-foreground)]",
+    "border border-[var(--orbit-border)] text-[var(--orbit-popover-foreground)]",
     "shadow-[0_-8px_40px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_35%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
     "focus:outline-none",
   ].join(" "),
@@ -112,11 +112,14 @@ const dialogContentVariants = cva(
         modal: MODAL.join(" "),
       },
       variant: {
+        // Overlay surfaces use the popover color (white in light mode) and are only
+        // slightly see-through (--orbit-surface-opacity), so the dimmed page
+        // behind does not turn the sheet grey.
         glass: [
-          "bg-[color-mix(in_srgb,var(--orbit-card)_72%,transparent)]",
+          "bg-[color-mix(in_srgb,var(--orbit-popover)_calc(var(--orbit-surface-opacity,0.92)*100%),transparent)]",
           "backdrop-blur-2xl backdrop-saturate-150",
         ].join(" "),
-        solid: "bg-[var(--orbit-card)]",
+        solid: "bg-[var(--orbit-popover)]",
       },
       /** Width of the modal (the sheet is always full width) */
       size: {

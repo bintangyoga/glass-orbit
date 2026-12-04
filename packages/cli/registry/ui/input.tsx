@@ -27,10 +27,9 @@ const inputVariants = cva(
   {
     variants: {
       variant: {
-        glass: [
-          "bg-[color-mix(in_srgb,var(--orbit-background)_45%,transparent)] backdrop-blur-md",
-          "shadow-[inset_0_1px_2px_0_color-mix(in_srgb,var(--orbit-shadow,#000)_12%,transparent)]",
-        ].join(" "),
+        // No inset shadow: one offset 1px down made the top edge look thicker and
+        // darker than the sides.
+        glass: "bg-[color-mix(in_srgb,var(--orbit-background)_45%,transparent)] backdrop-blur-md",
         solid: "bg-[var(--orbit-background)]",
       },
       size: {

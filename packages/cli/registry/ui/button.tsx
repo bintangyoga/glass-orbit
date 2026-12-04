@@ -22,8 +22,11 @@ const buttonVariants = cva(
     "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
     // Border (shape comes from the `shape` variant below)
     "border border-[var(--orbit-border)]",
-    // Inner depth gradient (top-to-bottom shading)
+    // Inner depth gradient (top-to-bottom shading). Sized to the border box and not
+    // repeated: by default it starts inside the border and tiles, so the 1px border
+    // row on top showed the gradient's dark end as a stray line.
     "bg-gradient-to-b from-[color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)] to-transparent",
+    "bg-origin-border bg-no-repeat",
   ].join(" "),
   {
     variants: {
@@ -49,9 +52,9 @@ const buttonVariants = cva(
           "active:scale-[0.98] active:brightness-95",
           // Focus ring
           "focus-visible:ring-[var(--orbit-ring)]",
-          // Border becomes gradient on this variant
-          "border-transparent",
-          "shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--orbit-gradient-shadow)_30%,transparent),0_0_calc(var(--orbit-glow-intensity)*40px)_calc(var(--orbit-glow-intensity)*8px)_color-mix(in_srgb,var(--orbit-gradient-shadow)_30%,transparent)]",
+          // A tinted border of its own. (A transparent border plus an inset ring drew
+          // two edges, which showed as a double line along the top.)
+          "border-[color-mix(in_srgb,var(--orbit-gradient-shadow)_30%,transparent)]",
         ].join(" "),
 
         // ── Secondary: subtle glass ──

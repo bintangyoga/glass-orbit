@@ -80,6 +80,8 @@ export interface OrbitDepthConfig {
   shadow?: string;
   /** Backdrop behind dialogs and sheets (default rgb(0 0 0 / 0.5)) */
   overlay?: string;
+  /** How solid sheets, dialogs and menus are, 0-1 (default 0.92). Lower shows more of the page through the glass. */
+  "surface-opacity"?: number;
 }
 
 export interface OrbitTheme {
@@ -137,6 +139,7 @@ export const orbitDark: OrbitTheme = {
     "inner-gradient-direction": "to-bottom",
     shadow: "#000000",
     overlay: "rgb(0 0 0 / 0.6)",
+    "surface-opacity": 0.85,
   },
   radius: "0.75rem",
 };
@@ -152,7 +155,7 @@ export const orbitLight: OrbitTheme = {
     foreground: "#0a0a0f",
     card: "#f8f8fa",
     "card-foreground": "#0a0a0f",
-    popover: "#f8f8fa",
+    popover: "#ffffff",
     "popover-foreground": "#0a0a0f",
     primary: "#0090fe",
     "primary-foreground": "#ffffff",
@@ -182,6 +185,7 @@ export const orbitLight: OrbitTheme = {
     "inner-gradient-direction": "to-bottom",
     shadow: "#0a0a1f",
     overlay: "rgb(10 10 31 / 0.35)",
+    "surface-opacity": 0.94,
   },
   radius: "0.75rem",
 };

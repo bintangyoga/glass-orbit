@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
  * Mobile first: the tab bar fills the width and scrolls sideways when there are
  * more tabs than fit (the active tab scrolls into view), with 44px touch targets.
  * From the md breakpoint (768px) up it shrinks to fit its tabs.
+ * The active pill (segmented) or line (underline) slides to the tab you pick.
  *
  * <Tabs defaultValue="account">
  *   <TabsList>
@@ -48,17 +49,122 @@ const tabsListVariants = cva(
   }
 );
 
+// useLayoutEffect warns during server rendering in older React; the effect only matters in the browser
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
+/**
+ * Moves the indicator (the pill or the line) under the active tab. It reads the
+ * active tab's box and sets the indicator's transform and width, and CSS
+ * transitions do the sliding. Re-measures when the active tab changes and when
+ * the list or a tab changes size (fonts loading, rotating the phone).
+ */
+function useTabsIndicator(
+  listRef: React.RefObject<HTMLDivElement | null>,
+  indicatorRef: React.RefObject<HTMLSpanElement | null>
+) {
+  const [ready, setReady] = React.useState(false);
+
+  useIsomorphicLayoutEffect(() => {
+    const list = listRef.current;
+    const indicator = indicatorRef.current;
+    if (!list || !indicator) return;
+
+    let frame = 0;
+    const measure = () => {
+      const active = list.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
+      if (!active) {
+        indicator.style.opacity = "0";
+        return;
+      }
+      indicator.style.opacity = "";
+      indicator.style.width = `${active.offsetWidth}px`;
+      indicator.style.height = `${active.offsetHeight}px`;
+      indicator.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
+    };
+
+    // First placement without animation, then turn transitions on.
+    measure();
+    setReady(true);
+    frame = window.requestAnimationFrame(() => {
+      indicator.dataset.animate = "";
+    });
+
+    const resizes = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : undefined;
+    const observeTabs = () => list.querySelectorAll('[role="tab"]').forEach((tab) => resizes?.observe(tab));
+    resizes?.observe(list);
+    observeTabs();
+
+    // A tab became active, or tabs were added or removed
+    const mutations = new MutationObserver(() => {
+      observeTabs();
+      measure();
+    });
+    mutations.observe(list, { subtree: true, attributes: true, attributeFilter: ["data-state"], childList: true });
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      mutations.disconnect();
+      resizes?.disconnect();
+      delete indicator.dataset.animate;
+    };
+  }, [listRef, indicatorRef]);
+
+  return ready;
+}
+
 const TabsList = React.forwardRef<
   React.ComponentRef<typeof TabsPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> & VariantProps<typeof tabsListVariants>
->(({ className, variant = "segmented", ...props }, ref) => (
-  <TabsPrimitive.List
-    ref={ref}
-    data-variant={variant}
-    className={cn(tabsListVariants({ variant }), className)}
-    {...props}
-  />
-));
+>(({ className, variant = "segmented", children, ...props }, forwardedRef) => {
+  const listRef = React.useRef<HTMLDivElement | null>(null);
+  const indicatorRef = React.useRef<HTMLSpanElement | null>(null);
+  const ref = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      listRef.current = node;
+      if (typeof forwardedRef === "function") forwardedRef(node);
+      else if (forwardedRef) forwardedRef.current = node;
+    },
+    [forwardedRef]
+  );
+  const ready = useTabsIndicator(listRef, indicatorRef);
+
+  return (
+    <TabsPrimitive.List
+      ref={ref}
+      data-variant={variant}
+      // Until the indicator is placed (server render, first paint), the active tab
+      // paints its own pill or line, so nothing jumps.
+      data-indicator={ready ? "ready" : undefined}
+      data-static={ready ? undefined : variant}
+      className={cn(tabsListVariants({ variant }), className)}
+      {...props}
+    >
+      <span
+        ref={indicatorRef}
+        aria-hidden
+        data-slot="tabs-indicator"
+        className={cn(
+          "pointer-events-none absolute left-0 top-0 z-0 opacity-0",
+          "group-data-[indicator=ready]/tabs-list:opacity-100",
+          // Sliding: transform for position, width for tabs of different sizes
+          "data-[animate]:transition-[transform,width,height] data-[animate]:duration-300",
+          "data-[animate]:ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:data-[animate]:transition-none",
+          // segmented: a raised glass pill behind the active tab
+          "group-data-[variant=segmented]/tabs-list:rounded-[var(--orbit-radius)]",
+          "group-data-[variant=segmented]/tabs-list:bg-[color-mix(in_srgb,var(--orbit-card)_85%,transparent)]",
+          "group-data-[variant=segmented]/tabs-list:shadow-[0_1px_8px_-2px_color-mix(in_srgb,var(--orbit-shadow,#000)_25%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
+          // underline: a gradient line along the bottom of the active tab
+          "group-data-[variant=underline]/tabs-list:after:absolute group-data-[variant=underline]/tabs-list:after:inset-x-3",
+          "group-data-[variant=underline]/tabs-list:after:bottom-0 group-data-[variant=underline]/tabs-list:after:h-0.5",
+          "group-data-[variant=underline]/tabs-list:after:rounded-full group-data-[variant=underline]/tabs-list:after:bg-gradient-to-r",
+          "group-data-[variant=underline]/tabs-list:after:from-[var(--orbit-gradient-highlight)]",
+          "group-data-[variant=underline]/tabs-list:after:to-[var(--orbit-gradient)]"
+        )}
+      />
+      {children}
+    </TabsPrimitive.List>
+  );
+});
 TabsList.displayName = "TabsList";
 
 const TabsTrigger = React.forwardRef<
@@ -74,25 +180,23 @@ const TabsTrigger = React.forwardRef<
     }}
     className={cn(
       "relative inline-flex min-h-11 min-w-fit flex-1 shrink-0 snap-start items-center justify-center gap-2",
-      "whitespace-nowrap px-4 text-sm font-medium transition-all duration-200",
+      "whitespace-nowrap px-4 text-sm font-medium transition-colors duration-200",
       "text-[var(--orbit-muted-foreground)] hover:text-[var(--orbit-foreground)]",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
       "disabled:pointer-events-none disabled:opacity-50",
       "md:min-h-9 md:flex-none",
       "[&_svg]:size-4 [&_svg]:shrink-0",
+      "z-10 data-[state=active]:text-[var(--orbit-foreground)]",
       // segmented
       "group-data-[variant=segmented]/tabs-list:rounded-[var(--orbit-radius)]",
-      "group-data-[variant=segmented]/tabs-list:data-[state=active]:text-[var(--orbit-foreground)]",
-      "group-data-[variant=segmented]/tabs-list:data-[state=active]:bg-[color-mix(in_srgb,var(--orbit-card)_85%,transparent)]",
-      "group-data-[variant=segmented]/tabs-list:data-[state=active]:shadow-[0_1px_8px_-2px_color-mix(in_srgb,var(--orbit-shadow,#000)_25%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
-      // underline
-      "group-data-[variant=underline]/tabs-list:after:absolute group-data-[variant=underline]/tabs-list:after:inset-x-3",
-      "group-data-[variant=underline]/tabs-list:after:-bottom-px group-data-[variant=underline]/tabs-list:after:h-0.5",
-      "group-data-[variant=underline]/tabs-list:after:rounded-full group-data-[variant=underline]/tabs-list:after:bg-transparent",
-      "group-data-[variant=underline]/tabs-list:data-[state=active]:text-[var(--orbit-foreground)]",
-      "group-data-[variant=underline]/tabs-list:data-[state=active]:after:bg-gradient-to-r",
-      "group-data-[variant=underline]/tabs-list:data-[state=active]:after:from-[var(--orbit-gradient-highlight)]",
-      "group-data-[variant=underline]/tabs-list:data-[state=active]:after:to-[var(--orbit-gradient)]",
+      // Before the sliding indicator is placed, the active tab draws its own pill or line
+      "group-data-[static=segmented]/tabs-list:data-[state=active]:bg-[color-mix(in_srgb,var(--orbit-card)_85%,transparent)]",
+      "group-data-[static=segmented]/tabs-list:data-[state=active]:shadow-[0_1px_8px_-2px_color-mix(in_srgb,var(--orbit-shadow,#000)_25%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
+      "group-data-[static=underline]/tabs-list:data-[state=active]:after:absolute group-data-[static=underline]/tabs-list:data-[state=active]:after:inset-x-3",
+      "group-data-[static=underline]/tabs-list:data-[state=active]:after:bottom-0 group-data-[static=underline]/tabs-list:data-[state=active]:after:h-0.5",
+      "group-data-[static=underline]/tabs-list:data-[state=active]:after:rounded-full group-data-[static=underline]/tabs-list:data-[state=active]:after:bg-gradient-to-r",
+      "group-data-[static=underline]/tabs-list:data-[state=active]:after:from-[var(--orbit-gradient-highlight)]",
+      "group-data-[static=underline]/tabs-list:data-[state=active]:after:to-[var(--orbit-gradient)]",
       className
     )}
     {...props}
