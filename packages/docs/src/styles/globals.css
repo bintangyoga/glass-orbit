@@ -13,7 +13,7 @@
   --orbit-foreground: #0a0a0f;
   --orbit-card: #f8f8fa;
   --orbit-card-foreground: #0a0a0f;
-  --orbit-popover: #f8f8fa;
+  --orbit-popover: #ffffff;
   --orbit-popover-foreground: #0a0a0f;
   --orbit-primary: var(--orbit-brand);
   --orbit-primary-foreground: #ffffff;
@@ -39,6 +39,7 @@
   --orbit-inner-gradient-direction: to-bottom;
   --orbit-shadow: #0a0a1f;
   --orbit-overlay: rgb(10 10 31 / 0.35);
+  --orbit-surface-opacity: 0.94;
   --orbit-radius: 0.75rem;
 }
 
@@ -74,6 +75,7 @@
   --orbit-inner-gradient-direction: to-bottom;
   --orbit-shadow: #000000;
   --orbit-overlay: rgb(0 0 0 / 0.6);
+  --orbit-surface-opacity: 0.85;
   --orbit-radius: 0.75rem;
 }
 

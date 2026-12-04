@@ -115,7 +115,7 @@ DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
 // ── Content ──
 const GLASS = [
   "border border-[var(--orbit-border)]",
-  "bg-[color-mix(in_srgb,var(--orbit-popover)_75%,transparent)]",
+  "bg-[color-mix(in_srgb,var(--orbit-popover)_calc(var(--orbit-surface-opacity,0.92)*100%),transparent)]",
   "backdrop-blur-2xl backdrop-saturate-150",
   "text-[var(--orbit-popover-foreground)]",
   "shadow-[0_12px_40px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_40%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
