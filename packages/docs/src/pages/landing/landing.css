@@ -61,7 +61,8 @@
 }
 .gol .nl { display: flex; gap: 22px; font-size: 14.5px; color: var(--mut); }
 .gol .nl a:hover { color: var(--ink); }
-.gol .menu-b { display: none; }
+/* The menu button is for phones only; on wider screens the links are in the bar. */
+.gol .btn.menu-b { display: none; }
 
 /* buttons */
 .gol .btn {
@@ -128,7 +129,7 @@
 
 /* 3D orbit: cam > plane > spin > sat > face > card. Each satellite counter-rotates so it always faces you. */
 .gol .scene {
-  --tilt: 64deg; --ry: 0deg; --R: min(19cqw, 260px); --n: 7; --dur: 64s; --sc: 1;
+  --tilt: 64deg; --ry: 0deg; --R: min(19cqw, 260px); --n: 7; --dur: 64s; --sc: 0.88;
   position: relative; height: clamp(420px, 48cqw, 600px); perspective: 1300px; perspective-origin: 50% 40%;
 }
 .gol .cam, .gol .plane, .gol .spin, .gol .sat, .gol .face {
@@ -161,15 +162,18 @@
   background: radial-gradient(circle at 34% 28%, #fff 0 4%, color-mix(in oklab, var(--gol-a), #fff 30%) 14%, var(--gol-a) 26%, var(--gol-p) 58%, var(--pd) 86%, #02030a);
   box-shadow: 0 0 40px 6px var(--glow), 0 0 140px 30px color-mix(in oklab, var(--gol-p) 22%, transparent), inset -12px -16px 30px rgba(0, 0, 0, 0.45);
 }
+/* The label sits on the core itself, so satellites passing in front never hide it. */
 .gol .core span {
-  position: absolute; left: 50%; top: calc(100% + 14px); transform: translateX(-50%);
-  font-size: 12.5px; color: var(--mut); white-space: nowrap;
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 0 14%;
+  font-size: clamp(11px, calc(var(--R) * 0.055), 14px); font-weight: 600; line-height: 1.15; text-align: center;
+  color: #fff; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
 }
 .gol .sat {
   transform: rotateZ(calc(360deg / var(--n) * var(--i))) translateX(var(--R)) rotateZ(calc(-360deg / var(--n) * var(--i)));
 }
 .gol .face { animation: gol-spin var(--dur) linear infinite reverse; }
-.gol .card { position: absolute; transform: translate(-50%, -50%) rotateX(calc(-1 * var(--tilt))) scale(var(--sc)); }
+/* max-content: the card sits in a zero-width box, so without it the tile shrinks to a sliver. */
+.gol .card { position: absolute; width: max-content; transform: translate(-50%, -50%) rotateX(calc(-1 * var(--tilt))) scale(var(--sc)); }
 .gol .scene:has(.sat:hover, .sat:focus-visible) :is(.spin, .face),
 .gol .scene.off :is(.spin, .face) { animation-play-state: paused; }
 .gol .pop { display: grid; justify-items: center; gap: 8px; }
@@ -298,6 +302,14 @@
 .gol-menu a { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 6px; border-bottom: 1px solid var(--orbit-border); font-size: 16px; }
 
 /* phone composition */
+/* Fewer, slightly smaller tiles as the orbit narrows, so neighbours never cover each other's text. */
+@container gol (max-width: 1180px) {
+  .gol .scene { --n: 5; --sc: 0.8; }
+  .gol .sat[data-i="5"], .gol .sat[data-i="6"] { display: none; }
+}
+@container gol (max-width: 800px) {
+  .gol .scene { --sc: 0.74; }
+}
 @container gol (max-width: 960px) {
   .gol .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gol .foot .in { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -305,13 +317,13 @@
 }
 @container gol (max-width: 720px) {
   .gol .nl, .gol .nav .b-p { display: none; }
-  .gol .menu-b { display: inline-flex; }
+  .gol .btn.menu-b { display: inline-flex; }
   .gol .hero .in { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 28px 36px; }
   .gol .copy { display: contents; }
   .gol .copy h1 { order: 1; font-size: clamp(34px, 10cqw, 44px); }
   .gol .copy p { order: 2; font-size: 16px; margin-top: 12px; }
-  .gol .scene { order: 3; --R: 31cqw; --n: 5; --sc: 0.74; --dur: 80s; --tilt: 66deg; height: clamp(300px, 92cqw, 380px); margin-inline: -16px; }
-  .gol .sat[data-i="5"], .gol .sat[data-i="6"] { display: none; }
+  .gol .scene { order: 3; --R: 34cqw; --n: 4; --sc: 0.7; --dur: 80s; --tilt: 66deg; height: clamp(300px, 92cqw, 380px); margin-inline: -16px; }
+  .gol .sat[data-i="4"] { display: none; }
   .gol .cta { order: 4; margin-top: 4px; }
   .gol .cta .btn { flex: 1; }
   .gol .cmd { width: 100%; justify-content: space-between; }

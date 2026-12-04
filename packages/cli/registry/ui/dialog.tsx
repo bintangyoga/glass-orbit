@@ -123,12 +123,16 @@ const dialogContentVariants = cva(
       },
       /** Width of the modal (the sheet is always full width) */
       size: {
-        sm: "md:max-w-sm",
-        default: "md:max-w-lg",
-        lg: "md:max-w-2xl",
+        sm: "",
+        default: "",
+        lg: "",
       },
     },
     compoundVariants: [
+      // Only where it is a modal: a sheet stays full width at every size.
+      { layout: "responsive", size: "sm", className: "md:max-w-sm" },
+      { layout: "responsive", size: "default", className: "md:max-w-lg" },
+      { layout: "responsive", size: "lg", className: "md:max-w-2xl" },
       { layout: "modal", size: "sm", className: "max-w-sm" },
       { layout: "modal", size: "default", className: "max-w-lg" },
       { layout: "modal", size: "lg", className: "max-w-2xl" },
