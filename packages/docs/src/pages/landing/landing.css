@@ -305,7 +305,9 @@
 /* Fewer, slightly smaller tiles as the orbit narrows, so neighbours never cover each other's text. */
 @container gol (max-width: 1180px) {
   .gol .scene { --n: 5; --sc: 0.8; }
-  .gol .sat[data-i="5"], .gol .sat[data-i="6"] { display: none; }
+  /* visibility, not display: display: none restarts the tile's counter-spin when it comes back,
+     so it falls out of step with the orbit and shows upside down and mirrored. */
+  .gol .sat[data-i="5"], .gol .sat[data-i="6"] { visibility: hidden; }
 }
 @container gol (max-width: 800px) {
   .gol .scene { --sc: 0.74; }
@@ -323,7 +325,7 @@
   .gol .copy h1 { order: 1; font-size: clamp(34px, 10cqw, 44px); }
   .gol .copy p { order: 2; font-size: 16px; margin-top: 12px; }
   .gol .scene { order: 3; --R: 34cqw; --n: 4; --sc: 0.7; --dur: 80s; --tilt: 66deg; height: clamp(300px, 92cqw, 380px); margin-inline: -16px; }
-  .gol .sat[data-i="4"] { display: none; }
+  .gol .sat[data-i="4"] { visibility: hidden; }
   .gol .cta { order: 4; margin-top: 4px; }
   .gol .cta .btn { flex: 1; }
   .gol .cmd { width: 100%; justify-content: space-between; }
