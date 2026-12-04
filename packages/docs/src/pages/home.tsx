@@ -14,7 +14,7 @@ const GITHUB = "https://github.com/bintangyoga/glass-orbit";
 
 type Item = { id: string; name: string; desc: string; preview: ReactNode };
 
-/** Order matters: on phones only the first five orbit. */
+/** Order matters: the first five orbit on narrower screens, the first four on phones. */
 const COMPONENTS: Item[] = [
   {
     id: "button",
@@ -292,7 +292,7 @@ export default function Home() {
                 <Menu className="i" aria-hidden />
               </button>
             </DialogTrigger>
-            <DialogContent layout="sheet" className="dark gol-menu" aria-describedby={undefined}>
+            <DialogContent size="sm" className="dark gol-menu" aria-describedby={undefined}>
               <DialogHeader>
                 <DialogTitle>Glass Orbit</DialogTitle>
               </DialogHeader>
