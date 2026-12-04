@@ -160,7 +160,17 @@
   position: absolute; left: 0; top: 0; width: calc(var(--R) * 0.56); aspect-ratio: 1; border: 0; padding: 0; border-radius: 50%; cursor: pointer;
   transform: translate(-50%, -50%) rotateX(calc(-1 * var(--tilt)));
   background: radial-gradient(circle at 34% 28%, #fff 0 4%, color-mix(in oklab, var(--gol-a), #fff 30%) 14%, var(--gol-a) 26%, var(--gol-p) 58%, var(--pd) 86%, #02030a);
-  box-shadow: 0 0 40px 6px var(--glow), 0 0 140px 30px color-mix(in oklab, var(--gol-p) 22%, transparent), inset -12px -16px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: inset -12px -16px 30px rgba(0, 0, 0, 0.45);
+}
+/* The core's glow lives on its own element. As a box-shadow on the core, the browser clipped it to a hard-edged
+   rectangle inside the 3D scene. Gradient stops are lengths from the centre, so the glow hugs the sphere at any size. */
+.gol .halo {
+  --r: calc(var(--R) * 0.28);
+  position: absolute; left: 0; top: 0; width: calc(var(--r) * 2 + 360px); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  transform: translate(-50%, -50%) rotateX(calc(-1 * var(--tilt))) translateZ(-1px);
+  background:
+    radial-gradient(circle closest-side, var(--glow) calc(var(--r) - 2px), calc(var(--r) + 10px), transparent calc(var(--r) + 46px)),
+    radial-gradient(circle closest-side, color-mix(in oklab, var(--gol-p) 22%, transparent) calc(var(--r) + 20px), calc(var(--r) + 60px), transparent calc(var(--r) + 175px));
 }
 /* The label sits on the core itself, so satellites passing in front never hide it. */
 .gol .core span {
