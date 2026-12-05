@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { Badge } from "@registry/badge";
 import { Button } from "@registry/button";
 import { Tabs, TabsList, TabsTrigger } from "@registry/tabs";
@@ -29,8 +29,8 @@ export function BrandPicker() {
             aria-label={`Brand ${color}`}
             aria-pressed={(brand ?? swatches[0]) === color}
             onClick={() => setBrand(color === swatches[0] ? null : color)}
-            className="size-11 rounded-full border-2 border-[var(--orbit-border)] aria-pressed:border-[var(--orbit-foreground)]"
-            style={{ background: color }}
+            className="brand-swatch size-11 rounded-full border-2 border-[var(--orbit-border)] aria-pressed:border-[var(--orbit-foreground)]"
+            style={{ background: color, "--swatch": color } as CSSProperties}
           />
         ))}
         <label className="flex items-center gap-2 text-sm text-[var(--orbit-muted-foreground)]">

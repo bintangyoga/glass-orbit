@@ -116,11 +116,26 @@
 }
 .gol .core-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 30px; font-size: 14px; color: var(--mut); }
 .gol .sw {
-  width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  position: relative; width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
   background: radial-gradient(circle at 34% 30%, #fff 0 5%, var(--sa) 26%, var(--sp) 64%);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+  /* Same three shadows in both states, so the ring grows in instead of snapping on. */
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 1px transparent, 0 0 0 transparent;
+  transition: box-shadow 0.35s ease, scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
 }
+.gol .sw:active { scale: 0.9; }
 .gol .sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--sa), 0 0 18px var(--sp); }
+/* Active ring: a bright comet arc that pops in and then orbits the swatch. */
+.gol .sw::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%; padding: 2px; pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 58%, color-mix(in srgb, var(--sa) 60%, #fff) 86%, #fff 99%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; scale: 0.6;
+  transition: opacity 0.3s ease, scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.gol .sw[aria-pressed="true"]::after { opacity: 1; scale: 1; animation: gol-sw-orbit 2.6s linear infinite; }
+@keyframes gol-sw-orbit { to { rotate: 360deg; } }
 .gol .pick {
   position: relative; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
   background: conic-gradient(#f43f5e, #f59e0b, #84cc16, #06b6d4, #6366f1, #d946ef, #f43f5e);
@@ -362,4 +377,6 @@
   .gol { transition: none; }
   .gol .spin, .gol .face { animation: none; }
   .gol .comp, .gol .btn { transition: none; }
+  .gol .sw, .gol .sw::after, .gol .sw[aria-pressed="true"]::after { transition: none; animation: none; }
+  .gol .sw:active { scale: 1; }
 }

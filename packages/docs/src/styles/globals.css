@@ -138,3 +138,40 @@ body {
     --tw-exit-opacity: 0;
   }
 }
+
+/* ── Brand picker swatches (Theming page) ── */
+/* The active ring pops in and a comet arc in the swatch's own colour orbits it. */
+.brand-swatch {
+  position: relative;
+  transition: border-color 0.3s ease, scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.brand-swatch:active { scale: 0.9; }
+.brand-swatch::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  padding: 2px;
+  pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 55%, var(--swatch) 85%, color-mix(in srgb, var(--swatch) 45%, #fff) 99%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  scale: 0.7;
+  transition: opacity 0.3s ease, scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.brand-swatch[aria-pressed="true"] { animation: brand-swatch-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.brand-swatch[aria-pressed="true"]::after {
+  opacity: 1;
+  scale: 1;
+  animation: brand-swatch-orbit 2.6s linear infinite;
+}
+@keyframes brand-swatch-orbit { to { rotate: 360deg; } }
+@keyframes brand-swatch-pop { 0% { scale: 0.86; } 100% { scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .brand-swatch, .brand-swatch::after { transition: none; animation: none; }
+  .brand-swatch[aria-pressed="true"], .brand-swatch[aria-pressed="true"]::after { animation: none; }
+  .brand-swatch:active { scale: 1; }
+}
