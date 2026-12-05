@@ -16,7 +16,9 @@ const buttonVariants = cva(
   // ── Base styles: glass gradient + depth ──
   [
     "relative inline-flex items-center justify-center gap-2",
-    "whitespace-nowrap font-medium transition-all duration-200",
+    "whitespace-nowrap font-medium transition-all",
+    // Timing from --orbit-ease-press / --orbit-duration-press (see the motion styles)
+    "duration-[var(--orbit-duration-press,200ms)] ease-[var(--orbit-ease-press,cubic-bezier(0.4,0,0.2,1))]",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
     "disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",

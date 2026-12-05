@@ -40,6 +40,13 @@ npx glass-orbit theme apply brand.json`}</pre>
             <code>--orbit-surface-opacity</code> for how solid sheets and menus are (0 to 1), or{" "}
             <code>--orbit-shadow</code> for shadow color. Components use no fixed colors of their own.
           </p>
+          <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4">
+            Animations are customizable the same way. See{" "}
+            <a href="/docs/motion" className="text-[var(--orbit-foreground)] underline underline-offset-4">
+              Motion
+            </a>{" "}
+            for the bouncy preset and the timing variables.
+          </p>
         </div>
 
         <div>

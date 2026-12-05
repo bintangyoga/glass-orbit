@@ -39,6 +39,12 @@ export const pages: PageMeta[] = [
       "Rebrand Glass Orbit with one CSS variable, or customize every color, gradient, depth and radius with a JSON theme file. Includes presets.",
   },
   {
+    path: "/docs/motion",
+    title: "Motion — Glass Orbit",
+    description:
+      "Make Glass Orbit sheets, modals, menus, tabs and buttons slightly bouncy with one attribute, or tune each animation with CSS variables. Calm by default.",
+  },
+  {
     path: "/docs/components/button",
     title: "Button — Glass Orbit",
     description:

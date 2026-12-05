@@ -13,6 +13,7 @@ export const navItems = [
     items: [
       { title: "Overview", href: "/docs/theming" },
       { title: "Custom Themes", href: "/docs/theming#custom-themes" },
+      { title: "Motion", href: "/docs/motion" },
     ],
   },
   {

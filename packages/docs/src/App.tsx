@@ -7,6 +7,7 @@ import Home from "@/pages/home";
 import Introduction from "@/pages/docs/introduction";
 import Installation from "@/pages/docs/installation";
 import Theming from "@/pages/docs/theming";
+import Motion from "@/pages/docs/motion";
 import ButtonPage from "@/pages/docs/components/button";
 import ResponsiveSheetPage from "@/pages/docs/components/responsive-sheet";
 import BadgePage from "@/pages/docs/components/badge";
@@ -53,6 +54,7 @@ export function App() {
           <Route path="/docs" element={<Introduction />} />
           <Route path="/docs/installation" element={<Installation />} />
           <Route path="/docs/theming" element={<Theming />} />
+          <Route path="/docs/motion" element={<Motion />} />
           <Route path="/docs/components/button" element={<ButtonPage />} />
           <Route
             path="/docs/components/responsive-sheet"
