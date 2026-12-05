@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
  *
  * Mobile first: 44px tall with 16px text on small screens (so iOS Safari does
  * not zoom in on focus), a little more compact from the md breakpoint (768px) up.
+ * size="sm" | "default" | "lg": 36 / 44 / 56px on phones, 32 / 40 / 48px from md up.
  * Mark errors with aria-invalid.
  *
  * <Input type="email" placeholder="you@example.com" />
@@ -32,10 +33,13 @@ const inputVariants = cva(
         glass: "bg-[color-mix(in_srgb,var(--orbit-background)_45%,transparent)] backdrop-blur-md",
         solid: "bg-[var(--orbit-background)]",
       },
+      // Each size steps about 8px in height on phones (36 / 44 / 56px) and desktop
+      // (32 / 40 / 48px), so the sizes read as different. Phone text stays 16px or
+      // more, so iOS Safari does not zoom in on focus.
       size: {
-        sm: "h-10 px-3 text-base md:h-8 md:text-xs",
+        sm: "h-9 px-3 text-base md:h-8 md:px-2.5 md:text-xs",
         default: "h-11 px-3.5 text-base md:h-10 md:text-sm",
-        lg: "h-12 px-4 text-base",
+        lg: "h-14 px-5 text-lg md:h-12 md:px-4 md:text-base",
       },
     },
     defaultVariants: {

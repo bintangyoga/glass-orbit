@@ -61,7 +61,7 @@ export default function InputPage() {
       <ApiReference
         props={[
           { name: "variant", type: '"glass" | "solid"', description: "default glass" },
-          { name: "size", type: '"sm" | "default" | "lg"', description: "small stays 16px text on phones to avoid zoom" },
+          { name: "size", type: '"sm" | "default" | "lg"', description: "36 / 44 / 56px tall on phones, 32 / 40 / 48px from 768px up. Phone text stays 16px or more to avoid zoom" },
           { name: "aria-invalid", type: "boolean", description: "shows the error style" },
         ]}
       />

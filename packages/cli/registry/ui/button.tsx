@@ -27,7 +27,10 @@ const buttonVariants = cva(
     // Inner depth gradient (top-to-bottom shading). Sized to the border box and not
     // repeated: by default it starts inside the border and tiles, so the 1px border
     // row on top showed the gradient's dark end as a stray line.
-    "bg-gradient-to-b from-[color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)] to-transparent",
+    // Its strength is --orbit-button-highlight-opacity when set, otherwise the theme's
+    // --orbit-highlight-opacity capped at 0.18: the light theme's 0.7 (meant for the thin
+    // edge lines on cards and sheets) washed the top of every button out to white.
+    "bg-gradient-to-b from-[color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-button-highlight-opacity,min(var(--orbit-highlight-opacity),0.18))*100%),transparent)] to-transparent",
     "bg-origin-border bg-no-repeat",
   ].join(" "),
   {
@@ -111,7 +114,7 @@ const buttonVariants = cva(
           "backdrop-blur-md",
           "border-[color-mix(in_srgb,var(--orbit-border)_50%,transparent)]",
           "before:absolute before:inset-0 before:rounded-[inherit]",
-          "before:bg-gradient-to-b before:from-[color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)] before:to-transparent",
+          "before:bg-gradient-to-b before:from-[color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-button-highlight-opacity,min(var(--orbit-highlight-opacity),0.18))*100%),transparent)] before:to-transparent",
           "before:pointer-events-none",
           // Shine line along the top edge
           "after:absolute after:inset-x-[12%] after:top-0 after:h-px",
