@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CopyButton } from "@/components/copy-button";
 
 /** Shared layout for component pages: title, intro, sections, install and API. */
 export function DocPage({
@@ -44,10 +45,14 @@ export function DocSection({
   );
 }
 
-export function CodeBlock({ children }: { children: string }) {
+/** A code snippet with a Copy button in its top right corner. */
+export function CodeBlock({ children, className }: { children: string; className?: string }) {
   return (
-    <div className="bg-[var(--orbit-muted)] rounded-md p-4 text-sm font-mono overflow-x-auto">
-      <pre>{children}</pre>
+    <div className={`relative rounded-md bg-[var(--orbit-muted)] ${className ?? ""}`}>
+      <div className="overflow-x-auto p-4 pr-24 text-sm font-mono">
+        <pre>{children}</pre>
+      </div>
+      <CopyButton text={children} className="absolute right-2 top-2" />
     </div>
   );
 }

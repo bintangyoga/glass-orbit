@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
-import { Button } from "@registry/button";
+import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@registry/tabs";
+import { CopyButton } from "@/components/copy-button";
 
 interface ComponentPreviewProps {
   children: React.ReactNode;
@@ -14,21 +13,6 @@ interface ComponentPreviewProps {
  */
 export function ComponentPreview({ children, code }: ComponentPreviewProps) {
   const [tab, setTab] = useState("preview");
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const copy = () => {
-    navigator.clipboard
-      ?.writeText(code)
-      .then(() => {
-        setCopied(true);
-        window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => setCopied(false), 1600);
-      })
-      .catch(() => {});
-  };
 
   return (
     <Tabs
@@ -46,18 +30,7 @@ export function ComponentPreview({ children, code }: ComponentPreviewProps) {
           </TabsTrigger>
         </TabsList>
 
-        {tab === "code" && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={copy}
-            aria-label={copied ? "Code copied" : "Copy code"}
-            className="ml-auto gap-1.5 text-[13px] text-[var(--orbit-muted-foreground)] hover:text-[var(--orbit-foreground)]"
-          >
-            {copied ? <Check className="text-[var(--orbit-primary)]" /> : <Copy />}
-            <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
-          </Button>
-        )}
+        {tab === "code" && <CopyButton text={code} className="ml-auto" />}
       </div>
 
       <TabsContent value="preview" className="mt-0 rounded-none">

@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { Button } from "@/components/button";
 import { ComponentPreview } from "@/components/component-preview";
+import { CodeBlock } from "@/components/doc-page";
 
 export default function ButtonPage() {
   return (
@@ -80,20 +81,16 @@ export default function ButtonPage() {
 
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold">Installation</h2>
-        <div className="bg-[var(--orbit-muted)] rounded-md p-4 text-sm font-mono">
-          <p>npx glass-orbit add button</p>
-        </div>
+        <CodeBlock>{`npx glass-orbit add button`}</CodeBlock>
       </section>
 
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold">Usage</h2>
-        <div className="bg-[var(--orbit-muted)] rounded-md p-4 text-sm font-mono overflow-x-auto">
-          <pre>{`import { Button } from "@/components/glass-orbit/button"
+        <CodeBlock>{`import { Button } from "@/components/glass-orbit/button"
 
 export default function Page() {
   return <Button variant="default">Click me</Button>
-}`}</pre>
-        </div>
+}`}</CodeBlock>
       </section>
 
       <section className="space-y-4">

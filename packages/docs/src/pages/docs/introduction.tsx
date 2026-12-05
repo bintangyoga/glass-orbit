@@ -1,3 +1,5 @@
+import { CodeBlock } from "@/components/doc-page";
+
 export default function DocsPage() {
   return (
     <div className="p-8 max-w-3xl">
@@ -18,10 +20,8 @@ export default function DocsPage() {
         </ul>
 
         <h2 className="text-2xl font-semibold pt-4">Quick Start</h2>
-        <div className="bg-[var(--orbit-muted)] rounded-md p-4 text-sm font-mono text-[var(--orbit-foreground)]">
-          <p>$ npx glass-orbit init</p>
-          <p>$ npx glass-orbit add button</p>
-        </div>
+        <CodeBlock>{`npx glass-orbit init
+npx glass-orbit add button`}</CodeBlock>
       </div>
     </div>
   );
