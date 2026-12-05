@@ -79,11 +79,14 @@ DialogOverlay.displayName = "DialogOverlay";
 // The sheet rides on top of the on-screen keyboard and keeps clear of the notch and
 // home indicator. The --orbit-* variables come from <WebViewSetup /> (glass-orbit add webview);
 // without it the fallbacks apply.
+// --orbit-sheet-overscroll (0px unless a motion preset sets it) lets the sheet run on
+// below the screen edge, so a bouncy opening or a pull upwards never shows a gap under it.
 const SHEET = [
   "inset-x-0 bottom-[var(--orbit-keyboard-inset,0px)] w-full",
-  "max-h-[calc(var(--orbit-viewport-height,100dvh)-var(--orbit-safe-top,env(safe-area-inset-top))-1.5rem)]",
+  "mb-[calc(var(--orbit-sheet-overscroll,0px)*-1)]",
+  "max-h-[calc(var(--orbit-viewport-height,100dvh)-var(--orbit-safe-top,env(safe-area-inset-top))-1.5rem_+_var(--orbit-sheet-overscroll,0px))]",
   "rounded-t-[calc(var(--orbit-radius)*2)] border-b-0",
-  "px-5 pt-2 pb-[max(1.25rem,var(--orbit-safe-bottom,env(safe-area-inset-bottom)))]",
+  "px-5 pt-2 pb-[calc(max(1.25rem,var(--orbit-safe-bottom,env(safe-area-inset-bottom)))_+_var(--orbit-sheet-overscroll,0px))]",
 ];
 
 const MODAL = [
@@ -105,7 +108,7 @@ const dialogContentVariants = cva(
       layout: {
         responsive: [
           ...SHEET,
-          "md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2",
+          "md:mb-0 md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2",
           "md:w-[calc(100%-2rem)] md:max-h-[calc(var(--orbit-viewport-height,100dvh)*0.85)] md:rounded-[calc(var(--orbit-radius)*1.5)] md:border-b md:p-6",
         ].join(" "),
         sheet: SHEET.join(" "),
@@ -323,16 +326,26 @@ function useSwipeToClose(
       node.style.transition = "";
       close();
     } else {
-      node.style.transition = "transform 240ms cubic-bezier(0.32, 0.72, 0, 1)";
+      // Springs back with --orbit-ease-snap / --orbit-duration-snap (see the motion styles).
+      node.style.transition =
+        "transform var(--orbit-duration-snap, 240ms) var(--orbit-ease-snap, cubic-bezier(0.32, 0.72, 0, 1))";
       node.style.transform = "translate3d(0, 0, 0)";
+      const snapMs = cssTimeToMs(getComputedStyle(node).getPropertyValue("--orbit-duration-snap"), 240);
       window.setTimeout(() => {
         node.style.transform = "";
         node.style.transition = "";
-      }, 260);
+      }, snapMs + 20);
     }
   };
 
   return { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp };
+}
+
+/** "380ms" or "0.38s" in milliseconds; the fallback when unset or not a time. */
+function cssTimeToMs(value: string, fallback: number) {
+  const match = value.trim().match(/^([\d.]+)(ms|s)$/);
+  if (!match) return fallback;
+  return parseFloat(match[1]) * (match[2] === "s" ? 1000 : 1);
 }
 
 // ── Header ──

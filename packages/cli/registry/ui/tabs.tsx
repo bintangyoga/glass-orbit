@@ -147,8 +147,9 @@ const TabsList = React.forwardRef<
           "pointer-events-none absolute left-0 top-0 z-0 opacity-0",
           "group-data-[indicator=ready]/tabs-list:opacity-100",
           // Sliding: transform for position, width for tabs of different sizes
-          "data-[animate]:transition-[transform,width,height] data-[animate]:duration-300",
-          "data-[animate]:ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:data-[animate]:transition-none",
+          // Timing from --orbit-ease-tabs / --orbit-duration-tabs (see the motion styles)
+          "data-[animate]:transition-[transform,width,height] data-[animate]:duration-[var(--orbit-duration-tabs,300ms)]",
+          "data-[animate]:ease-[var(--orbit-ease-tabs,cubic-bezier(0.32,0.72,0,1))] motion-reduce:data-[animate]:transition-none",
           // segmented: a raised glass pill behind the active tab
           "group-data-[variant=segmented]/tabs-list:rounded-[var(--orbit-radius)]",
           "group-data-[variant=segmented]/tabs-list:bg-[color-mix(in_srgb,var(--orbit-card)_85%,transparent)]",

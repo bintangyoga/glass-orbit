@@ -1,5 +1,20 @@
 /* glass-orbit motion */
 /* Keyframes for Dialog, DropdownMenu and other overlays. Added once by `glass-orbit add`. */
+/*
+ * Motion is tuned with --orbit-* variables. Each one falls back to the default
+ * written next to it, so nothing changes until you set one:
+ *   --orbit-ease-sheet / --orbit-duration-sheet        sheet opening (cubic-bezier(0.32,0.72,0,1) / 360ms)
+ *   --orbit-ease-snap / --orbit-duration-snap          sheet springing back after a drag (same curve / 240ms)
+ *   --orbit-ease-modal / --orbit-duration-modal        modal opening (ease-out / 200ms)
+ *   --orbit-modal-scale                                modal starts at this size (0.96)
+ *   --orbit-ease-popover / --orbit-duration-popover    menu opening (ease-out / 150ms)
+ *   --orbit-popover-scale                              menu starts at this size (0.96)
+ *   --orbit-ease-tabs / --orbit-duration-tabs          tabs indicator slide (cubic-bezier(0.32,0.72,0,1) / 300ms)
+ *   --orbit-ease-press / --orbit-duration-press        button and card press (cubic-bezier(0.4,0,0.2,1) / 200ms)
+ *   --orbit-sheet-overscroll                           extra sheet below the screen edge, so an overshoot shows no gap (0px)
+ *
+ * Or pick the preset: data-orbit-motion="bouncy" on <html> (or on any component).
+ */
 
 @keyframes orbit-fade-in {
   from { opacity: 0; }
@@ -25,7 +40,7 @@
 
 /* Centered modal (desktop) */
 @keyframes orbit-modal-in {
-  from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); }
+  from { opacity: 0; transform: translate(-50%, -48%) scale(var(--orbit-modal-scale, 0.96)); }
   to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 
@@ -36,7 +51,7 @@
 
 /* Popovers and menus */
 @keyframes orbit-pop-in {
-  from { opacity: 0; transform: scale(0.96); }
+  from { opacity: 0; transform: scale(var(--orbit-popover-scale, 0.96)); }
   to { opacity: 1; transform: scale(1); }
 }
 
@@ -54,7 +69,7 @@
 
 /* Mobile first: every overlay surface is a bottom sheet... */
 .orbit-surface[data-state="open"] {
-  animation: orbit-sheet-in 360ms cubic-bezier(0.32, 0.72, 0, 1);
+  animation: orbit-sheet-in var(--orbit-duration-sheet, 360ms) var(--orbit-ease-sheet, cubic-bezier(0.32, 0.72, 0, 1));
 }
 .orbit-surface[data-state="closed"] {
   animation: orbit-sheet-out 240ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
@@ -62,7 +77,7 @@
 
 /* ...unless it is always a modal... */
 .orbit-surface[data-layout="modal"][data-state="open"] {
-  animation: orbit-modal-in 200ms ease-out;
+  animation: orbit-modal-in var(--orbit-duration-modal, 200ms) var(--orbit-ease-modal, ease-out);
 }
 .orbit-surface[data-layout="modal"][data-state="closed"] {
   animation: orbit-modal-out 150ms ease-in forwards;
@@ -71,7 +86,7 @@
 /* ...or a responsive one on a wide screen (md, 768px). */
 @media (min-width: 768px) {
   .orbit-surface[data-layout="responsive"][data-state="open"] {
-    animation: orbit-modal-in 200ms ease-out;
+    animation: orbit-modal-in var(--orbit-duration-modal, 200ms) var(--orbit-ease-modal, ease-out);
   }
   .orbit-surface[data-layout="responsive"][data-state="closed"] {
     animation: orbit-modal-out 150ms ease-in forwards;
@@ -79,12 +94,36 @@
 }
 
 .orbit-popover[data-state="open"] {
-  animation: orbit-pop-in 150ms ease-out;
+  animation: orbit-pop-in var(--orbit-duration-popover, 150ms) var(--orbit-ease-popover, ease-out);
   transform-origin: var(--radix-dropdown-menu-content-transform-origin, center);
 }
 .orbit-popover[data-state="closed"] {
   animation: orbit-pop-out 120ms ease-in forwards;
   transform-origin: var(--radix-dropdown-menu-content-transform-origin, center);
+}
+
+/*
+ * Bouncy preset: a small overshoot that settles, on opening and on press.
+ * Closing stays quick. Skipped when the device asks for reduced motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-orbit-motion="bouncy"] {
+    --orbit-ease-sheet: cubic-bezier(0.25, 1.3, 0.5, 1);
+    --orbit-duration-sheet: 480ms;
+    --orbit-ease-snap: cubic-bezier(0.25, 1.3, 0.5, 1);
+    --orbit-duration-snap: 380ms;
+    --orbit-sheet-overscroll: 2rem;
+    --orbit-ease-modal: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --orbit-duration-modal: 320ms;
+    --orbit-modal-scale: 0.9;
+    --orbit-ease-popover: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --orbit-duration-popover: 260ms;
+    --orbit-popover-scale: 0.9;
+    --orbit-ease-tabs: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --orbit-duration-tabs: 420ms;
+    --orbit-ease-press: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --orbit-duration-press: 300ms;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

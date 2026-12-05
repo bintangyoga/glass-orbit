@@ -43,7 +43,8 @@ const cardVariants = cva(
       /** Hover and press feedback, for cards that are links or buttons */
       interactive: {
         true: [
-          "cursor-pointer transition-[transform,border-color,box-shadow] duration-200",
+          "cursor-pointer transition-[transform,border-color,box-shadow]",
+          "duration-[var(--orbit-duration-press,200ms)] ease-[var(--orbit-ease-press,cubic-bezier(0.4,0,0.2,1))]",
           "hover:border-[color-mix(in_srgb,var(--orbit-accent)_40%,var(--orbit-border))]",
           "active:scale-[0.98]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
