@@ -48,11 +48,12 @@ export function DocSection({
 /** A code snippet with a Copy button in its top right corner. */
 export function CodeBlock({ children, className }: { children: string; className?: string }) {
   return (
-    <div className={`relative rounded-md bg-[var(--orbit-muted)] ${className ?? ""}`}>
-      <div className="overflow-x-auto p-4 pr-24 text-sm font-mono">
+    <div className={`flex items-start rounded-md bg-[var(--orbit-muted)] ${className ?? ""}`}>
+      {/* The snippet scrolls on its own, so a long line never slides under the button. */}
+      <div className="min-w-0 flex-1 overflow-x-auto p-4 pr-2 text-sm font-mono">
         <pre>{children}</pre>
       </div>
-      <CopyButton text={children} className="absolute right-2 top-2" />
+      <CopyButton text={children} className="m-2 ml-0 shrink-0" />
     </div>
   );
 }
