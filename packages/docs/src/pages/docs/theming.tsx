@@ -1,4 +1,5 @@
 import { BrandPicker } from "@/components/brand-picker";
+import { CodeBlock } from "@/components/doc-page";
 
 export default function ThemingPage() {
   return (
@@ -18,21 +19,17 @@ export default function ThemingPage() {
             Try it on this page:
           </p>
           <BrandPicker />
-          <div className="bg-[var(--orbit-muted)] rounded-md p-4 text-sm font-mono overflow-x-auto mt-4">
-            <pre>{`/* globals.css, after the glass-orbit theme block */
+          <CodeBlock className="mt-4">{`/* globals.css, after the glass-orbit theme block */
 :root {
   --orbit-brand: #e11d48;
-}`}</pre>
-          </div>
+}`}</CodeBlock>
           <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4 mb-2">
             Or put it in a theme file and apply it. The file can be this small:
           </p>
-          <div className="bg-[var(--orbit-muted)] rounded-md p-4 text-sm font-mono overflow-x-auto">
-            <pre>{`// brand.json
+          <CodeBlock>{`// brand.json
 { "brand": "#e11d48" }
 
-npx glass-orbit theme apply brand.json`}</pre>
-          </div>
+npx glass-orbit theme apply brand.json`}</CodeBlock>
           <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4">
             Any single color can still be set on its own, for example{" "}
             <code>--orbit-primary-foreground</code> for text on the brand color,{" "}
@@ -54,8 +51,7 @@ npx glass-orbit theme apply brand.json`}</pre>
           <p className="text-sm text-[var(--orbit-muted-foreground)] mb-4">
             Create a JSON file with your theme definition:
           </p>
-          <div className="bg-[var(--orbit-muted)] rounded-md p-4 text-sm font-mono overflow-x-auto">
-            <pre>{`{
+          <CodeBlock>{`{
   "name": "my-theme",
   "colors": {
     "background": "#0a0a0f",
@@ -79,8 +75,7 @@ npx glass-orbit theme apply brand.json`}</pre>
     "inner-gradient-direction": "to-bottom"
   },
   "radius": "0.75rem"
-}`}</pre>
-          </div>
+}`}</CodeBlock>
         </div>
 
         <div>
