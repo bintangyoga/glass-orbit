@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowRight, Copy, Mail, Menu, Pencil, Trash2 } from "lucide-react";
 import {
   Dialog,
@@ -84,7 +84,7 @@ const COMPONENTS: Item[] = [
     preview: (
       <span className="m-in">
         <Mail className="i" aria-hidden />
-        you@studio.dev
+        <span>you@studio.dev</span>
       </span>
     ),
   },
@@ -483,7 +483,18 @@ export default function Home() {
                   <h3>{c.name}</h3>
                   <p>{c.desc}</p>
                   <code>
-                    {route(c.id)}
+                    {/* Line breaks are allowed after each slash, so the path wraps on narrow cards instead of being cut off. */}
+                    <span>
+                      {route(c.id)
+                        .split("/")
+                        .map((part, k) => (
+                          <Fragment key={k}>
+                            {k > 0 && "/"}
+                            {k > 1 && <wbr />}
+                            {part}
+                          </Fragment>
+                        ))}
+                    </span>
                     <ArrowRight className="i" aria-hidden />
                   </code>
                 </div>
