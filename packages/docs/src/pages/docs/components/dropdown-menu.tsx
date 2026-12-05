@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, MoreHorizontal, Pencil, Share2, Trash2 } from "lucide-react";
+import { CircleCheck, Circle, Copy, MoreHorizontal, Pencil, Share2, SquareCheck, Square, Trash2 } from "lucide-react";
 import { Button } from "@registry/button";
 import {
   DropdownMenu,
@@ -30,6 +30,9 @@ const example = `<DropdownMenu>
 export default function DropdownMenuPage() {
   const [grid, setGrid] = useState(true);
   const [captions, setCaptions] = useState(false);
+  const [wifi, setWifi] = useState(true);
+  const [bluetooth, setBluetooth] = useState(false);
+  const [sync, setSync] = useState(true);
 
   return (
     <DocPage
@@ -92,6 +95,57 @@ export default function DropdownMenuPage() {
       </DocSection>
 
       <DocSection
+        title="Custom check icon"
+        description={
+          <>
+            Any icon works, on the phone sheet and the desktop menu alike. Set{" "}
+            <code>checkIcon</code> and <code>uncheckedIcon</code> on <code>DropdownMenu</code> for every
+            item, or <code>icon</code> and <code>uncheckedIcon</code> on one item. Checked icons take the
+            primary color.
+          </>
+        }
+      >
+        <ComponentPreview
+          code={`import { SquareCheck, Square, CircleCheck, Circle } from "lucide-react"
+
+<DropdownMenu checkIcon={<SquareCheck />} uncheckedIcon={<Square />}>
+  <DropdownMenuTrigger asChild><Button variant="outline">Connections</Button></DropdownMenuTrigger>
+  <DropdownMenuContent title="Connections">
+    <DropdownMenuCheckboxItem checked={wifi} onCheckedChange={setWifi}>Wi-Fi</DropdownMenuCheckboxItem>
+    <DropdownMenuCheckboxItem checked={bluetooth} onCheckedChange={setBluetooth}>Bluetooth</DropdownMenuCheckboxItem>
+    {/* One item with its own icons */}
+    <DropdownMenuCheckboxItem checked={sync} onCheckedChange={setSync}
+      icon={<CircleCheck />} uncheckedIcon={<Circle />}>
+      Sync
+    </DropdownMenuCheckboxItem>
+  </DropdownMenuContent>
+</DropdownMenu>`}
+        >
+          <DropdownMenu checkIcon={<SquareCheck />} uncheckedIcon={<Square />}>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline">Connections</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent title="Connections">
+              <DropdownMenuCheckboxItem checked={wifi} onCheckedChange={setWifi}>
+                Wi-Fi
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem checked={bluetooth} onCheckedChange={setBluetooth}>
+                Bluetooth
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                checked={sync}
+                onCheckedChange={setSync}
+                icon={<CircleCheck />}
+                uncheckedIcon={<Circle />}
+              >
+                Sync
+              </DropdownMenuCheckboxItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </ComponentPreview>
+      </DocSection>
+
+      <DocSection
         title="Layout"
         description={
           <>
@@ -126,6 +180,10 @@ export default function DropdownMenuPage() {
       <ApiReference
         props={[
           { name: "layout", type: '"responsive" | "menu" | "sheet"', description: "on DropdownMenu (default responsive)" },
+          { name: "checkIcon", type: "ReactNode", description: "on DropdownMenu: icon of every checked checkbox item (default a check mark)" },
+          { name: "uncheckedIcon", type: "ReactNode", description: "on DropdownMenu: icon of every unchecked checkbox item (default none)" },
+          { name: "icon", type: "ReactNode", description: "on DropdownMenuCheckboxItem: this item's checked icon, wins over checkIcon" },
+          { name: "uncheckedIcon (item)", type: "ReactNode", description: "on DropdownMenuCheckboxItem: this item's unchecked icon" },
           { name: "title", type: "string", description: "on DropdownMenuContent: the sheet heading, and the menu's label for screen readers" },
           { name: "cancelLabel", type: "string | null", description: "on DropdownMenuContent: text of the sheet's Cancel button, null hides it" },
           { name: "variant", type: '"default" | "destructive"', description: "on DropdownMenuItem" },

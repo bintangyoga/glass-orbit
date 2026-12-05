@@ -34,8 +34,9 @@ const tabsListVariants = cva(
     variants: {
       variant: {
         // Glass track with a raised glass pill on the active tab
+        // p-1.5 leaves a clear gap between the track's edge and the active pill
         segmented: [
-          "rounded-[calc(var(--orbit-radius)+0.25rem)] p-1",
+          "rounded-[calc(var(--orbit-radius)+0.375rem)] p-1.5",
           "border border-[var(--orbit-border)]",
           "bg-[color-mix(in_srgb,var(--orbit-muted)_60%,transparent)] backdrop-blur-xl",
         ].join(" "),
@@ -150,10 +151,11 @@ const TabsList = React.forwardRef<
           // Timing from --orbit-ease-tabs / --orbit-duration-tabs (see the motion styles)
           "data-[animate]:transition-[transform,width,height] data-[animate]:duration-[var(--orbit-duration-tabs,300ms)]",
           "data-[animate]:ease-[var(--orbit-ease-tabs,cubic-bezier(0.32,0.72,0,1))] motion-reduce:data-[animate]:transition-none",
-          // segmented: a raised glass pill behind the active tab
+          // segmented: a raised glass pill behind the active tab, with a hairline edge so
+          // it stands apart from the track in light mode too
           "group-data-[variant=segmented]/tabs-list:rounded-[var(--orbit-radius)]",
-          "group-data-[variant=segmented]/tabs-list:bg-[color-mix(in_srgb,var(--orbit-card)_85%,transparent)]",
-          "group-data-[variant=segmented]/tabs-list:shadow-[0_1px_8px_-2px_color-mix(in_srgb,var(--orbit-shadow,#000)_25%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
+          "group-data-[variant=segmented]/tabs-list:bg-[color-mix(in_srgb,var(--orbit-popover)_92%,transparent)]",
+          "group-data-[variant=segmented]/tabs-list:shadow-[0_0_0_1px_color-mix(in_srgb,var(--orbit-border)_80%,transparent),0_2px_10px_-3px_color-mix(in_srgb,var(--orbit-shadow,#000)_28%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
           // underline: a gradient line along the bottom of the active tab
           "group-data-[variant=underline]/tabs-list:after:absolute group-data-[variant=underline]/tabs-list:after:inset-x-3",
           "group-data-[variant=underline]/tabs-list:after:bottom-0 group-data-[variant=underline]/tabs-list:after:h-0.5",
@@ -171,9 +173,23 @@ TabsList.displayName = "TabsList";
 const TabsTrigger = React.forwardRef<
   React.ComponentRef<typeof TabsPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
->(({ className, onFocus, ...props }, ref) => (
+>(({ className, onFocus, onBlur, onPointerDown, onKeyDown, ...props }, ref) => (
   <TabsPrimitive.Trigger
     ref={ref}
+    onPointerDown={(event) => {
+      onPointerDown?.(event);
+      // Focus that comes from a tap or click shows no ring (mobile Safari draws the
+      // focus-visible ring after a tap, which looked like a stray color on the tab).
+      event.currentTarget.dataset.pointer = "";
+    }}
+    onKeyDown={(event) => {
+      onKeyDown?.(event);
+      delete event.currentTarget.dataset.pointer;
+    }}
+    onBlur={(event) => {
+      onBlur?.(event);
+      delete event.currentTarget.dataset.pointer;
+    }}
     onFocus={(event) => {
       onFocus?.(event);
       // Keyboard and tap focus both keep the active tab visible on narrow screens
@@ -183,7 +199,9 @@ const TabsTrigger = React.forwardRef<
       "relative inline-flex min-h-11 min-w-fit flex-1 shrink-0 snap-start items-center justify-center gap-2",
       "whitespace-nowrap px-4 text-sm font-medium transition-colors duration-200",
       "text-[var(--orbit-muted-foreground)] hover:text-[var(--orbit-foreground)]",
-      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
+      // Keyboard focus ring drawn inside the tab, so it never covers the track's padding
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--orbit-ring)]",
+      "data-[pointer]:focus-visible:ring-0 [-webkit-tap-highlight-color:transparent]",
       "disabled:pointer-events-none disabled:opacity-50",
       "md:min-h-9 md:flex-none",
       "[&_svg]:size-4 [&_svg]:shrink-0",
@@ -191,8 +209,8 @@ const TabsTrigger = React.forwardRef<
       // segmented
       "group-data-[variant=segmented]/tabs-list:rounded-[var(--orbit-radius)]",
       // Before the sliding indicator is placed, the active tab draws its own pill or line
-      "group-data-[static=segmented]/tabs-list:data-[state=active]:bg-[color-mix(in_srgb,var(--orbit-card)_85%,transparent)]",
-      "group-data-[static=segmented]/tabs-list:data-[state=active]:shadow-[0_1px_8px_-2px_color-mix(in_srgb,var(--orbit-shadow,#000)_25%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
+      "group-data-[static=segmented]/tabs-list:data-[state=active]:bg-[color-mix(in_srgb,var(--orbit-popover)_92%,transparent)]",
+      "group-data-[static=segmented]/tabs-list:data-[state=active]:shadow-[0_0_0_1px_color-mix(in_srgb,var(--orbit-border)_80%,transparent),0_2px_10px_-3px_color-mix(in_srgb,var(--orbit-shadow,#000)_28%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
       "group-data-[static=underline]/tabs-list:data-[state=active]:after:absolute group-data-[static=underline]/tabs-list:data-[state=active]:after:inset-x-3",
       "group-data-[static=underline]/tabs-list:data-[state=active]:after:bottom-0 group-data-[static=underline]/tabs-list:data-[state=active]:after:h-0.5",
       "group-data-[static=underline]/tabs-list:data-[state=active]:after:rounded-full group-data-[static=underline]/tabs-list:data-[state=active]:after:bg-gradient-to-r",

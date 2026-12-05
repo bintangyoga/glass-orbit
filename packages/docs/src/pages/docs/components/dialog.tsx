@@ -145,7 +145,7 @@ import {
           { name: "size", type: '"sm" | "default" | "lg"', description: "modal width; the sheet is always full width" },
           { name: "showHandle", type: "boolean", description: "render the default drag handle (default true)" },
           { name: "showCloseButton", type: "boolean", description: "render the default close button (default true)" },
-          { name: "swipeToClose", type: "boolean", description: "swipe the sheet down by its handle to close it (default true)" },
+          { name: "swipeToClose", type: "boolean", description: "swipe the sheet down by its handle (a 44px-tall strip) or its header to close it (default true)" },
           { name: "DialogHandle", type: "part", description: "the grab bar; pass className or children to change it" },
           { name: "DialogCloseButton", type: "part", description: "round close button (44px mobile, 36px desktop); pass className, label or an icon as children" },
         ]}

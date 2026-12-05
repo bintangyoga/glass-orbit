@@ -46,6 +46,8 @@ function useIsDesktop() {
 interface MenuContextValue {
   asSheet: boolean;
   close: () => void;
+  checkIcon?: React.ReactNode;
+  uncheckedIcon?: React.ReactNode;
 }
 const MenuContext = React.createContext<MenuContextValue>({ asSheet: false, close: () => {} });
 const useMenu = () => React.useContext(MenuContext);
@@ -55,10 +57,16 @@ export interface DropdownMenuProps
   extends React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Root> {
   /** responsive (sheet on mobile, menu from md up), always a menu, or always a sheet */
   layout?: "responsive" | "menu" | "sheet";
+  /** Icon of every checked checkbox item in this menu (default: a check mark). An item's own `icon` wins. */
+  checkIcon?: React.ReactNode;
+  /** Icon of every unchecked checkbox item (default: nothing). An item's own `uncheckedIcon` wins. */
+  uncheckedIcon?: React.ReactNode;
 }
 
 function DropdownMenu({
   layout = "responsive",
+  checkIcon,
+  uncheckedIcon,
   open: openProp,
   defaultOpen = false,
   onOpenChange,
@@ -78,8 +86,8 @@ function DropdownMenu({
     [openProp, onOpenChange]
   );
   const value = React.useMemo(
-    () => ({ asSheet, close: () => setOpen(false) }),
-    [asSheet, setOpen]
+    () => ({ asSheet, close: () => setOpen(false), checkIcon, uncheckedIcon }),
+    [asSheet, setOpen, checkIcon, uncheckedIcon]
   );
 
   return (
@@ -267,55 +275,84 @@ const DropdownMenuItem = React.forwardRef<HTMLDivElement, DropdownMenuItemProps>
 DropdownMenuItem.displayName = "DropdownMenuItem";
 
 // ── Checkbox item ──
-const DropdownMenuCheckboxItem = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem>
->(({ className, children, checked, onCheckedChange, onSelect, disabled, ...props }, ref) => {
-  const { asSheet } = useMenu();
-  const select = useSheetSelect(onSelect);
-  const isChecked = checked === true;
+export interface DropdownMenuCheckboxItemProps
+  extends React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem> {
+  /** Shown when checked. Default: the menu's `checkIcon`, else a check mark. Colored with --orbit-primary; set your own class to change it. */
+  icon?: React.ReactNode;
+  /** Shown when unchecked, e.g. an empty box. Default: the menu's `uncheckedIcon`, else nothing. */
+  uncheckedIcon?: React.ReactNode;
+}
 
-  if (asSheet) {
+const DropdownMenuCheckboxItem = React.forwardRef<HTMLDivElement, DropdownMenuCheckboxItemProps>(
+  (
+    { className, children, checked, onCheckedChange, onSelect, disabled, icon, uncheckedIcon, ...props },
+    ref
+  ) => {
+    const menu = useMenu();
+    const { asSheet } = menu;
+    const select = useSheetSelect(onSelect);
+    const isChecked = checked === true;
+    const checkedIcon = icon ?? menu.checkIcon ?? <Check />;
+    const emptyIcon = uncheckedIcon ?? menu.uncheckedIcon ?? null;
+
+    if (asSheet) {
+      return (
+        <button
+          ref={ref as React.Ref<never>}
+          type="button"
+          role="menuitemcheckbox"
+          aria-checked={checked === "indeterminate" ? "mixed" : isChecked}
+          disabled={disabled}
+          className={cn(itemClasses(true, true), className)}
+          onClick={() => {
+            onCheckedChange?.(!isChecked);
+            select();
+          }}
+        >
+          <span
+            data-slot="checkbox-indicator"
+            className={cn(
+              "absolute left-4 flex size-5 items-center justify-center",
+              isChecked ? "text-[var(--orbit-primary)]" : "text-[var(--orbit-muted-foreground)]"
+            )}
+          >
+            {isChecked ? checkedIcon : emptyIcon}
+          </span>
+          {children}
+        </button>
+      );
+    }
+
     return (
-      <button
-        ref={ref as React.Ref<never>}
-        type="button"
-        role="menuitemcheckbox"
-        aria-checked={checked === "indeterminate" ? "mixed" : isChecked}
+      <DropdownMenuPrimitive.CheckboxItem
+        ref={ref}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        onSelect={onSelect}
         disabled={disabled}
-        className={cn(itemClasses(true, true), className)}
-        onClick={() => {
-          onCheckedChange?.(!isChecked);
-          select();
-        }}
+        className={cn(itemClasses(false, true), className)}
+        {...props}
       >
-        <span className="absolute left-4 flex size-5 items-center justify-center">
-          {isChecked && <Check className="text-[var(--orbit-primary)]" />}
+        <span
+          data-slot="checkbox-indicator"
+          className={cn(
+            "absolute left-2 flex size-4 items-center justify-center",
+            isChecked ? "text-[var(--orbit-primary)]" : "text-[var(--orbit-muted-foreground)]"
+          )}
+        >
+          {isChecked ? (
+            <DropdownMenuPrimitive.ItemIndicator className="flex items-center justify-center">
+              {checkedIcon}
+            </DropdownMenuPrimitive.ItemIndicator>
+          ) : (
+            emptyIcon
+          )}
         </span>
         {children}
-      </button>
+      </DropdownMenuPrimitive.CheckboxItem>
     );
   }
-
-  return (
-    <DropdownMenuPrimitive.CheckboxItem
-      ref={ref}
-      checked={checked}
-      onCheckedChange={onCheckedChange}
-      onSelect={onSelect}
-      disabled={disabled}
-      className={cn(itemClasses(false, true), className)}
-      {...props}
-    >
-      <span className="absolute left-2 flex size-4 items-center justify-center">
-        <DropdownMenuPrimitive.ItemIndicator>
-          <Check className="text-[var(--orbit-primary)]" />
-        </DropdownMenuPrimitive.ItemIndicator>
-      </span>
-      {children}
-    </DropdownMenuPrimitive.CheckboxItem>
-  );
-});
+);
 DropdownMenuCheckboxItem.displayName = "DropdownMenuCheckboxItem";
 
 // ── Label ──

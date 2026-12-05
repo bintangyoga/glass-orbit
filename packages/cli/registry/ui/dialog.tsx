@@ -232,7 +232,9 @@ const DialogHandle = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
         data-slot="dialog-handle"
         {...swipe}
         className={cn(
-          "-mx-5 -mt-2 flex h-7 shrink-0 touch-none items-center justify-center",
+          // A 44px-tall grab area across the full width of the sheet (the bar itself stays
+          // small). The negative bottom margin keeps the space above the content as it was.
+          "-mx-5 -mt-2 -mb-4 flex h-11 shrink-0 touch-none items-center justify-center",
           swipeToClose && "cursor-grab active:cursor-grabbing",
           layout === "responsive" && "md:hidden",
           className
@@ -261,12 +263,15 @@ const DialogCloseButton = React.forwardRef<
       className={cn(
         // Round, 44px on touch screens, 36px from md up
         "absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full md:size-9",
-        "border border-[var(--orbit-border)] text-[var(--orbit-foreground)]",
+        // Muted icon in light mode (full foreground read as too heavy there), full
+        // foreground in dark mode; both turn to full foreground on hover
+        "border border-[var(--orbit-border)] text-[var(--orbit-muted-foreground)] dark:text-[var(--orbit-foreground)]",
+        "hover:text-[var(--orbit-foreground)]",
         "bg-[color-mix(in_srgb,var(--orbit-muted)_70%,transparent)] backdrop-blur-md",
         "shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
         "transition-[background-color,transform] hover:bg-[var(--orbit-muted)] active:scale-95",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
-        "[&_svg]:size-5 md:[&_svg]:size-4",
+        "[&_svg]:size-5 md:[&_svg]:size-4 [-webkit-tap-highlight-color:transparent]",
         layout !== "modal" && "top-5",
         layout === "responsive" && "md:top-3",
         className
@@ -286,7 +291,9 @@ DialogCloseButton.displayName = "DialogCloseButton";
  */
 function useSwipeToClose(
   contentRef: React.RefObject<HTMLDivElement | null>,
-  enabled: boolean
+  enabled: boolean,
+  /** For grab areas that stay visible on the desktop modal: ignore drags there, and on buttons, links and fields */
+  sheetOnly = false
 ) {
   const close = React.useContext(DialogCloseContext);
   const drag = React.useRef<{ startY: number; startTime: number; dy: number } | null>(null);
@@ -296,6 +303,10 @@ function useSwipeToClose(
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     const node = contentRef.current;
     if (!node || event.button !== 0) return;
+    if (sheetOnly) {
+      if (node.dataset.layout !== "sheet" && window.matchMedia("(min-width: 768px)").matches) return;
+      if ((event.target as HTMLElement).closest("button, a, input, select, textarea, [contenteditable]")) return;
+    }
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { startY: event.clientY, startTime: event.timeStamp, dy: 0 };
     node.style.transition = "none";
@@ -348,13 +359,24 @@ function cssTimeToMs(value: string, fallback: number) {
   return parseFloat(match[1]) * (match[2] === "s" ? 1000 : 1);
 }
 
-// ── Header ──
-const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn("flex flex-col gap-1.5 pr-10 text-left", className)}
-    {...props}
-  />
-);
+// ── Header: on the sheet it is a grab area too, so the sheet can be pulled down by its title ──
+const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => {
+  const { contentRef, layout, swipeToClose } = React.useContext(DialogContentContext);
+  const swipe = useSwipeToClose(contentRef, swipeToClose && layout !== "modal", true);
+  return (
+    <div
+      data-slot="dialog-header"
+      {...swipe}
+      className={cn(
+        "flex flex-col gap-1.5 pr-10 text-left",
+        swipeToClose && layout === "sheet" && "touch-none",
+        swipeToClose && layout === "responsive" && "touch-none md:touch-auto",
+        className
+      )}
+      {...props}
+    />
+  );
+};
 DialogHeader.displayName = "DialogHeader";
 
 // ── Footer: stacked full-width buttons on mobile, a right-aligned row from md up ──
