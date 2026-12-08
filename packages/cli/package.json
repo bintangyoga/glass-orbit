@@ -1,6 +1,6 @@
 {
   "name": "glass-orbit",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Beautiful glassmorphic React component library — gradient depth effects, custom themes, copy-paste like shadcn",
   "repository": {
     "type": "git",
