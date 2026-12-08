@@ -73,7 +73,7 @@ const COMPONENTS: Item[] = [
           <i />
           Live
         </span>
-        <span className="m-badge p">v0.3.0</span>
+        <span className="m-badge p">v0.4.0</span>
       </span>
     ),
   },
