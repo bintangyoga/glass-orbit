@@ -8,6 +8,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@registry/dialog";
+import { ColorPicker, ColorPickerContent, ColorPickerSwatchTrigger } from "@registry/color-picker";
 import "./landing/landing.css";
 
 const GITHUB = "https://github.com/bintangyoga/glass-orbit";
@@ -155,7 +156,10 @@ export default function Home() {
   const pickCore = (i: number) => setCore({ i, p: CORES[i].p, a: CORES[i].a });
   const nextCore = () => pickCore((core.i + 1 + CORES.length) % CORES.length);
   const customCore = (p: string) => {
-    if (/^#[0-9a-f]{6}$/i.test(p)) setCore({ i: -1, p, a: lift(p) });
+    if (!/^#[0-9a-f]{6}$/i.test(p)) return;
+    const preset = CORES.findIndex((c) => c.p === p.toLowerCase());
+    if (preset >= 0) pickCore(preset);
+    else setCore({ i: -1, p, a: lift(p) });
   };
 
   const copy = () => {
@@ -341,14 +345,17 @@ export default function Home() {
                   onClick={() => pickCore(i)}
                 />
               ))}
-              <label className="pick" title="Custom primary">
-                <input
-                  type="color"
-                  value={core.p}
+              <ColorPicker value={core.p} onValueChange={customCore}>
+                <ColorPickerSwatchTrigger
+                  className="pick"
+                  title="Custom primary"
                   aria-label="Custom primary colour"
-                  onChange={(e) => customCore(e.target.value)}
+                  rainbow={core.i !== -1}
+                  data-custom={core.i === -1 ? "" : undefined}
+                  style={{ "--sp": core.p, "--sa": core.a } as CSSProperties}
                 />
-              </label>
+                <ColorPickerContent className="dark" title="Custom primary" swatches={CORES.map((c) => c.p)} />
+              </ColorPicker>
             </div>
           </div>
 

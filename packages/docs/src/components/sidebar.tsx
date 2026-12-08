@@ -23,6 +23,7 @@ export const navItems = [
       { title: "Button", href: "/docs/components/button" },
       { title: "Calendar", href: "/docs/components/calendar" },
       { title: "Card", href: "/docs/components/card" },
+      { title: "Color Picker", href: "/docs/components/color-picker" },
       { title: "Date Picker", href: "/docs/components/date-picker" },
       { title: "Dialog", href: "/docs/components/dialog" },
       { title: "Dropdown Menu", href: "/docs/components/dropdown-menu" },

@@ -50,10 +50,11 @@ const buttonVariants = cva(
           "after:absolute after:inset-x-[12%] after:top-0 after:h-px",
           "after:bg-gradient-to-r after:from-transparent after:via-[color-mix(in_srgb,var(--orbit-highlight)_60%,transparent)] after:to-transparent",
           "after:pointer-events-none",
-          // Glow effect
-          "shadow-[0_0_calc(var(--orbit-glow-intensity)*40px)_calc(var(--orbit-glow-intensity)*8px)_color-mix(in_srgb,var(--orbit-gradient-shadow)_30%,transparent)]",
-          // Hover: brighter glow
-          "hover:shadow-[0_0_calc(var(--orbit-glow-intensity)*60px)_calc(var(--orbit-glow-intensity)*12px)_color-mix(in_srgb,var(--orbit-gradient-shadow)_45%,transparent)]",
+          // Depth: a tight contact shadow plus a soft tinted lift below the button. It used to be
+          // a glow spread on all sides, which read as a heavy halo, most of all in light mode.
+          "shadow-[0_1px_2px_color-mix(in_srgb,var(--orbit-gradient-shadow)_22%,transparent),0_calc(var(--orbit-glow-intensity)*16px)_calc(var(--orbit-glow-intensity)*40px)_calc(var(--orbit-glow-intensity)*-12px)_color-mix(in_srgb,var(--orbit-gradient-shadow)_32%,transparent)]",
+          // Hover: lifts a little more
+          "hover:shadow-[0_1px_2px_color-mix(in_srgb,var(--orbit-gradient-shadow)_24%,transparent),0_calc(var(--orbit-glow-intensity)*22px)_calc(var(--orbit-glow-intensity)*52px)_calc(var(--orbit-glow-intensity)*-14px)_color-mix(in_srgb,var(--orbit-gradient-shadow)_40%,transparent)]",
           "hover:brightness-110",
           // Active: press effect
           "active:scale-[0.98] active:brightness-95",

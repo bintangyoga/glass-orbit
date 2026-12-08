@@ -92,6 +92,11 @@ export const pages: PageMeta[] = [
     description: "A React month calendar with full keyboard support, min and max dates and month names from Intl. No date library, 44px days on phones.",
   },
   {
+    path: "/docs/components/color-picker",
+    title: "Color Picker — Glass Orbit",
+    description: "A glass React color picker with a saturation area, hue slider, hex and RGB fields, eyedropper and swatches. A bottom sheet on phones, keyboard accessible.",
+  },
+  {
     path: "/docs/components/date-picker",
     title: "Date Picker — Glass Orbit",
     description: "A mobile first React date picker: a bottom sheet calendar on phones, a glass panel on desktop, with presets and Apply/Cancel.",

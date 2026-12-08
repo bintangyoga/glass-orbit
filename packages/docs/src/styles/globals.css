@@ -162,8 +162,8 @@ body {
   scale: 0.7;
   transition: opacity 0.3s ease, scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.brand-swatch[aria-pressed="true"] { animation: brand-swatch-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.brand-swatch[aria-pressed="true"]::after {
+.brand-swatch:is([aria-pressed="true"], [data-custom]) { animation: brand-swatch-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.brand-swatch:is([aria-pressed="true"], [data-custom])::after {
   opacity: 1;
   scale: 1;
   animation: brand-swatch-orbit 2.6s linear infinite;
@@ -172,6 +172,6 @@ body {
 @keyframes brand-swatch-pop { 0% { scale: 0.86; } 100% { scale: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .brand-swatch, .brand-swatch::after { transition: none; animation: none; }
-  .brand-swatch[aria-pressed="true"], .brand-swatch[aria-pressed="true"]::after { animation: none; }
+  .brand-swatch:is([aria-pressed="true"], [data-custom]), .brand-swatch:is([aria-pressed="true"], [data-custom])::after { animation: none; }
   .brand-swatch:active { scale: 1; }
 }
