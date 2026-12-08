@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -93,7 +95,7 @@ const DialogOverlay = React.forwardRef<HTMLDivElement, WithClassName<DialogPrimi
     ref={ref}
     data-slot="dialog-overlay"
     className={cn(
-      "orbit-overlay fixed inset-0 z-50 bg-[color:var(--orbit-overlay,rgb(0_0_0/0.50))] backdrop-blur-sm",
+      "orbit-overlay fixed inset-0 z-50 bg-[color:var(--orbit-overlay,rgb(0_0_0/0.50))] backdrop-blur-[4px]",
       className
     )}
     {...props}
@@ -290,7 +292,7 @@ const DialogCloseButton = React.forwardRef<
         "absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full md:size-9",
         // Muted icon in light mode (full foreground read as too heavy there), full
         // foreground in dark mode; both turn to full foreground on hover
-        "border border-[var(--orbit-border)] text-[var(--orbit-muted-foreground)] dark:text-[var(--orbit-foreground)]",
+        "border border-[var(--orbit-border)] text-[var(--orbit-muted-foreground)] [.dark_&]:text-[var(--orbit-foreground)]",
         "hover:text-[var(--orbit-foreground)]",
         "bg-[color-mix(in_srgb,var(--orbit-muted)_70%,transparent)] backdrop-blur-md",
         "shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
