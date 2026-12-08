@@ -4,6 +4,18 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## Unreleased
+
+### New
+
+- **Dialog: `DialogBody` keeps the header in place.** Put long content in
+  `<DialogBody>` and only that part scrolls; the header, footer, drag handle and
+  close button stay where they are, on the phone sheet and on the desktop modal.
+  Dialogs without a `DialogBody` scroll as one, as before. The docs page has a
+  "Header that stays put" example. To get it in an existing project, run
+  `npx glass-orbit add dialog --overwrite` (this replaces your `dialog.tsx`, so
+  copy over any edits you made to it).
+
 ## 0.6.0 (2026-12-09)
 
 Sticky table columns, two CLI fixes, and a new home for the docs at

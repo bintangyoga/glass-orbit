@@ -2,6 +2,7 @@ import { Button } from "@registry/button";
 import { Input } from "@registry/input";
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogCloseButton,
   DialogContent,
@@ -29,6 +30,41 @@ const example = `<Dialog>
     </DialogFooter>
   </DialogContent>
 </Dialog>`;
+
+const fixedHeaderExample = `<Dialog>
+  <DialogTrigger render={<Button variant="outline" />}>Notification settings</DialogTrigger>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Notifications</DialogTitle>
+      <DialogDescription>Choose what we tell you about.</DialogDescription>
+    </DialogHeader>
+    <DialogBody>
+      {/* long content: only this part scrolls */}
+      {topics.map((topic) => (
+        <label key={topic.title}>…</label>
+      ))}
+    </DialogBody>
+    <DialogFooter>
+      <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
+      <DialogClose render={<Button />}>Save</DialogClose>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>`;
+
+const topics = [
+  { title: "New orders", text: "When someone places an order in one of your stores." },
+  { title: "Payments", text: "When a payment comes in, fails or is refunded." },
+  { title: "Low stock", text: "When a product drops below its minimum stock." },
+  { title: "Returns", text: "When a customer asks to return an item." },
+  { title: "Reviews", text: "When a customer leaves a new review." },
+  { title: "Chat messages", text: "When a buyer sends you a message." },
+  { title: "Shipping updates", text: "When a parcel is picked up, delayed or delivered." },
+  { title: "Price changes", text: "When a marketplace changes a fee or a price rule." },
+  { title: "Promotions", text: "When a campaign you joined starts or ends." },
+  { title: "Daily summary", text: "One message each morning with yesterday's sales." },
+  { title: "Weekly report", text: "A short report every Monday." },
+  { title: "Team activity", text: "When someone on your team changes a product." },
+];
 
 export default function DialogPage() {
   return (
@@ -100,6 +136,22 @@ export default function DialogPage() {
       </DocSection>
 
       <DocSection
+        title="Header that stays put"
+        description={
+          <>
+            Put long content in <code>DialogBody</code>. Then only the body scrolls: the header,
+            footer, handle and close button stay where they are, on the phone sheet and on the
+            desktop modal alike. Without a <code>DialogBody</code>, the whole dialog scrolls as
+            one.
+          </>
+        }
+      >
+        <ComponentPreview code={fixedHeaderExample}>
+          <FixedHeaderDemo />
+        </ComponentPreview>
+      </DocSection>
+
+      <DocSection
         title="Custom handle and close button"
         description="The handle and close button are parts. Restyle them, hide them, or put your own in their place."
       >
@@ -121,7 +173,7 @@ export default function DialogPage() {
       <DocSection title="Usage">
         <CodeBlock>{`import { Button } from "@/components/glass-orbit/button"
 import {
-  Dialog, DialogTrigger, DialogContent, DialogHeader,
+  Dialog, DialogTrigger, DialogContent, DialogHeader, DialogBody,
   DialogTitle, DialogDescription, DialogFooter, DialogClose,
 } from "@/components/glass-orbit/dialog"`}</CodeBlock>
       </DocSection>
@@ -134,6 +186,7 @@ import {
           { name: "showHandle", type: "boolean", description: "render the default drag handle (default true)" },
           { name: "showCloseButton", type: "boolean", description: "render the default close button (default true)" },
           { name: "swipeToClose", type: "boolean", description: "swipe the sheet down by its handle (a 44px-tall strip) or its header to close it (default true)" },
+          { name: "DialogBody", type: "part", description: "scrolling area for long content; with it, header and footer stay in place while the body scrolls" },
           { name: "DialogHandle", type: "part", description: "the grab bar; pass className or children to change it" },
           { name: "DialogCloseButton", type: "part", description: "round close button (44px mobile, 36px desktop); pass className, label or an icon as children" },
         ]}
@@ -158,6 +211,42 @@ function CustomPartsDemo() {
           label="Dismiss"
           className="border-transparent bg-[var(--orbit-primary)] text-[var(--orbit-primary-foreground)] hover:bg-[var(--orbit-primary)]"
         />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function FixedHeaderDemo() {
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button variant="outline" />}>Notification settings</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Notifications</DialogTitle>
+          <DialogDescription>Choose what we tell you about. Scroll the list: this header stays.</DialogDescription>
+        </DialogHeader>
+        <DialogBody className="gap-2">
+          {topics.map((topic, index) => (
+            <label
+              key={topic.title}
+              className="flex min-h-11 cursor-pointer items-start gap-3 rounded-[var(--orbit-radius)] border border-[var(--orbit-border)] p-3 text-sm"
+            >
+              <input
+                type="checkbox"
+                defaultChecked={index < 4}
+                className="mt-0.5 size-4 shrink-0 accent-[var(--orbit-primary)]"
+              />
+              <span className="grid gap-0.5">
+                <span className="font-medium text-[var(--orbit-foreground)]">{topic.title}</span>
+                <span className="text-[var(--orbit-muted-foreground)]">{topic.text}</span>
+              </span>
+            </label>
+          ))}
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
+          <DialogClose render={<Button />}>Save</DialogClose>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
