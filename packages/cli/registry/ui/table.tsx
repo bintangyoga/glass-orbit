@@ -57,16 +57,17 @@ const tableContainerVariants = cva("group/table relative w-full", {
         "rounded-[calc(var(--orbit-radius)*1.5)] border border-[var(--orbit-border)]",
         "bg-[color-mix(in_srgb,var(--orbit-card,var(--orbit-popover))_calc(var(--orbit-surface-opacity,0.92)*100%),transparent)] backdrop-blur-xl",
         "shadow-[0_1px_2px_color-mix(in_srgb,var(--orbit-shadow,#000)_5%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
-        // Pinned cells: the same glass as the card, so they read as part of it.
-        "[--orbit-table-sticky-bg:color-mix(in_srgb,var(--orbit-card,var(--orbit-popover))_calc(var(--orbit-surface-opacity,0.92)*100%),transparent)] [--orbit-table-sticky-blur:24px]",
+        // Pinned cells: the card's glass tint over the page colour, fully opaque,
+        // so text sliding underneath never shows through.
+        "[--orbit-table-sticky-bg:color-mix(in_srgb,var(--orbit-card,var(--orbit-popover))_calc(var(--orbit-surface-opacity,0.92)*100%),var(--orbit-background,#fff))]",
       ].join(" "),
       solid: [
         "rounded-[calc(var(--orbit-radius)*1.5)] border border-[var(--orbit-border)] bg-[var(--orbit-card,var(--orbit-popover))]",
-        "[--orbit-table-sticky-bg:var(--orbit-card,var(--orbit-popover))] [--orbit-table-sticky-blur:0px]",
+        "[--orbit-table-sticky-bg:var(--orbit-card,var(--orbit-popover))]",
       ].join(" "),
       // No card of its own: pinned cells default to the card colour; override
       // --orbit-table-sticky-bg to match the surface the table sits on.
-      plain: "[--orbit-table-sticky-bg:var(--orbit-card,var(--orbit-popover))] [--orbit-table-sticky-blur:0px]",
+      plain: "[--orbit-table-sticky-bg:var(--orbit-card,var(--orbit-popover))]",
     },
     layout: {
       scroll: "overflow-x-auto overscroll-x-contain",
@@ -224,7 +225,6 @@ function stickyClasses(sticky: Sticky | undefined, layout: Layout, head: boolean
     head
       ? "[background:linear-gradient(color-mix(in_srgb,var(--orbit-foreground)_4%,transparent),color-mix(in_srgb,var(--orbit-foreground)_4%,transparent)),var(--orbit-table-sticky-bg)]"
       : "[background:linear-gradient(var(--orbit-table-row-tint,transparent),var(--orbit-table-row-tint,transparent)),var(--orbit-table-sticky-bg)]",
-    "backdrop-blur-[var(--orbit-table-sticky-blur,0px)]",
     // Edge: hairline plus a soft shadow, shown only while columns are hidden under it.
     "after:pointer-events-none after:absolute after:inset-y-0 after:w-3 after:opacity-0 after:content-['']",
     "after:transition-opacity after:duration-150 motion-reduce:after:transition-none",
