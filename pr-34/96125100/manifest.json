@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "pr": 34,
+  "head": "961251006d8f52b1140da42dc7dfd58196b2f714",
+  "files": [
+    {
+      "path": "design/table-sticky-columns.figcraft",
+      "frames": [
+        {
+          "page": "Table sticky columns",
+          "frame": "Table / Desktop / Light / At rest",
+          "changedRatio": 0.00006331204580488879,
+          "before": "pr-34/96125100/f0-0-before.png",
+          "after": "pr-34/96125100/f0-0-after.png",
+          "diff": "pr-34/96125100/f0-0-diff.png"
+        },
+        {
+          "page": "Table sticky columns",
+          "frame": "Table / Desktop / Light / Scrolled",
+          "changedRatio": 0.00006055934816119797,
+          "before": "pr-34/96125100/f0-1-before.png",
+          "after": "pr-34/96125100/f0-1-after.png",
+          "diff": "pr-34/96125100/f0-1-diff.png"
+        },
+        {
+          "page": "Table sticky columns",
+          "frame": "Table / Desktop / Light / End",
+          "changedRatio": 0.00011286060339132349,
+          "before": "pr-34/96125100/f0-2-before.png",
+          "after": "pr-34/96125100/f0-2-after.png",
+          "diff": "pr-34/96125100/f0-2-diff.png"
+        },
+        {
+          "page": "Table sticky columns",
+          "frame": "Table / Desktop / Dark / Scrolled",
+          "changedRatio": 0.00006055934816119797,
+          "before": "pr-34/96125100/f0-3-before.png",
+          "after": "pr-34/96125100/f0-3-after.png",
+          "diff": "pr-34/96125100/f0-3-diff.png"
+        },
+        {
+          "page": "Table sticky columns",
+          "frame": "Table / Phone / Light / Scrolled",
+          "changedRatio": 0.00006076072426783327,
+          "before": "pr-34/96125100/f0-4-before.png",
+          "after": "pr-34/96125100/f0-4-after.png",
+          "diff": "pr-34/96125100/f0-4-diff.png"
+        },
+        {
+          "page": "Table sticky columns",
+          "frame": "Table / Phone / Dark / Scrolled",
+          "changedRatio": 0.00007291286912139993,
+          "before": "pr-34/96125100/f0-5-before.png",
+          "after": "pr-34/96125100/f0-5-after.png",
+          "diff": "pr-34/96125100/f0-5-diff.png"
+        },
+        {
+          "page": "Table sticky columns",
+          "frame": "Table / Sticky columns / How it works",
+          "changedRatio": 0.021513421783400186,
+          "before": "pr-34/96125100/f0-6-before.png",
+          "after": "pr-34/96125100/f0-6-after.png",
+          "diff": "pr-34/96125100/f0-6-diff.png"
+        }
+      ]
+    }
+  ]
+}
