@@ -64,7 +64,7 @@ export const pages: PageMeta[] = [
   {
     path: "/docs/components/card",
     title: "Card — Glass Orbit",
-    description: "A glassmorphic React card with header, title, description, content and footer parts. Mobile first padding, link cards with the render prop.",
+    description: "A glassmorphic React card with header, title, description, action, content and footer parts. Mobile first padding, link cards with the render prop.",
   },
   {
     path: "/docs/components/dialog",

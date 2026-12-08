@@ -7,6 +7,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
@@ -31,6 +33,7 @@ export default function DropdownMenuPage() {
   const [wifi, setWifi] = useState(true);
   const [bluetooth, setBluetooth] = useState(false);
   const [sync, setSync] = useState(true);
+  const [sort, setSort] = useState("newest");
 
   return (
     <DocPage
@@ -83,6 +86,29 @@ export default function DropdownMenuPage() {
               <DropdownMenuCheckboxItem checked={captions} onCheckedChange={setCaptions}>
                 Captions
               </DropdownMenuCheckboxItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </ComponentPreview>
+      </DocSection>
+
+      <DocSection title="Radio items" description="Pick one of a few options, like a sort order. Works the same on the phone sheet and the desktop menu.">
+        <ComponentPreview
+          code={`<DropdownMenuContent title="Sort by">
+  <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+    <DropdownMenuRadioItem value="newest">Newest</DropdownMenuRadioItem>
+    <DropdownMenuRadioItem value="oldest">Oldest</DropdownMenuRadioItem>
+    <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
+  </DropdownMenuRadioGroup>
+</DropdownMenuContent>`}
+        >
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="outline" />}>Sort by</DropdownMenuTrigger>
+            <DropdownMenuContent title="Sort by">
+              <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+                <DropdownMenuRadioItem value="newest">Newest</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="oldest">Oldest</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
         </ComponentPreview>
@@ -163,7 +189,9 @@ export default function DropdownMenuPage() {
       <DocSection title="Usage">
         <CodeBlock>{`import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent,
-  DropdownMenuItem, DropdownMenuSeparator,
+  DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup,
+  DropdownMenuRadioItem, DropdownMenuLabel, DropdownMenuGroup,
+  DropdownMenuSeparator, DropdownMenuShortcut,
 } from "@/components/glass-orbit/dropdown-menu"`}</CodeBlock>
       </DocSection>
 
@@ -178,6 +206,7 @@ export default function DropdownMenuPage() {
           { name: "cancelLabel", type: "string | null", description: "on DropdownMenuContent: text of the sheet's Cancel button, null hides it" },
           { name: "variant", type: '"default" | "destructive"', description: "on DropdownMenuItem" },
           { name: "onSelect", type: "(event: Event) => void", description: "on items; call event.preventDefault() to keep it open" },
+          { name: "value / onValueChange", type: "string", description: "on DropdownMenuRadioGroup; value on each DropdownMenuRadioItem" },
         ]}
       />
     </DocPage>

@@ -2,7 +2,7 @@ import * as React from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { useRender } from "@base-ui/react/use-render";
-import { Check } from "lucide-react";
+import { Check, Circle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -16,6 +16,11 @@ import { cn } from "@/lib/utils";
  *   <DropdownMenuTrigger render={<Button />}>Options</DropdownMenuTrigger>
  *   <DropdownMenuContent title="Options">
  *     <DropdownMenuItem onSelect={...}>Edit</DropdownMenuItem>
+ *     <DropdownMenuSeparator />
+ *     <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+ *       <DropdownMenuRadioItem value="new">Newest</DropdownMenuRadioItem>
+ *       <DropdownMenuRadioItem value="old">Oldest</DropdownMenuRadioItem>
+ *     </DropdownMenuRadioGroup>
  *     <DropdownMenuSeparator />
  *     <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
  *   </DropdownMenuContent>
@@ -155,12 +160,13 @@ const DropdownMenuTrigger = React.forwardRef<
     return (
       <DialogPrimitive.Trigger
         ref={ref}
+        data-slot="dropdown-menu-trigger"
         aria-haspopup="menu"
         {...(rest as DialogPrimitive.Trigger.Props)}
       />
     );
   }
-  return <MenuPrimitive.Trigger ref={ref} {...triggerProps} />;
+  return <MenuPrimitive.Trigger ref={ref} data-slot="dropdown-menu-trigger" {...triggerProps} />;
 });
 DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
 
@@ -218,6 +224,7 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
             <div
               role="menu"
               aria-label={title}
+              data-slot="dropdown-menu-content"
               className={cn(
                 GLASS,
                 "max-h-[calc(var(--orbit-viewport-height,100dvh)*0.7)] overflow-y-auto overscroll-contain rounded-[calc(var(--orbit-radius)*1.5)] p-1.5",
@@ -259,6 +266,7 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
           <MenuPrimitive.Popup
             ref={ref}
             aria-label={title}
+            data-slot="dropdown-menu-content"
             className={cn(
               GLASS,
               "orbit-popover min-w-[12rem] overflow-hidden rounded-[var(--orbit-radius)] p-1 outline-none",
@@ -334,6 +342,8 @@ const DropdownMenuItem = React.forwardRef<HTMLDivElement, DropdownMenuItemProps>
           ref={ref as React.Ref<HTMLElement>}
           tag="button"
           role="menuitem"
+          data-slot="dropdown-menu-item"
+          data-variant={variant ?? "default"}
           type={props.render ? undefined : "button"}
           disabled={disabled}
           className={cn(itemClasses(true, inset, destructive), className)}
@@ -346,6 +356,8 @@ const DropdownMenuItem = React.forwardRef<HTMLDivElement, DropdownMenuItemProps>
     return (
       <MenuPrimitive.Item
         ref={ref}
+        data-slot="dropdown-menu-item"
+        data-variant={variant ?? "default"}
         label={label ?? textValue}
         disabled={disabled}
         // Closing is done by onSelect above, so event.preventDefault() can keep it open
@@ -410,9 +422,11 @@ const DropdownMenuCheckboxItem = React.forwardRef<HTMLDivElement, DropdownMenuCh
           ref={ref as React.Ref<never>}
           type="button"
           role="menuitemcheckbox"
+          data-slot="dropdown-menu-checkbox-item"
           aria-checked={checked === "indeterminate" ? "mixed" : isChecked}
           disabled={disabled}
           className={cn(itemClasses(true, true), className)}
+          {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}
           onClick={(event) => {
             onClick?.(event as never);
             if (event.defaultPrevented) return;
@@ -437,6 +451,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<HTMLDivElement, DropdownMenuCh
     return (
       <MenuPrimitive.CheckboxItem
         ref={ref}
+        data-slot="dropdown-menu-checkbox-item"
         checked={isChecked}
         onCheckedChange={(next) => onCheckedChange?.(next)}
         label={label ?? textValue}
@@ -472,6 +487,142 @@ const DropdownMenuCheckboxItem = React.forwardRef<HTMLDivElement, DropdownMenuCh
 );
 DropdownMenuCheckboxItem.displayName = "DropdownMenuCheckboxItem";
 
+// ── Radio group: pick one of a few items, like a sort order ──
+interface RadioContextValue {
+  value: string | undefined;
+  setValue: (value: string) => void;
+}
+const RadioContext = React.createContext<RadioContextValue>({ value: undefined, setValue: () => {} });
+
+export interface DropdownMenuRadioGroupProps
+  extends WithClassName<Omit<MenuPrimitive.RadioGroup.Props, "value" | "defaultValue" | "onValueChange">> {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+}
+
+const DropdownMenuRadioGroup = React.forwardRef<HTMLDivElement, DropdownMenuRadioGroupProps>(
+  ({ value: valueProp, defaultValue, onValueChange, disabled, ...props }, ref) => {
+    const { asSheet } = useMenu();
+    const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
+    const value = valueProp ?? uncontrolled;
+    const setValue = React.useCallback(
+      (next: string) => {
+        if (valueProp === undefined) setUncontrolled(next);
+        onValueChange?.(next);
+      },
+      [valueProp, onValueChange]
+    );
+    const context = React.useMemo(() => ({ value, setValue }), [value, setValue]);
+
+    return (
+      <RadioContext.Provider value={context}>
+        {asSheet ? (
+          <div
+            ref={ref}
+            role="group"
+            data-slot="dropdown-menu-radio-group"
+            aria-disabled={disabled || undefined}
+            {...(props as React.HTMLAttributes<HTMLDivElement>)}
+          />
+        ) : (
+          <MenuPrimitive.RadioGroup
+            ref={ref}
+            data-slot="dropdown-menu-radio-group"
+            value={value ?? null}
+            onValueChange={(next) => setValue(next as string)}
+            disabled={disabled}
+            {...props}
+          />
+        )}
+      </RadioContext.Provider>
+    );
+  }
+);
+DropdownMenuRadioGroup.displayName = "DropdownMenuRadioGroup";
+
+export interface DropdownMenuRadioItemProps
+  extends WithClassName<Omit<MenuPrimitive.RadioItem.Props, "value" | "closeOnClick" | "onSelect">> {
+  value: string;
+  /** Runs when the item is picked. Call event.preventDefault() to keep the menu open. */
+  onSelect?: (event: Event) => void;
+  /** Text for type-ahead, when the item's text is not plain. */
+  textValue?: string;
+  /** Shown when this item is picked. Default: a small dot. */
+  icon?: React.ReactNode;
+}
+
+const DropdownMenuRadioItem = React.forwardRef<HTMLDivElement, DropdownMenuRadioItemProps>(
+  (
+    { className, children, value, onSelect, textValue, label, disabled, icon, onClick, ...props },
+    ref
+  ) => {
+    const { asSheet } = useMenu();
+    const radio = React.useContext(RadioContext);
+    const select = useSelect(onSelect);
+    const isChecked = radio.value === value;
+    const checkedIcon = icon ?? <Circle className="fill-current" />;
+
+    if (asSheet) {
+      return (
+        <button
+          ref={ref as React.Ref<never>}
+          type="button"
+          role="menuitemradio"
+          data-slot="dropdown-menu-radio-item"
+          aria-checked={isChecked}
+          disabled={disabled}
+          className={cn(itemClasses(true, true), className)}
+          {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}
+          onClick={(event) => {
+            onClick?.(event as never);
+            if (event.defaultPrevented) return;
+            radio.setValue(value);
+            select();
+          }}
+        >
+          <span
+            data-slot="radio-indicator"
+            className="absolute left-4 flex size-5 items-center justify-center text-[var(--orbit-primary)] [&_svg]:!size-2.5"
+          >
+            {isChecked ? checkedIcon : null}
+          </span>
+          {children}
+        </button>
+      );
+    }
+
+    return (
+      <MenuPrimitive.RadioItem
+        ref={ref}
+        data-slot="dropdown-menu-radio-item"
+        value={value}
+        label={label ?? textValue}
+        disabled={disabled}
+        // Closing is done by onSelect, as for plain items
+        closeOnClick={false}
+        className={cn(itemClasses(false, true), className)}
+        {...props}
+        onClick={(event) => {
+          onClick?.(event);
+          if (!event.defaultPrevented) select();
+        }}
+      >
+        <span
+          data-slot="radio-indicator"
+          className="absolute left-2 flex size-4 items-center justify-center text-[var(--orbit-primary)] [&_svg]:!size-2"
+        >
+          <MenuPrimitive.RadioItemIndicator className="flex items-center justify-center">
+            {checkedIcon}
+          </MenuPrimitive.RadioItemIndicator>
+        </span>
+        {children}
+      </MenuPrimitive.RadioItem>
+    );
+  }
+);
+DropdownMenuRadioItem.displayName = "DropdownMenuRadioItem";
+
 // ── Label: a plain heading for a part of the menu (put it in a Group to name the group too) ──
 const DropdownMenuLabel = React.forwardRef<
   HTMLDivElement,
@@ -488,6 +639,8 @@ const DropdownMenuLabel = React.forwardRef<
     <SheetElement
       ref={ref as React.Ref<HTMLElement>}
       tag="div"
+      data-slot="dropdown-menu-label"
+      data-inset={inset || undefined}
       className={classes}
       {...asChildToRender(asChild, props)}
     />
@@ -506,11 +659,12 @@ const DropdownMenuSeparator = React.forwardRef<
     <div
       ref={ref}
       role="separator"
+      data-slot="dropdown-menu-separator"
       className={classes}
       {...(props as React.HTMLAttributes<HTMLDivElement>)}
     />
   ) : (
-    <MenuPrimitive.Separator ref={ref} className={classes} {...props} />
+    <MenuPrimitive.Separator ref={ref} data-slot="dropdown-menu-separator" className={classes} {...props} />
   );
 });
 DropdownMenuSeparator.displayName = "DropdownMenuSeparator";
@@ -520,20 +674,26 @@ const DropdownMenuGroup = React.forwardRef<HTMLDivElement, MenuPrimitive.Group.P
   (props, ref) => {
     const { asSheet } = useMenu();
     return asSheet ? (
-      <div ref={ref} role="group" {...(props as React.HTMLAttributes<HTMLDivElement>)} />
+      <div
+        ref={ref}
+        role="group"
+        data-slot="dropdown-menu-group"
+        {...(props as React.HTMLAttributes<HTMLDivElement>)}
+      />
     ) : (
-      <MenuPrimitive.Group ref={ref} {...props} />
+      <MenuPrimitive.Group ref={ref} data-slot="dropdown-menu-group" {...props} />
     );
   }
 );
 DropdownMenuGroup.displayName = "DropdownMenuGroup";
 
 // ── Shortcut: keyboard hints only make sense in the desktop menu ──
-const DropdownMenuShortcut = ({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) => {
+const DropdownMenuShortcut = ({ className, ...props }: React.ComponentProps<"span">) => {
   const { asSheet } = useMenu();
   if (asSheet) return null;
   return (
     <span
+      data-slot="dropdown-menu-shortcut"
       className={cn("ml-auto pl-4 text-xs tracking-widest text-[var(--orbit-muted-foreground)]", className)}
       {...props}
     />
@@ -547,6 +707,8 @@ export {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuGroup,

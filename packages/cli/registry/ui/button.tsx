@@ -170,6 +170,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       render: slotted ? children : render,
       ref,
       props: {
+        "data-slot": "button",
+        "data-variant": variant ?? "default",
+        "data-size": size ?? "default",
         className: cn(buttonVariants({ variant, size, shape, className })),
         ...(slotted ? {} : { children }),
         ...props,

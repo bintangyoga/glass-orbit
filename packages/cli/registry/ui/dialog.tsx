@@ -71,14 +71,18 @@ function Dialog({ actionsRef: actionsRefProp, ...props }: DialogProps) {
 Dialog.displayName = "Dialog";
 
 const DialogTrigger = React.forwardRef<HTMLButtonElement, DialogPrimitive.Trigger.Props & AsChildProps>(
-  ({ asChild, ...props }, ref) => <DialogPrimitive.Trigger ref={ref} {...asChildToRender(asChild, props)} />
+  ({ asChild, ...props }, ref) => (
+    <DialogPrimitive.Trigger ref={ref} data-slot="dialog-trigger" {...asChildToRender(asChild, props)} />
+  )
 );
 DialogTrigger.displayName = "DialogTrigger";
 
 const DialogPortal = DialogPrimitive.Portal;
 
 const DialogClose = React.forwardRef<HTMLButtonElement, DialogPrimitive.Close.Props & AsChildProps>(
-  ({ asChild, ...props }, ref) => <DialogPrimitive.Close ref={ref} {...asChildToRender(asChild, props)} />
+  ({ asChild, ...props }, ref) => (
+    <DialogPrimitive.Close ref={ref} data-slot="dialog-close" {...asChildToRender(asChild, props)} />
+  )
 );
 DialogClose.displayName = "DialogClose";
 
@@ -87,6 +91,7 @@ const DialogOverlay = React.forwardRef<HTMLDivElement, WithClassName<DialogPrimi
   ({ className, ...props }, ref) => (
   <DialogPrimitive.Backdrop
     ref={ref}
+    data-slot="dialog-overlay"
     className={cn(
       "orbit-overlay fixed inset-0 z-50 bg-[color:var(--orbit-overlay,rgb(0_0_0/0.50))] backdrop-blur-sm",
       className
@@ -222,6 +227,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
         <DialogOverlay />
         <DialogPrimitive.Popup
           ref={ref}
+          data-slot="dialog-content"
           data-layout={layout}
           className={cn(dialogContentVariants({ layout, variant, size }), className)}
           {...props}
@@ -379,7 +385,7 @@ function cssTimeToMs(value: string, fallback: number) {
 }
 
 // ── Header: on the sheet it is a grab area too, so the sheet can be pulled down by its title ──
-const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => {
+const DialogHeader = ({ className, ...props }: React.ComponentProps<"div">) => {
   const { contentRef, layout, swipeToClose } = React.useContext(DialogContentContext);
   const swipe = useSwipeToClose(contentRef, swipeToClose && layout !== "modal", true);
   return (
@@ -399,8 +405,9 @@ const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
 DialogHeader.displayName = "DialogHeader";
 
 // ── Footer: stacked full-width buttons on mobile, a right-aligned row from md up ──
-const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+const DialogFooter = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div
+    data-slot="dialog-footer"
     className={cn(
       "flex flex-col-reverse gap-2 pt-2 [&>*]:w-full",
       "md:flex-row md:justify-end md:[&>*]:w-auto",
@@ -415,6 +422,7 @@ DialogFooter.displayName = "DialogFooter";
 const DialogTitle = React.forwardRef<HTMLHeadingElement, WithClassName<DialogPrimitive.Title.Props>>(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
+    data-slot="dialog-title"
     className={cn(
       "text-lg font-semibold leading-tight tracking-tight text-[var(--orbit-foreground)]",
       className
@@ -431,6 +439,7 @@ const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
+    data-slot="dialog-description"
     className={cn("text-sm text-[var(--orbit-muted-foreground)]", className)}
     {...props}
   />

@@ -26,7 +26,12 @@ import { cn } from "@/lib/utils";
 /** `className` as a plain string, so it can be merged with cn() */
 type WithClassName<P> = Omit<P, "className"> & { className?: string };
 
-const Tabs = TabsPrimitive.Root;
+const Tabs = React.forwardRef<HTMLDivElement, WithClassName<TabsPrimitive.Root.Props>>(
+  ({ className, ...props }, ref) => (
+    <TabsPrimitive.Root ref={ref} data-slot="tabs" className={className} {...props} />
+  )
+);
+Tabs.displayName = "Tabs";
 
 const tabsListVariants = cva(
   [
@@ -138,6 +143,7 @@ const TabsList = React.forwardRef<
       ref={ref}
       // Arrow keys pick the tab they land on, as before (Base UI's default waits for Enter)
       activateOnFocus={activateOnFocus}
+      data-slot="tabs-list"
       data-variant={variant}
       // Until the indicator is placed (server render, first paint), the active tab
       // paints its own pill or line, so nothing jumps.
@@ -180,6 +186,7 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, WithClassName<TabsPrimit
   ({ className, onFocus, onBlur, onPointerDown, onKeyDown, ...props }, ref) => (
   <TabsPrimitive.Tab
     ref={ref}
+    data-slot="tabs-trigger"
     onPointerDown={(event) => {
       onPointerDown?.(event);
       // Focus that comes from a tap or click shows no ring (mobile Safari draws the
@@ -232,6 +239,7 @@ const TabsContent = React.forwardRef<HTMLDivElement, WithClassName<TabsPrimitive
   ({ className, ...props }, ref) => (
   <TabsPrimitive.Panel
     ref={ref}
+    data-slot="tabs-content"
     className={cn(
       "mt-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] rounded-[var(--orbit-radius)]",
       className

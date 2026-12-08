@@ -1,6 +1,6 @@
 import { Button } from "@registry/button";
 import { Badge } from "@registry/badge";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@registry/card";
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@registry/card";
 import { ComponentPreview } from "@/components/component-preview";
 import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/components/doc-page";
 
@@ -8,7 +8,7 @@ export default function CardPage() {
   return (
     <DocPage
       title="Card"
-      description="A glass surface for grouping content, with header, content and footer parts. Tighter padding on phones."
+      description="A glass surface for grouping content, built from parts you combine: header, title, description, action, content and footer. Tighter padding on phones."
     >
       <DocSection title="Default">
         <ComponentPreview
@@ -16,6 +16,9 @@ export default function CardPage() {
   <CardHeader>
     <CardTitle>Weekend in Bandung</CardTitle>
     <CardDescription>3 nights, 2 guests</CardDescription>
+    <CardAction>
+      <Badge variant="glass">Confirmed</Badge>
+    </CardAction>
   </CardHeader>
   <CardContent>Check-in Friday from 2 PM.</CardContent>
   <CardFooter>
@@ -25,11 +28,11 @@ export default function CardPage() {
         >
           <Card className="w-full max-w-sm">
             <CardHeader>
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle>Weekend in Bandung</CardTitle>
-                <Badge variant="glass">Confirmed</Badge>
-              </div>
+              <CardTitle>Weekend in Bandung</CardTitle>
               <CardDescription>3 nights, 2 guests</CardDescription>
+              <CardAction>
+                <Badge variant="glass">Confirmed</Badge>
+              </CardAction>
             </CardHeader>
             <CardContent className="text-sm">Check-in Friday from 2 PM.</CardContent>
             <CardFooter>
@@ -71,7 +74,7 @@ export default function CardPage() {
 
       <DocSection title="Usage">
         <CodeBlock>{`import {
-  Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter,
+  Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter,
 } from "@/components/glass-orbit/card"`}</CodeBlock>
       </DocSection>
 

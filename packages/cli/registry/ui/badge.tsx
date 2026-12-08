@@ -61,6 +61,8 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
       render: slotted ? children : render,
       ref,
       props: {
+        "data-slot": "badge",
+        "data-variant": variant ?? "default",
         className: cn(badgeVariants({ variant }), className),
         ...(slotted ? {} : { children }),
         ...props,
