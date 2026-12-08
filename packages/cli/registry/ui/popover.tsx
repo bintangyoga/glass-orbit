@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils";
  * Built on Base UI Popover. The animations use the keyframes from the `motion`
  * styles (added by `glass-orbit add popover`).
  *
- * @see https://orbitdesign.vercel.app/docs/components/popover
+ * @see https://orbit.bintangyoga.dev/docs/components/popover
  */
 
 const DESKTOP_QUERY = "(min-width: 768px)";

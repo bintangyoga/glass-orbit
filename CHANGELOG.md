@@ -18,6 +18,27 @@ version can contain breaking changes).
   `layout="stack"`, columns are not pinned on phones. Design in
   `design/table-sticky-columns.figcraft`.
 
+### Fixed
+
+- **`theme apply` no longer adds a second theme block.** It now finds the
+  block that `init` or an earlier `apply` wrote and replaces it, also when the
+  CSS file has Windows line endings or you added your own rules next to it
+  (those are kept). New theme blocks end with a `/* glass-orbit theme:end */`
+  line so later applies replace exactly that block.
+- **`init -y` uses your project's alias.** It reads the wildcard alias from
+  `tsconfig.json`/`jsconfig.json` (`@/*`, `~/*`, `#/*`...) for the components
+  and utils paths. In a project without aliases it writes plain paths
+  (`src/components/glass-orbit`, `src/lib/utils`), and `add` then imports the
+  `cn` helper with a relative path. The `init` prompts suggest the same paths.
+
+### Changed
+
+- New npm description, keywords and README intro: glass-style React UI
+  components, built mobile first.
+- The docs moved to https://orbit.bintangyoga.dev. Canonical URLs, the sitemap,
+  `robots.txt`, the `homepage` field and the `@see` links in every component
+  point there.
+
 ### Docs
 
 - Code blocks have a header row: the language or file name on the left and

@@ -44,7 +44,7 @@ import { cn } from "@/lib/utils";
  * set it on containerClassName when the table sits on another surface
  * (variant="plain"). With layout="stack" columns are not pinned on phones.
  *
- * @see https://orbitdesign.vercel.app/docs/components/table
+ * @see https://orbit.bintangyoga.dev/docs/components/table
  */
 
 type Layout = "scroll" | "stack";

@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils";
  * Built on Base UI Menu (desktop) and Dialog (the action sheet).
  * Needs the `motion` styles (added by `glass-orbit add dropdown-menu`).
  *
- * @see https://orbitdesign.vercel.app/docs/components/dropdown-menu
+ * @see https://orbit.bintangyoga.dev/docs/components/dropdown-menu
  */
 
 const DESKTOP_QUERY = "(min-width: 768px)";

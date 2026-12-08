@@ -2,7 +2,7 @@ export const SITE_NAME = "Glass Orbit";
 
 /** Public URL of the docs, used for canonical links, Open Graph and the sitemap. */
 export const SITE_URL = (
-  import.meta.env.VITE_SITE_URL || "https://orbitdesign.vercel.app"
+  import.meta.env.VITE_SITE_URL || "https://orbit.bintangyoga.dev"
 ).replace(/\/$/, "");
 
 export const OG_IMAGE = "/og.png";

@@ -43,7 +43,7 @@ import {
  * Works inside a Field: give DatePickerTrigger an id and the FieldLabel htmlFor,
  * and `name` on DatePicker adds a hidden input (YYYY-MM-DD) for plain forms.
  *
- * @see https://orbitdesign.vercel.app/docs/components/date-picker
+ * @see https://orbit.bintangyoga.dev/docs/components/date-picker
  */
 
 interface DatePickerContextValue {

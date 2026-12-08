@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  * A beautiful button with glass gradient effect and inner depth.
  * Fully themeable via CSS variables defined in your glass-orbit theme.
  *
- * @see https://orbitdesign.vercel.app
+ * @see https://orbit.bintangyoga.dev
  */
 
 const buttonVariants = cva(

@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
  *   </DialogContent>
  * </Dialog>
  *
- * @see https://orbitdesign.vercel.app/docs/components/dialog
+ * @see https://orbit.bintangyoga.dev/docs/components/dialog
  */
 
 /** `className` as a plain string, so it can be merged with cn() */

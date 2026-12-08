@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
  * use --orbit-success (#169a4f), --orbit-warning (#b76e00) and --orbit-info (your
  * primary) when you set them, and the fallbacks in brackets otherwise.
  *
- * @see https://orbitdesign.vercel.app/docs/components/badge
+ * @see https://orbit.bintangyoga.dev/docs/components/badge
  */
 
 const badgeVariants = cva(

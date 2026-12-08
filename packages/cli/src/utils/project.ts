@@ -136,10 +136,75 @@ export function resolveUtilsFile(alias: string, ext: string, cwd: string = proce
   return `${resolveAlias(alias, cwd)}.${ext.replace(/^\./, "")}`;
 }
 
-/** Points the registry's `@/lib/utils` imports at the project's own utils alias. */
-export function rewriteImports(content: string, utilsAlias: string): string {
-  if (utilsAlias === REGISTRY_UTILS_IMPORT) return content;
-  return content.replace(/(from\s+["'])@\/lib\/utils(["'])/g, `$1${utilsAlias}$2`);
+/** Alias prefixes that read as an import alias even without a tsconfig "paths" entry. */
+const ALIAS_PREFIX = /^[@~#$]\//;
+
+/**
+ * True when `alias` is a plain project path such as "src/lib/utils" rather
+ * than an import alias ("@/lib/utils", "~/lib/utils" or a tsconfig "paths" key).
+ */
+export function isPlainPath(alias: string, cwd: string = process.cwd()): boolean {
+  if (alias.startsWith(".") || alias.startsWith("/")) return true;
+  if (ALIAS_PREFIX.test(alias)) return false;
+  const aliases = getPathAliases(cwd);
+  if (!aliases) return true;
+  return !Object.keys(aliases.paths).some((key) =>
+    key.endsWith("*") ? alias.startsWith(key.slice(0, -1)) : alias === key
+  );
+}
+
+/**
+ * Points the registry's `@/lib/utils` imports at the project's own utils.
+ * With an alias the import uses it; with a plain path (a project without
+ * aliases) the import is relative to the file being written.
+ */
+export function rewriteImports(
+  content: string,
+  utilsAlias: string,
+  targetFile?: string,
+  cwd: string = process.cwd()
+): string {
+  let specifier = utilsAlias;
+  if (targetFile && isPlainPath(utilsAlias, cwd)) {
+    const utilsFile = resolveAlias(utilsAlias, cwd);
+    let rel = path.relative(path.dirname(targetFile), utilsFile).split(path.sep).join("/");
+    if (!rel.startsWith(".")) rel = `./${rel}`;
+    specifier = rel;
+  }
+  if (specifier === REGISTRY_UTILS_IMPORT) return content;
+  return content.replace(/(from\s+["'])@\/lib\/utils(["'])/g, `$1${specifier}$2`);
+}
+
+/** Folders a wildcard alias may point at, in the order they are preferred. */
+const SOURCE_ROOTS = ["src", "app", "."];
+
+/**
+ * Default component and utils locations for this project. Uses the project's
+ * own wildcard alias (`@/*`, `~/*`, `#/*`...) when tsconfig/jsconfig maps one
+ * to the source root; otherwise plain paths, so components import the cn
+ * helper with a relative path and nothing depends on an alias that isn't set up.
+ */
+export function detectAliases(cwd: string = process.cwd()): { components: string; utils: string } {
+  const aliases = getPathAliases(cwd);
+  if (aliases) {
+    let best: { prefix: string; rank: number } | null = null;
+    for (const [key, targets] of Object.entries(aliases.paths)) {
+      const target = targets?.[0];
+      if (!key.endsWith("/*") || !target?.endsWith("*")) continue;
+      const dir = path.relative(cwd, path.resolve(aliases.baseUrl, target.slice(0, -1))) || ".";
+      const rank = SOURCE_ROOTS.indexOf(dir);
+      if (rank === -1) continue;
+      if (!best || rank < best.rank) best = { prefix: key.slice(0, -1), rank };
+    }
+    if (best) {
+      return {
+        components: `${best.prefix}components/glass-orbit`,
+        utils: `${best.prefix}lib/utils`,
+      };
+    }
+  }
+  const base = fs.existsSync(path.join(cwd, "src")) ? "src/" : "";
+  return { components: `${base}components/glass-orbit`, utils: `${base}lib/utils` };
 }
 
 /** Global CSS files, in the order the common React setups create them. */

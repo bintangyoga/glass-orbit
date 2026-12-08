@@ -5,6 +5,8 @@
  * The theme is converted to CSS variables and injected into the project.
  */
 
+import { THEME_END_MARKER } from "./utils/theme-block";
+
 export interface OrbitThemeColors {
   /** Base background color */
   background: string;
@@ -265,6 +267,7 @@ ${themeToCSS(light, "light")}
 .dark {
 ${themeToCSS(dark, "dark", light.brand)}
 }
+${THEME_END_MARKER}
 `;
 }
 

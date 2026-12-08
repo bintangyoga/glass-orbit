@@ -14,7 +14,7 @@ const program = new Command();
 
 program
   .name("glass-orbit")
-  .description("✨ A beautiful glassmorphic React component library CLI")
+  .description("✨ Glass-style React UI components, built mobile first")
   .version(version);
 
 program.addCommand(initCommand());

@@ -1,12 +1,34 @@
 {
   "name": "glass-orbit",
   "version": "0.5.0",
-  "description": "Beautiful glassmorphic React component library — gradient depth effects, custom themes, copy-paste like shadcn",
+  "description": "Glass-style React UI components, built mobile first: bottom sheets on phones, modals and menus on desktop. Copy them in with one command, theme with one brand color. Base UI + Tailwind.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/bintangyoga/glass-orbit.git",
     "directory": "packages/cli"
   },
+  "homepage": "https://orbit.bintangyoga.dev",
+  "bugs": {
+    "url": "https://github.com/bintangyoga/glass-orbit/issues"
+  },
+  "keywords": [
+    "react",
+    "ui",
+    "components",
+    "component-library",
+    "glassmorphism",
+    "glass",
+    "mobile-first",
+    "responsive",
+    "bottom-sheet",
+    "tailwindcss",
+    "base-ui",
+    "shadcn",
+    "design-system",
+    "pwa",
+    "webview",
+    "cli"
+  ],
   "main": "dist/index.js",
   "bin": {
     "glass-orbit": "dist/index.js"
