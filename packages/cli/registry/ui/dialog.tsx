@@ -28,6 +28,9 @@ import { cn } from "@/lib/utils";
  *   </DialogContent>
  * </Dialog>
  *
+ * Long content: put it in <DialogBody>. Then only the body scrolls, and the header,
+ * footer, handle and close button stay where they are.
+ *
  * @see https://orbit.bintangyoga.dev/docs/components/dialog
  */
 
@@ -130,6 +133,9 @@ const dialogContentVariants = cva(
     "border border-[var(--orbit-border)] text-[var(--orbit-popover-foreground)]",
     "shadow-[0_-8px_40px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_35%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
     "focus:outline-none",
+    // With a DialogBody inside, the content stops scrolling as a whole: it becomes a
+    // column and only the body scrolls, so header and footer stay in place.
+    "has-[>[data-slot=dialog-body]]:flex has-[>[data-slot=dialog-body]]:flex-col has-[>[data-slot=dialog-body]]:overflow-hidden",
   ].join(" "),
   {
     variants: {
@@ -395,7 +401,7 @@ const DialogHeader = ({ className, ...props }: React.ComponentProps<"div">) => {
       data-slot="dialog-header"
       {...swipe}
       className={cn(
-        "flex flex-col gap-1.5 pr-10 text-left",
+        "flex shrink-0 flex-col gap-1.5 pr-10 text-left",
         swipeToClose && layout === "sheet" && "touch-none",
         swipeToClose && layout === "responsive" && "touch-none md:touch-auto",
         className
@@ -406,12 +412,35 @@ const DialogHeader = ({ className, ...props }: React.ComponentProps<"div">) => {
 };
 DialogHeader.displayName = "DialogHeader";
 
+// ── Body: the part that scrolls when the content is taller than the dialog ──
+// It runs to the edges of the dialog so its scrollbar sits at the edge, and keeps
+// the content's padding inside. Header, footer, handle and close button stay put.
+const DialogBody = ({ className, ...props }: React.ComponentProps<"div">) => {
+  const { layout } = React.useContext(DialogContentContext);
+  return (
+    <div
+      data-slot="dialog-body"
+      className={cn(
+        "grid min-h-0 flex-auto content-start gap-4 overflow-y-auto overscroll-contain",
+        // A little room above and below, so focus rings at the edges are not cut off
+        "-my-1 py-1",
+        layout === "modal" && "-mx-6 px-6",
+        layout === "sheet" && "-mx-5 px-5",
+        layout === "responsive" && "-mx-5 px-5 md:-mx-6 md:px-6",
+        className
+      )}
+      {...props}
+    />
+  );
+};
+DialogBody.displayName = "DialogBody";
+
 // ── Footer: stacked full-width buttons on mobile, a right-aligned row from md up ──
 const DialogFooter = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div
     data-slot="dialog-footer"
     className={cn(
-      "flex flex-col-reverse gap-2 pt-2 [&>*]:w-full",
+      "flex shrink-0 flex-col-reverse gap-2 pt-2 [&>*]:w-full",
       "md:flex-row md:justify-end md:[&>*]:w-auto",
       className
     )}
@@ -455,6 +484,7 @@ export {
   DialogOverlay,
   DialogContent,
   DialogHeader,
+  DialogBody,
   DialogFooter,
   DialogTitle,
   DialogDescription,
