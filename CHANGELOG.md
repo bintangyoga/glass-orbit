@@ -4,7 +4,10 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
-## Unreleased
+## 0.6.0 (2026-12-09)
+
+Sticky table columns, two CLI fixes, and a new home for the docs at
+https://orbit.bintangyoga.dev. (#32, #33, #34, #35)
 
 ### New
 
@@ -16,7 +19,7 @@ version can contain breaking changes).
   opaque background in the card's colour, so nothing shows through them, and
   follow row hover and selection. With
   `layout="stack"`, columns are not pinned on phones. Design in
-  `design/table-sticky-columns.figcraft`.
+  `design/table-sticky-columns.figcraft`. (#33, #34)
 
 ### Fixed
 
@@ -24,12 +27,12 @@ version can contain breaking changes).
   block that `init` or an earlier `apply` wrote and replaces it, also when the
   CSS file has Windows line endings or you added your own rules next to it
   (those are kept). New theme blocks end with a `/* glass-orbit theme:end */`
-  line so later applies replace exactly that block.
+  line so later applies replace exactly that block. (#35)
 - **`init -y` uses your project's alias.** It reads the wildcard alias from
   `tsconfig.json`/`jsconfig.json` (`@/*`, `~/*`, `#/*`...) for the components
   and utils paths. In a project without aliases it writes plain paths
   (`src/components/glass-orbit`, `src/lib/utils`), and `add` then imports the
-  `cn` helper with a relative path. The `init` prompts suggest the same paths.
+  `cn` helper with a relative path. The `init` prompts suggest the same paths. (#35)
 
 ### Changed
 
@@ -37,14 +40,24 @@ version can contain breaking changes).
   components, built mobile first.
 - The docs moved to https://orbit.bintangyoga.dev. Canonical URLs, the sitemap,
   `robots.txt`, the `homepage` field and the `@see` links in every component
-  point there.
+  point there. (#35)
 
 ### Docs
 
 - Code blocks have a header row: the language or file name on the left and
   Copy on the right, so the button no longer covers the code on a phone. The
   code scrolls sideways under it on its own. The Preview/Code tabs use the same
-  row and code area. Design: `design/docs-code-block.figcraft`.
+  row and code area. Design: `design/docs-code-block.figcraft`. (#32)
+
+### Upgrading
+
+- Copied components do not change by themselves: re-add `table` with
+  `--overwrite` to get sticky columns (commit first, this replaces local
+  edits): `npx glass-orbit add table --overwrite`.
+- The CLI fixes need no action: run the CLI as `npx glass-orbit@latest`.
+  `theme apply` also recognises theme blocks written by older versions.
+- Projects already set up keep their `glass-orbit.json`; only new `init -y`
+  runs pick up the project's alias.
 
 ## 0.5.0 (2026-12-08)
 
