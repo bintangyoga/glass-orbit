@@ -4,6 +4,29 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## Unreleased
+
+### New
+
+- **Color picker** (`glass-orbit add color-picker`): saturation and brightness
+  area, hue slider, hex or R/G/B fields, the browser's eyedropper where there is
+  one, and preset swatches. A bottom sheet on phones, a glass panel by its
+  trigger from `md` up, or `inline`. Composable parts (`ColorPickerTrigger`,
+  `ColorPickerSwatchTrigger`, `ColorPickerContent`, `ColorPickerArea`,
+  `ColorPickerHue`, `ColorPickerInput`, `ColorPickerEyeDropper`,
+  `ColorPickerSwatches`), full keyboard support, `onValueChange` while dragging
+  and `onValueCommit` when done.
+
+### Changed
+
+- **Button**: the default variant's shadow is a short contact shadow and a soft
+  lift below the button, in place of a glow on every side. Lighter in light and
+  dark mode.
+- **Toast**: a toast with only a title centres the icon, the text and the close
+  button. Toasts with a description are unchanged.
+
+To get the changes in an existing project: `npx glass-orbit add button toast --overwrite`.
+
 ## 0.4.0 (2026-12-08)
 
 Components for dashboards and forms, made for the babytomato kode tukar

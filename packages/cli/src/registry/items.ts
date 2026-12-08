@@ -169,6 +169,14 @@ export const registryEntries: RegistryEntry[] = [
     files: [{ source: "ui/date-picker.tsx", path: "date-picker.tsx", type: "registry:component" }],
   },
   {
+    name: "color-picker",
+    type: "registry:ui",
+    description: "Glass colour picker: area, hue, hex/RGB, eyedropper, swatches; sheet on mobile",
+    dependencies: ["class-variance-authority", "lucide-react"],
+    registryDependencies: ["utils", "popover"],
+    files: [{ source: "ui/color-picker.tsx", path: "color-picker.tsx", type: "registry:component" }],
+  },
+  {
     name: "responsive-sheet",
     type: "registry:ui",
     description: "Old name for dialog, kept so existing imports work",

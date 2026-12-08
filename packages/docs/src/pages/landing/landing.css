@@ -136,11 +136,27 @@
 }
 .gol .sw[aria-pressed="true"]::after { opacity: 1; scale: 1; animation: gol-sw-orbit 2.6s linear infinite; }
 @keyframes gol-sw-orbit { to { rotate: 360deg; } }
+/* The custom colour button opens the glass-orbit ColorPicker. It shows a rainbow while a preset is picked
+   and the custom colour (with the same orbiting ring as the presets) once you pick your own. */
 .gol .pick {
-  position: relative; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
-  background: conic-gradient(#f43f5e, #f59e0b, #84cc16, #06b6d4, #6366f1, #d946ef, #f43f5e);
+  position: relative; width: 30px; height: 30px; border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 0 0 1px transparent, 0 0 0 transparent;
+  transition: box-shadow 0.35s ease, scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
 }
-.gol .pick input { position: absolute; inset: -8px; opacity: 0; cursor: pointer; }
+.gol .pick:active { scale: 0.9; }
+.gol .pick[data-custom] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--sa), 0 0 18px var(--sp); }
+/* Open or focused: the same ring in the accent (the component's own ring would sit on a light offset here). */
+.gol .pick:is(:focus-visible, [data-popup-open]) { outline: none; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--gol-a), 0 0 18px var(--gol-p); }
+.gol .pick::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%; padding: 2px; pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 58%, color-mix(in srgb, var(--sa) 60%, #fff) 86%, #fff 99%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; scale: 0.6;
+  transition: opacity 0.3s ease, scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.gol .pick[data-custom]::after { opacity: 1; scale: 1; animation: gol-sw-orbit 2.6s linear infinite; }
 
 /* 3D orbit: cam > plane > spin > sat > face > card. Each satellite counter-rotates so it always faces you. */
 .gol .scene {
@@ -152,9 +168,19 @@
 }
 .gol .cam { transform: rotateY(var(--ry)) translateY(var(--cy, 0px)); }
 .gol .plane { transform: rotateX(var(--tilt)); }
-.gol .spin { animation: gol-spin var(--dur) linear infinite; will-change: transform; }
-.gol .spin.s2 { animation-duration: calc(var(--dur) * 0.45); }
+/* On load the system spins up fast and settles into the steady orbit. The steady spin runs on `transform`
+   from the first frame; the spin-up is a second animation on the separate `rotate` property, which the browser
+   adds on top. Its ease-out curve ends flat, so its extra speed fades to zero and the hand-over is seamless.
+   The counter-rotating faces get the same spin-up in reverse, so the tiles keep facing you throughout. */
+.gol .scene { --intro: 2.6s; --intro-turn: 240deg; --intro-ease: cubic-bezier(0.2, 0.65, 0.3, 1); }
+.gol .spin {
+  animation: gol-spin var(--dur) linear infinite, gol-spin-up var(--intro) var(--intro-ease) both;
+  will-change: transform;
+}
+.gol .spin.s2 { animation-duration: calc(var(--dur) * 0.45), var(--intro); }
 @keyframes gol-spin { to { transform: rotateZ(360deg); } }
+@keyframes gol-spin-up { from { rotate: z calc(-1 * var(--intro-turn)); } to { rotate: z 0deg; } }
+@keyframes gol-spin-up-face { from { rotate: z var(--intro-turn); } to { rotate: z 0deg; } }
 .gol .ring {
   position: absolute; left: 0; top: 0; pointer-events: none; width: calc(var(--R) * 2 * var(--k, 1)); aspect-ratio: 1;
   border-radius: 50%; transform: translate(-50%, -50%); border: 1px solid color-mix(in oklab, var(--gol-a) 22%, transparent);
@@ -196,7 +222,9 @@
 .gol .sat {
   transform: rotateZ(calc(360deg / var(--n) * var(--i))) translateX(var(--R)) rotateZ(calc(-360deg / var(--n) * var(--i)));
 }
-.gol .face { animation: gol-spin var(--dur) linear infinite reverse; }
+.gol .face {
+  animation: gol-spin var(--dur) linear infinite reverse, gol-spin-up-face var(--intro) var(--intro-ease) both;
+}
 /* max-content: the card sits in a zero-width box, so without it the tile shrinks to a sliver. */
 .gol .card { position: absolute; width: max-content; transform: translate(-50%, -50%) rotateX(calc(-1 * var(--tilt))) scale(var(--sc)); }
 .gol .scene:has(.sat:hover, .sat:focus-visible) :is(.spin, .face),
@@ -379,4 +407,6 @@
   .gol .comp, .gol .btn { transition: none; }
   .gol .sw, .gol .sw::after, .gol .sw[aria-pressed="true"]::after { transition: none; animation: none; }
   .gol .sw:active { scale: 1; }
+  .gol .pick, .gol .pick::after, .gol .pick[data-custom]::after { transition: none; animation: none; }
+  .gol .pick:active { scale: 1; }
 }

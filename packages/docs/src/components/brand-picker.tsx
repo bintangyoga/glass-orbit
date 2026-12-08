@@ -1,5 +1,6 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import { Badge } from "@registry/badge";
+import { ColorPicker, ColorPickerContent, ColorPickerSwatchTrigger } from "@registry/color-picker";
 import { Button } from "@registry/button";
 import { Tabs, TabsList, TabsTrigger } from "@registry/tabs";
 
@@ -19,6 +20,8 @@ export function BrandPicker() {
     document.documentElement.style.removeProperty("--orbit-brand");
   }, []);
 
+  const custom = brand !== null && !swatches.includes(brand);
+
   return (
     <div className="rounded-[var(--orbit-radius)] border border-[var(--orbit-border)] bg-[var(--orbit-card)] p-4 space-y-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -33,15 +36,19 @@ export function BrandPicker() {
             style={{ background: color, "--swatch": color } as CSSProperties}
           />
         ))}
-        <label className="flex items-center gap-2 text-sm text-[var(--orbit-muted-foreground)]">
-          <input
-            type="color"
-            value={brand ?? swatches[0]}
-            onChange={(e) => setBrand(e.target.value)}
-            className="size-11 cursor-pointer rounded-full bg-transparent"
-          />
-          Pick any color
-        </label>
+        <ColorPicker value={brand ?? swatches[0]} onValueChange={(hex) => setBrand(hex === swatches[0] ? null : hex)}>
+          <div className="flex items-center gap-2 text-sm text-[var(--orbit-muted-foreground)]">
+            <ColorPickerSwatchTrigger
+              aria-label="Pick any brand colour"
+              rainbow={!custom}
+              data-custom={custom ? "" : undefined}
+              className="brand-swatch border-2 border-[var(--orbit-border)] data-[custom]:border-[var(--orbit-foreground)] md:size-11"
+              style={{ "--swatch": brand ?? swatches[0] } as CSSProperties}
+            />
+            Pick any color
+          </div>
+          <ColorPickerContent title="Brand colour" swatches={swatches} />
+        </ColorPicker>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Button>Primary</Button>

@@ -188,7 +188,7 @@ const ICON_TONE: Record<string, string> = {
   loading: "text-[var(--orbit-muted-foreground)]",
 };
 
-function TypeIcon({ type }: { type?: string }) {
+function TypeIcon({ type, centered }: { type?: string; centered?: boolean }) {
   const Icon =
     type === "success"
       ? CircleCheck
@@ -207,7 +207,9 @@ function TypeIcon({ type }: { type?: string }) {
       aria-hidden
       data-slot="toast-icon"
       className={cn(
-        "mt-0.5 size-5 shrink-0",
+        "size-5 shrink-0",
+        // Next to a title and description it lines up with the title; alone it is centred with the row.
+        !centered && "mt-0.5",
         ICON_TONE[type ?? ""],
         type === "loading" && "animate-spin motion-reduce:animate-none"
       )}
@@ -225,51 +227,60 @@ export interface ToastItemProps
 
 /** One toast with icon, title, description, action and close. */
 const ToastItem = React.forwardRef<HTMLDivElement, ToastItemProps>(
-  ({ className, variant, toast: item, closeLabel = "Close", swipeDirection, ...props }, ref) => (
-    <ToastPrimitive.Root
-      ref={ref}
-      toast={item}
-      data-slot="toast"
-      swipeDirection={swipeDirection ?? ["down", "right"]}
-      className={cn(toastItemVariants({ variant }), className)}
-      {...props}
-    >
-      <ToastPrimitive.Content
-        data-slot="toast-content"
-        className="flex items-start gap-3 overflow-hidden p-3.5 pr-2.5 transition-opacity duration-200 data-[behind]:opacity-0 data-[expanded]:opacity-100"
+  ({ className, variant, toast: item, closeLabel = "Close", swipeDirection, ...props }, ref) => {
+    // A toast with only a title centres its content against the icon and the close button.
+    // With a description, everything stays aligned to the first line.
+    const single = item.description == null || item.description === "";
+    return (
+      <ToastPrimitive.Root
+        ref={ref}
+        toast={item}
+        data-slot="toast"
+        swipeDirection={swipeDirection ?? ["down", "right"]}
+        className={cn(toastItemVariants({ variant }), className)}
+        {...props}
       >
-        <TypeIcon type={item.type} />
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <ToastPrimitive.Title data-slot="toast-title" className="text-sm font-semibold leading-5" />
-          <ToastPrimitive.Description
-            data-slot="toast-description"
-            className="text-sm leading-5 text-[var(--orbit-muted-foreground)]"
-          />
-        </div>
-        {item.actionProps && (
-          <ToastPrimitive.Action
-            data-slot="toast-action"
-            className={cn(
-              "inline-flex h-9 shrink-0 items-center rounded-[calc(var(--orbit-radius)*0.8)] px-3 text-sm font-medium",
-              "bg-[var(--orbit-foreground)] text-[var(--orbit-background)] outline-none active:scale-[0.97]",
-              "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] focus-visible:ring-offset-1"
-            )}
-          />
-        )}
-        <ToastPrimitive.Close
-          aria-label={closeLabel}
-          data-slot="toast-close"
+        <ToastPrimitive.Content
+          data-slot="toast-content"
+          data-single-line={single ? "" : undefined}
           className={cn(
-            "-my-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full outline-none",
-            "text-[var(--orbit-muted-foreground)] hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] hover:text-[var(--orbit-foreground)]",
-            "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]"
+            "flex gap-3 overflow-hidden p-3.5 pr-2.5 transition-opacity duration-200 data-[behind]:opacity-0 data-[expanded]:opacity-100",
+            single ? "items-center" : "items-start"
           )}
         >
-          <X className="size-4" aria-hidden />
-        </ToastPrimitive.Close>
-      </ToastPrimitive.Content>
-    </ToastPrimitive.Root>
-  )
+          <TypeIcon type={item.type} centered={single} />
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <ToastPrimitive.Title data-slot="toast-title" className="text-sm font-semibold leading-5" />
+            <ToastPrimitive.Description
+              data-slot="toast-description"
+              className="text-sm leading-5 text-[var(--orbit-muted-foreground)]"
+            />
+          </div>
+          {item.actionProps && (
+            <ToastPrimitive.Action
+              data-slot="toast-action"
+              className={cn(
+                "inline-flex h-9 shrink-0 items-center rounded-[calc(var(--orbit-radius)*0.8)] px-3 text-sm font-medium",
+                "bg-[var(--orbit-foreground)] text-[var(--orbit-background)] outline-none active:scale-[0.97]",
+                "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] focus-visible:ring-offset-1"
+              )}
+            />
+          )}
+          <ToastPrimitive.Close
+            aria-label={closeLabel}
+            data-slot="toast-close"
+            className={cn(
+              "-my-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full outline-none",
+              "text-[var(--orbit-muted-foreground)] hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] hover:text-[var(--orbit-foreground)]",
+              "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]"
+            )}
+          >
+            <X className="size-4" aria-hidden />
+          </ToastPrimitive.Close>
+        </ToastPrimitive.Content>
+      </ToastPrimitive.Root>
+    );
+  }
 );
 ToastItem.displayName = "ToastItem";
 

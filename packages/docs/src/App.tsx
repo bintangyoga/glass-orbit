@@ -18,6 +18,7 @@ import InputPage from "@/pages/docs/components/input";
 import TabsPage from "@/pages/docs/components/tabs";
 import CalendarPage from "@/pages/docs/components/calendar";
 import DatePickerPage from "@/pages/docs/components/date-picker";
+import ColorPickerPage from "@/pages/docs/components/color-picker";
 import FieldPage from "@/pages/docs/components/field";
 import PaginationPage from "@/pages/docs/components/pagination";
 import PopoverPage from "@/pages/docs/components/popover";
@@ -75,6 +76,7 @@ export function App() {
           <Route path="/docs/components/input" element={<InputPage />} />
           <Route path="/docs/components/tabs" element={<TabsPage />} />
           <Route path="/docs/components/calendar" element={<CalendarPage />} />
+          <Route path="/docs/components/color-picker" element={<ColorPickerPage />} />
           <Route path="/docs/components/date-picker" element={<DatePickerPage />} />
           <Route path="/docs/components/field" element={<FieldPage />} />
           <Route path="/docs/components/pagination" element={<PaginationPage />} />
