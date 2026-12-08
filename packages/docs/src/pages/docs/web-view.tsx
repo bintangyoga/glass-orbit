@@ -145,7 +145,7 @@ const panelRef = useRef<HTMLDivElement>(null);
 useScrollLock(menuOpen, panelRef); // the panel itself can still scroll`;
 
 const dialogExample = `<Dialog>
-  <DialogTrigger asChild><Button>Leave a note</Button></DialogTrigger>
+  <DialogTrigger render={<Button />}>Leave a note</DialogTrigger>
   <DialogContent>
     <DialogHeader>
       <DialogTitle>Leave a note</DialogTitle>
@@ -241,9 +241,7 @@ export default function WebViewPage() {
         </p>
         <ComponentPreview code={dialogExample}>
           <Dialog>
-            <DialogTrigger asChild>
-              <Button>Leave a note</Button>
-            </DialogTrigger>
+            <DialogTrigger render={<Button />}>Leave a note</DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Leave a note</DialogTitle>
@@ -254,12 +252,8 @@ export default function WebViewPage() {
                 <Input placeholder="Write something" aria-label="Note" />
               </div>
               <DialogFooter>
-                <DialogClose asChild>
-                  <Button variant="secondary">Cancel</Button>
-                </DialogClose>
-                <DialogClose asChild>
-                  <Button>Send</Button>
-                </DialogClose>
+                <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
+                <DialogClose render={<Button />}>Send</DialogClose>
               </DialogFooter>
             </DialogContent>
           </Dialog>

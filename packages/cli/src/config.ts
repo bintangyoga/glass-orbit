@@ -18,8 +18,11 @@ export interface OrbitUIConfig {
   typescript: boolean;
   /** Tailwind CSS config path */
   tailwind: {
-    /** Path to tailwind config */
-    config: string;
+    /**
+     * Path to a Tailwind v3 config. Unused: components only use utility
+     * classes with CSS variables, so no Tailwind config changes are needed.
+     */
+    config?: string;
     /** Path to global CSS file */
     css: string;
     /** Base color variable prefix */
@@ -43,7 +46,6 @@ export const defaultConfig: OrbitUIConfig = {
   style: "default",
   typescript: true,
   tailwind: {
-    config: "tailwind.config.ts",
     css: "src/app/globals.css",
     baseColor: "slate",
   },
@@ -57,7 +59,6 @@ export function validateConfig(config: Partial<OrbitUIConfig>): config is OrbitU
   return !!(
     config.style &&
     config.tailwind &&
-    config.tailwind.config &&
     config.tailwind.css &&
     config.aliases &&
     config.aliases.components &&

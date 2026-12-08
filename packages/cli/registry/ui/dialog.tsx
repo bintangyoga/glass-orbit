@@ -1,5 +1,7 @@
+"use client";
+
 import * as React from "react";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -8,15 +10,15 @@ import { cn } from "@/lib/utils";
  * glass-orbit Dialog
  *
  * Mobile first: a bottom sheet on small screens (with a drag handle to swipe it
- * away), a centered modal from the md breakpoint (768px) up. Built on Radix Dialog.
+ * away), a centered modal from the md breakpoint (768px) up. Built on Base UI Dialog.
  *
  * Handle and close button are parts too: hide them with showHandle={false} /
  * showCloseButton={false}, restyle them with className, or place your own
- * <DialogHandle /> and <DialogCloseButton /> (or any <DialogClose asChild>).
+ * <DialogHandle /> and <DialogCloseButton /> (or any <DialogClose render={<Button />}>).
  * Needs the `motion` styles (added by `glass-orbit add dialog`).
  *
  * <Dialog>
- *   <DialogTrigger asChild><Button>Open</Button></DialogTrigger>
+ *   <DialogTrigger render={<Button />}>Open</DialogTrigger>
  *   <DialogContent>
  *     <DialogHeader>
  *       <DialogTitle>Title</DialogTitle>
@@ -29,50 +31,77 @@ import { cn } from "@/lib/utils";
  * @see https://orbitdesign.vercel.app/docs/components/dialog
  */
 
+/** `className` as a plain string, so it can be merged with cn() */
+type WithClassName<P> = Omit<P, "className"> & { className?: string };
+
+/**
+ * `asChild` (the older way, still accepted) becomes Base UI's `render` prop:
+ * <DialogTrigger asChild><Button>Open</Button></DialogTrigger> renders the same as
+ * <DialogTrigger render={<Button />}>Open</DialogTrigger>.
+ */
+type AsChildProps = {
+  /** Older way to render your own element; new code uses `render`. */
+  asChild?: boolean;
+};
+function asChildToRender<P extends { children?: React.ReactNode; render?: unknown }>(
+  asChild: boolean | undefined,
+  props: P
+): P {
+  if (!asChild || !React.isValidElement(props.children)) return props;
+  const { children, ...rest } = props;
+  return { ...rest, render: children } as P;
+}
+
 // ── Root: also gives the content a way to close itself after a swipe ──
 const DialogCloseContext = React.createContext<() => void>(() => {});
 
-type DialogProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root>;
+type DialogProps = DialogPrimitive.Root.Props;
 
-function Dialog({ open: openProp, defaultOpen = false, onOpenChange, ...props }: DialogProps) {
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
-  const open = openProp ?? uncontrolledOpen;
-
-  const setOpen = React.useCallback(
-    (next: boolean) => {
-      if (openProp === undefined) setUncontrolledOpen(next);
-      onOpenChange?.(next);
-    },
-    [openProp, onOpenChange]
-  );
-  const close = React.useCallback(() => setOpen(false), [setOpen]);
+function Dialog({ actionsRef: actionsRefProp, ...props }: DialogProps) {
+  const ownActionsRef = React.useRef<DialogPrimitive.Root.Actions | null>(null);
+  const actionsRef = actionsRefProp ?? ownActionsRef;
+  // Closes through Base UI, so onOpenChange fires (reason "imperative-action") in both
+  // controlled and uncontrolled use.
+  const close = React.useCallback(() => actionsRef.current?.close(), [actionsRef]);
 
   return (
     <DialogCloseContext.Provider value={close}>
-      <DialogPrimitive.Root open={open} onOpenChange={setOpen} {...props} />
+      <DialogPrimitive.Root actionsRef={actionsRef} {...props} />
     </DialogCloseContext.Provider>
   );
 }
 Dialog.displayName = "Dialog";
 
-const DialogTrigger = DialogPrimitive.Trigger;
-const DialogPortal = DialogPrimitive.Portal;
-const DialogClose = DialogPrimitive.Close;
+const DialogTrigger = React.forwardRef<HTMLButtonElement, DialogPrimitive.Trigger.Props & AsChildProps>(
+  ({ asChild, ...props }, ref) => (
+    <DialogPrimitive.Trigger ref={ref} data-slot="dialog-trigger" {...asChildToRender(asChild, props)} />
+  )
+);
+DialogTrigger.displayName = "DialogTrigger";
 
-// ── Overlay ──
-const DialogOverlay = React.forwardRef<
-  React.ComponentRef<typeof DialogPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Overlay
+const DialogPortal = DialogPrimitive.Portal;
+
+const DialogClose = React.forwardRef<HTMLButtonElement, DialogPrimitive.Close.Props & AsChildProps>(
+  ({ asChild, ...props }, ref) => (
+    <DialogPrimitive.Close ref={ref} data-slot="dialog-close" {...asChildToRender(asChild, props)} />
+  )
+);
+DialogClose.displayName = "DialogClose";
+
+// ── Overlay (Base UI calls it the backdrop) ──
+const DialogOverlay = React.forwardRef<HTMLDivElement, WithClassName<DialogPrimitive.Backdrop.Props>>(
+  ({ className, ...props }, ref) => (
+  <DialogPrimitive.Backdrop
     ref={ref}
+    data-slot="dialog-overlay"
     className={cn(
-      "orbit-overlay fixed inset-0 z-50 bg-[color:var(--orbit-overlay,rgb(0_0_0/0.50))] backdrop-blur-sm",
+      "orbit-overlay fixed inset-0 z-50 bg-[color:var(--orbit-overlay,rgb(0_0_0/0.50))] backdrop-blur-[4px]",
       className
     )}
     {...props}
   />
-));
+  )
+);
 DialogOverlay.displayName = "DialogOverlay";
 
 // ── Content ──
@@ -149,7 +178,7 @@ const dialogContentVariants = cva(
 );
 
 export interface DialogContentProps
-  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>,
+  extends WithClassName<DialogPrimitive.Popup.Props>,
     VariantProps<typeof dialogContentVariants> {
   /** Render the default close (X) button. Set false to hide it or to place your own <DialogCloseButton> / <DialogClose>. */
   showCloseButton?: boolean;
@@ -166,10 +195,7 @@ const DialogContentContext = React.createContext<{
   swipeToClose: boolean;
 }>({ contentRef: { current: null }, layout: "responsive", swipeToClose: false });
 
-const DialogContent = React.forwardRef<
-  React.ComponentRef<typeof DialogPrimitive.Content>,
-  DialogContentProps
->(
+const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
   (
     {
       className,
@@ -201,8 +227,9 @@ const DialogContent = React.forwardRef<
     return (
       <DialogPortal>
         <DialogOverlay />
-        <DialogPrimitive.Content
+        <DialogPrimitive.Popup
           ref={ref}
+          data-slot="dialog-content"
           data-layout={layout}
           className={cn(dialogContentVariants({ layout, variant, size }), className)}
           {...props}
@@ -212,7 +239,7 @@ const DialogContent = React.forwardRef<
             {children}
             {showCloseButton && <DialogCloseButton />}
           </DialogContentContext.Provider>
-        </DialogPrimitive.Content>
+        </DialogPrimitive.Popup>
       </DialogPortal>
     );
   }
@@ -252,8 +279,8 @@ DialogHandle.displayName = "DialogHandle";
 
 // ── Close button: a round glass button in the top corner (44px mobile, 36px desktop). Pass children to change the icon. ──
 const DialogCloseButton = React.forwardRef<
-  React.ComponentRef<typeof DialogPrimitive.Close>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Close> & { label?: string }
+  HTMLButtonElement,
+  WithClassName<DialogPrimitive.Close.Props> & { label?: string }
 >(({ className, children, label = "Close", ...props }, ref) => {
   const { layout } = React.useContext(DialogContentContext);
   return (
@@ -265,7 +292,7 @@ const DialogCloseButton = React.forwardRef<
         "absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full md:size-9",
         // Muted icon in light mode (full foreground read as too heavy there), full
         // foreground in dark mode; both turn to full foreground on hover
-        "border border-[var(--orbit-border)] text-[var(--orbit-muted-foreground)] dark:text-[var(--orbit-foreground)]",
+        "border border-[var(--orbit-border)] text-[var(--orbit-muted-foreground)] [.dark_&]:text-[var(--orbit-foreground)]",
         "hover:text-[var(--orbit-foreground)]",
         "bg-[color-mix(in_srgb,var(--orbit-muted)_70%,transparent)] backdrop-blur-md",
         "shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
@@ -360,7 +387,7 @@ function cssTimeToMs(value: string, fallback: number) {
 }
 
 // ── Header: on the sheet it is a grab area too, so the sheet can be pulled down by its title ──
-const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => {
+const DialogHeader = ({ className, ...props }: React.ComponentProps<"div">) => {
   const { contentRef, layout, swipeToClose } = React.useContext(DialogContentContext);
   const swipe = useSwipeToClose(contentRef, swipeToClose && layout !== "modal", true);
   return (
@@ -380,8 +407,9 @@ const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
 DialogHeader.displayName = "DialogHeader";
 
 // ── Footer: stacked full-width buttons on mobile, a right-aligned row from md up ──
-const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+const DialogFooter = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div
+    data-slot="dialog-footer"
     className={cn(
       "flex flex-col-reverse gap-2 pt-2 [&>*]:w-full",
       "md:flex-row md:justify-end md:[&>*]:w-auto",
@@ -393,12 +421,10 @@ const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
 DialogFooter.displayName = "DialogFooter";
 
 // ── Title ──
-const DialogTitle = React.forwardRef<
-  React.ComponentRef<typeof DialogPrimitive.Title>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
->(({ className, ...props }, ref) => (
+const DialogTitle = React.forwardRef<HTMLHeadingElement, WithClassName<DialogPrimitive.Title.Props>>(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
+    data-slot="dialog-title"
     className={cn(
       "text-lg font-semibold leading-tight tracking-tight text-[var(--orbit-foreground)]",
       className
@@ -410,11 +436,12 @@ DialogTitle.displayName = "DialogTitle";
 
 // ── Description ──
 const DialogDescription = React.forwardRef<
-  React.ComponentRef<typeof DialogPrimitive.Description>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
+  HTMLParagraphElement,
+  WithClassName<DialogPrimitive.Description.Props>
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
+    data-slot="dialog-description"
     className={cn("text-sm text-[var(--orbit-muted-foreground)]", className)}
     {...props}
   />

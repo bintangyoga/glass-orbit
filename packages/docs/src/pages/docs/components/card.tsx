@@ -1,6 +1,6 @@
 import { Button } from "@registry/button";
 import { Badge } from "@registry/badge";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@registry/card";
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@registry/card";
 import { ComponentPreview } from "@/components/component-preview";
 import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/components/doc-page";
 
@@ -8,7 +8,7 @@ export default function CardPage() {
   return (
     <DocPage
       title="Card"
-      description="A glass surface for grouping content, with header, content and footer parts. Tighter padding on phones."
+      description="A glass surface for grouping content, built from parts you combine: header, title, description, action, content and footer. Tighter padding on phones."
     >
       <DocSection title="Default">
         <ComponentPreview
@@ -16,6 +16,9 @@ export default function CardPage() {
   <CardHeader>
     <CardTitle>Weekend in Bandung</CardTitle>
     <CardDescription>3 nights, 2 guests</CardDescription>
+    <CardAction>
+      <Badge variant="glass">Confirmed</Badge>
+    </CardAction>
   </CardHeader>
   <CardContent>Check-in Friday from 2 PM.</CardContent>
   <CardFooter>
@@ -25,11 +28,11 @@ export default function CardPage() {
         >
           <Card className="w-full max-w-sm">
             <CardHeader>
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle>Weekend in Bandung</CardTitle>
-                <Badge variant="glass">Confirmed</Badge>
-              </div>
+              <CardTitle>Weekend in Bandung</CardTitle>
               <CardDescription>3 nights, 2 guests</CardDescription>
+              <CardAction>
+                <Badge variant="glass">Confirmed</Badge>
+              </CardAction>
             </CardHeader>
             <CardContent className="text-sm">Check-in Friday from 2 PM.</CardContent>
             <CardFooter>
@@ -52,19 +55,17 @@ export default function CardPage() {
         </ComponentPreview>
       </DocSection>
 
-      <DocSection title="As a link" description="asChild renders the card as your own element; interactive adds hover and press feedback.">
+      <DocSection title="As a link" description="render turns the card into your own element; interactive adds hover and press feedback.">
         <ComponentPreview
-          code={`<Card asChild interactive>
-  <a href="/docs/components/dialog">…</a>
+          code={`<Card render={<a href="/docs/components/dialog" />} interactive>
+  …
 </Card>`}
         >
-          <Card asChild interactive className="w-full max-w-sm">
-            <a href="/docs/components/dialog">
-              <CardHeader>
-                <CardTitle>Dialog</CardTitle>
-                <CardDescription>Bottom sheet on phones, modal on desktop.</CardDescription>
-              </CardHeader>
-            </a>
+          <Card render={<a href="/docs/components/dialog" />} interactive className="w-full max-w-sm">
+            <CardHeader>
+              <CardTitle>Dialog</CardTitle>
+              <CardDescription>Bottom sheet on phones, modal on desktop.</CardDescription>
+            </CardHeader>
           </Card>
         </ComponentPreview>
       </DocSection>
@@ -73,7 +74,7 @@ export default function CardPage() {
 
       <DocSection title="Usage">
         <CodeBlock>{`import {
-  Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter,
+  Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter,
 } from "@/components/glass-orbit/card"`}</CodeBlock>
       </DocSection>
 
@@ -81,7 +82,8 @@ export default function CardPage() {
         props={[
           { name: "variant", type: '"glass" | "solid" | "outline"', description: "default glass" },
           { name: "interactive", type: "boolean", description: "hover and press feedback for clickable cards" },
-          { name: "asChild", type: "boolean", description: "render as the child element via Radix Slot" },
+          { name: "render", type: "ReactElement | function", description: "render as your own element, e.g. a link (Base UI render prop)" },
+          { name: "asChild", type: "boolean", description: "deprecated alias of render, still works" },
         ]}
       />
     </DocPage>

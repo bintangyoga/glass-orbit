@@ -1,5 +1,7 @@
+"use client";
+
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
@@ -13,12 +15,13 @@ import { cn } from "@/lib/utils";
  *   <CardHeader>
  *     <CardTitle>Title</CardTitle>
  *     <CardDescription>Description</CardDescription>
+ *     <CardAction>...</CardAction>
  *   </CardHeader>
  *   <CardContent>...</CardContent>
  *   <CardFooter>...</CardFooter>
  * </Card>
  *
- * Use `asChild` to make the whole card a link: <Card asChild interactive><a href="/x">...</a></Card>
+ * Use `render` to make the whole card a link: <Card render={<a href="/x" />} interactive>...</Card>
  *
  * @see https://orbitdesign.vercel.app/docs/components/card
  */
@@ -37,7 +40,7 @@ const cardVariants = cva(
           "backdrop-blur-xl backdrop-saturate-150",
           "shadow-[0_8px_32px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_25%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
         ].join(" "),
-        solid: "bg-[var(--orbit-card)] shadow-sm",
+        solid: "bg-[var(--orbit-card)] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]",
         outline: "bg-transparent",
       },
       /** Hover and press feedback, for cards that are links or buttons */
@@ -60,28 +63,43 @@ const cardVariants = cva(
 );
 
 export interface CardProps
-  extends React.HTMLAttributes<HTMLDivElement>,
+  extends Omit<useRender.ComponentProps<"div">, "ref">,
     VariantProps<typeof cardVariants> {
+  /** Older way to render as your own element (still works). New code uses `render`. */
   asChild?: boolean;
 }
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, variant, interactive, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "div";
-    return (
-      <Comp
-        ref={ref}
-        className={cn(cardVariants({ variant, interactive }), className)}
-        {...props}
-      />
-    );
+  ({ className, variant, interactive, asChild = false, render, children, ...props }, ref) => {
+    const slotted = asChild && React.isValidElement(children);
+    return useRender({
+      defaultTagName: "div",
+      render: slotted ? children : render,
+      ref,
+      props: {
+        "data-slot": "card",
+        className: cn(cardVariants({ variant, interactive }), className),
+        ...(slotted ? {} : { children }),
+        ...props,
+      },
+    });
   }
 );
 Card.displayName = "Card";
 
 const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("flex flex-col gap-1.5 px-4 sm:px-6", className)} {...props} />
+    <div
+      ref={ref}
+      data-slot="card-header"
+      className={cn(
+        // One column; a CardAction inside moves to a second column on the right
+        "grid auto-rows-min items-start gap-1.5 px-4 sm:px-6",
+        "has-[[data-slot=card-action]]:grid-cols-[1fr_auto]",
+        className
+      )}
+      {...props}
+    />
   )
 );
 CardHeader.displayName = "CardHeader";
@@ -90,6 +108,7 @@ const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTML
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
+      data-slot="card-title"
       className={cn("text-base font-semibold leading-tight tracking-tight sm:text-lg", className)}
       {...props}
     />
@@ -101,13 +120,31 @@ const CardDescription = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => (
-  <p ref={ref} className={cn("text-sm text-[var(--orbit-muted-foreground)]", className)} {...props} />
+  <p
+    ref={ref}
+    data-slot="card-description"
+    className={cn("text-sm text-[var(--orbit-muted-foreground)]", className)}
+    {...props}
+  />
 ));
 CardDescription.displayName = "CardDescription";
 
+/** Something at the top right of the header, beside the title, like a button or a badge. */
+const CardAction = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div
+      ref={ref}
+      data-slot="card-action"
+      className={cn("col-start-2 row-span-2 row-start-1 self-start justify-self-end", className)}
+      {...props}
+    />
+  )
+);
+CardAction.displayName = "CardAction";
+
 const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("px-4 sm:px-6", className)} {...props} />
+    <div ref={ref} data-slot="card-content" className={cn("px-4 sm:px-6", className)} {...props} />
   )
 );
 CardContent.displayName = "CardContent";
@@ -116,6 +153,7 @@ const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
+      data-slot="card-footer"
       className={cn("flex flex-wrap items-center gap-2 px-4 sm:px-6", className)}
       {...props}
     />
@@ -123,4 +161,13 @@ const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
 );
 CardFooter.displayName = "CardFooter";
 
-export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, cardVariants };
+export {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardAction,
+  CardContent,
+  CardFooter,
+  cardVariants,
+};

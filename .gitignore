@@ -8,3 +8,6 @@ dist/
 .env.*
 *.local
 .npm_token
+
+# Copied from the root README by the CLI prepack script
+packages/cli/README.md

@@ -16,7 +16,8 @@ export default function DocsPage() {
           <li>Fully customizable theme system via JSON config + CSS variables</li>
           <li>Dark and light mode built-in</li>
           <li>Copy-paste model — you own the code, zero lock-in</li>
-          <li>Built on Radix UI, CVA, and Tailwind CSS</li>
+          <li>Composable like shadcn/ui: each component is a set of small parts (Card, CardHeader, CardTitle…) that pass through className and carry a data-slot to style them by</li>
+          <li>Built on Base UI, CVA, and Tailwind CSS</li>
         </ul>
 
         <h2 className="text-2xl font-semibold pt-4">Quick Start</h2>

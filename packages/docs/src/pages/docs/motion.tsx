@@ -52,9 +52,7 @@ function MotionPlayground() {
 
       <div className="flex flex-wrap items-center gap-3">
         <Dialog>
-          <DialogTrigger asChild>
-            <Button>Open dialog</Button>
-          </DialogTrigger>
+          <DialogTrigger render={<Button />}>Open dialog</DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Feel the motion</DialogTitle>
@@ -64,18 +62,14 @@ function MotionPlayground() {
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <DialogClose asChild>
-                <Button variant="secondary">Close</Button>
-              </DialogClose>
+              <DialogClose render={<Button variant="secondary" />}>Close</DialogClose>
             </DialogFooter>
           </DialogContent>
         </Dialog>
 
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="glass" size="icon" aria-label="Open menu">
-              <MoreHorizontal />
-            </Button>
+          <DropdownMenuTrigger render={<Button variant="glass" size="icon" aria-label="Open menu" />}>
+            <MoreHorizontal />
           </DropdownMenuTrigger>
           <DropdownMenuContent title="Photo">
             <DropdownMenuItem>

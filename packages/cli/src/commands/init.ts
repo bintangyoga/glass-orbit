@@ -7,6 +7,7 @@ import ora from "ora";
 import { OrbitUIConfig, defaultConfig, CONFIG_FILE } from "../config";
 import { generateThemeCSS, orbitDark, orbitLight } from "../theme";
 import { generateCNUtil } from "../utils/cn";
+import { detectGlobalCss, resolveUtilsFile } from "../utils/project";
 
 export function initCommand(): Command {
   return new Command("init")
@@ -18,7 +19,10 @@ export function initCommand(): Command {
       let config: OrbitUIConfig;
 
       if (options.yes) {
-        config = { ...defaultConfig };
+        config = {
+          ...defaultConfig,
+          tailwind: { ...defaultConfig.tailwind, css: detectGlobalCss() },
+        };
       } else {
         const answers = await inquirer.prompt([
           {
@@ -39,15 +43,9 @@ export function initCommand(): Command {
           },
           {
             type: "input",
-            name: "tailwindConfig",
-            message: "Where is your tailwind config?",
-            default: "tailwind.config.ts",
-          },
-          {
-            type: "input",
             name: "tailwindCss",
             message: "Where is your global CSS file?",
-            default: "src/app/globals.css",
+            default: detectGlobalCss(),
           },
           {
             type: "input",
@@ -67,7 +65,6 @@ export function initCommand(): Command {
           style: answers.style,
           typescript: answers.typescript,
           tailwind: {
-            config: answers.tailwindConfig,
             css: answers.tailwindCss,
             baseColor: "slate",
           },
@@ -104,9 +101,8 @@ export function initCommand(): Command {
         }
 
         // 3. Write cn utility
-        const utilsDir = resolveAliasDir(config.aliases.utils);
         const ext = config.typescript ? "ts" : "js";
-        const utilsPath = path.join(utilsDir, `utils.${ext}`);
+        const utilsPath = resolveUtilsFile(config.aliases.utils, ext);
         await fs.ensureDir(path.dirname(utilsPath));
         await fs.writeFile(utilsPath, generateCNUtil());
 
@@ -123,12 +119,4 @@ export function initCommand(): Command {
         process.exit(1);
       }
     });
-}
-
-/**
- * Convert alias path (@/...) to filesystem path
- */
-function resolveAliasDir(alias: string): string {
-  const aliasPath = alias.replace(/^@\//, "src/");
-  return path.resolve(process.cwd(), aliasPath);
 }
