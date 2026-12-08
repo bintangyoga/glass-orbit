@@ -6,12 +6,16 @@ import { addCommand } from "./commands/add";
 import { listCommand } from "./commands/list";
 import { themeCommand } from "./commands/theme";
 
+// Read from package.json so `glass-orbit --version` always matches the published version.
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { version } = require("../package.json") as { version: string };
+
 const program = new Command();
 
 program
   .name("glass-orbit")
   .description("✨ A beautiful glassmorphic React component library CLI")
-  .version("0.2.0");
+  .version(version);
 
 program.addCommand(initCommand());
 program.addCommand(addCommand());
