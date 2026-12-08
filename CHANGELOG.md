@@ -1,0 +1,92 @@
+# Changelog
+
+All notable changes to the `glass-orbit` CLI and its components are listed here.
+Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
+version can contain breaking changes).
+
+## 0.3.0 (2026-12-08)
+
+First release published under the name **glass-orbit**. The package was renamed
+from `orbit-design` (last published as `orbit-design@0.1.3`); version 0.2.0 was
+the rename inside the repo and was never published to npm.
+
+### Highlights
+
+- **Base UI instead of Radix.** Dialog, DropdownMenu and Tabs are built on
+  `@base-ui/react`; Button, Badge and Card use Base UI's `useRender` instead of
+  Radix `Slot`. No `@radix-ui/*` packages are needed any more. (#23)
+- **Composable like shadcn/ui.** Every part carries a `data-slot`
+  (`card-header`, `dialog-title`, `dropdown-menu-item`, …) and passes
+  `className` and extra props through. New `CardAction`, plus
+  `DropdownMenuRadioGroup` and `DropdownMenuRadioItem`, which work on the phone
+  sheet and the desktop menu. (#23)
+- **Not tied to one framework.** Registry files that use hooks start with
+  `"use client"` (Next.js needs it, other setups ignore it). The CLI reads import
+  aliases from `tsconfig`/`jsconfig` paths (Vite references and relative
+  `extends` included), rewrites `@/lib/utils` to your utils alias, and `init`
+  finds the global CSS for Next.js, Vite, React Router, Remix and Astro.
+  Tailwind CSS (v3.4 or v4) is still required. (#24)
+- **Mobile-first components.** New Dialog (bottom sheet with swipe-to-close on
+  phones, modal from `md` up), DropdownMenu (action sheet on phones, menu on
+  desktop), Tabs with a sliding indicator, Card, Input and Badge. Button gets
+  44px touch sizes and `shape="rounded" | "pill"`. (#6, #7, #11)
+- **One brand colour.** `--orbit-brand` (or `"brand"` in a theme JSON) drives
+  primary, ring, accent and the glass gradient. (#7)
+- **Web view utilities.** New `webview` item: `WebViewSetup`, safe area
+  helpers, keyboard-aware viewport height, web view detection, status bar
+  colour and scroll lock. (#10)
+- **Motion options.** Every animation reads its curve and duration from
+  `--orbit-ease-*` / `--orbit-duration-*` variables. Add
+  `data-orbit-motion="bouncy"` on `<html>` (or one component) for a small
+  overshoot; the default motion is unchanged and `prefers-reduced-motion` is
+  respected. (#16)
+
+### Added
+
+- `DialogHandle` and `DialogCloseButton` parts, both replaceable.
+- DropdownMenu `checkIcon` / `uncheckedIcon`, and `icon` / `uncheckedIcon` on
+  each checkbox item, for custom check marks. (#17)
+- Optional `--orbit-button-highlight-opacity` to tune the button sheen. (#17)
+- Theme depth key `surface-opacity` (light 0.94, dark 0.85) for sheet and menu
+  surfaces. (#11)
+- `glass-orbit --version` now reads the version from `package.json`.
+
+### Fixed
+
+- `theme apply` no longer duplicates the theme block in your CSS. (#7)
+- Light mode: sheets are white instead of grey, no stray line on the top edge
+  of buttons and inputs, softer button sheen, darker dialog close button,
+  larger drag area. (#11, #17)
+- The cn helper is written to the file its alias names (`src/lib/utils.ts`,
+  not `src/lib/utils/utils.ts`). (#24)
+- Card, overlay and dialog close colours render the same on Tailwind v3.4
+  and v4. (#24)
+
+### Breaking changes and migration
+
+- **Package name.** Install and run `glass-orbit` instead of `orbit-design`:
+  `npx glass-orbit init`, `npx glass-orbit add <component>`. The config file is
+  `glass-orbit.json`; an old `orbit-ui.json` is still read.
+- **Update copied components.** Components are copied into your project, so
+  existing copies do not change by themselves. Re-add them to get this release:
+  `npx glass-orbit add --all --overwrite` (or name the components you use).
+  This replaces your local edits in those files, so commit first and re-apply
+  any changes you made.
+- **Radix to Base UI.** After re-adding, install `@base-ui/react` and remove
+  `@radix-ui/*` packages you no longer use. `asChild` still works as a
+  deprecated alias, but prefer the `render` prop:
+  `<Button render={<a href="/docs" />}>Docs</Button>`.
+- **ResponsiveSheet** is now a thin alias of `Dialog`. New code should import
+  `Dialog`, which is a sheet on phones and a modal on desktop.
+- **CSS state selectors.** Base UI marks open and closed parts with
+  `data-open` / `data-closed`. If your own CSS targets `data-state="open"` on
+  glass-orbit parts, switch it to the new attributes. The shipped motion CSS
+  keeps the old selectors for copies added before this release.
+- **Tabs** root is now a wrapper with its own `data-slot`, so styles aimed at
+  the old root element may need a look.
+- **init** no longer asks for a Tailwind config path; components only use
+  utility classes and CSS variables.
+
+## 0.1.x
+
+Published as `orbit-design`. Initial CLI with Button and ResponsiveSheet.
