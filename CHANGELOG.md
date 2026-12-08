@@ -4,7 +4,9 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
-## Unreleased
+## 0.5.0 (2026-12-08)
+
+A new colour picker, a lighter button shadow and centred one-line toasts. (#30)
 
 ### New
 
@@ -25,7 +27,23 @@ version can contain breaking changes).
 - **Toast**: a toast with only a title centres the icon, the text and the close
   button. Toasts with a description are unchanged.
 
-To get the changes in an existing project: `npx glass-orbit add button toast --overwrite`.
+### Docs and repo
+
+- The landing orbit spins fast when the page loads, then eases into its usual
+  slow speed. It stays still with reduced motion. (#30)
+- The color picker has its own docs page, and the landing core picker and the
+  Theming brand picker use it. (#30)
+- UI changes are designed first: the repo has figdiff set up, with designs in
+  `design/*.figcraft` and a check that comments on pull requests. This does not
+  change the CLI or the components. (#21)
+
+### Upgrading
+
+- Add the colour picker with `npx glass-orbit add color-picker`. It brings
+  `popover` with it.
+- Copied components do not change by themselves: re-add `button` and `toast`
+  with `--overwrite` to get the changes above (commit first, this replaces
+  local edits): `npx glass-orbit add button toast --overwrite`.
 
 ## 0.4.0 (2026-12-08)
 

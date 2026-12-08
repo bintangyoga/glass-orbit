@@ -1,6 +1,6 @@
 {
   "name": "glass-orbit-monorepo",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "A beautiful, glassmorphic React component library CLI — like shadcn/ui but with gradient depth effects",
   "workspaces": [
     "packages/*"
