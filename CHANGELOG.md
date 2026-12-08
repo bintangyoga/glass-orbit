@@ -4,6 +4,19 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## Unreleased
+
+### New
+
+- **Table: sticky columns.** `sticky="left"` or `sticky="right"` on a column's
+  `TableHead` and its `TableCell`s keeps it in place while the table scrolls
+  sideways, on phones (`layout="scroll"`) and on desktop. Several pinned columns
+  line up next to each other by themselves, and the inner edge gets a hairline
+  and a soft shadow only while columns slide underneath. Pinned cells keep the
+  glass (or solid) background and follow row hover and selection. With
+  `layout="stack"`, columns are not pinned on phones. Design in
+  `design/table-sticky-columns.figcraft`.
+
 ## 0.5.0 (2026-12-08)
 
 A new colour picker, a lighter button shadow and centred one-line toasts. (#30)
