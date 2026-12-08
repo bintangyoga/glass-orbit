@@ -4,7 +4,10 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
-## Unreleased
+## 0.4.0 (2026-12-08)
+
+Components for dashboards and forms, made for the babytomato kode tukar
+dashboard. (#28)
 
 ### New components
 
@@ -36,6 +39,15 @@ parts, `"use client"`, no framework imports, and mobile first:
   `onValueChange`). Run `npx glass-orbit add input --overwrite`.
 - **Badge** gets status variants `success`, `warning`, `info`, `danger`,
   `neutral` and a `dot` prop.
+
+### Upgrading
+
+- Add the new components with `npx glass-orbit add field popover select table
+  pagination toast calendar date-picker`. `date-picker` brings `popover` and
+  `calendar` with it.
+- Copied components do not change by themselves: re-add `input` and `badge`
+  with `--overwrite` to get the changes above (commit first, this replaces
+  local edits).
 
 ## 0.3.0 (2026-12-08)
 
