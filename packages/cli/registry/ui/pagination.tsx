@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRender } from "@base-ui/react/use-render";
 import { mergeProps } from "@base-ui/react/merge-props";
-import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, Ellipsis } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -167,7 +167,7 @@ const PaginationEllipsis = ({ className, ...props }: React.HTMLAttributes<HTMLSp
     )}
     {...props}
   >
-    <MoreHorizontal className="size-4" />
+    <Ellipsis className="size-4" />
   </span>
 );
 PaginationEllipsis.displayName = "PaginationEllipsis";

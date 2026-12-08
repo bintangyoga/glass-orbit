@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { cva, type VariantProps } from "class-variance-authority";
-import { AlertTriangle, CheckCircle2, Info, Loader2, X, XCircle } from "lucide-react";
+import { CircleCheck, CircleX, Info, LoaderCircle, TriangleAlert, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -191,15 +191,15 @@ const ICON_TONE: Record<string, string> = {
 function TypeIcon({ type }: { type?: string }) {
   const Icon =
     type === "success"
-      ? CheckCircle2
+      ? CircleCheck
       : type === "error"
-        ? XCircle
+        ? CircleX
         : type === "warning"
-          ? AlertTriangle
+          ? TriangleAlert
           : type === "info"
             ? Info
             : type === "loading"
-              ? Loader2
+              ? LoaderCircle
               : null;
   if (!Icon) return null;
   return (
