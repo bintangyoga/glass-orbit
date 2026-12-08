@@ -9,7 +9,7 @@
   },
   "main": "dist/index.js",
   "bin": {
-    "glass-orbit": "./dist/index.js"
+    "glass-orbit": "dist/index.js"
   },
   "files": [
     "dist",
