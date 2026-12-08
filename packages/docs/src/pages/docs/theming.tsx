@@ -19,7 +19,7 @@ export default function ThemingPage() {
             Try it on this page:
           </p>
           <BrandPicker />
-          <CodeBlock className="mt-4">{`/* globals.css, after the glass-orbit theme block */
+          <CodeBlock className="mt-4" title="globals.css">{`/* globals.css, after the glass-orbit theme block */
 :root {
   --orbit-brand: #e11d48;
 }`}</CodeBlock>
@@ -51,7 +51,7 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
           <p className="text-sm text-[var(--orbit-muted-foreground)] mb-4">
             Create a JSON file with your theme definition:
           </p>
-          <CodeBlock>{`{
+          <CodeBlock title="my-theme.json">{`{
   "name": "my-theme",
   "colors": {
     "background": "#0a0a0f",

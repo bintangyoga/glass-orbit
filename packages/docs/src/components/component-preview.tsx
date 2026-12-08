@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@registry/tabs";
 import { CopyButton } from "@/components/copy-button";
+import { CodeArea, CodeHeader } from "@/components/doc-page";
 
 interface ComponentPreviewProps {
   children: React.ReactNode;
@@ -9,7 +10,8 @@ interface ComponentPreviewProps {
 
 /**
  * A card with Preview and Code tabs; the active tab shows as a raised pill.
- * While Code is open, a Copy button on the right copies the snippet.
+ * The tab row is the header row of a code block: while Code is open, Copy sits on its right,
+ * and the code under it scrolls like a code block.
  */
 export function ComponentPreview({ children, code }: ComponentPreviewProps) {
   const [tab, setTab] = useState("preview");
@@ -20,18 +22,21 @@ export function ComponentPreview({ children, code }: ComponentPreviewProps) {
       onValueChange={setTab}
       className="rounded-[var(--orbit-radius)] border border-[var(--orbit-border)] overflow-hidden"
     >
-      <div className="flex items-center gap-2 border-b border-[var(--orbit-border)] px-3 py-2 bg-[color-mix(in_srgb,var(--orbit-muted)_30%,transparent)]">
-        <TabsList aria-label="Preview or code" className="w-fit md:w-fit">
-          <TabsTrigger value="preview" className="min-h-9 flex-none px-4 text-[13px] md:min-h-8">
-            Preview
-          </TabsTrigger>
-          <TabsTrigger value="code" className="min-h-9 flex-none px-4 text-[13px] md:min-h-8">
-            Code
-          </TabsTrigger>
-        </TabsList>
-
-        {tab === "code" && <CopyButton text={code} className="ml-auto" />}
-      </div>
+      <CodeHeader
+        className="min-h-[52px] py-2 pl-3 pr-1.5"
+        label={
+          <TabsList aria-label="Preview or code" className="w-fit md:w-fit">
+            <TabsTrigger value="preview" className="min-h-9 flex-none px-4 text-[13px] md:min-h-8">
+              Preview
+            </TabsTrigger>
+            <TabsTrigger value="code" className="min-h-9 flex-none px-4 text-[13px] md:min-h-8">
+              Code
+            </TabsTrigger>
+          </TabsList>
+        }
+      >
+        {tab === "code" && <CopyButton text={code} />}
+      </CodeHeader>
 
       <TabsContent value="preview" className="mt-0 rounded-none">
         <div className="flex items-center justify-center gap-4 p-8 bg-[var(--orbit-card)] min-h-[120px] flex-wrap">
@@ -39,11 +44,7 @@ export function ComponentPreview({ children, code }: ComponentPreviewProps) {
         </div>
       </TabsContent>
       <TabsContent value="code" className="mt-0 rounded-none">
-        <div className="bg-[var(--orbit-card)] p-4 overflow-x-auto">
-          <pre className="text-sm text-[var(--orbit-foreground)]">
-            <code>{code}</code>
-          </pre>
-        </div>
+        <CodeArea className="bg-[var(--orbit-card)]">{code}</CodeArea>
       </TabsContent>
     </Tabs>
   );

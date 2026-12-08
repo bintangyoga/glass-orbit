@@ -135,7 +135,7 @@ export default function MotionPage() {
         title="Bouncy preset"
         description="Put the attribute on <html> so dialogs and menus, which render at the end of <body>, get it too. Leave it off and nothing changes."
       >
-        <CodeBlock>{`<!-- index.html, or your root layout -->
+        <CodeBlock title="index.html">{`<!-- index.html, or your root layout -->
 <html data-orbit-motion="bouncy">`}</CodeBlock>
         <p className="text-sm text-[var(--orbit-muted-foreground)]">
           You can also put it on one component, for example{" "}
@@ -149,7 +149,7 @@ export default function MotionPage() {
         title="Your own timing"
         description="Every animation reads its curve and duration from a variable, with the default shown here as the fallback. Set any of them in your global CSS, after the Glass Orbit styles."
       >
-        <CodeBlock>{`/* globals.css */
+        <CodeBlock title="globals.css">{`/* globals.css */
 :root {
   --orbit-ease-tabs: cubic-bezier(0.34, 1.56, 0.64, 1);
   --orbit-duration-tabs: 450ms;
@@ -178,7 +178,7 @@ export default function MotionPage() {
         title="Reduced motion"
         description="When a phone or computer asks for reduced motion, the bouncy preset is skipped, sheets and menus appear without sliding, and the tabs indicator jumps instead of sliding. Variables you set yourself still apply, so wrap them in @media (prefers-reduced-motion: no-preference) if they bounce."
       >
-        <CodeBlock>{`@media (prefers-reduced-motion: no-preference) {
+        <CodeBlock title="CSS">{`@media (prefers-reduced-motion: no-preference) {
   :root { --orbit-ease-press: cubic-bezier(0.34, 1.56, 0.64, 1); }
 }`}</CodeBlock>
       </DocSection>

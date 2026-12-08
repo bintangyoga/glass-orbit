@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CopyButton } from "@/components/copy-button";
+import { cn } from "@/lib/utils";
 
 /** Shared layout for component pages: title, intro, sections, install and API. */
 export function DocPage({
@@ -45,15 +46,79 @@ export function DocSection({
   );
 }
 
-/** A code snippet with a Copy button in its top right corner. */
-export function CodeBlock({ children, className }: { children: string; className?: string }) {
+/** Guesses a label for snippets that plainly are shell commands or imports. */
+function guessTitle(code: string) {
+  const start = code.trimStart();
+  if (/^(npx|npm|pnpm|yarn|bunx?) /.test(start)) return "Terminal";
+  if (/^(import|export) /.test(start)) return "tsx";
+  return undefined;
+}
+
+/**
+ * A code snippet under a header row: the language or file name on the left,
+ * Copy on the right. The code scrolls sideways on its own, so it never runs under the button.
+ */
+export function CodeBlock({
+  children,
+  className,
+  title,
+}: {
+  children: string;
+  className?: string;
+  /** Language or file name shown in the header, such as "tsx" or "globals.css". Empty when unknown. */
+  title?: string;
+}) {
+  const label = title ?? guessTitle(children);
   return (
-    <div className={`flex items-start rounded-md bg-[var(--orbit-muted)] ${className ?? ""}`}>
-      {/* The snippet scrolls on its own, so a long line never slides under the button. */}
-      <div className="min-w-0 flex-1 overflow-x-auto p-4 pr-2 text-sm font-mono">
-        <pre>{children}</pre>
-      </div>
-      <CopyButton text={children} className="m-2 ml-0 shrink-0" />
+    <div
+      className={cn(
+        "overflow-hidden rounded-md border border-[var(--orbit-border)] bg-[var(--orbit-muted)]",
+        className,
+      )}
+    >
+      <CodeHeader label={label}>
+        <CopyButton text={children} />
+      </CodeHeader>
+      <CodeArea>{children}</CodeArea>
+    </div>
+  );
+}
+
+/** The header row of a code block. Also used by the Preview/Code tabs. */
+export function CodeHeader({
+  label,
+  children,
+  className,
+}: {
+  label?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex min-h-10 items-center justify-between gap-2 border-b border-[var(--orbit-border)] py-1 pl-3.5 pr-1",
+        "bg-[color-mix(in_srgb,var(--orbit-muted)_95%,var(--orbit-foreground))]",
+        className,
+      )}
+    >
+      {typeof label === "string" || label == null ? (
+        <span className="min-w-0 truncate font-mono text-xs text-[var(--orbit-muted-foreground)]">{label}</span>
+      ) : (
+        label
+      )}
+      <div className="flex shrink-0 items-center">{children}</div>
+    </div>
+  );
+}
+
+/** The code part of a code block: scrolls sideways on its own. */
+export function CodeArea({ children, className }: { children: string; className?: string }) {
+  return (
+    <div className={cn("overflow-x-auto p-4 font-mono text-[13px] leading-[22px] text-[var(--orbit-foreground)]", className)}>
+      <pre>
+        <code>{children}</code>
+      </pre>
     </div>
   );
 }
