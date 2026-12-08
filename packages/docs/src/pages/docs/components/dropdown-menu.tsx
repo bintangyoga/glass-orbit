@@ -15,9 +15,7 @@ import { ComponentPreview } from "@/components/component-preview";
 import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/components/doc-page";
 
 const example = `<DropdownMenu>
-  <DropdownMenuTrigger asChild>
-    <Button variant="glass" size="icon" aria-label="More"><MoreHorizontal /></Button>
-  </DropdownMenuTrigger>
+  <DropdownMenuTrigger render={<Button variant="glass" size="icon" aria-label="More" />}><MoreHorizontal /></DropdownMenuTrigger>
   <DropdownMenuContent title="Photo">
     <DropdownMenuItem><Pencil /> Edit <DropdownMenuShortcut>⌘E</DropdownMenuShortcut></DropdownMenuItem>
     <DropdownMenuItem><Copy /> Duplicate</DropdownMenuItem>
@@ -45,10 +43,8 @@ export default function DropdownMenuPage() {
       >
         <ComponentPreview code={example}>
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="glass" size="icon" aria-label="More">
-                <MoreHorizontal />
-              </Button>
+            <DropdownMenuTrigger render={<Button variant="glass" size="icon" aria-label="More" />}>
+              <MoreHorizontal />
             </DropdownMenuTrigger>
             <DropdownMenuContent title="Photo">
               <DropdownMenuItem>
@@ -78,9 +74,7 @@ export default function DropdownMenuPage() {
 </DropdownMenuContent>`}
         >
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline">View options</Button>
-            </DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button variant="outline" />}>View options</DropdownMenuTrigger>
             <DropdownMenuContent title="View">
               <DropdownMenuLabel>Show</DropdownMenuLabel>
               <DropdownMenuCheckboxItem checked={grid} onCheckedChange={setGrid}>
@@ -109,7 +103,7 @@ export default function DropdownMenuPage() {
           code={`import { SquareCheck, Square, CircleCheck, Circle } from "lucide-react"
 
 <DropdownMenu checkIcon={<SquareCheck />} uncheckedIcon={<Square />}>
-  <DropdownMenuTrigger asChild><Button variant="outline">Connections</Button></DropdownMenuTrigger>
+  <DropdownMenuTrigger render={<Button variant="outline" />}>Connections</DropdownMenuTrigger>
   <DropdownMenuContent title="Connections">
     <DropdownMenuCheckboxItem checked={wifi} onCheckedChange={setWifi}>Wi-Fi</DropdownMenuCheckboxItem>
     <DropdownMenuCheckboxItem checked={bluetooth} onCheckedChange={setBluetooth}>Bluetooth</DropdownMenuCheckboxItem>
@@ -122,9 +116,7 @@ export default function DropdownMenuPage() {
 </DropdownMenu>`}
         >
           <DropdownMenu checkIcon={<SquareCheck />} uncheckedIcon={<Square />}>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline">Connections</Button>
-            </DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button variant="outline" />}>Connections</DropdownMenuTrigger>
             <DropdownMenuContent title="Connections">
               <DropdownMenuCheckboxItem checked={wifi} onCheckedChange={setWifi}>
                 Wi-Fi
@@ -156,9 +148,7 @@ export default function DropdownMenuPage() {
       >
         <ComponentPreview code={`<DropdownMenu layout="sheet">…</DropdownMenu>`}>
           <DropdownMenu layout="sheet">
-            <DropdownMenuTrigger asChild>
-              <Button variant="secondary">Always a sheet</Button>
-            </DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button variant="secondary" />}>Always a sheet</DropdownMenuTrigger>
             <DropdownMenuContent title="Sort by">
               <DropdownMenuItem>Newest</DropdownMenuItem>
               <DropdownMenuItem>Oldest</DropdownMenuItem>

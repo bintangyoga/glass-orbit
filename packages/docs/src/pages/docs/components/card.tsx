@@ -52,19 +52,17 @@ export default function CardPage() {
         </ComponentPreview>
       </DocSection>
 
-      <DocSection title="As a link" description="asChild renders the card as your own element; interactive adds hover and press feedback.">
+      <DocSection title="As a link" description="render turns the card into your own element; interactive adds hover and press feedback.">
         <ComponentPreview
-          code={`<Card asChild interactive>
-  <a href="/docs/components/dialog">…</a>
+          code={`<Card render={<a href="/docs/components/dialog" />} interactive>
+  …
 </Card>`}
         >
-          <Card asChild interactive className="w-full max-w-sm">
-            <a href="/docs/components/dialog">
-              <CardHeader>
-                <CardTitle>Dialog</CardTitle>
-                <CardDescription>Bottom sheet on phones, modal on desktop.</CardDescription>
-              </CardHeader>
-            </a>
+          <Card render={<a href="/docs/components/dialog" />} interactive className="w-full max-w-sm">
+            <CardHeader>
+              <CardTitle>Dialog</CardTitle>
+              <CardDescription>Bottom sheet on phones, modal on desktop.</CardDescription>
+            </CardHeader>
           </Card>
         </ComponentPreview>
       </DocSection>
@@ -81,7 +79,8 @@ export default function CardPage() {
         props={[
           { name: "variant", type: '"glass" | "solid" | "outline"', description: "default glass" },
           { name: "interactive", type: "boolean", description: "hover and press feedback for clickable cards" },
-          { name: "asChild", type: "boolean", description: "render as the child element via Radix Slot" },
+          { name: "render", type: "ReactElement | function", description: "render as your own element, e.g. a link (Base UI render prop)" },
+          { name: "asChild", type: "boolean", description: "deprecated alias of render, still works" },
         ]}
       />
     </DocPage>

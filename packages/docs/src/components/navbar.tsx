@@ -19,10 +19,8 @@ export function Navbar() {
         <div className="flex items-center gap-1">
           {/* Phones: the docs navigation opens as a bottom sheet (the library's own Dialog). */}
           <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
-            <DialogTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open docs menu">
-                <Menu aria-hidden />
-              </Button>
+            <DialogTrigger render={<Button variant="ghost" size="icon" className="md:hidden" aria-label="Open docs menu" />}>
+              <Menu aria-hidden />
             </DialogTrigger>
             <DialogContent layout="sheet" aria-describedby={undefined}>
               <DialogHeader>

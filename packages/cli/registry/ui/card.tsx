@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
  *   <CardFooter>...</CardFooter>
  * </Card>
  *
- * Use `asChild` to make the whole card a link: <Card asChild interactive><a href="/x">...</a></Card>
+ * Use `render` to make the whole card a link: <Card render={<a href="/x" />} interactive>...</Card>
  *
  * @see https://orbitdesign.vercel.app/docs/components/card
  */
@@ -60,21 +60,25 @@ const cardVariants = cva(
 );
 
 export interface CardProps
-  extends React.HTMLAttributes<HTMLDivElement>,
+  extends Omit<useRender.ComponentProps<"div">, "ref">,
     VariantProps<typeof cardVariants> {
+  /** Older way to render as your own element (still works). New code uses `render`. */
   asChild?: boolean;
 }
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, variant, interactive, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "div";
-    return (
-      <Comp
-        ref={ref}
-        className={cn(cardVariants({ variant, interactive }), className)}
-        {...props}
-      />
-    );
+  ({ className, variant, interactive, asChild = false, render, children, ...props }, ref) => {
+    const slotted = asChild && React.isValidElement(children);
+    return useRender({
+      defaultTagName: "div",
+      render: slotted ? children : render,
+      ref,
+      props: {
+        className: cn(cardVariants({ variant, interactive }), className),
+        ...(slotted ? {} : { children }),
+        ...props,
+      },
+    });
   }
 );
 Card.displayName = "Card";

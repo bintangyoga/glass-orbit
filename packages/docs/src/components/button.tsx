@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
@@ -109,21 +109,25 @@ const buttonVariants = cva(
 );
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+  extends Omit<useRender.ComponentProps<"button">, "ref">,
     VariantProps<typeof buttonVariants> {
+  /** Older way to render as your own element (still works). New code uses `render`. */
   asChild?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
-    return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
-      />
-    );
+  ({ className, variant, size, asChild = false, render, children, ...props }, ref) => {
+    const slotted = asChild && React.isValidElement(children);
+    return useRender({
+      defaultTagName: "button",
+      render: slotted ? children : render,
+      ref,
+      props: {
+        className: cn(buttonVariants({ variant, size, className })),
+        ...(slotted ? {} : { children }),
+        ...props,
+      },
+    });
   }
 );
 Button.displayName = "Button";

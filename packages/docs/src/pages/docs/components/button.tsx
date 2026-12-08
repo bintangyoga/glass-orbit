@@ -105,8 +105,8 @@ export default function Page() {
             <p><code className="bg-[var(--orbit-muted)] px-1.5 py-0.5 rounded text-[var(--orbit-foreground)]">"sm" | "default" | "lg" | "icon" | "icon-lg"</code></p>
           </div>
           <div>
-            <h3 className="font-medium text-[var(--orbit-foreground)] mb-1">asChild</h3>
-            <p><code className="bg-[var(--orbit-muted)] px-1.5 py-0.5 rounded text-[var(--orbit-foreground)]">boolean</code> — render as child element via Radix Slot</p>
+            <h3 className="font-medium text-[var(--orbit-foreground)] mb-1">render</h3>
+            <p><code className="bg-[var(--orbit-muted)] px-1.5 py-0.5 rounded text-[var(--orbit-foreground)]">ReactElement | function</code> — render as your own element, e.g. <code className="bg-[var(--orbit-muted)] px-1.5 py-0.5 rounded text-[var(--orbit-foreground)]">{"render={<a href=\"/x\" />}"}</code> (Base UI render prop). <code className="bg-[var(--orbit-muted)] px-1.5 py-0.5 rounded text-[var(--orbit-foreground)]">asChild</code> still works as a deprecated alias.</p>
           </div>
         </div>
       </section>

@@ -39,7 +39,8 @@ export default function BadgePage() {
       <ApiReference
         props={[
           { name: "variant", type: '"default" | "secondary" | "outline" | "destructive" | "glass"' },
-          { name: "asChild", type: "boolean", description: "render as the child element, e.g. a link" },
+          { name: "render", type: "ReactElement | function", description: "render as your own element, e.g. a link (Base UI render prop)" },
+          { name: "asChild", type: "boolean", description: "deprecated alias of render, still works" },
         ]}
       />
     </DocPage>

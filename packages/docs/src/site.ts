@@ -24,7 +24,7 @@ export const pages: PageMeta[] = [
     path: "/docs",
     title: "Introduction — Glass Orbit",
     description:
-      "Glass Orbit is a collection of glassmorphic React components you copy into your app. Glass gradient effects, JSON themes, dark mode, built on Radix UI and Tailwind CSS.",
+      "Glass Orbit is a collection of glassmorphic React components you copy into your app. Glass gradient effects, JSON themes, dark mode, built on Base UI and Tailwind CSS.",
   },
   {
     path: "/docs/installation",
@@ -64,17 +64,17 @@ export const pages: PageMeta[] = [
   {
     path: "/docs/components/card",
     title: "Card — Glass Orbit",
-    description: "A glassmorphic React card with header, title, description, content and footer parts. Mobile first padding, link cards with asChild.",
+    description: "A glassmorphic React card with header, title, description, content and footer parts. Mobile first padding, link cards with the render prop.",
   },
   {
     path: "/docs/components/dialog",
     title: "Dialog — Glass Orbit",
-    description: "A mobile first React dialog: a bottom sheet you swipe down to close on phones, a centered modal on desktop. Built on Radix Dialog.",
+    description: "A mobile first React dialog: a bottom sheet you swipe down to close on phones, a centered modal on desktop. Built on Base UI Dialog.",
   },
   {
     path: "/docs/components/dropdown-menu",
     title: "Dropdown Menu — Glass Orbit",
-    description: "A React dropdown menu that becomes an action sheet on phones and a menu next to its button on desktop. Built on Radix.",
+    description: "A React dropdown menu that becomes an action sheet on phones and a menu next to its button on desktop. Built on Base UI Menu.",
   },
   {
     path: "/docs/components/input",
@@ -84,7 +84,7 @@ export const pages: PageMeta[] = [
   {
     path: "/docs/components/tabs",
     title: "Tabs — Glass Orbit",
-    description: "Glass segmented and underline tabs for React. Full width and swipeable on phones with 44px tap targets. Built on Radix Tabs.",
+    description: "Glass segmented and underline tabs for React. Full width and swipeable on phones with 44px tap targets. Built on Base UI Tabs.",
   },
   {
     path: "/docs/web-view",

@@ -16,9 +16,7 @@ import { ComponentPreview } from "@/components/component-preview";
 import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/components/doc-page";
 
 const example = `<Dialog>
-  <DialogTrigger asChild>
-    <Button>Edit profile</Button>
-  </DialogTrigger>
+  <DialogTrigger render={<Button />}>Edit profile</DialogTrigger>
   <DialogContent>
     <DialogHeader>
       <DialogTitle>Edit profile</DialogTitle>
@@ -26,7 +24,7 @@ const example = `<Dialog>
     </DialogHeader>
     <Input defaultValue="Rani Pratiwi" aria-label="Name" />
     <DialogFooter>
-      <DialogClose asChild><Button variant="secondary">Cancel</Button></DialogClose>
+      <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
       <Button>Save changes</Button>
     </DialogFooter>
   </DialogContent>
@@ -44,9 +42,7 @@ export default function DialogPage() {
       >
         <ComponentPreview code={example}>
           <Dialog>
-            <DialogTrigger asChild>
-              <Button>Edit profile</Button>
-            </DialogTrigger>
+            <DialogTrigger render={<Button />}>Edit profile</DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Edit profile</DialogTitle>
@@ -63,12 +59,8 @@ export default function DialogPage() {
                 </label>
               </div>
               <DialogFooter>
-                <DialogClose asChild>
-                  <Button variant="secondary">Cancel</Button>
-                </DialogClose>
-                <DialogClose asChild>
-                  <Button>Save changes</Button>
-                </DialogClose>
+                <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
+                <DialogClose render={<Button />}>Save changes</DialogClose>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -90,9 +82,7 @@ export default function DialogPage() {
         >
           {(["sheet", "modal"] as const).map((layout) => (
             <Dialog key={layout}>
-              <DialogTrigger asChild>
-                <Button variant="glass">Always {layout}</Button>
-              </DialogTrigger>
+              <DialogTrigger render={<Button variant="glass" />}>Always {layout}</DialogTrigger>
               <DialogContent layout={layout}>
                 <DialogHeader>
                   <DialogTitle>Always a {layout}</DialogTitle>
@@ -101,9 +91,7 @@ export default function DialogPage() {
                   </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
-                  <DialogClose asChild>
-                    <Button>Done</Button>
-                  </DialogClose>
+                  <DialogClose render={<Button />}>Done</DialogClose>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
@@ -157,9 +145,7 @@ import {
 function CustomPartsDemo() {
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="outline">Custom parts</Button>
-      </DialogTrigger>
+      <DialogTrigger render={<Button variant="outline" />}>Custom parts</DialogTrigger>
       <DialogContent showCloseButton={false} showHandle={false}>
         <DialogHandle className="h-9">
           <div className="h-2 w-16 rounded-full bg-[var(--orbit-primary)]" />
