@@ -38,7 +38,7 @@ import { cn } from "@/lib/utils";
  * up. Previous and Next show their label only from sm up; give `compact` to
  * PaginationContent to show "2 / 9" instead of numbers on phones.
  *
- * @see https://orbitdesign.vercel.app/docs/components/pagination
+ * @see https://orbit.bintangyoga.dev/docs/components/pagination
  */
 
 export interface PaginationProps extends React.HTMLAttributes<HTMLElement> {

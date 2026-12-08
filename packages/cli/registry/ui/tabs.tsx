@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
  *   <TabsContent value="account">...</TabsContent>
  * </Tabs>
  *
- * @see https://orbitdesign.vercel.app/docs/components/tabs
+ * @see https://orbit.bintangyoga.dev/docs/components/tabs
  */
 
 /** `className` as a plain string, so it can be merged with cn() */

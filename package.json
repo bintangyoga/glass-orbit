@@ -1,7 +1,7 @@
 {
   "name": "glass-orbit-monorepo",
   "version": "0.5.0",
-  "description": "A beautiful, glassmorphic React component library CLI — like shadcn/ui but with gradient depth effects",
+  "description": "Monorepo for glass-orbit: glass-style React UI components, built mobile first (CLI and docs)",
   "workspaces": [
     "packages/*"
   ],
@@ -13,9 +13,11 @@
   },
   "keywords": [
     "react",
+    "ui",
     "components",
-    "tailwind",
     "glassmorphism",
+    "mobile-first",
+    "tailwindcss",
     "cli"
   ],
   "license": "MIT"

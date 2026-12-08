@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
  *
  * Built on Base UI Input, so it also takes onValueChange(value).
  *
- * @see https://orbitdesign.vercel.app/docs/components/input
+ * @see https://orbit.bintangyoga.dev/docs/components/input
  */
 
 const inputVariants = cva(

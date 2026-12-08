@@ -1,23 +1,24 @@
 # glass-orbit
 
-Beautiful glassmorphic React component library — gradient depth effects, custom themes, copy-paste like shadcn.
+**Glass-style React UI components, built mobile first.**
+
+Every component is designed for the phone first and adapts on desktop by itself: a Dialog is a bottom sheet you swipe away on a phone and a centered modal on a laptop, a Select opens a big-row sheet on mobile and a menu on desktop. One import, the same code for every screen. Glass surfaces with depth and a soft shine, and a solid look whenever you want it.
 
 ```bash
 npx glass-orbit init
-npx glass-orbit add button
+npx glass-orbit add dialog
 ```
 
-**Docs:** https://orbitdesign.vercel.app
+**Docs:** https://orbit.bintangyoga.dev
 
-## Features
+## Why glass-orbit
 
-- Glass gradient effects — signature gradient shine line across components
-- Inner depth — subtle vertical gradients creating 3D depth perception
-- Dark + Light themes — beautiful out of the box
-- Fully customizable — create your own themes with JSON config
-- Tailwind + CVA — built on class-variance-authority + Tailwind CSS
-- Copy-paste model — you own the code, no locked-in dependencies
-- Accessible — built on Base UI primitives (@base-ui/react)
+- **Mobile first, adaptive on desktop.** Sheets, action sheets and full-width toasts on phones; modals, menus and popovers from 768px up. 44px touch targets, 16px inputs (no iOS zoom), safe-area and keyboard aware.
+- **Glass that stays readable.** Frosted surfaces with inner depth and a gradient shine, in dark and light mode. Turn the glass off per component with `variant="solid"`.
+- **One brand color.** Set `--orbit-brand` (or `"brand"` in a theme JSON) and primary, accent, focus ring and the glass gradient follow.
+- **Composable, like shadcn/ui.** Small parts (`Card`, `CardHeader`, `CardTitle`...) you copy into your app and own. No runtime dependency on glass-orbit.
+- **Built for real apps.** Table with sticky columns, date picker, select, color picker, toasts, pagination, plus helpers for apps inside a web view or PWA.
+- **Accessible by default.** Built on Base UI primitives, with full keyboard support. Works with Next.js, Vite, React Router, Remix and Astro.
 
 ## Quick Start
 
@@ -92,7 +93,7 @@ import { WebViewSetup, StatusBarSpacer, useViewport, useWebView } from "@/compon
 <StatusBarSpacer />   // keeps content clear of the status bar
 ```
 
-Safe area variables and classes (`--orbit-safe-top`, `.orbit-safe-bottom`...), a viewport height that follows the keyboard (`--orbit-viewport-height`, `useViewport()`), web view detection, theme color and an iOS-proof scroll lock. Dialog and Dropdown Menu use them. Docs: https://orbitdesign.vercel.app/docs/web-view
+Safe area variables and classes (`--orbit-safe-top`, `.orbit-safe-bottom`...), a viewport height that follows the keyboard (`--orbit-viewport-height`, `useViewport()`), web view detection, theme color and an iOS-proof scroll lock. Dialog and Dropdown Menu use them. Docs: https://orbit.bintangyoga.dev/docs/web-view
 
 ## Button Variants
 
@@ -117,8 +118,17 @@ Mobile first, one import per component: you write the same code for every screen
 | `badge` | small status label | same |
 | `card` | glass surface, tight padding | more padding |
 | `input` | 44px, 16px text (no iOS zoom) | compact |
+| `field` | label, hint and error linked for screen readers | same |
 | `dialog` | bottom sheet, swipe down to close | centered modal |
 | `dropdown-menu` | action sheet with Cancel | menu next to its button |
+| `select` | list in a bottom sheet, big rows | glass list under the field |
+| `popover` | bottom sheet | glass panel next to its trigger |
+| `date-picker` | calendar in a bottom sheet | panel under the field |
+| `calendar` | 44px days | 36px days |
+| `color-picker` | bottom sheet | glass panel by its trigger |
+| `table` | scrolls sideways or each row a card, sticky columns | table with sortable headers |
+| `pagination` | 44px targets, optional "2 / 9" | numbered pages |
+| `toast` | full width at the bottom, swipe to dismiss | stack in the corner |
 | `tabs` | full width, swipe sideways | fits its tabs |
 
 ```bash

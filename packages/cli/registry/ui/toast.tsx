@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils";
  *
  * Built on Base UI Toast.
  *
- * @see https://orbitdesign.vercel.app/docs/components/toast
+ * @see https://orbit.bintangyoga.dev/docs/components/toast
  */
 
 type ToastType = "default" | "success" | "error" | "warning" | "info" | "loading";

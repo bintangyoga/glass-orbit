@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
  * <WebViewSetup />
  * <StatusBarSpacer />          (or <SafeArea position="top" | "bottom" />)
  *
- * @see https://orbitdesign.vercel.app/docs/web-view
+ * @see https://orbit.bintangyoga.dev/docs/web-view
  */
 
 const isBrowser = typeof window !== "undefined";

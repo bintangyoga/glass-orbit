@@ -7,7 +7,8 @@ import ora from "ora";
 import { OrbitUIConfig, defaultConfig, CONFIG_FILE } from "../config";
 import { generateThemeCSS, orbitDark, orbitLight } from "../theme";
 import { generateCNUtil } from "../utils/cn";
-import { detectGlobalCss, resolveUtilsFile } from "../utils/project";
+import { detectAliases, detectGlobalCss, resolveUtilsFile } from "../utils/project";
+import { hasThemeBlock } from "../utils/theme-block";
 
 export function initCommand(): Command {
   return new Command("init")
@@ -17,11 +18,14 @@ export function initCommand(): Command {
       console.log(chalk.cyan("\n✨ Welcome to Glass Orbit!\n"));
 
       let config: OrbitUIConfig;
+      // The project's own alias (@/, ~/...) or plain paths when it has none
+      const detected = detectAliases();
 
       if (options.yes) {
         config = {
           ...defaultConfig,
           tailwind: { ...defaultConfig.tailwind, css: detectGlobalCss() },
+          aliases: detected,
         };
       } else {
         const answers = await inquirer.prompt([
@@ -51,13 +55,13 @@ export function initCommand(): Command {
             type: "input",
             name: "componentsAlias",
             message: "Where should components be installed?",
-            default: "@/components/glass-orbit",
+            default: detected.components,
           },
           {
             type: "input",
             name: "utilsAlias",
             message: "Where should the cn utility be installed?",
-            default: "@/lib/utils",
+            default: detected.utils,
           },
         ]);
 
@@ -88,8 +92,8 @@ export function initCommand(): Command {
         if (await fs.pathExists(cssPath)) {
           const existing = await fs.readFile(cssPath, "utf-8");
           // Append theme if not already present (old orbit-ui marker counts too)
-          if (!existing.includes("glass-orbit theme") && !existing.includes("orbit-ui theme")) {
-            await fs.appendFile(cssPath, `\n\n${themeCSS}`);
+          if (!hasThemeBlock(existing)) {
+            await fs.appendFile(cssPath, `${existing.trim() ? "\n\n" : ""}${themeCSS}`);
             spinner.info(`Appended theme to ${chalk.cyan(cssPath)}`);
           } else {
             spinner.info(`Theme already exists in ${chalk.cyan(cssPath)}`);

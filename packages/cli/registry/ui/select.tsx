@@ -37,7 +37,7 @@ import { cn } from "@/lib/utils";
  * Built on Base UI Select. The animations use the keyframes from the `motion`
  * styles (added by `glass-orbit add select`).
  *
- * @see https://orbitdesign.vercel.app/docs/components/select
+ * @see https://orbit.bintangyoga.dev/docs/components/select
  */
 
 type WithClassName<P> = Omit<P, "className"> & { className?: string };

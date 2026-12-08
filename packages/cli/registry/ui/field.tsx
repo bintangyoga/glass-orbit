@@ -27,7 +27,7 @@ import { cn } from "@/lib/utils";
  *
  * Built on Base UI Field.
  *
- * @see https://orbitdesign.vercel.app/docs/components/field
+ * @see https://orbit.bintangyoga.dev/docs/components/field
  */
 
 type WithClassName<P> = Omit<P, "className"> & { className?: string };

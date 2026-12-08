@@ -46,7 +46,7 @@ import {
  *
  * Built on the glass-orbit Popover (Base UI Popover).
  *
- * @see https://orbitdesign.vercel.app/docs/components/color-picker
+ * @see https://orbit.bintangyoga.dev/docs/components/color-picker
  */
 
 // ── Colour maths ──

@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
  *
  * Use `render` to make the whole card a link: <Card render={<a href="/x" />} interactive>...</Card>
  *
- * @see https://orbitdesign.vercel.app/docs/components/card
+ * @see https://orbit.bintangyoga.dev/docs/components/card
  */
 
 const cardVariants = cva(

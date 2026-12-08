@@ -106,7 +106,7 @@ export function addCommand(): Command {
             }
 
             await fs.ensureDir(path.dirname(targetPath));
-            await fs.writeFile(targetPath, rewriteImports(file.content, config.aliases.utils));
+            await fs.writeFile(targetPath, rewriteImports(file.content, config.aliases.utils, targetPath));
           }
 
           if (item.tailwind?.css) {

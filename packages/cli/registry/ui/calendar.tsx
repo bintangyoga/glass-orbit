@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
  * Mobile first: 44px day buttons on phones, 36px from the md breakpoint (768px) up.
  * It draws no surface of its own: put it in a Card, Popover or DatePicker.
  *
- * @see https://orbitdesign.vercel.app/docs/components/calendar
+ * @see https://orbit.bintangyoga.dev/docs/components/calendar
  */
 
 // ── Date helpers (local time, no library) ──

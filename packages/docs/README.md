@@ -14,6 +14,6 @@ and `robots.txt`.
 
 - Routes and their `<title>`, description and Open Graph tags live in `src/site.ts`.
   A new page needs an entry there and a `<Route>` in `src/App.tsx`.
-- Canonical URLs and the sitemap use `https://orbitdesign.vercel.app` unless the
+- Canonical URLs and the sitemap use `https://orbit.bintangyoga.dev` unless the
   `VITE_SITE_URL` environment variable is set at build time.
 - `vercel.json` sets the Vite framework, the build command and `dist/client` as output.

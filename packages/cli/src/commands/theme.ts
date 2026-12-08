@@ -12,6 +12,7 @@ import {
   themeToCSS,
 } from "../theme";
 import { OrbitUIConfig, readConfig } from "../config";
+import { replaceThemeBlock } from "../utils/theme-block";
 
 export function themeCommand(): Command {
   return new Command("theme")
@@ -166,14 +167,12 @@ export function themeCommand(): Command {
 
             if (await fs.pathExists(cssPath)) {
               const existing = await fs.readFile(cssPath, "utf-8");
-              // Replace existing theme block (also matches the old orbit-ui marker)
-              // (comment lines, blank lines, then the :root and .dark blocks)
-              const pattern = /\/\* (?:glass-orbit|orbit-ui) theme[^\n]*\*\/\n(?:\/\*[^\n]*\*\/\n|\s*\n)*:root\s*\{[^}]*\}\s*\.dark\s*\{[^}]*\}/;
-              if (pattern.test(existing)) {
-                const updated = existing.replace(pattern, css);
+              // Replace the block init or an earlier apply wrote, so it is never added twice
+              const updated = replaceThemeBlock(existing, css);
+              if (updated !== null) {
                 await fs.writeFile(cssPath, updated);
               } else {
-                await fs.appendFile(cssPath, `\n\n${css}`);
+                await fs.appendFile(cssPath, `${existing.trim() ? "\n\n" : ""}${css}`);
               }
             } else {
               await fs.ensureFile(cssPath);
