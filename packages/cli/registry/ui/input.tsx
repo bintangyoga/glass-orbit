@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { Input as InputPrimitive } from "@base-ui/react/input";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
@@ -8,9 +11,12 @@ import { cn } from "@/lib/utils";
  * Mobile first: 44px tall with 16px text on small screens (so iOS Safari does
  * not zoom in on focus), a little more compact from the md breakpoint (768px) up.
  * size="sm" | "default" | "lg": 36 / 44 / 56px on phones, 32 / 40 / 48px from md up.
- * Mark errors with aria-invalid.
+ * Mark errors with aria-invalid, or put it in a <Field invalid> (glass-orbit add field):
+ * inside a Field the label, hint and error are linked to it for screen readers.
  *
  * <Input type="email" placeholder="you@example.com" />
+ *
+ * Built on Base UI Input, so it also takes onValueChange(value).
  *
  * @see https://orbitdesign.vercel.app/docs/components/input
  */
@@ -22,6 +28,7 @@ const inputVariants = cva(
     "transition-[border-color,box-shadow] duration-150 outline-none",
     "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
     "aria-[invalid=true]:border-[var(--orbit-destructive)] aria-[invalid=true]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)]",
+    "data-[invalid]:border-[var(--orbit-destructive)] data-[invalid]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)]",
     "disabled:cursor-not-allowed disabled:opacity-50",
     "file:mr-3 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-[var(--orbit-foreground)]",
   ].join(" "),
@@ -50,13 +57,15 @@ const inputVariants = cva(
 );
 
 export interface InputProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size">,
-    VariantProps<typeof inputVariants> {}
+  extends Omit<InputPrimitive.Props, "size" | "className">,
+    VariantProps<typeof inputVariants> {
+  className?: string;
+}
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, variant, size, type = "text", ...props }, ref) => (
-    <input
-      ref={ref}
+    <InputPrimitive
+      ref={ref as React.Ref<HTMLElement>}
       type={type}
       data-slot="input"
       className={cn(inputVariants({ variant, size }), className)}

@@ -87,6 +87,46 @@ export const pages: PageMeta[] = [
     description: "Glass segmented and underline tabs for React. Full width and swipeable on phones with 44px tap targets. Built on Base UI Tabs.",
   },
   {
+    path: "/docs/components/calendar",
+    title: "Calendar — Glass Orbit",
+    description: "A React month calendar with full keyboard support, min and max dates and month names from Intl. No date library, 44px days on phones.",
+  },
+  {
+    path: "/docs/components/date-picker",
+    title: "Date Picker — Glass Orbit",
+    description: "A mobile first React date picker: a bottom sheet calendar on phones, a glass panel on desktop, with presets and Apply/Cancel.",
+  },
+  {
+    path: "/docs/components/field",
+    title: "Field — Glass Orbit",
+    description: "A React form field that links label, hint and error to its control for screen readers. Built on Base UI Field.",
+  },
+  {
+    path: "/docs/components/pagination",
+    title: "Pagination — Glass Orbit",
+    description: "Composable React pagination with 44px tap targets on phones, link support and a page range helper.",
+  },
+  {
+    path: "/docs/components/popover",
+    title: "Popover — Glass Orbit",
+    description: "A React popover that is a bottom sheet on phones and a glass panel next to its trigger on desktop. Built on Base UI Popover.",
+  },
+  {
+    path: "/docs/components/select",
+    title: "Select — Glass Orbit",
+    description: "A React select that opens a sheet with big rows on phones and a glass list on desktop, with item descriptions. Built on Base UI Select.",
+  },
+  {
+    path: "/docs/components/table",
+    title: "Table — Glass Orbit",
+    description: "Composable glass table parts for React. Scrolls sideways or stacks rows into cards on phones, with sortable headers.",
+  },
+  {
+    path: "/docs/components/toast",
+    title: "Toast — Glass Orbit",
+    description: "Call toast() from anywhere in React: stacked glass notifications, full width on phones, with actions and promises. Built on Base UI Toast.",
+  },
+  {
     path: "/docs/web-view",
     title: "Web View — Glass Orbit",
     description: "React helpers for apps in a web view or in-app browser: safe area for the notch and status bar, keyboard-aware viewport height, web view detection and an iOS scroll lock.",
