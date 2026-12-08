@@ -6,6 +6,18 @@ version can contain breaking changes).
 
 ## Unreleased
 
+### New
+
+- **Table: sticky columns.** `sticky="left"` or `sticky="right"` on a column's
+  `TableHead` and its `TableCell`s keeps it in place while the table scrolls
+  sideways, on phones (`layout="scroll"`) and on desktop. Several pinned columns
+  line up next to each other by themselves, and the inner edge gets a hairline
+  and a soft shadow only while columns slide underneath. Pinned cells get an
+  opaque background in the card's colour, so nothing shows through them, and
+  follow row hover and selection. With
+  `layout="stack"`, columns are not pinned on phones. Design in
+  `design/table-sticky-columns.figcraft`.
+
 ### Docs
 
 - Code blocks have a header row: the language or file name on the left and
