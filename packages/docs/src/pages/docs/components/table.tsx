@@ -239,7 +239,7 @@ export default function TablePage() {
           { name: "TableHead sticky", type: '"left" | "right"', description: "pins the column to that edge while the table scrolls sideways; give its TableCells the same value" },
           { name: "TableCell label", type: "string", description: "column name shown in front of the value when stacked" },
           { name: "TableCell sticky", type: '"left" | "right"', description: "pins the cell with its column; several pinned columns line up by themselves" },
-          { name: "--orbit-table-sticky-bg", type: "CSS colour", description: "background of pinned cells; set it on containerClassName when a plain table sits on another surface" },
+          { name: "--orbit-table-sticky-bg", type: "CSS colour", description: "opaque background of pinned cells; set it on containerClassName when a plain table sits on another surface" },
           { name: "TableEmpty colSpan", type: "number", description: "a full-width row for empty and loading states" },
         ]}
       />
