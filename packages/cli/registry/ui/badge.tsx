@@ -12,6 +12,11 @@ import { cn } from "@/lib/utils";
  * <Badge render={<a href="/changelog" />}>New</Badge>
  *
  * <Badge variant="glass">New</Badge>
+ * <Badge variant="success" dot>Active</Badge>
+ *
+ * Status colors: success, warning, info, danger and neutral are soft tints. They
+ * use --orbit-success (#169a4f), --orbit-warning (#b76e00) and --orbit-info (your
+ * primary) when you set them, and the fallbacks in brackets otherwise.
  *
  * @see https://orbitdesign.vercel.app/docs/components/badge
  */
@@ -40,6 +45,32 @@ const badgeVariants = cva(
           "bg-[color-mix(in_srgb,var(--orbit-card)_55%,transparent)] backdrop-blur-md",
           "shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
         ].join(" "),
+        // Soft status colors. Written out in full so Tailwind can find the classes.
+        success: [
+          "border-transparent",
+          "bg-[color-mix(in_srgb,var(--orbit-success,#169a4f)_12%,transparent)]",
+          "text-[color-mix(in_srgb,var(--orbit-success,#169a4f)_88%,var(--orbit-foreground))]",
+        ].join(" "),
+        warning: [
+          "border-transparent",
+          "bg-[color-mix(in_srgb,var(--orbit-warning,#b76e00)_13%,transparent)]",
+          "text-[color-mix(in_srgb,var(--orbit-warning,#b76e00)_88%,var(--orbit-foreground))]",
+        ].join(" "),
+        info: [
+          "border-transparent",
+          "bg-[color-mix(in_srgb,var(--orbit-info,var(--orbit-primary))_12%,transparent)]",
+          "text-[color-mix(in_srgb,var(--orbit-info,var(--orbit-primary))_88%,var(--orbit-foreground))]",
+        ].join(" "),
+        danger: [
+          "border-transparent",
+          "bg-[color-mix(in_srgb,var(--orbit-destructive)_11%,transparent)]",
+          "text-[color-mix(in_srgb,var(--orbit-destructive)_88%,var(--orbit-foreground))]",
+        ].join(" "),
+        neutral: [
+          "border-transparent",
+          "bg-[color-mix(in_srgb,var(--orbit-muted-foreground)_12%,transparent)]",
+          "text-[var(--orbit-muted-foreground)]",
+        ].join(" "),
       },
     },
     defaultVariants: {
@@ -53,11 +84,21 @@ export interface BadgeProps
     VariantProps<typeof badgeVariants> {
   /** Older way to render as your own element (still works). New code uses `render`. */
   asChild?: boolean;
+  /** A small dot in the text color before the label, for statuses. */
+  dot?: boolean;
 }
 
 const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ className, variant, asChild = false, render, children, ...props }, ref) => {
+  ({ className, variant, asChild = false, dot = false, render, children, ...props }, ref) => {
     const slotted = asChild && React.isValidElement(children);
+    const content = dot ? (
+      <>
+        <span aria-hidden data-slot="badge-dot" className="size-1.5 shrink-0 rounded-full bg-current" />
+        {children}
+      </>
+    ) : (
+      children
+    );
     return useRender({
       defaultTagName: "span",
       render: slotted ? children : render,
@@ -66,7 +107,7 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
         "data-slot": "badge",
         "data-variant": variant ?? "default",
         className: cn(badgeVariants({ variant }), className),
-        ...(slotted ? {} : { children }),
+        ...(slotted ? {} : { children: content }),
         ...props,
       },
     });

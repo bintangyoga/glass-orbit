@@ -4,6 +4,39 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## Unreleased
+
+### New components
+
+All built on Base UI (where there is a primitive), composable with `data-slot`
+parts, `"use client"`, no framework imports, and mobile first:
+
+- **Field**: label, hint and error linked to the control (`FieldLabel`,
+  `FieldDescription`, `FieldError`, `FieldGroup`).
+- **Popover**: bottom sheet on phones, glass panel by its trigger from `md` up;
+  `layout="popover" | "sheet"` to fix one.
+- **Select**: sheet with 52px rows and a title on phones, glass list from `md`
+  up; items can have a `description` line.
+- **Table**: plain parts on a glass card; `layout="stack"` turns rows into
+  cards on phones (each `TableCell label` shows in front of its value);
+  `TableSortButton`, `TableEmpty`.
+- **Pagination**: shadcn-style parts with 44px tap targets, `render` for links,
+  and `getPageRange()`.
+- **Toast**: `toast()`, `toast.success/error/warning/info/promise` from
+  anywhere, one `<Toaster />`; full width on phones, stacked in the corner from
+  `sm` up.
+- **Calendar**: month grid with full keyboard support, `min`/`max`/`disabled`,
+  names from `Intl` (`locale`), no date library.
+- **DatePicker**: field-like trigger plus Calendar in a Popover, presets, and
+  `confirm` mode with Apply/Cancel.
+
+### Changed
+
+- **Input** is built on Base UI Input (works with Field, adds
+  `onValueChange`). Run `npx glass-orbit add input --overwrite`.
+- **Badge** gets status variants `success`, `warning`, `info`, `danger`,
+  `neutral` and a `dot` prop.
+
 ## 0.3.0 (2026-12-08)
 
 First release published under the name **glass-orbit**. The package was renamed

@@ -22,6 +22,22 @@ export default function BadgePage() {
         </ComponentPreview>
       </DocSection>
 
+      <DocSection title="Status">
+        <ComponentPreview
+          code={`<Badge variant="success" dot>Active</Badge>
+<Badge variant="info" dot>Redeemed</Badge>
+<Badge variant="warning" dot>Expiring</Badge>
+<Badge variant="danger" dot>Expired</Badge>
+<Badge variant="neutral" dot>Inactive</Badge>`}
+        >
+          <Badge variant="success" dot>Active</Badge>
+          <Badge variant="info" dot>Redeemed</Badge>
+          <Badge variant="warning" dot>Expiring</Badge>
+          <Badge variant="danger" dot>Expired</Badge>
+          <Badge variant="neutral" dot>Inactive</Badge>
+        </ComponentPreview>
+      </DocSection>
+
       <DocSection title="With an icon">
         <ComponentPreview code={`<Badge variant="glass"><Check /> Verified</Badge>`}>
           <Badge variant="glass">
@@ -38,7 +54,8 @@ export default function BadgePage() {
 
       <ApiReference
         props={[
-          { name: "variant", type: '"default" | "secondary" | "outline" | "destructive" | "glass"' },
+          { name: "variant", type: '"default" | "secondary" | "outline" | "destructive" | "glass" | "success" | "warning" | "info" | "danger" | "neutral"', description: "status colors use --orbit-success, --orbit-warning and --orbit-info when set" },
+          { name: "dot", type: "boolean", description: "a small dot before the label, for statuses" },
           { name: "render", type: "ReactElement | function", description: "render as your own element, e.g. a link (Base UI render prop)" },
           { name: "asChild", type: "boolean", description: "deprecated alias of render, still works" },
         ]}

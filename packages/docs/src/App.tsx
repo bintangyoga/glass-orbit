@@ -16,6 +16,14 @@ import DialogPage from "@/pages/docs/components/dialog";
 import DropdownMenuPage from "@/pages/docs/components/dropdown-menu";
 import InputPage from "@/pages/docs/components/input";
 import TabsPage from "@/pages/docs/components/tabs";
+import CalendarPage from "@/pages/docs/components/calendar";
+import DatePickerPage from "@/pages/docs/components/date-picker";
+import FieldPage from "@/pages/docs/components/field";
+import PaginationPage from "@/pages/docs/components/pagination";
+import PopoverPage from "@/pages/docs/components/popover";
+import SelectPage from "@/pages/docs/components/select";
+import TablePage from "@/pages/docs/components/table";
+import ToastPage from "@/pages/docs/components/toast";
 import WebViewPage from "@/pages/docs/web-view";
 import { WebViewSetup } from "@registry/webview";
 import NotFound from "@/pages/not-found";
@@ -66,6 +74,14 @@ export function App() {
           <Route path="/docs/components/dropdown-menu" element={<DropdownMenuPage />} />
           <Route path="/docs/components/input" element={<InputPage />} />
           <Route path="/docs/components/tabs" element={<TabsPage />} />
+          <Route path="/docs/components/calendar" element={<CalendarPage />} />
+          <Route path="/docs/components/date-picker" element={<DatePickerPage />} />
+          <Route path="/docs/components/field" element={<FieldPage />} />
+          <Route path="/docs/components/pagination" element={<PaginationPage />} />
+          <Route path="/docs/components/popover" element={<PopoverPage />} />
+          <Route path="/docs/components/select" element={<SelectPage />} />
+          <Route path="/docs/components/table" element={<TablePage />} />
+          <Route path="/docs/components/toast" element={<ToastPage />} />
           <Route path="/docs/web-view" element={<WebViewPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
