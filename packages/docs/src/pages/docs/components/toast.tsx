@@ -72,7 +72,7 @@ toast.promise(save(), {
       <InstallSection name="toast" />
 
       <DocSection title="Usage">
-        <CodeBlock>{`// once, near the root of your app
+        <CodeBlock title="tsx">{`// once, near the root of your app
 import { Toaster } from "@/components/glass-orbit/toast"
 <Toaster />
 

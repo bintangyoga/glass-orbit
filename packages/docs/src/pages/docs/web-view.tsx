@@ -182,7 +182,7 @@ export default function WebViewPage() {
           </>
         }
       >
-        <CodeBlock>{viewportMeta}</CodeBlock>
+        <CodeBlock title="index.html">{viewportMeta}</CodeBlock>
         <p className="text-sm text-[var(--orbit-muted-foreground)]">
           Then mount <code>WebViewSetup</code> once near the root. It renders nothing. It keeps{" "}
           <code>--orbit-viewport-height</code> and <code>--orbit-keyboard-inset</code> up to date on{" "}
@@ -190,7 +190,7 @@ export default function WebViewPage() {
           <code>data-orbit-standalone</code> and <code>data-orbit-keyboard</code>, and keeps the
           focused field in view when the keyboard opens.
         </p>
-        <CodeBlock>{setup}</CodeBlock>
+        <CodeBlock title="main.tsx">{setup}</CodeBlock>
       </DocSection>
 
       <DocSection
@@ -198,28 +198,28 @@ export default function WebViewPage() {
         title="Safe area"
         description="The notch, status bar and home indicator. Four variables, with matching classes, hold the insets. Dialog and Dropdown Menu already use them."
       >
-        <CodeBlock>{safeAreaCss}</CodeBlock>
+        <CodeBlock title="CSS">{safeAreaCss}</CodeBlock>
         <p className="text-sm text-[var(--orbit-muted-foreground)]">
           <code>SafeArea</code> is a block as tall as the top or bottom inset, 0px where there is
           none. <code>StatusBarSpacer</code> is the top one, glass and sticky, so content does not
           scroll under the clock.
         </p>
-        <CodeBlock>{statusBar}</CodeBlock>
+        <CodeBlock title="tsx">{statusBar}</CodeBlock>
         <p className="text-sm text-[var(--orbit-muted-foreground)]">
           If the native app already keeps its web view clear of the status bar and home indicator,
           set <code>--orbit-safe-area-multiple</code> to 0 and every inset becomes 0.
         </p>
-        <CodeBlock>{multipleCss}</CodeBlock>
+        <CodeBlock title="CSS">{multipleCss}</CodeBlock>
         <p className="text-sm text-[var(--orbit-muted-foreground)]">
           Need the numbers in JavaScript? <code>useSafeArea()</code> returns them in pixels.
         </p>
-        <CodeBlock>{useSafeAreaCode}</CodeBlock>
+        <CodeBlock title="tsx">{useSafeAreaCode}</CodeBlock>
         <p className="text-sm text-[var(--orbit-muted-foreground)]">
           Some Android web views report the safe area as 0 even when the app draws edge to edge. Let
           the native side pass the real insets in with <code>setSafeAreaInsets</code>; everything
           that reads the variables follows.
         </p>
-        <CodeBlock>{nativeInsets}</CodeBlock>
+        <CodeBlock title="tsx">{nativeInsets}</CodeBlock>
       </DocSection>
 
       <DocSection
@@ -233,7 +233,7 @@ export default function WebViewPage() {
           </>
         }
       >
-        <CodeBlock>{keyboardCode}</CodeBlock>
+        <CodeBlock title="tsx">{keyboardCode}</CodeBlock>
         <CodeBlock>{keyboardCss}</CodeBlock>
         <p className="text-sm text-[var(--orbit-muted-foreground)]">
           With <code>WebViewSetup</code> mounted, the Dialog sheet moves up above the keyboard and
@@ -265,7 +265,7 @@ export default function WebViewPage() {
         title="Detecting a web view"
         description="Tells a normal browser from a native app's web view (iOS WKWebView, Android WebView, Capacitor, React Native, Flutter, Cordova), a social app's in-app browser and an installed PWA. It reads the user agent, so treat it as a strong hint, not a guarantee."
       >
-        <CodeBlock>{detectCode}</CodeBlock>
+        <CodeBlock title="tsx">{detectCode}</CodeBlock>
         <div className="text-sm text-[var(--orbit-muted-foreground)] space-y-1">
           <p>
             <code>kind</code>: <code>browser</code>, <code>standalone</code> (installed PWA),{" "}
@@ -287,7 +287,7 @@ export default function WebViewPage() {
         title="Status bar color"
         description="useThemeColor sets the theme-color meta tag: the status bar color in Android Chrome and installed PWAs, and Safari's bar color. It puts the old color back when the component unmounts."
       >
-        <CodeBlock>{themeColorCode}</CodeBlock>
+        <CodeBlock title="tsx">{themeColorCode}</CodeBlock>
         <p className="text-sm text-[var(--orbit-muted-foreground)]">
           Inside a native app, the status bar belongs to the app: set its color and icon style on the
           native side (for example with your framework's status bar plugin), make it transparent, and
@@ -300,7 +300,7 @@ export default function WebViewPage() {
         title="Scroll lock"
         description="Stops the page behind your own overlay from scrolling. overflow: hidden alone is ignored on iOS, so this pins the body, blocks touches that would drag or bounce the page, and puts the scroll position back on unlock. Pass the overlay so scrolling inside it still works. Nested locks are counted. Dialog and Dropdown Menu already lock scrolling."
       >
-        <CodeBlock>{scrollLockCode}</CodeBlock>
+        <CodeBlock title="tsx">{scrollLockCode}</CodeBlock>
       </DocSection>
 
       <DocSection
@@ -308,7 +308,7 @@ export default function WebViewPage() {
         title="Touch resets"
         description="Added with the styles. Everywhere: no grey flash on tap and no text resizing on rotation. Inside a web view or installed app only: no bounce or pull to refresh on the page, and no text selection or long-press menu on buttons, links, tabs and menu items. Use .orbit-no-select for anything else."
       >
-        <CodeBlock>{`<div className="orbit-no-select">…</div>`}</CodeBlock>
+        <CodeBlock title="tsx">{`<div className="orbit-no-select">…</div>`}</CodeBlock>
       </DocSection>
 
       <ApiReference

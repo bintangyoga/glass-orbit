@@ -4,6 +4,15 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## Unreleased
+
+### Docs
+
+- Code blocks have a header row: the language or file name on the left and
+  Copy on the right, so the button no longer covers the code on a phone. The
+  code scrolls sideways under it on its own. The Preview/Code tabs use the same
+  row and code area. Design: `design/docs-code-block.figcraft`.
+
 ## 0.5.0 (2026-12-08)
 
 A new colour picker, a lighter button shadow and centred one-line toasts. (#30)
