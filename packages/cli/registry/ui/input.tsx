@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,6 +12,9 @@ import { cn } from "@/lib/utils";
  * Mark errors with aria-invalid.
  *
  * <Input type="email" placeholder="you@example.com" />
+ * <Input startIcon={<Search />} placeholder="Search" />
+ * <Input endSlot={<Button size="sm" variant="ghost">Copy</Button>} />
+ * <PasswordInput />  (a show / hide button on the right)
  *
  * @see https://orbitdesign.vercel.app/docs/components/input
  */
@@ -51,18 +55,101 @@ const inputVariants = cva(
 
 export interface InputProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size">,
-    VariantProps<typeof inputVariants> {}
+    VariantProps<typeof inputVariants> {
+  /** Icon inside the field, on the left (e.g. a search glass). Decorative. */
+  startIcon?: React.ReactNode;
+  /** Anything inside the field, on the right: an icon, a button, a unit */
+  endSlot?: React.ReactNode;
+  /** Class of the wrapper that holds the icon and slot (only rendered when you use them) */
+  wrapperClassName?: string;
+}
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, variant, size, type = "text", ...props }, ref) => (
-    <input
-      ref={ref}
-      type={type}
-      className={cn(inputVariants({ variant, size }), className)}
-      {...props}
-    />
-  )
+  (
+    { className, variant, size, type = "text", startIcon, endSlot, wrapperClassName, ...props },
+    ref
+  ) => {
+    const input = (
+      <input
+        ref={ref}
+        type={type}
+        className={cn(
+          inputVariants({ variant, size }),
+          startIcon && (size === "lg" ? "pl-12 md:pl-11" : "pl-10 md:pl-9"),
+          endSlot && (size === "lg" ? "pr-14" : "pr-12 md:pr-11"),
+          className
+        )}
+        {...props}
+      />
+    );
+    if (!startIcon && !endSlot) return input;
+
+    return (
+      <div data-slot="input-wrapper" className={cn("relative flex w-full items-center", wrapperClassName)}>
+        {startIcon && (
+          <span
+            aria-hidden
+            className={cn(
+              "pointer-events-none absolute left-3 flex items-center text-[var(--orbit-muted-foreground)]",
+              "[&_svg]:size-[18px] md:[&_svg]:size-4",
+              size === "lg" && "left-4"
+            )}
+          >
+            {startIcon}
+          </span>
+        )}
+        {input}
+        {endSlot && (
+          <span className="absolute right-1 flex items-center text-[var(--orbit-muted-foreground)] [&_svg]:size-[18px] md:[&_svg]:size-4">
+            {endSlot}
+          </span>
+        )}
+      </div>
+    );
+  }
 );
 Input.displayName = "Input";
 
-export { Input, inputVariants };
+export interface PasswordInputProps extends Omit<InputProps, "type" | "endSlot"> {
+  /** Label of the button while the password is hidden. Default: "Show password" */
+  showLabel?: string;
+  /** Label of the button while the password shows. Default: "Hide password" */
+  hideLabel?: string;
+}
+
+/** A password field with a show / hide button inside it, on the right. */
+const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
+  ({ showLabel = "Show password", hideLabel = "Hide password", size, disabled, ...props }, ref) => {
+    const [visible, setVisible] = React.useState(false);
+    return (
+      <Input
+        ref={ref}
+        type={visible ? "text" : "password"}
+        autoComplete="current-password"
+        size={size}
+        disabled={disabled}
+        endSlot={
+          <button
+            type="button"
+            onClick={() => setVisible((v) => !v)}
+            disabled={disabled}
+            aria-label={visible ? hideLabel : showLabel}
+            aria-pressed={visible}
+            className={cn(
+              "flex items-center justify-center rounded-[calc(var(--orbit-radius)*0.7)] transition-colors",
+              size === "sm" ? "size-8 md:size-7" : size === "lg" ? "size-12 md:size-10" : "size-10 md:size-9",
+              "hover:text-[var(--orbit-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
+              "disabled:pointer-events-none"
+            )}
+          >
+            {visible ? <EyeOff /> : <Eye />}
+          </button>
+        }
+        {...props}
+      />
+    );
+  }
+);
+PasswordInput.displayName = "PasswordInput";
+
+export { Input, PasswordInput, inputVariants };
