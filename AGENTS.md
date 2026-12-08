@@ -42,6 +42,8 @@ With glass off, surfaces are solid: no backdrop blur, full opacity, the same col
 - Every new component takes the `glass` prop; existing components get it next to their `variant` prop (which keeps working).
 - Designs show each component with glass on and off.
 
+Where the code stands (0.4.0): components turn glass off with `variant="solid"` (Table also has `"plain"`). The `glass` prop, the `data-orbit-glass` attribute and the `--orbit-glass-*` variables are not built yet; until they are, keep `variant` working when you add them. `useIsDesktop()` is exported from `registry/ui/popover.tsx`.
+
 <!-- figdiff:start (added by figdiff init; rerun with --force to update) -->
 # Design files in this repository: instructions for coding agents
 
