@@ -7,6 +7,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
@@ -15,9 +17,7 @@ import { ComponentPreview } from "@/components/component-preview";
 import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/components/doc-page";
 
 const example = `<DropdownMenu>
-  <DropdownMenuTrigger asChild>
-    <Button variant="glass" size="icon" aria-label="More"><MoreHorizontal /></Button>
-  </DropdownMenuTrigger>
+  <DropdownMenuTrigger render={<Button variant="glass" size="icon" aria-label="More" />}><MoreHorizontal /></DropdownMenuTrigger>
   <DropdownMenuContent title="Photo">
     <DropdownMenuItem><Pencil /> Edit <DropdownMenuShortcut>⌘E</DropdownMenuShortcut></DropdownMenuItem>
     <DropdownMenuItem><Copy /> Duplicate</DropdownMenuItem>
@@ -33,6 +33,7 @@ export default function DropdownMenuPage() {
   const [wifi, setWifi] = useState(true);
   const [bluetooth, setBluetooth] = useState(false);
   const [sync, setSync] = useState(true);
+  const [sort, setSort] = useState("newest");
 
   return (
     <DocPage
@@ -45,10 +46,8 @@ export default function DropdownMenuPage() {
       >
         <ComponentPreview code={example}>
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="glass" size="icon" aria-label="More">
-                <MoreHorizontal />
-              </Button>
+            <DropdownMenuTrigger render={<Button variant="glass" size="icon" aria-label="More" />}>
+              <MoreHorizontal />
             </DropdownMenuTrigger>
             <DropdownMenuContent title="Photo">
               <DropdownMenuItem>
@@ -78,9 +77,7 @@ export default function DropdownMenuPage() {
 </DropdownMenuContent>`}
         >
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline">View options</Button>
-            </DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button variant="outline" />}>View options</DropdownMenuTrigger>
             <DropdownMenuContent title="View">
               <DropdownMenuLabel>Show</DropdownMenuLabel>
               <DropdownMenuCheckboxItem checked={grid} onCheckedChange={setGrid}>
@@ -89,6 +86,29 @@ export default function DropdownMenuPage() {
               <DropdownMenuCheckboxItem checked={captions} onCheckedChange={setCaptions}>
                 Captions
               </DropdownMenuCheckboxItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </ComponentPreview>
+      </DocSection>
+
+      <DocSection title="Radio items" description="Pick one of a few options, like a sort order. Works the same on the phone sheet and the desktop menu.">
+        <ComponentPreview
+          code={`<DropdownMenuContent title="Sort by">
+  <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+    <DropdownMenuRadioItem value="newest">Newest</DropdownMenuRadioItem>
+    <DropdownMenuRadioItem value="oldest">Oldest</DropdownMenuRadioItem>
+    <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
+  </DropdownMenuRadioGroup>
+</DropdownMenuContent>`}
+        >
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="outline" />}>Sort by</DropdownMenuTrigger>
+            <DropdownMenuContent title="Sort by">
+              <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+                <DropdownMenuRadioItem value="newest">Newest</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="oldest">Oldest</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
         </ComponentPreview>
@@ -109,7 +129,7 @@ export default function DropdownMenuPage() {
           code={`import { SquareCheck, Square, CircleCheck, Circle } from "lucide-react"
 
 <DropdownMenu checkIcon={<SquareCheck />} uncheckedIcon={<Square />}>
-  <DropdownMenuTrigger asChild><Button variant="outline">Connections</Button></DropdownMenuTrigger>
+  <DropdownMenuTrigger render={<Button variant="outline" />}>Connections</DropdownMenuTrigger>
   <DropdownMenuContent title="Connections">
     <DropdownMenuCheckboxItem checked={wifi} onCheckedChange={setWifi}>Wi-Fi</DropdownMenuCheckboxItem>
     <DropdownMenuCheckboxItem checked={bluetooth} onCheckedChange={setBluetooth}>Bluetooth</DropdownMenuCheckboxItem>
@@ -122,9 +142,7 @@ export default function DropdownMenuPage() {
 </DropdownMenu>`}
         >
           <DropdownMenu checkIcon={<SquareCheck />} uncheckedIcon={<Square />}>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline">Connections</Button>
-            </DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button variant="outline" />}>Connections</DropdownMenuTrigger>
             <DropdownMenuContent title="Connections">
               <DropdownMenuCheckboxItem checked={wifi} onCheckedChange={setWifi}>
                 Wi-Fi
@@ -156,9 +174,7 @@ export default function DropdownMenuPage() {
       >
         <ComponentPreview code={`<DropdownMenu layout="sheet">…</DropdownMenu>`}>
           <DropdownMenu layout="sheet">
-            <DropdownMenuTrigger asChild>
-              <Button variant="secondary">Always a sheet</Button>
-            </DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button variant="secondary" />}>Always a sheet</DropdownMenuTrigger>
             <DropdownMenuContent title="Sort by">
               <DropdownMenuItem>Newest</DropdownMenuItem>
               <DropdownMenuItem>Oldest</DropdownMenuItem>
@@ -173,7 +189,9 @@ export default function DropdownMenuPage() {
       <DocSection title="Usage">
         <CodeBlock>{`import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent,
-  DropdownMenuItem, DropdownMenuSeparator,
+  DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup,
+  DropdownMenuRadioItem, DropdownMenuLabel, DropdownMenuGroup,
+  DropdownMenuSeparator, DropdownMenuShortcut,
 } from "@/components/glass-orbit/dropdown-menu"`}</CodeBlock>
       </DocSection>
 
@@ -188,6 +206,7 @@ export default function DropdownMenuPage() {
           { name: "cancelLabel", type: "string | null", description: "on DropdownMenuContent: text of the sheet's Cancel button, null hides it" },
           { name: "variant", type: '"default" | "destructive"', description: "on DropdownMenuItem" },
           { name: "onSelect", type: "(event: Event) => void", description: "on items; call event.preventDefault() to keep it open" },
+          { name: "value / onValueChange", type: "string", description: "on DropdownMenuRadioGroup; value on each DropdownMenuRadioItem" },
         ]}
       />
     </DocPage>

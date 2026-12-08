@@ -1,5 +1,8 @@
 /* glass-orbit motion */
 /* Keyframes for Dialog, DropdownMenu and other overlays. Added once by `glass-orbit add`. */
+/* Base UI marks open and closing parts with data-open / data-closed and waits for the
+   closing animation before it removes them. The data-state selectors are for
+   components added before glass-orbit moved from Radix to Base UI. */
 /*
  * Motion is tuned with --orbit-* variables. Each one falls back to the default
  * written next to it, so nothing changes until you set one:
@@ -60,46 +63,56 @@
   to { opacity: 0; transform: scale(0.96); }
 }
 
+.orbit-overlay[data-open],
 .orbit-overlay[data-state="open"] {
   animation: orbit-fade-in 220ms ease-out;
 }
+.orbit-overlay[data-closed],
 .orbit-overlay[data-state="closed"] {
   animation: orbit-fade-out 180ms ease-in forwards;
 }
 
 /* Mobile first: every overlay surface is a bottom sheet... */
+.orbit-surface[data-open],
 .orbit-surface[data-state="open"] {
   animation: orbit-sheet-in var(--orbit-duration-sheet, 360ms) var(--orbit-ease-sheet, cubic-bezier(0.32, 0.72, 0, 1));
 }
+.orbit-surface[data-closed],
 .orbit-surface[data-state="closed"] {
   animation: orbit-sheet-out 240ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
 
 /* ...unless it is always a modal... */
+.orbit-surface[data-layout="modal"][data-open],
 .orbit-surface[data-layout="modal"][data-state="open"] {
   animation: orbit-modal-in var(--orbit-duration-modal, 200ms) var(--orbit-ease-modal, ease-out);
 }
+.orbit-surface[data-layout="modal"][data-closed],
 .orbit-surface[data-layout="modal"][data-state="closed"] {
   animation: orbit-modal-out 150ms ease-in forwards;
 }
 
 /* ...or a responsive one on a wide screen (md, 768px). */
 @media (min-width: 768px) {
+  .orbit-surface[data-layout="responsive"][data-open],
   .orbit-surface[data-layout="responsive"][data-state="open"] {
     animation: orbit-modal-in var(--orbit-duration-modal, 200ms) var(--orbit-ease-modal, ease-out);
   }
+  .orbit-surface[data-layout="responsive"][data-closed],
   .orbit-surface[data-layout="responsive"][data-state="closed"] {
     animation: orbit-modal-out 150ms ease-in forwards;
   }
 }
 
+.orbit-popover[data-open],
 .orbit-popover[data-state="open"] {
   animation: orbit-pop-in var(--orbit-duration-popover, 150ms) var(--orbit-ease-popover, ease-out);
-  transform-origin: var(--radix-dropdown-menu-content-transform-origin, center);
+  transform-origin: var(--transform-origin, center);
 }
+.orbit-popover[data-closed],
 .orbit-popover[data-state="closed"] {
   animation: orbit-pop-out 120ms ease-in forwards;
-  transform-origin: var(--radix-dropdown-menu-content-transform-origin, center);
+  transform-origin: var(--transform-origin, center);
 }
 
 /*

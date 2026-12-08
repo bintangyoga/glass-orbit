@@ -17,7 +17,7 @@ npx glass-orbit add button
 - Fully customizable — create your own themes with JSON config
 - Tailwind + CVA — built on class-variance-authority + Tailwind CSS
 - Copy-paste model — you own the code, no locked-in dependencies
-- Accessible — built on Radix UI primitives
+- Accessible — built on Base UI primitives (@base-ui/react)
 
 ## Quick Start
 
@@ -162,7 +162,7 @@ You own the code. Modify it however you want.
 ## Tech Stack
 
 - **CLI**: Commander.js + TypeScript
-- **Components**: React + Radix UI + CVA
+- **Components**: React + Base UI + CVA
 - **Styling**: Tailwind CSS + CSS Variables
 - **Theme**: JSON config → CSS variables
 

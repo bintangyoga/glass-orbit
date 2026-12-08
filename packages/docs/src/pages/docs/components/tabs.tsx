@@ -73,7 +73,7 @@ export default function TabsPage() {
       <ApiReference
         props={[
           { name: "variant", type: '"segmented" | "underline"', description: "on TabsList (default segmented)" },
-          { name: "defaultValue / value", type: "string", description: "on Tabs, as in Radix Tabs" },
+          { name: "defaultValue / value", type: "string", description: "on Tabs, as in Base UI Tabs" },
         ]}
       />
     </DocPage>

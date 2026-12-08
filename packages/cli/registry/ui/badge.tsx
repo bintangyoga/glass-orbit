@@ -1,12 +1,13 @@
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /**
  * glass-orbit Badge
  *
- * A small label for status, counts and tags. Use `asChild` to render it as a link.
+ * A small label for status, counts and tags. Use `render` to render it as a link:
+ * <Badge render={<a href="/changelog" />}>New</Badge>
  *
  * <Badge variant="glass">New</Badge>
  *
@@ -46,15 +47,27 @@ const badgeVariants = cva(
 );
 
 export interface BadgeProps
-  extends React.HTMLAttributes<HTMLSpanElement>,
+  extends Omit<useRender.ComponentProps<"span">, "ref">,
     VariantProps<typeof badgeVariants> {
+  /** Older way to render as your own element (still works). New code uses `render`. */
   asChild?: boolean;
 }
 
 const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ className, variant, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "span";
-    return <Comp ref={ref} className={cn(badgeVariants({ variant }), className)} {...props} />;
+  ({ className, variant, asChild = false, render, children, ...props }, ref) => {
+    const slotted = asChild && React.isValidElement(children);
+    return useRender({
+      defaultTagName: "span",
+      render: slotted ? children : render,
+      ref,
+      props: {
+        "data-slot": "badge",
+        "data-variant": variant ?? "default",
+        className: cn(badgeVariants({ variant }), className),
+        ...(slotted ? {} : { children }),
+        ...props,
+      },
+    });
   }
 );
 Badge.displayName = "Badge";

@@ -1,8 +1,8 @@
 import * as React from "react";
-import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { Slot } from "@radix-ui/react-slot";
-import { Check } from "lucide-react";
+import { Menu as MenuPrimitive } from "@base-ui/react/menu";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { useRender } from "@base-ui/react/use-render";
+import { Check, Circle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,14 +13,20 @@ import { cn } from "@/lib/utils";
  * Same parts in both, so you write the menu once:
  *
  * <DropdownMenu>
- *   <DropdownMenuTrigger asChild><Button>Options</Button></DropdownMenuTrigger>
+ *   <DropdownMenuTrigger render={<Button />}>Options</DropdownMenuTrigger>
  *   <DropdownMenuContent title="Options">
  *     <DropdownMenuItem onSelect={...}>Edit</DropdownMenuItem>
+ *     <DropdownMenuSeparator />
+ *     <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+ *       <DropdownMenuRadioItem value="new">Newest</DropdownMenuRadioItem>
+ *       <DropdownMenuRadioItem value="old">Oldest</DropdownMenuRadioItem>
+ *     </DropdownMenuRadioGroup>
  *     <DropdownMenuSeparator />
  *     <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
  *   </DropdownMenuContent>
  * </DropdownMenu>
  *
+ * Built on Base UI Menu (desktop) and Dialog (the action sheet).
  * Needs the `motion` styles (added by `glass-orbit add dropdown-menu`).
  *
  * @see https://orbitdesign.vercel.app/docs/components/dropdown-menu
@@ -43,6 +49,36 @@ function useIsDesktop() {
   );
 }
 
+/** `className` as a plain string, so it can be merged with cn() */
+type WithClassName<P> = Omit<P, "className"> & { className?: string };
+
+/** Older way to render your own element (Radix style); new code uses `render`. */
+type AsChildProps = { asChild?: boolean };
+
+/** `asChild` (still accepted) becomes Base UI's `render` prop. */
+function asChildToRender<P extends { children?: React.ReactNode; render?: unknown }>(
+  asChild: boolean | undefined,
+  props: P
+): P {
+  if (!asChild || !React.isValidElement(props.children)) return props;
+  const { children, ...rest } = props;
+  return { ...rest, render: children } as P;
+}
+
+/** A plain element with a `render` prop, for the action sheet's parts. */
+const SheetElement = React.forwardRef<
+  HTMLElement,
+  React.HTMLAttributes<HTMLElement> & {
+    tag: "div" | "button";
+    render?: useRender.ComponentProps<"div">["render"];
+    type?: "button";
+    disabled?: boolean;
+  }
+>(({ tag, render, ...props }, ref) =>
+  useRender({ defaultTagName: tag, render, ref, props: props as Record<string, unknown> })
+);
+SheetElement.displayName = "SheetElement";
+
 interface MenuContextValue {
   asSheet: boolean;
   close: () => void;
@@ -54,7 +90,11 @@ const useMenu = () => React.useContext(MenuContext);
 
 // ── Root ──
 export interface DropdownMenuProps
-  extends React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Root> {
+  extends Omit<MenuPrimitive.Root.Props, "open" | "defaultOpen" | "onOpenChange"> {
+  /** Controlled open state */
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
   /** responsive (sheet on mobile, menu from md up), always a menu, or always a sheet */
   layout?: "responsive" | "menu" | "sheet";
   /** Icon of every checked checkbox item in this menu (default: a check mark). An item's own `icon` wins. */
@@ -76,6 +116,7 @@ function DropdownMenu({
   const isDesktop = useIsDesktop();
   const asSheet = layout === "sheet" || (layout === "responsive" && !isDesktop);
 
+  // The open state lives here, so it survives a switch between the sheet and the menu.
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const open = openProp ?? uncontrolledOpen;
   const setOpen = React.useCallback(
@@ -93,13 +134,13 @@ function DropdownMenu({
   return (
     <MenuContext.Provider value={value}>
       {asSheet ? (
-        <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+        <DialogPrimitive.Root open={open} onOpenChange={(next) => setOpen(next)}>
           {children}
         </DialogPrimitive.Root>
       ) : (
-        <DropdownMenuPrimitive.Root open={open} onOpenChange={setOpen} {...props}>
+        <MenuPrimitive.Root open={open} onOpenChange={(next) => setOpen(next)} {...props}>
           {children}
-        </DropdownMenuPrimitive.Root>
+        </MenuPrimitive.Root>
       )}
     </MenuContext.Provider>
   );
@@ -108,15 +149,24 @@ DropdownMenu.displayName = "DropdownMenu";
 
 // ── Trigger ──
 const DropdownMenuTrigger = React.forwardRef<
-  React.ComponentRef<typeof DropdownMenuPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Trigger>
->((props, ref) => {
+  HTMLButtonElement,
+  MenuPrimitive.Trigger.Props & AsChildProps
+>(({ asChild, ...props }, ref) => {
   const { asSheet } = useMenu();
-  return asSheet ? (
-    <DialogPrimitive.Trigger ref={ref} aria-haspopup="menu" {...props} />
-  ) : (
-    <DropdownMenuPrimitive.Trigger ref={ref} {...props} />
-  );
+  const triggerProps = asChildToRender(asChild, props);
+  if (asSheet) {
+    const { openOnHover: _hover, delay: _delay, closeDelay: _closeDelay, handle: _handle, payload: _payload, ...rest } =
+      triggerProps;
+    return (
+      <DialogPrimitive.Trigger
+        ref={ref}
+        data-slot="dropdown-menu-trigger"
+        aria-haspopup="menu"
+        {...(rest as DialogPrimitive.Trigger.Props)}
+      />
+    );
+  }
+  return <MenuPrimitive.Trigger ref={ref} data-slot="dropdown-menu-trigger" {...triggerProps} />;
 });
 DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
 
@@ -129,8 +179,14 @@ const GLASS = [
   "shadow-[0_12px_40px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_40%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
 ].join(" ");
 
+type PositionerProps = Pick<
+  MenuPrimitive.Positioner.Props,
+  "side" | "sideOffset" | "align" | "alignOffset" | "collisionPadding" | "sticky"
+>;
+
 export interface DropdownMenuContentProps
-  extends React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content> {
+  extends WithClassName<MenuPrimitive.Popup.Props>,
+    PositionerProps {
   /** Heading of the action sheet on mobile. Read by screen readers in both layouts. */
   title?: string;
   /** Text of the separate cancel button under the action sheet. Set to null to hide it. */
@@ -139,7 +195,19 @@ export interface DropdownMenuContentProps
 
 const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContentProps>(
   (
-    { className, children, sideOffset = 6, title = "Menu", cancelLabel = "Cancel", ...props },
+    {
+      className,
+      children,
+      side,
+      sideOffset = 6,
+      align,
+      alignOffset,
+      collisionPadding,
+      sticky,
+      title = "Menu",
+      cancelLabel = "Cancel",
+      ...props
+    },
     ref
   ) => {
     const { asSheet } = useMenu();
@@ -147,16 +215,16 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
     if (asSheet) {
       return (
         <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="orbit-overlay fixed inset-0 z-50 bg-[color:var(--orbit-overlay,rgb(0_0_0/0.40))] backdrop-blur-[2px]" />
-          <DialogPrimitive.Content
+          <DialogPrimitive.Backdrop className="orbit-overlay fixed inset-0 z-50 bg-[color:var(--orbit-overlay,rgb(0_0_0/0.40))] backdrop-blur-[2px]" />
+          <DialogPrimitive.Popup
             ref={ref}
             data-layout="sheet"
-            aria-describedby={undefined}
             className="orbit-surface fixed inset-x-0 bottom-0 z-50 flex flex-col gap-2 px-2 pb-[max(0.5rem,var(--orbit-safe-bottom,env(safe-area-inset-bottom)))] focus:outline-none"
           >
             <div
               role="menu"
               aria-label={title}
+              data-slot="dropdown-menu-content"
               className={cn(
                 GLASS,
                 "max-h-[calc(var(--orbit-viewport-height,100dvh)*0.7)] overflow-y-auto overscroll-contain rounded-[calc(var(--orbit-radius)*1.5)] p-1.5",
@@ -179,28 +247,38 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
                 {cancelLabel}
               </DialogPrimitive.Close>
             )}
-          </DialogPrimitive.Content>
+          </DialogPrimitive.Popup>
         </DialogPrimitive.Portal>
       );
     }
 
     return (
-      <DropdownMenuPrimitive.Portal>
-        <DropdownMenuPrimitive.Content
-          ref={ref}
+      <MenuPrimitive.Portal>
+        <MenuPrimitive.Positioner
+          className="z-50 outline-none"
+          side={side}
           sideOffset={sideOffset}
-          aria-label={title}
-          className={cn(
-            GLASS,
-            "orbit-popover z-50 min-w-[12rem] overflow-hidden rounded-[var(--orbit-radius)] p-1",
-            "max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto",
-            className
-          )}
-          {...props}
+          align={align}
+          alignOffset={alignOffset}
+          collisionPadding={collisionPadding}
+          sticky={sticky}
         >
-          {children}
-        </DropdownMenuPrimitive.Content>
-      </DropdownMenuPrimitive.Portal>
+          <MenuPrimitive.Popup
+            ref={ref}
+            aria-label={title}
+            data-slot="dropdown-menu-content"
+            className={cn(
+              GLASS,
+              "orbit-popover min-w-[12rem] overflow-hidden rounded-[var(--orbit-radius)] p-1 outline-none",
+              "max-h-[var(--available-height)] overflow-y-auto",
+              className
+            )}
+            {...props}
+          >
+            {children}
+          </MenuPrimitive.Popup>
+        </MenuPrimitive.Positioner>
+      </MenuPrimitive.Portal>
     );
   }
 );
@@ -219,8 +297,11 @@ const itemClasses = (asSheet: boolean, inset?: boolean, destructive?: boolean) =
     destructive && "text-[var(--orbit-destructive)]"
   );
 
-/** Calls onSelect like Radix does, and closes the sheet unless it was prevented. */
-function useSheetSelect(onSelect?: (event: Event) => void) {
+/**
+ * Calls onSelect (kept from the Radix days: call event.preventDefault() to keep the
+ * menu open), then closes the menu or the sheet unless it was prevented.
+ */
+function useSelect(onSelect?: (event: Event) => void) {
   const { close } = useMenu();
   return () => {
     const event = new Event("select", { cancelable: true });
@@ -230,44 +311,60 @@ function useSheetSelect(onSelect?: (event: Event) => void) {
 }
 
 export interface DropdownMenuItemProps
-  extends React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> {
+  extends WithClassName<Omit<MenuPrimitive.Item.Props, "closeOnClick" | "onSelect">>,
+    AsChildProps {
   inset?: boolean;
   variant?: "default" | "destructive";
+  /** Runs when the item is picked (click, tap, Enter or Space). Call event.preventDefault() to keep the menu open. */
+  onSelect?: (event: Event) => void;
+  /** Text for type-ahead, when the item's text is not plain (same as Base UI's `label`). */
+  textValue?: string;
 }
 
 const DropdownMenuItem = React.forwardRef<HTMLDivElement, DropdownMenuItemProps>(
-  ({ className, inset, variant, onSelect, textValue, asChild, disabled, ...props }, ref) => {
+  (
+    { className, inset, variant, onSelect, textValue, label, asChild, disabled, onClick, ...rest },
+    ref
+  ) => {
     const { asSheet } = useMenu();
-    const select = useSheetSelect(onSelect);
+    const select = useSelect(onSelect);
     const destructive = variant === "destructive";
+    const props = asChildToRender(asChild, rest);
+    const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+      onClick?.(event as Parameters<NonNullable<typeof onClick>>[0]);
+      if (!event.defaultPrevented) select();
+    };
 
     if (asSheet) {
-      const Comp = asChild ? Slot : "button";
+      const { nativeButton: _nativeButton, ...sheetProps } = props;
       return (
-        <Comp
-          ref={ref as React.Ref<never>}
+        <SheetElement
+          ref={ref as React.Ref<HTMLElement>}
+          tag="button"
           role="menuitem"
-          type={asChild ? undefined : "button"}
+          data-slot="dropdown-menu-item"
+          data-variant={variant ?? "default"}
+          type={props.render ? undefined : "button"}
           disabled={disabled}
           className={cn(itemClasses(true, inset, destructive), className)}
-          {...(props as React.HTMLAttributes<HTMLElement>)}
-          onClick={(event: React.MouseEvent<HTMLElement>) => {
-            props.onClick?.(event as React.MouseEvent<HTMLDivElement>);
-            if (!event.defaultPrevented) select();
-          }}
+          {...(sheetProps as React.HTMLAttributes<HTMLElement>)}
+          onClick={handleClick as React.MouseEventHandler<HTMLElement>}
         />
       );
     }
 
     return (
-      <DropdownMenuPrimitive.Item
+      <MenuPrimitive.Item
         ref={ref}
-        onSelect={onSelect}
-        textValue={textValue}
-        asChild={asChild}
+        data-slot="dropdown-menu-item"
+        data-variant={variant ?? "default"}
+        label={label ?? textValue}
         disabled={disabled}
+        // Closing is done by onSelect above, so event.preventDefault() can keep it open
+        closeOnClick={false}
         className={cn(itemClasses(false, inset, destructive), className)}
         {...props}
+        onClick={handleClick}
       />
     );
   }
@@ -276,7 +373,18 @@ DropdownMenuItem.displayName = "DropdownMenuItem";
 
 // ── Checkbox item ──
 export interface DropdownMenuCheckboxItemProps
-  extends React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem> {
+  extends WithClassName<
+    Omit<
+      MenuPrimitive.CheckboxItem.Props,
+      "checked" | "onCheckedChange" | "closeOnClick" | "defaultChecked" | "onSelect"
+    >
+  > {
+  checked?: boolean | "indeterminate";
+  onCheckedChange?: (checked: boolean) => void;
+  /** Runs when the item is picked. Call event.preventDefault() to keep the menu open. */
+  onSelect?: (event: Event) => void;
+  /** Text for type-ahead, when the item's text is not plain. */
+  textValue?: string;
   /** Shown when checked. Default: the menu's `checkIcon`, else a check mark. Colored with --orbit-primary; set your own class to change it. */
   icon?: React.ReactNode;
   /** Shown when unchecked, e.g. an empty box. Default: the menu's `uncheckedIcon`, else nothing. */
@@ -285,12 +393,25 @@ export interface DropdownMenuCheckboxItemProps
 
 const DropdownMenuCheckboxItem = React.forwardRef<HTMLDivElement, DropdownMenuCheckboxItemProps>(
   (
-    { className, children, checked, onCheckedChange, onSelect, disabled, icon, uncheckedIcon, ...props },
+    {
+      className,
+      children,
+      checked,
+      onCheckedChange,
+      onSelect,
+      textValue,
+      label,
+      disabled,
+      icon,
+      uncheckedIcon,
+      onClick,
+      ...props
+    },
     ref
   ) => {
     const menu = useMenu();
     const { asSheet } = menu;
-    const select = useSheetSelect(onSelect);
+    const select = useSelect(onSelect);
     const isChecked = checked === true;
     const checkedIcon = icon ?? menu.checkIcon ?? <Check />;
     const emptyIcon = uncheckedIcon ?? menu.uncheckedIcon ?? null;
@@ -301,10 +422,14 @@ const DropdownMenuCheckboxItem = React.forwardRef<HTMLDivElement, DropdownMenuCh
           ref={ref as React.Ref<never>}
           type="button"
           role="menuitemcheckbox"
+          data-slot="dropdown-menu-checkbox-item"
           aria-checked={checked === "indeterminate" ? "mixed" : isChecked}
           disabled={disabled}
           className={cn(itemClasses(true, true), className)}
-          onClick={() => {
+          {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}
+          onClick={(event) => {
+            onClick?.(event as never);
+            if (event.defaultPrevented) return;
             onCheckedChange?.(!isChecked);
             select();
           }}
@@ -324,14 +449,21 @@ const DropdownMenuCheckboxItem = React.forwardRef<HTMLDivElement, DropdownMenuCh
     }
 
     return (
-      <DropdownMenuPrimitive.CheckboxItem
+      <MenuPrimitive.CheckboxItem
         ref={ref}
-        checked={checked}
-        onCheckedChange={onCheckedChange}
-        onSelect={onSelect}
+        data-slot="dropdown-menu-checkbox-item"
+        checked={isChecked}
+        onCheckedChange={(next) => onCheckedChange?.(next)}
+        label={label ?? textValue}
         disabled={disabled}
+        // Closing is done by onSelect, as for plain items
+        closeOnClick={false}
         className={cn(itemClasses(false, true), className)}
         {...props}
+        onClick={(event) => {
+          onClick?.(event);
+          if (!event.defaultPrevented) select();
+        }}
       >
         <span
           data-slot="checkbox-indicator"
@@ -341,24 +473,160 @@ const DropdownMenuCheckboxItem = React.forwardRef<HTMLDivElement, DropdownMenuCh
           )}
         >
           {isChecked ? (
-            <DropdownMenuPrimitive.ItemIndicator className="flex items-center justify-center">
+            <MenuPrimitive.CheckboxItemIndicator className="flex items-center justify-center">
               {checkedIcon}
-            </DropdownMenuPrimitive.ItemIndicator>
+            </MenuPrimitive.CheckboxItemIndicator>
           ) : (
             emptyIcon
           )}
         </span>
         {children}
-      </DropdownMenuPrimitive.CheckboxItem>
+      </MenuPrimitive.CheckboxItem>
     );
   }
 );
 DropdownMenuCheckboxItem.displayName = "DropdownMenuCheckboxItem";
 
-// ── Label ──
+// ── Radio group: pick one of a few items, like a sort order ──
+interface RadioContextValue {
+  value: string | undefined;
+  setValue: (value: string) => void;
+}
+const RadioContext = React.createContext<RadioContextValue>({ value: undefined, setValue: () => {} });
+
+export interface DropdownMenuRadioGroupProps
+  extends WithClassName<Omit<MenuPrimitive.RadioGroup.Props, "value" | "defaultValue" | "onValueChange">> {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+}
+
+const DropdownMenuRadioGroup = React.forwardRef<HTMLDivElement, DropdownMenuRadioGroupProps>(
+  ({ value: valueProp, defaultValue, onValueChange, disabled, ...props }, ref) => {
+    const { asSheet } = useMenu();
+    const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
+    const value = valueProp ?? uncontrolled;
+    const setValue = React.useCallback(
+      (next: string) => {
+        if (valueProp === undefined) setUncontrolled(next);
+        onValueChange?.(next);
+      },
+      [valueProp, onValueChange]
+    );
+    const context = React.useMemo(() => ({ value, setValue }), [value, setValue]);
+
+    return (
+      <RadioContext.Provider value={context}>
+        {asSheet ? (
+          <div
+            ref={ref}
+            role="group"
+            data-slot="dropdown-menu-radio-group"
+            aria-disabled={disabled || undefined}
+            {...(props as React.HTMLAttributes<HTMLDivElement>)}
+          />
+        ) : (
+          <MenuPrimitive.RadioGroup
+            ref={ref}
+            data-slot="dropdown-menu-radio-group"
+            value={value ?? null}
+            onValueChange={(next) => setValue(next as string)}
+            disabled={disabled}
+            {...props}
+          />
+        )}
+      </RadioContext.Provider>
+    );
+  }
+);
+DropdownMenuRadioGroup.displayName = "DropdownMenuRadioGroup";
+
+export interface DropdownMenuRadioItemProps
+  extends WithClassName<Omit<MenuPrimitive.RadioItem.Props, "value" | "closeOnClick" | "onSelect">> {
+  value: string;
+  /** Runs when the item is picked. Call event.preventDefault() to keep the menu open. */
+  onSelect?: (event: Event) => void;
+  /** Text for type-ahead, when the item's text is not plain. */
+  textValue?: string;
+  /** Shown when this item is picked. Default: a small dot. */
+  icon?: React.ReactNode;
+}
+
+const DropdownMenuRadioItem = React.forwardRef<HTMLDivElement, DropdownMenuRadioItemProps>(
+  (
+    { className, children, value, onSelect, textValue, label, disabled, icon, onClick, ...props },
+    ref
+  ) => {
+    const { asSheet } = useMenu();
+    const radio = React.useContext(RadioContext);
+    const select = useSelect(onSelect);
+    const isChecked = radio.value === value;
+    const checkedIcon = icon ?? <Circle className="fill-current" />;
+
+    if (asSheet) {
+      return (
+        <button
+          ref={ref as React.Ref<never>}
+          type="button"
+          role="menuitemradio"
+          data-slot="dropdown-menu-radio-item"
+          aria-checked={isChecked}
+          disabled={disabled}
+          className={cn(itemClasses(true, true), className)}
+          {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}
+          onClick={(event) => {
+            onClick?.(event as never);
+            if (event.defaultPrevented) return;
+            radio.setValue(value);
+            select();
+          }}
+        >
+          <span
+            data-slot="radio-indicator"
+            className="absolute left-4 flex size-5 items-center justify-center text-[var(--orbit-primary)] [&_svg]:!size-2.5"
+          >
+            {isChecked ? checkedIcon : null}
+          </span>
+          {children}
+        </button>
+      );
+    }
+
+    return (
+      <MenuPrimitive.RadioItem
+        ref={ref}
+        data-slot="dropdown-menu-radio-item"
+        value={value}
+        label={label ?? textValue}
+        disabled={disabled}
+        // Closing is done by onSelect, as for plain items
+        closeOnClick={false}
+        className={cn(itemClasses(false, true), className)}
+        {...props}
+        onClick={(event) => {
+          onClick?.(event);
+          if (!event.defaultPrevented) select();
+        }}
+      >
+        <span
+          data-slot="radio-indicator"
+          className="absolute left-2 flex size-4 items-center justify-center text-[var(--orbit-primary)] [&_svg]:!size-2"
+        >
+          <MenuPrimitive.RadioItemIndicator className="flex items-center justify-center">
+            {checkedIcon}
+          </MenuPrimitive.RadioItemIndicator>
+        </span>
+        {children}
+      </MenuPrimitive.RadioItem>
+    );
+  }
+);
+DropdownMenuRadioItem.displayName = "DropdownMenuRadioItem";
+
+// ── Label: a plain heading for a part of the menu (put it in a Group to name the group too) ──
 const DropdownMenuLabel = React.forwardRef<
   HTMLDivElement,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label> & { inset?: boolean }
+  WithClassName<useRender.ComponentProps<"div">> & AsChildProps & { inset?: boolean }
 >(({ className, inset, asChild, ...props }, ref) => {
   const { asSheet } = useMenu();
   const classes = cn(
@@ -367,49 +635,65 @@ const DropdownMenuLabel = React.forwardRef<
     inset && (asSheet ? "pl-12" : "pl-8"),
     className
   );
-  if (asSheet) {
-    const Comp = asChild ? Slot : "div";
-    return <Comp ref={ref} className={classes} {...props} />;
-  }
-  return <DropdownMenuPrimitive.Label ref={ref} asChild={asChild} className={classes} {...props} />;
+  return (
+    <SheetElement
+      ref={ref as React.Ref<HTMLElement>}
+      tag="div"
+      data-slot="dropdown-menu-label"
+      data-inset={inset || undefined}
+      className={classes}
+      {...asChildToRender(asChild, props)}
+    />
+  );
 });
 DropdownMenuLabel.displayName = "DropdownMenuLabel";
 
 // ── Separator ──
 const DropdownMenuSeparator = React.forwardRef<
   HTMLDivElement,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator>
->(({ className, asChild: _asChild, ...props }, ref) => {
+  WithClassName<MenuPrimitive.Separator.Props>
+>(({ className, ...props }, ref) => {
   const { asSheet } = useMenu();
   const classes = cn("-mx-1 my-1 h-px bg-[var(--orbit-border)]", className);
   return asSheet ? (
-    <div ref={ref} role="separator" className={classes} {...props} />
+    <div
+      ref={ref}
+      role="separator"
+      data-slot="dropdown-menu-separator"
+      className={classes}
+      {...(props as React.HTMLAttributes<HTMLDivElement>)}
+    />
   ) : (
-    <DropdownMenuPrimitive.Separator ref={ref} className={classes} {...props} />
+    <MenuPrimitive.Separator ref={ref} data-slot="dropdown-menu-separator" className={classes} {...props} />
   );
 });
 DropdownMenuSeparator.displayName = "DropdownMenuSeparator";
 
 // ── Group ──
-const DropdownMenuGroup = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Group>
->(({ asChild: _asChild, ...props }, ref) => {
-  const { asSheet } = useMenu();
-  return asSheet ? (
-    <div ref={ref} role="group" {...props} />
-  ) : (
-    <DropdownMenuPrimitive.Group ref={ref} {...props} />
-  );
-});
+const DropdownMenuGroup = React.forwardRef<HTMLDivElement, MenuPrimitive.Group.Props>(
+  (props, ref) => {
+    const { asSheet } = useMenu();
+    return asSheet ? (
+      <div
+        ref={ref}
+        role="group"
+        data-slot="dropdown-menu-group"
+        {...(props as React.HTMLAttributes<HTMLDivElement>)}
+      />
+    ) : (
+      <MenuPrimitive.Group ref={ref} data-slot="dropdown-menu-group" {...props} />
+    );
+  }
+);
 DropdownMenuGroup.displayName = "DropdownMenuGroup";
 
 // ── Shortcut: keyboard hints only make sense in the desktop menu ──
-const DropdownMenuShortcut = ({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) => {
+const DropdownMenuShortcut = ({ className, ...props }: React.ComponentProps<"span">) => {
   const { asSheet } = useMenu();
   if (asSheet) return null;
   return (
     <span
+      data-slot="dropdown-menu-shortcut"
       className={cn("ml-auto pl-4 text-xs tracking-widest text-[var(--orbit-muted-foreground)]", className)}
       {...props}
     />
@@ -423,6 +707,8 @@ export {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuGroup,

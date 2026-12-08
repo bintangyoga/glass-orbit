@@ -287,10 +287,8 @@ export default function Home() {
             Get started
           </a>
           <Dialog>
-            <DialogTrigger asChild>
-              <button type="button" className="btn b-g sm menu-b" aria-label="Open menu">
-                <Menu className="i" aria-hidden />
-              </button>
+            <DialogTrigger render={<button type="button" className="btn b-g sm menu-b" aria-label="Open menu" />}>
+              <Menu className="i" aria-hidden />
             </DialogTrigger>
             <DialogContent size="sm" className="dark gol-menu" aria-describedby={undefined}>
               <DialogHeader>
@@ -298,11 +296,9 @@ export default function Home() {
               </DialogHeader>
               <nav aria-label="Menu">
                 {NAV.map((n) => (
-                  <DialogClose asChild key={n.label}>
-                    <a href={n.href} {...external(n.href)}>
-                      {n.label}
-                      <ArrowRight className="i" aria-hidden />
-                    </a>
+                  <DialogClose key={n.label} nativeButton={false} render={<a href={n.href} {...external(n.href)} />}>
+                    {n.label}
+                    <ArrowRight className="i" aria-hidden />
                   </DialogClose>
                 ))}
               </nav>
@@ -637,9 +633,7 @@ export default function Home() {
 const DIALOG_CODE = `import { Dialog, DialogTrigger, DialogContent, DialogTitle } from "@/components/glass-orbit/dialog"
 
 <Dialog>
-  <DialogTrigger asChild>
-    <Button variant="destructive">Delete</Button>
-  </DialogTrigger>
+  <DialogTrigger render={<Button variant="destructive" />}>Delete</DialogTrigger>
   <DialogContent>
     <DialogTitle>Delete project?</DialogTitle>
   </DialogContent>

@@ -58,6 +58,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     <input
       ref={ref}
       type={type}
+      data-slot="input"
       className={cn(inputVariants({ variant, size }), className)}
       {...props}
     />

@@ -1,5 +1,5 @@
 import * as React from "react";
-import * as TabsPrimitive from "@radix-ui/react-tabs";
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
  * more tabs than fit (the active tab scrolls into view), with 44px touch targets.
  * From the md breakpoint (768px) up it shrinks to fit its tabs.
  * The active pill (segmented) or line (underline) slides to the tab you pick.
+ * Built on Base UI Tabs.
  *
  * <Tabs defaultValue="account">
  *   <TabsList>
@@ -22,7 +23,15 @@ import { cn } from "@/lib/utils";
  * @see https://orbitdesign.vercel.app/docs/components/tabs
  */
 
-const Tabs = TabsPrimitive.Root;
+/** `className` as a plain string, so it can be merged with cn() */
+type WithClassName<P> = Omit<P, "className"> & { className?: string };
+
+const Tabs = React.forwardRef<HTMLDivElement, WithClassName<TabsPrimitive.Root.Props>>(
+  ({ className, ...props }, ref) => (
+    <TabsPrimitive.Root ref={ref} data-slot="tabs" className={className} {...props} />
+  )
+);
+Tabs.displayName = "Tabs";
 
 const tabsListVariants = cva(
   [
@@ -72,7 +81,7 @@ function useTabsIndicator(
 
     let frame = 0;
     const measure = () => {
-      const active = list.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
+      const active = list.querySelector<HTMLElement>('[role="tab"][data-active]');
       if (!active) {
         indicator.style.opacity = "0";
         return;
@@ -100,7 +109,7 @@ function useTabsIndicator(
       observeTabs();
       measure();
     });
-    mutations.observe(list, { subtree: true, attributes: true, attributeFilter: ["data-state"], childList: true });
+    mutations.observe(list, { subtree: true, attributes: true, attributeFilter: ["data-active"], childList: true });
 
     return () => {
       window.cancelAnimationFrame(frame);
@@ -114,9 +123,9 @@ function useTabsIndicator(
 }
 
 const TabsList = React.forwardRef<
-  React.ComponentRef<typeof TabsPrimitive.List>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> & VariantProps<typeof tabsListVariants>
->(({ className, variant = "segmented", children, ...props }, forwardedRef) => {
+  HTMLDivElement,
+  WithClassName<TabsPrimitive.List.Props> & VariantProps<typeof tabsListVariants>
+>(({ className, variant = "segmented", activateOnFocus = true, children, ...props }, forwardedRef) => {
   const listRef = React.useRef<HTMLDivElement | null>(null);
   const indicatorRef = React.useRef<HTMLSpanElement | null>(null);
   const ref = React.useCallback(
@@ -132,6 +141,9 @@ const TabsList = React.forwardRef<
   return (
     <TabsPrimitive.List
       ref={ref}
+      // Arrow keys pick the tab they land on, as before (Base UI's default waits for Enter)
+      activateOnFocus={activateOnFocus}
+      data-slot="tabs-list"
       data-variant={variant}
       // Until the indicator is placed (server render, first paint), the active tab
       // paints its own pill or line, so nothing jumps.
@@ -170,12 +182,11 @@ const TabsList = React.forwardRef<
 });
 TabsList.displayName = "TabsList";
 
-const TabsTrigger = React.forwardRef<
-  React.ComponentRef<typeof TabsPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
->(({ className, onFocus, onBlur, onPointerDown, onKeyDown, ...props }, ref) => (
-  <TabsPrimitive.Trigger
+const TabsTrigger = React.forwardRef<HTMLButtonElement, WithClassName<TabsPrimitive.Tab.Props>>(
+  ({ className, onFocus, onBlur, onPointerDown, onKeyDown, ...props }, ref) => (
+  <TabsPrimitive.Tab
     ref={ref}
+    data-slot="tabs-trigger"
     onPointerDown={(event) => {
       onPointerDown?.(event);
       // Focus that comes from a tap or click shows no ring (mobile Safari draws the
@@ -205,37 +216,38 @@ const TabsTrigger = React.forwardRef<
       "disabled:pointer-events-none disabled:opacity-50",
       "md:min-h-9 md:flex-none",
       "[&_svg]:size-4 [&_svg]:shrink-0",
-      "z-10 data-[state=active]:text-[var(--orbit-foreground)]",
+      "z-10 data-[active]:text-[var(--orbit-foreground)]",
       // segmented
       "group-data-[variant=segmented]/tabs-list:rounded-[var(--orbit-radius)]",
       // Before the sliding indicator is placed, the active tab draws its own pill or line
-      "group-data-[static=segmented]/tabs-list:data-[state=active]:bg-[color-mix(in_srgb,var(--orbit-popover)_92%,transparent)]",
-      "group-data-[static=segmented]/tabs-list:data-[state=active]:shadow-[0_0_0_1px_color-mix(in_srgb,var(--orbit-border)_80%,transparent),0_2px_10px_-3px_color-mix(in_srgb,var(--orbit-shadow,#000)_28%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
-      "group-data-[static=underline]/tabs-list:data-[state=active]:after:absolute group-data-[static=underline]/tabs-list:data-[state=active]:after:inset-x-3",
-      "group-data-[static=underline]/tabs-list:data-[state=active]:after:bottom-0 group-data-[static=underline]/tabs-list:data-[state=active]:after:h-0.5",
-      "group-data-[static=underline]/tabs-list:data-[state=active]:after:rounded-full group-data-[static=underline]/tabs-list:data-[state=active]:after:bg-gradient-to-r",
-      "group-data-[static=underline]/tabs-list:data-[state=active]:after:from-[var(--orbit-gradient-highlight)]",
-      "group-data-[static=underline]/tabs-list:data-[state=active]:after:to-[var(--orbit-gradient)]",
+      "group-data-[static=segmented]/tabs-list:data-[active]:bg-[color-mix(in_srgb,var(--orbit-popover)_92%,transparent)]",
+      "group-data-[static=segmented]/tabs-list:data-[active]:shadow-[0_0_0_1px_color-mix(in_srgb,var(--orbit-border)_80%,transparent),0_2px_10px_-3px_color-mix(in_srgb,var(--orbit-shadow,#000)_28%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
+      "group-data-[static=underline]/tabs-list:data-[active]:after:absolute group-data-[static=underline]/tabs-list:data-[active]:after:inset-x-3",
+      "group-data-[static=underline]/tabs-list:data-[active]:after:bottom-0 group-data-[static=underline]/tabs-list:data-[active]:after:h-0.5",
+      "group-data-[static=underline]/tabs-list:data-[active]:after:rounded-full group-data-[static=underline]/tabs-list:data-[active]:after:bg-gradient-to-r",
+      "group-data-[static=underline]/tabs-list:data-[active]:after:from-[var(--orbit-gradient-highlight)]",
+      "group-data-[static=underline]/tabs-list:data-[active]:after:to-[var(--orbit-gradient)]",
       className
     )}
     {...props}
   />
-));
+  )
+);
 TabsTrigger.displayName = "TabsTrigger";
 
-const TabsContent = React.forwardRef<
-  React.ComponentRef<typeof TabsPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.Content
+const TabsContent = React.forwardRef<HTMLDivElement, WithClassName<TabsPrimitive.Panel.Props>>(
+  ({ className, ...props }, ref) => (
+  <TabsPrimitive.Panel
     ref={ref}
+    data-slot="tabs-content"
     className={cn(
       "mt-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] rounded-[var(--orbit-radius)]",
       className
     )}
     {...props}
   />
-));
+  )
+);
 TabsContent.displayName = "TabsContent";
 
 export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants };
