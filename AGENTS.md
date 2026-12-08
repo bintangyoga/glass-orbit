@@ -28,6 +28,20 @@ How to build it:
 - Sheets respect the safe area and the on-screen keyboard (`--orbit-safe-*`, `--orbit-keyboard-inset` from the webview helpers).
 - Animations use the motion variables (`--orbit-ease-*`, `--orbit-duration-*`), stay calm by default and honour reduced motion.
 
+## Glass on or off
+
+Glass is the default look, and every component can turn it off, for the whole app or for one component:
+
+- Whole app (or any part of it): `data-orbit-glass="off"` on `<html>` or on any wrapping element.
+- One component: the `glass` prop, `glass={false}`. It sets the same attribute on that component, so its parts follow too.
+
+With glass off, surfaces are solid: no backdrop blur, full opacity, the same colours, borders, radius and shadows. Build it with CSS variables so the switch needs no JavaScript:
+
+- Glass surfaces read `--orbit-glass-blur` for the blur and `--orbit-glass-alpha` for the see-through amount, with the glass values as fallbacks.
+- `[data-orbit-glass="off"]` sets `--orbit-glass-blur: 0px` and `--orbit-glass-alpha: 1`.
+- Every new component takes the `glass` prop; existing components get it next to their `variant` prop (which keeps working).
+- Designs show each component with glass on and off.
+
 <!-- figdiff:start (added by figdiff init; rerun with --force to update) -->
 # Design files in this repository: instructions for coding agents
 
