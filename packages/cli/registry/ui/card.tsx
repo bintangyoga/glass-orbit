@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -38,7 +40,7 @@ const cardVariants = cva(
           "backdrop-blur-xl backdrop-saturate-150",
           "shadow-[0_8px_32px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_25%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
         ].join(" "),
-        solid: "bg-[var(--orbit-card)] shadow-sm",
+        solid: "bg-[var(--orbit-card)] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]",
         outline: "bg-transparent",
       },
       /** Hover and press feedback, for cards that are links or buttons */

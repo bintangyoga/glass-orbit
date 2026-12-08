@@ -7,6 +7,7 @@ import { OrbitUIConfig, readConfig } from "../config";
 import { RegistryItem, resolveDependencies } from "../registry";
 import { getRegistry } from "../registry/fetch";
 import { detectPackageManager, installDeps } from "../utils/package-manager";
+import { resolveAlias, resolveUtilsFile, rewriteImports } from "../utils/project";
 
 export function addCommand(): Command {
   return new Command("add")
@@ -74,8 +75,7 @@ export function addCommand(): Command {
           allItems.push(...resolveDependencies(name, registry, resolved));
         }
 
-        const componentsDir = resolveAliasDir(config.aliases.components);
-        const utilsDir = resolveAliasDir(config.aliases.utils);
+        const componentsDir = resolveAlias(config.aliases.components);
 
         const allDeps: string[] = [];
 
@@ -83,12 +83,10 @@ export function addCommand(): Command {
           spinner.text = `Adding ${chalk.cyan(item.name)}...`;
 
           for (const file of item.files) {
-            const targetPath = path.join(
+            const targetPath =
               file.type === "registry:lib" || file.type === "registry:style"
-                ? utilsDir
-                : componentsDir,
-              file.path
-            );
+                ? libTargetPath(file.path, config.aliases.utils)
+                : path.join(componentsDir, file.path);
 
             if ((await fs.pathExists(targetPath)) && !options.overwrite) {
               const { overwrite } = await import("inquirer").then((m) =>
@@ -108,7 +106,7 @@ export function addCommand(): Command {
             }
 
             await fs.ensureDir(path.dirname(targetPath));
-            await fs.writeFile(targetPath, file.content);
+            await fs.writeFile(targetPath, rewriteImports(file.content, config.aliases.utils));
           }
 
           if (item.tailwind?.css) {
@@ -162,7 +160,13 @@ async function appendCss(cssPath: string, css: string): Promise<boolean> {
   return true;
 }
 
-function resolveAliasDir(alias: string): string {
-  const aliasPath = alias.replace(/^@\//, "src/");
-  return path.resolve(process.cwd(), aliasPath);
+/**
+ * The utils module goes to the file its alias names (e.g. src/lib/utils.ts);
+ * any other lib file goes next to it.
+ */
+function libTargetPath(filePath: string, utilsAlias: string): string {
+  const ext = path.extname(filePath);
+  const utilsFile = resolveUtilsFile(utilsAlias, ext || ".ts");
+  if (path.basename(filePath, ext) === "utils") return utilsFile;
+  return path.join(path.dirname(utilsFile), filePath);
 }
