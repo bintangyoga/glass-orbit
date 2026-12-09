@@ -43,7 +43,7 @@ import { cn } from "@/lib/utils";
 
 const checkboxVariants = cva(
   [
-    "group/checkbox relative inline-flex shrink-0 cursor-pointer items-center justify-center",
+    "group/checkbox relative inline-flex shrink-0 cursor-[var(--orbit-cursor,pointer)] items-center justify-center",
     "size-[22px] rounded-[6px] md:size-[18px] md:rounded-[5px]",
     "border-[1.5px] border-[color-mix(in_srgb,var(--orbit-foreground)_38%,transparent)]",
     "text-[var(--orbit-primary-foreground)] outline-none",

@@ -76,7 +76,7 @@ const PaginationItem = React.forwardRef<HTMLLIElement, React.LiHTMLAttributes<HT
 PaginationItem.displayName = "PaginationItem";
 
 const LINK_BASE = [
-  "inline-flex h-11 min-w-11 select-none items-center justify-center gap-1 rounded-[var(--orbit-radius)] px-3 text-sm font-medium tabular-nums",
+  "inline-flex h-11 min-w-11 select-none items-center justify-center gap-1 rounded-[var(--orbit-radius)] px-3 text-sm font-medium tabular-nums cursor-[var(--orbit-cursor,pointer)]",
   "md:h-9 md:min-w-9 md:px-2.5",
   "text-[var(--orbit-foreground)] outline-none transition-[background-color,color,transform] duration-150 active:scale-[0.97]",
   "hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)]",

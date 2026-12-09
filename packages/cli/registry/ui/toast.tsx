@@ -260,9 +260,9 @@ const ToastItem = React.forwardRef<HTMLDivElement, ToastItemProps>(
             <ToastPrimitive.Action
               data-slot="toast-action"
               className={cn(
-                "inline-flex h-9 shrink-0 items-center rounded-[calc(var(--orbit-radius)*0.8)] px-3 text-sm font-medium",
+                "inline-flex h-9 shrink-0 items-center rounded-[calc(var(--orbit-radius)*0.8)] px-3 text-sm font-medium cursor-[var(--orbit-cursor,pointer)]",
                 "bg-[var(--orbit-foreground)] text-[var(--orbit-background)] outline-none active:scale-[0.97]",
-                "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] focus-visible:ring-offset-1"
+                "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--orbit-background)]"
               )}
             />
           )}
@@ -270,7 +270,7 @@ const ToastItem = React.forwardRef<HTMLDivElement, ToastItemProps>(
             aria-label={closeLabel}
             data-slot="toast-close"
             className={cn(
-              "-my-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full outline-none",
+              "-my-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full outline-none cursor-[var(--orbit-cursor,pointer)]",
               "text-[var(--orbit-muted-foreground)] hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] hover:text-[var(--orbit-foreground)]",
               "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]"
             )}

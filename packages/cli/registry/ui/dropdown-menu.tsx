@@ -242,7 +242,7 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
               <DialogPrimitive.Close
                 className={cn(
                   GLASS,
-                  "min-h-12 rounded-[calc(var(--orbit-radius)*1.5)] text-base font-semibold",
+                  "min-h-12 rounded-[calc(var(--orbit-radius)*1.5)] text-base font-semibold cursor-[var(--orbit-cursor,pointer)]",
                   "active:bg-[var(--orbit-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]"
                 )}
               >
@@ -289,7 +289,7 @@ DropdownMenuContent.displayName = "DropdownMenuContent";
 // ── Item ──
 const itemClasses = (asSheet: boolean, inset?: boolean, destructive?: boolean) =>
   cn(
-    "relative flex w-full cursor-default select-none items-center gap-3 text-left outline-none transition-colors",
+    "relative flex w-full cursor-[var(--orbit-cursor,pointer)] select-none items-center gap-3 text-left outline-none transition-colors",
     "disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
     asSheet

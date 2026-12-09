@@ -162,7 +162,7 @@ function DatePicker({
 // ── Trigger ──
 const triggerVariants = cva(
   [
-    "flex w-full min-w-0 items-center gap-2 rounded-[var(--orbit-radius)] border border-[var(--orbit-input)] text-left",
+    "flex w-full min-w-0 items-center gap-2 rounded-[var(--orbit-radius)] border border-[var(--orbit-input)] text-left cursor-[var(--orbit-cursor,pointer)]",
     "text-[var(--orbit-foreground)] outline-none transition-[border-color,box-shadow] duration-150",
     "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
     "data-[popup-open]:border-[var(--orbit-ring)]",
@@ -311,7 +311,7 @@ const DatePickerPreset = React.forwardRef<HTMLButtonElement, DatePickerPresetPro
           if (!e.defaultPrevented) pick(startOfDay(date));
         }}
         className={cn(
-          "inline-flex h-9 shrink-0 items-center rounded-full border border-[var(--orbit-border)] px-3.5 text-sm font-medium whitespace-nowrap outline-none md:h-8 md:px-3 md:text-xs",
+          "cursor-[var(--orbit-cursor,pointer)] inline-flex h-9 shrink-0 items-center rounded-full border border-[var(--orbit-border)] px-3.5 text-sm font-medium whitespace-nowrap outline-none md:h-8 md:px-3 md:text-xs",
           "bg-[color-mix(in_srgb,var(--orbit-background)_50%,transparent)] hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)]",
           "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] active:scale-[0.97]",
           "data-[active]:border-transparent data-[active]:bg-[color-mix(in_srgb,var(--orbit-primary)_14%,transparent)] data-[active]:text-[var(--orbit-primary)]",
@@ -332,7 +332,7 @@ export interface DatePickerFooterProps extends React.HTMLAttributes<HTMLDivEleme
 }
 
 const FOOTER_BUTTON =
-  "inline-flex h-11 items-center justify-center rounded-[var(--orbit-radius)] px-4 text-base font-medium outline-none md:h-9 md:text-sm focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] active:scale-[0.98] disabled:opacity-50";
+  "cursor-[var(--orbit-cursor,pointer)] inline-flex h-11 items-center justify-center rounded-[var(--orbit-radius)] px-4 text-base font-medium outline-none md:h-9 md:text-sm focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] active:scale-[0.98] disabled:opacity-50";
 
 /** Apply and Cancel for <DatePicker confirm>. Stacked full width on phones. */
 const DatePickerFooter = React.forwardRef<HTMLDivElement, DatePickerFooterProps>(

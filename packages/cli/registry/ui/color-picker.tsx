@@ -291,7 +291,7 @@ const ColorPickerSwatchTrigger = React.forwardRef<HTMLButtonElement, ColorPicker
         aria-label={ariaLabel}
         disabled={disabled ?? pickerDisabled}
         className={cn(
-          "relative inline-flex size-11 shrink-0 cursor-pointer rounded-full border-0 p-0 outline-none md:size-9",
+          "relative inline-flex size-11 shrink-0 cursor-[var(--orbit-cursor,pointer)] rounded-full border-0 p-0 outline-none md:size-9",
           "shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--orbit-foreground)_18%,transparent),inset_0_1px_0_0_color-mix(in_srgb,#fff_45%,transparent)]",
           "transition-transform duration-150 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50",
           "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--orbit-background)]",
@@ -521,7 +521,7 @@ const ColorPickerHue = React.forwardRef<HTMLDivElement, ColorPickerHueProps>(
       >
         <div
           ref={elRef}
-          className="relative h-4 cursor-pointer touch-none select-none rounded-full shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--orbit-foreground)_12%,transparent)] md:h-3"
+          className="relative h-4 cursor-[var(--orbit-cursor,pointer)] touch-none select-none rounded-full shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--orbit-foreground)_12%,transparent)] md:h-3"
           style={{
             background: "linear-gradient(to right, #f00, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00)",
           }}
@@ -593,9 +593,9 @@ const ColorPickerInput = React.forwardRef<HTMLDivElement, ColorPickerInputProps>
             aria-label={labels?.switchFormat ?? `Show ${next.toUpperCase()}`}
             onClick={() => setFormat(next)}
             className={cn(
-              "inline-flex h-11 shrink-0 items-center gap-0.5 rounded-[var(--orbit-radius)] px-2 text-xs font-semibold tracking-wide md:h-9 md:px-1.5",
+              "cursor-[var(--orbit-cursor,pointer)] inline-flex h-11 shrink-0 items-center gap-0.5 rounded-[var(--orbit-radius)] px-2 text-xs font-semibold tracking-wide md:h-9 md:px-1.5",
               "text-[var(--orbit-muted-foreground)] outline-none hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] hover:text-[var(--orbit-foreground)]",
-              "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] disabled:opacity-50"
+              "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] disabled:cursor-not-allowed disabled:opacity-50"
             )}
           >
             {format.toUpperCase()}
@@ -759,9 +759,9 @@ const ColorPickerEyeDropper = React.forwardRef<HTMLButtonElement, ColorPickerEye
           }
         }}
         className={cn(
-          "inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--orbit-radius)] border border-[var(--orbit-input)] md:size-9",
+          "inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--orbit-radius)] border border-[var(--orbit-input)] md:size-9 cursor-[var(--orbit-cursor,pointer)]",
           "bg-[color-mix(in_srgb,var(--orbit-background)_45%,transparent)] text-[var(--orbit-foreground)] outline-none backdrop-blur-md",
-          "hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] active:scale-95 disabled:opacity-50",
+          "hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50",
           "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
           className
         )}
@@ -822,8 +822,8 @@ const ColorPickerSwatch = React.forwardRef<HTMLButtonElement, ColorPickerSwatchP
           if (!e.defaultPrevented && value) setHex(value, true);
         }}
         className={cn(
-          "relative size-9 shrink-0 rounded-full outline-none transition-[box-shadow,transform] duration-150 md:size-7",
-          "shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--orbit-foreground)_14%,transparent)] active:scale-90",
+          "relative size-9 shrink-0 rounded-full outline-none transition-[box-shadow,transform] duration-150 md:size-7 cursor-[var(--orbit-cursor,pointer)]",
+          "shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--orbit-foreground)_14%,transparent)] active:scale-90 disabled:cursor-not-allowed",
           "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--orbit-popover)]",
           "data-[active]:shadow-[0_0_0_2px_var(--orbit-popover),0_0_0_4px_var(--orbit-foreground)] motion-reduce:transition-none",
           className

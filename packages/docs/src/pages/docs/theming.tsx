@@ -38,6 +38,13 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
             <code>--orbit-shadow</code> for shadow color. Components use no fixed colors of their own.
           </p>
           <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4">
+            Every control that can be pressed (buttons, tabs, switches, checkboxes, menu items,
+            select and date triggers, calendar days) shows the pointer cursor on hover, and no
+            pointer when disabled. For the operating system&apos;s arrow everywhere instead, set{" "}
+            <code>--orbit-cursor: default</code> in <code>:root</code>. One control can still take a{" "}
+            <code>cursor-*</code> class of its own.
+          </p>
+          <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4">
             Animations are customizable the same way. See{" "}
             <a href="/docs/motion" className="text-[var(--orbit-foreground)] underline underline-offset-4">
               Motion
@@ -85,7 +92,7 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
             <p><strong className="text-[var(--orbit-foreground)]">gradient-highlight</strong> — lighter version for reflections</p>
             <p><strong className="text-[var(--orbit-foreground)]">gradient-shadow</strong> — darker version for depth and glow</p>
             <p><strong className="text-[var(--orbit-foreground)]">gradient-opacity</strong> — visibility of the shine line (0-1)</p>
-            <p><strong className="text-[var(--orbit-foreground)]">glow-intensity</strong> — outer glow shadow strength (0-1)</p>
+            <p><strong className="text-[var(--orbit-foreground)]">glow-intensity</strong> — how far the primary button lifts off the page (0-1). 0 gives a flat button with only a 1px contact shadow</p>
           </div>
         </div>
 

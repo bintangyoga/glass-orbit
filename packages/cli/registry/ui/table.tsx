@@ -409,7 +409,7 @@ const TableSortButton = React.forwardRef<HTMLButtonElement, TableSortButtonProps
         type={type}
         data-slot="table-sort-button"
         className={cn(
-          "-mx-1.5 inline-flex h-8 items-center gap-1 rounded-[calc(var(--orbit-radius)*0.75)] px-1.5 font-medium outline-none",
+          "-mx-1.5 inline-flex h-8 items-center gap-1 rounded-[calc(var(--orbit-radius)*0.75)] px-1.5 font-medium outline-none cursor-[var(--orbit-cursor,pointer)]",
           "hover:text-[var(--orbit-foreground)] focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
           sort && "text-[var(--orbit-foreground)]",
           className

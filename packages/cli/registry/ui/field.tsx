@@ -146,9 +146,9 @@ const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
       className={cn(
         "text-sm font-medium leading-5 text-[var(--orbit-foreground)] select-none",
         // Beside a checkbox, radio or switch: phone-size text, and the label taps the control
-        "group-data-[orientation=horizontal]/field:cursor-pointer group-data-[orientation=horizontal]/field:text-base group-data-[orientation=horizontal]/field:leading-6",
+        "group-data-[orientation=horizontal]/field:cursor-[var(--orbit-cursor,pointer)] group-data-[orientation=horizontal]/field:text-base group-data-[orientation=horizontal]/field:leading-6",
         "md:group-data-[orientation=horizontal]/field:text-sm md:group-data-[orientation=horizontal]/field:leading-5",
-        "group-data-[slot=field-item]/item:cursor-pointer group-data-[slot=field-item]/item:text-base group-data-[slot=field-item]/item:leading-6",
+        "group-data-[slot=field-item]/item:cursor-[var(--orbit-cursor,pointer)] group-data-[slot=field-item]/item:text-base group-data-[slot=field-item]/item:leading-6",
         "md:group-data-[slot=field-item]/item:text-sm md:group-data-[slot=field-item]/item:leading-5",
         "data-[disabled]:cursor-not-allowed",
         className

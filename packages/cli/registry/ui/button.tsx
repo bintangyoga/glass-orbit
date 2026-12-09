@@ -19,9 +19,16 @@ const buttonVariants = cva(
   [
     "relative inline-flex items-center justify-center gap-2",
     "whitespace-nowrap font-medium transition-all",
+    // Pointer on hover, like the other glass-orbit controls. Set --orbit-cursor: default
+    // in your CSS for the arrow everywhere, or pass a cursor-* class to one button.
+    "cursor-[var(--orbit-cursor,pointer)]",
     // Timing from --orbit-ease-press / --orbit-duration-press (see the motion styles)
     "duration-[var(--orbit-duration-press,200ms)] ease-[var(--orbit-ease-press,cubic-bezier(0.4,0,0.2,1))]",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+    // The offset gap takes the page colour (Tailwind's default is white, which showed as a
+    // white band around the ring in dark mode)
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--orbit-background)]",
+    // Press feedback on every variant (it was on the default variant only)
+    "active:scale-[0.98] motion-reduce:active:scale-100",
     "disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
     // Border (shape comes from the `shape` variant below)
@@ -50,14 +57,16 @@ const buttonVariants = cva(
           "after:absolute after:inset-x-[12%] after:top-0 after:h-px",
           "after:bg-gradient-to-r after:from-transparent after:via-[color-mix(in_srgb,var(--orbit-highlight)_60%,transparent)] after:to-transparent",
           "after:pointer-events-none",
-          // Depth: a tight contact shadow plus a soft tinted lift below the button. It used to be
-          // a glow spread on all sides, which read as a heavy halo, most of all in light mode.
-          "shadow-[0_1px_2px_color-mix(in_srgb,var(--orbit-gradient-shadow)_22%,transparent),0_calc(var(--orbit-glow-intensity)*16px)_calc(var(--orbit-glow-intensity)*40px)_calc(var(--orbit-glow-intensity)*-12px)_color-mix(in_srgb,var(--orbit-gradient-shadow)_32%,transparent)]",
-          // Hover: lifts a little more
-          "hover:shadow-[0_1px_2px_color-mix(in_srgb,var(--orbit-gradient-shadow)_24%,transparent),0_calc(var(--orbit-glow-intensity)*22px)_calc(var(--orbit-glow-intensity)*52px)_calc(var(--orbit-glow-intensity)*-14px)_color-mix(in_srgb,var(--orbit-gradient-shadow)_40%,transparent)]",
+          // Depth: a 1px contact shadow plus a small tinted lift right under the button.
+          // Kept short and faint so it reads as a lift, not a glow (the earlier versions
+          // spread a halo on every side). --orbit-glow-intensity scales the lift; set it
+          // to 0 for a flat button that keeps only the contact shadow.
+          "shadow-[0_1px_2px_color-mix(in_srgb,var(--orbit-gradient-shadow)_18%,transparent),0_calc(var(--orbit-glow-intensity)*8px)_calc(var(--orbit-glow-intensity)*20px)_calc(var(--orbit-glow-intensity)*-6px)_color-mix(in_srgb,var(--orbit-gradient-shadow)_22%,transparent)]",
+          // Hover: lifts a touch more
+          "hover:shadow-[0_1px_2px_color-mix(in_srgb,var(--orbit-gradient-shadow)_20%,transparent),0_calc(var(--orbit-glow-intensity)*12px)_calc(var(--orbit-glow-intensity)*28px)_calc(var(--orbit-glow-intensity)*-8px)_color-mix(in_srgb,var(--orbit-gradient-shadow)_28%,transparent)]",
           "hover:brightness-110",
           // Active: press effect
-          "active:scale-[0.98] active:brightness-95",
+          "active:brightness-95",
           // Focus ring
           "focus-visible:ring-[var(--orbit-ring)]",
           // A tinted border of its own. (A transparent border plus an inset ring drew

@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { Button } from "@/components/button";
+import { Button } from "@registry/button";
 import { ComponentPreview } from "@/components/component-preview";
 import { CodeBlock } from "@/components/doc-page";
 
@@ -9,7 +9,8 @@ export default function ButtonPage() {
       <div>
         <h1 className="text-4xl font-bold tracking-tight mb-2">Button</h1>
         <p className="text-[var(--orbit-muted-foreground)]">
-          A Liquid Glass pill button with label and icon-only variations.
+          A glass button with a soft shine and a small lift. Rounded or pill, with label and
+          icon-only sizes, 44px tall on phones.
         </p>
       </div>
 
@@ -21,23 +22,18 @@ export default function ButtonPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold">Liquid Glass</h2>
+        <h2 className="text-2xl font-semibold">Shape</h2>
         <p className="text-sm text-[var(--orbit-muted-foreground)]">
-          The neutral <code>secondary</code> and blue <code>default</code> variants, with
-          labels and icon-only. Adapts to light and dark backgrounds.
+          <code>rounded</code> (default) follows <code>--orbit-radius</code>; <code>pill</code> is fully round.
         </p>
         <ComponentPreview
-          code={`<Button variant="secondary">Label</Button>
-<Button variant="secondary" size="icon"><Check /></Button>
-<Button>Label</Button>
-<Button size="icon"><Check /></Button>`}
+          code={`<Button>Rounded</Button>
+<Button shape="pill">Pill</Button>
+<Button shape="pill" size="icon"><Check /></Button>`}
         >
-          <Button variant="secondary">Label</Button>
-          <Button variant="secondary" size="icon" aria-label="Confirm">
-            <Check />
-          </Button>
-          <Button>Label</Button>
-          <Button size="icon" aria-label="Confirm">
+          <Button>Rounded</Button>
+          <Button shape="pill">Pill</Button>
+          <Button shape="pill" size="icon" aria-label="Confirm">
             <Check />
           </Button>
         </ComponentPreview>
@@ -80,6 +76,29 @@ export default function ButtonPage() {
       </section>
 
       <section className="space-y-4">
+        <h2 className="text-2xl font-semibold">Hover, cursor and shadow</h2>
+        <p className="text-sm text-[var(--orbit-muted-foreground)]">
+          On hover the button shows the pointer cursor, like every glass-orbit control, and the
+          default button lifts a little: a 1px contact shadow plus a short tinted shadow under it,
+          no glow around it. A disabled button ignores the mouse, so it shows no pointer.
+        </p>
+        <ComponentPreview
+          code={`<Button>Hover me</Button>
+<Button disabled>Disabled</Button>
+<Button className="cursor-default">Arrow cursor</Button>`}
+        >
+          <Button>Hover me</Button>
+          <Button disabled>Disabled</Button>
+          <Button className="cursor-default">Arrow cursor</Button>
+        </ComponentPreview>
+        <CodeBlock>{`/* Arrow cursor on every glass-orbit control */
+:root { --orbit-cursor: default; }
+
+/* Flat primary button: only the 1px contact shadow */
+:root { --orbit-glow-intensity: 0; }`}</CodeBlock>
+      </section>
+
+      <section className="space-y-4">
         <h2 className="text-2xl font-semibold">Installation</h2>
         <CodeBlock>{`npx glass-orbit add button`}</CodeBlock>
       </section>
@@ -102,7 +121,11 @@ export default function Page() {
           </div>
           <div>
             <h3 className="font-medium text-[var(--orbit-foreground)] mb-1">size</h3>
-            <p><code className="bg-[var(--orbit-muted)] px-1.5 py-0.5 rounded text-[var(--orbit-foreground)]">"sm" | "default" | "lg" | "icon" | "icon-lg"</code></p>
+            <p><code className="bg-[var(--orbit-muted)] px-1.5 py-0.5 rounded text-[var(--orbit-foreground)]">"sm" | "default" | "lg" | "icon"</code></p>
+          </div>
+          <div>
+            <h3 className="font-medium text-[var(--orbit-foreground)] mb-1">shape</h3>
+            <p><code className="bg-[var(--orbit-muted)] px-1.5 py-0.5 rounded text-[var(--orbit-foreground)]">"rounded" | "pill"</code></p>
           </div>
           <div>
             <h3 className="font-medium text-[var(--orbit-foreground)] mb-1">render</h3>
