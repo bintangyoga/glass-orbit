@@ -1,4 +1,5 @@
 import { Button } from "@registry/button";
+import { Field, FieldDescription, FieldLabel } from "@registry/field";
 import { Input } from "@registry/input";
 import {
   Dialog,
@@ -50,6 +51,20 @@ const fixedHeaderExample = `<Dialog>
     </DialogFooter>
   </DialogContent>
 </Dialog>`;
+
+const LONG_EMAIL = "rani.pratiwi.pesanan.desember.2026.untuk.kado.ulang.tahun@contohdomainpanjang.co.id";
+
+const longTextExample = `<DialogContent>
+  <form className="grid gap-5">
+    <DialogHeader>…</DialogHeader>
+    <Field>
+      <FieldLabel>Buyer email</FieldLabel>
+      <Input defaultValue="rani.pratiwi.pesanan…@contohdomainpanjang.co.id" />
+    </Field>
+    <p><strong>{email}</strong> gets Premium for 1 month.</p>
+    <DialogFooter>…</DialogFooter>
+  </form>
+</DialogContent>`;
 
 const topics = [
   { title: "New orders", text: "When someone places an order in one of your stores." },
@@ -152,6 +167,15 @@ export default function DialogPage() {
       </DocSection>
 
       <DocSection
+        title="Long text"
+        description="Long words, like an email address with no spaces, break onto the next line inside the dialog. Fields and inputs shrink to the dialog's width, so long content never makes the dialog wider or adds a sideways scrollbar."
+      >
+        <ComponentPreview code={longTextExample}>
+          <LongTextDemo />
+        </ComponentPreview>
+      </DocSection>
+
+      <DocSection
         title="Custom handle and close button"
         description="The handle and close button are parts. Restyle them, hide them, or put your own in their place."
       >
@@ -247,6 +271,37 @@ function FixedHeaderDemo() {
           <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
           <DialogClose render={<Button />}>Save</DialogClose>
         </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function LongTextDemo() {
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button variant="outline" />}>Long email</DialogTrigger>
+      <DialogContent>
+        <form className="grid gap-5" onSubmit={(event) => event.preventDefault()}>
+          <DialogHeader>
+            <DialogTitle>Create code</DialogTitle>
+            <DialogDescription>One code per order. Only the account with this email can redeem it.</DialogDescription>
+          </DialogHeader>
+          <Field>
+            <FieldLabel>Buyer email</FieldLabel>
+            <Input type="email" defaultValue={LONG_EMAIL} />
+            <FieldDescription>The Google account they sign in with</FieldDescription>
+          </Field>
+          <div className="rounded-[var(--orbit-radius)] border border-dashed border-[var(--orbit-border)] p-3 text-sm">
+            <p className="text-xs text-[var(--orbit-muted-foreground)]">Preview</p>
+            <p className="mt-1">
+              <strong>{LONG_EMAIL}</strong> gets Premium for 1 month, redeemable until 20 Dec 2026.
+            </p>
+          </div>
+          <DialogFooter>
+            <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+            <DialogClose render={<Button />}>Create code</DialogClose>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
