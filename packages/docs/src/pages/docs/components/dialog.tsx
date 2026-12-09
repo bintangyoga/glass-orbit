@@ -141,7 +141,7 @@ export default function DialogPage() {
           <>
             Put long content in <code>DialogBody</code>. Then only the body scrolls: the header,
             footer, handle and close button stay where they are, on the phone sheet and on the
-            desktop modal alike. Content fades out as it scrolls under the header. Without a{" "}
+            desktop modal alike. Content fades out as it scrolls under the header and above the footer. Without a{" "}
             <code>DialogBody</code>, the whole dialog scrolls as one.
           </>
         }
@@ -186,7 +186,7 @@ import {
           { name: "showHandle", type: "boolean", description: "render the default drag handle (default true)" },
           { name: "showCloseButton", type: "boolean", description: "render the default close button (default true)" },
           { name: "swipeToClose", type: "boolean", description: "swipe the sheet down by its handle (a 44px-tall strip) or its header to close it (default true)" },
-          { name: "DialogBody", type: "part", description: "scrolling area for long content; with it, header and footer stay in place while the body scrolls, and content fades out as it scrolls under the header" },
+          { name: "DialogBody", type: "part", description: "scrolling area for long content; with it, header and footer stay in place while the body scrolls, and content fades out as it scrolls under the header and above the footer" },
           { name: "DialogHandle", type: "part", description: "the grab bar; pass className or children to change it" },
           { name: "DialogCloseButton", type: "part", description: "round close button (44px mobile, 36px desktop); pass className, label or an icon as children" },
         ]}
