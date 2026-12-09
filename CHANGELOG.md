@@ -6,6 +6,22 @@ version can contain breaking changes).
 
 ## Unreleased
 
+### `add` no longer asks to overwrite `utils.ts` after `init`
+
+- **No question for files that would not change.** `add` used to ask whether to
+  overwrite `src/lib/utils.ts` right after `init` had written that same file,
+  and asked again for every component added later. Now, when a file already in
+  your project is the same as the one `add` would write (line endings and
+  trailing blank lines aside), `add` skips it without asking. This also covers
+  adding a component again that you have not changed.
+- **Your own `utils.ts` stays.** When `utils.ts` differs but already exports
+  `cn` (reformatted by Prettier, extra helpers of your own, or a `cn` from
+  another library), `add` keeps it and says so, even with `--overwrite`. It only
+  asks when the file is missing `cn`.
+- The overwrite question now shows the path relative to your project and says
+  that the file is different. The Installation page no longer tells you to
+  answer N.
+
 ### Dialog opens in place; popovers stay above or below
 
 Fixes found in babytomato-dashboard (its PR #5), brought into the library.
