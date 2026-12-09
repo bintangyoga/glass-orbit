@@ -1,0 +1,97 @@
+/** The docs navigation: groups in the left sidebar, the breadcrumb and the previous/next links. */
+export interface NavItem {
+  title: string;
+  href: string;
+}
+
+export interface NavGroup {
+  /** Empty for the first group, which shows without a heading. */
+  title: string;
+  items: NavItem[];
+}
+
+const component = (title: string, slug: string): NavItem => ({
+  title,
+  href: `/docs/components/${slug}`,
+});
+
+export const navGroups: NavGroup[] = [
+  {
+    title: "",
+    items: [{ title: "Introduction", href: "/docs" }],
+  },
+  {
+    title: "Get Started",
+    items: [
+      { title: "Installation", href: "/docs/installation" },
+      { title: "Web View", href: "/docs/web-view" },
+    ],
+  },
+  {
+    title: "Customization",
+    items: [
+      { title: "Theming", href: "/docs/theming" },
+      { title: "Motion", href: "/docs/motion" },
+      { title: "Icons", href: "/docs/icons" },
+    ],
+  },
+  {
+    title: "Forms",
+    items: [
+      component("Checkbox", "checkbox"),
+      component("Color Picker", "color-picker"),
+      component("Date Picker", "date-picker"),
+      component("Field", "field"),
+      component("Input", "input"),
+      component("Radio Group", "radio-group"),
+      component("Select", "select"),
+      component("Switch", "switch"),
+      component("Textarea", "textarea"),
+    ],
+  },
+  {
+    title: "Components",
+    items: [
+      component("Badge", "badge"),
+      component("Bottom Navigation", "bottom-navigation"),
+      component("Button", "button"),
+      component("Calendar", "calendar"),
+      component("Card", "card"),
+      component("Pagination", "pagination"),
+      component("Skeleton", "skeleton"),
+      component("Table", "table"),
+      component("Tabs", "tabs"),
+    ],
+  },
+  {
+    title: "Overlays",
+    items: [
+      component("Dialog", "dialog"),
+      component("Dropdown Menu", "dropdown-menu"),
+      component("Popover", "popover"),
+      component("Responsive Sheet", "responsive-sheet"),
+      component("Toast", "toast"),
+      component("Tooltip", "tooltip"),
+    ],
+  },
+];
+
+const flat = navGroups.flatMap((group) => group.items.map((item) => ({ ...item, group: group.title })));
+
+/** Drops a trailing slash so "/docs/" and "/docs" match. */
+export function normalizePath(pathname: string) {
+  return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+}
+
+/** Where a page sits in the navigation: its group, and the pages before and after it. */
+export function findNav(pathname: string) {
+  const path = normalizePath(pathname);
+  const index = flat.findIndex((item) => item.href === path);
+  if (index === -1) return undefined;
+  return {
+    item: flat[index],
+    group: flat[index].group,
+    prev: index > 0 ? flat[index - 1] : undefined,
+    next: index < flat.length - 1 ? flat[index + 1] : undefined,
+  };
+}

@@ -30,7 +30,7 @@ export const pages: PageMeta[] = [
     path: "/docs/installation",
     title: "Installation — Glass Orbit",
     description:
-      "Set up Glass Orbit in your React project: run npx glass-orbit init, install the dependencies, add components and generate a custom theme.",
+      "Set up Glass Orbit in a React app with Tailwind CSS: create the app, run npx glass-orbit init, add components, plus a minimal example app you can copy.",
   },
   {
     path: "/docs/theming",
