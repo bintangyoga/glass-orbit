@@ -6,6 +6,17 @@ version can contain breaking changes).
 
 ## Unreleased
 
+### Tabs: small size
+
+- **`size="sm"` on Tabs or TabsList.** A compact control about 32px tall (24px
+  tabs in a 3px track), with 12px text and tighter padding, for small switches
+  inside a card such as Total / New on a chart. `size="md"` stays the default
+  and looks as before. A size on TabsList wins over the one on Tabs. Its tabs
+  are 24px tall on phones too, so keep the default for main navigation.
+- **Focus ring only from the keyboard.** The ring on a tab still uses
+  `:focus-visible` and stays hidden after a click or tap; the docs now say so.
+- Design: `design/tabs-size-sm.figcraft`.
+
 ### `add` no longer asks to overwrite `utils.ts` after `init`
 
 - **No question for files that would not change.** `add` used to ask whether to
