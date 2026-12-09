@@ -118,7 +118,11 @@ Mobile first, one import per component: you write the same code for every screen
 | `badge` | small status label | same |
 | `card` | glass surface, tight padding | more padding |
 | `input` | 44px, 16px text (no iOS zoom) | compact |
+| `textarea` | 16px text (no iOS zoom), optional auto-resize | compact |
 | `field` | label, hint and error linked for screen readers | same |
+| `switch` | 48×28px, the whole row taps | 40×24px |
+| `checkbox` | 22px box in a 44px row, indeterminate state | 18px box |
+| `radio-group` | 22px circles in 44px rows, arrow keys | 18px circles |
 | `dialog` | bottom sheet, swipe down to close | centered modal |
 | `dropdown-menu` | action sheet with Cancel | menu next to its button |
 | `select` | list in a bottom sheet, big rows | glass list under the field |

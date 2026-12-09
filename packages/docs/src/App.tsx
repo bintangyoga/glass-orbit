@@ -25,6 +25,10 @@ import PopoverPage from "@/pages/docs/components/popover";
 import SelectPage from "@/pages/docs/components/select";
 import TablePage from "@/pages/docs/components/table";
 import ToastPage from "@/pages/docs/components/toast";
+import SwitchPage from "@/pages/docs/components/switch";
+import CheckboxPage from "@/pages/docs/components/checkbox";
+import RadioGroupPage from "@/pages/docs/components/radio-group";
+import TextareaPage from "@/pages/docs/components/textarea";
 import WebViewPage from "@/pages/docs/web-view";
 import { WebViewSetup } from "@registry/webview";
 import NotFound from "@/pages/not-found";
@@ -84,6 +88,10 @@ export function App() {
           <Route path="/docs/components/select" element={<SelectPage />} />
           <Route path="/docs/components/table" element={<TablePage />} />
           <Route path="/docs/components/toast" element={<ToastPage />} />
+          <Route path="/docs/components/switch" element={<SwitchPage />} />
+          <Route path="/docs/components/checkbox" element={<CheckboxPage />} />
+          <Route path="/docs/components/radio-group" element={<RadioGroupPage />} />
+          <Route path="/docs/components/textarea" element={<TextareaPage />} />
           <Route path="/docs/web-view" element={<WebViewPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -132,6 +132,26 @@ export const pages: PageMeta[] = [
     description: "Call toast() from anywhere in React: stacked glass notifications, full width on phones, with actions and promises. Built on Base UI Toast.",
   },
   {
+    path: "/docs/components/switch",
+    title: "Switch — Glass Orbit",
+    description: "A glass React switch for on/off settings, 48×28px on phones with the whole row as the tap target. Built on Base UI Switch.",
+  },
+  {
+    path: "/docs/components/checkbox",
+    title: "Checkbox — Glass Orbit",
+    description: "A React checkbox and checkbox group with an indeterminate state, 22px boxes and 44px rows on phones. Built on Base UI Checkbox.",
+  },
+  {
+    path: "/docs/components/radio-group",
+    title: "Radio Group — Glass Orbit",
+    description: "A React radio group for picking one option, with arrow-key navigation and 44px rows on phones. Built on Base UI Radio Group.",
+  },
+  {
+    path: "/docs/components/textarea",
+    title: "Textarea — Glass Orbit",
+    description: "A glass React textarea with 16px text on phones so iOS does not zoom, error states and optional auto-resize.",
+  },
+  {
     path: "/docs/web-view",
     title: "Web View — Glass Orbit",
     description: "React helpers for apps in a web view or in-app browser: safe area for the notch and status bar, keyboard-aware viewport height, web view detection and an iOS scroll lock.",

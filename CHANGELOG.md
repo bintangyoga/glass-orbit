@@ -4,6 +4,33 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## Unreleased
+
+Form controls: switch, checkbox, radio group and textarea, plus a Field that
+lays them out. Design in `design/form-controls.figcraft`.
+
+### New
+
+- **`switch`**: an on/off toggle, 48×28px on phones and 40×24px from 768px up
+  (`size="sm"` is 32×18px). The thumb slides with the press motion, so
+  `data-orbit-motion="bouncy"` gives it a small overshoot.
+- **`checkbox`**: `Checkbox` and `CheckboxGroup`, with an indeterminate state
+  and a parent checkbox that ticks or clears a whole group. 22px on phones,
+  18px from 768px up.
+- **`radio-group`**: `RadioGroup` and `RadioGroupItem`, 22px circles on phones,
+  18px from 768px up, arrow keys between options.
+- **`textarea`**: styled like Input, with 16px text on phones (no iOS zoom),
+  error states and `autoResize` / `maxRows`.
+- All four have `variant="glass" | "solid"` and are built on Base UI.
+
+### Changed
+
+- **Field** gets `orientation="horizontal"` (control beside its label, the whole
+  row as a 44px tap target on phones) and new parts `FieldContent`, `FieldSet`,
+  `FieldLegend` and `FieldItem` for groups of choices. Existing fields look the
+  same. To get them in a project, run `npx glass-orbit add field --overwrite`
+  (this replaces your `field.tsx`, so copy over any edits you made to it).
+
 ## 0.7.0 (2026-12-09)
 
 A Dialog header that stays put while the content scrolls, with a soft fade at
