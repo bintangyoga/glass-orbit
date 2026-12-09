@@ -6,6 +6,37 @@ version can contain breaking changes).
 
 ## Unreleased
 
+### Pointer cursor and a lighter button shadow
+
+Design in `design/button-hover.figcraft`.
+
+- **Pointer cursor on every control.** Buttons, tabs, bottom navigation items,
+  pagination links, select and date picker triggers, select and menu items,
+  calendar days, the dialog and toast close buttons, toast actions and color
+  picker buttons now show the pointer on hover, like switch, checkbox and radio
+  already did. Tailwind v4 dropped the pointer from buttons, so in v4 apps the
+  button showed the arrow. Disabled controls show no pointer. For the arrow
+  everywhere, set `--orbit-cursor: default` in `:root`; one control can take a
+  `cursor-*` class.
+- **Lighter shadow on the default button.** The lift under the button is
+  shorter and fainter, at rest and on hover (light mode at rest: 1.6px down,
+  4px blur, 22% instead of 3.2px, 8px, 32%), with no glow on the sides.
+  `--orbit-glow-intensity: 0` gives a flat button with only the 1px contact
+  shadow.
+- **Button focus ring in dark mode.** The gap between the button and its
+  keyboard focus ring now takes the page colour; it was white, which showed as
+  a white band in dark mode. Same fix for the toast action button.
+- **Press feedback on every button variant.** `active:scale-[0.98]` was on the
+  default variant only; secondary, outline, ghost, destructive and glass now
+  press in too (not with reduced motion).
+- The table sort button and the popover close button also get the pointer.
+- Docs: the Button page now shows the real `button` component (it showed a
+  docs-only button before), with the `shape` prop and a "Hover, cursor and
+  shadow" section; Theming describes `--orbit-cursor`.
+
+To update an app: `npx glass-orbit add button --overwrite` (and the other
+components above, or `npx glass-orbit add --all --overwrite`).
+
 ### Docs: icons with iconimotion
 
 - New **Icons** page (`/docs/icons`): how to use

@@ -209,7 +209,7 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, WithClassName<TabsPrimit
       event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
     }}
     className={cn(
-      "relative inline-flex min-h-11 min-w-fit flex-1 shrink-0 snap-start items-center justify-center gap-2",
+      "relative inline-flex min-h-11 min-w-fit flex-1 shrink-0 snap-start items-center justify-center gap-2 cursor-[var(--orbit-cursor,pointer)]",
       "whitespace-nowrap px-4 text-sm font-medium transition-colors duration-200",
       "text-[var(--orbit-muted-foreground)] hover:text-[var(--orbit-foreground)]",
       // Keyboard focus ring drawn inside the tab, so it never covers the track's padding

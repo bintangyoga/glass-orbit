@@ -234,7 +234,7 @@ function PopoverCloseButton({ layout, label }: { layout: Layout; label: string }
       aria-label={label}
       data-slot="popover-close-button"
       className={cn(
-        "absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full",
+        "absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full cursor-[var(--orbit-cursor,pointer)]",
         "text-[var(--orbit-muted-foreground)] hover:text-[var(--orbit-foreground)]",
         "bg-[color-mix(in_srgb,var(--orbit-muted)_70%,transparent)] transition-[background-color,transform] active:scale-95",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",

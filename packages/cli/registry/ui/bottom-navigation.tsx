@@ -133,7 +133,7 @@ const BottomNavigationItem = React.forwardRef<HTMLElement, BottomNavigationItemP
         "data-active": active ? "" : undefined,
         "aria-current": active ? ("page" as const) : undefined,
         className: cn(
-          "group/item relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1",
+          "group/item relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 cursor-[var(--orbit-cursor,pointer)]",
           "text-xs font-medium text-[var(--orbit-muted-foreground)] no-underline outline-none select-none",
           "[-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]",
           "transition-colors duration-200 hover:text-[var(--orbit-foreground)]",

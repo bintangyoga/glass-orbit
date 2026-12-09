@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 
 const switchVariants = cva(
   [
-    "group/switch relative inline-flex shrink-0 cursor-pointer items-center rounded-full border p-px",
+    "group/switch relative inline-flex shrink-0 cursor-[var(--orbit-cursor,pointer)] items-center rounded-full border p-px",
     "border-[color-mix(in_srgb,var(--orbit-foreground)_8%,transparent)]",
     "transition-[background-color,border-color,box-shadow] duration-200 outline-none",
     "focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",

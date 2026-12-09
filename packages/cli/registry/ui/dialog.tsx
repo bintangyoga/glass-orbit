@@ -295,7 +295,7 @@ const DialogCloseButton = React.forwardRef<
       data-slot="dialog-close"
       className={cn(
         // Round, 44px on touch screens, 36px from md up
-        "absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full md:size-9",
+        "absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full md:size-9 cursor-[var(--orbit-cursor,pointer)]",
         // Muted icon in light mode (full foreground read as too heavy there), full
         // foreground in dark mode; both turn to full foreground on hover
         "border border-[var(--orbit-border)] text-[var(--orbit-muted-foreground)] [.dark_&]:text-[var(--orbit-foreground)]",

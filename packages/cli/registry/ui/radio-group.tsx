@@ -55,7 +55,7 @@ RadioGroup.displayName = "RadioGroup";
 
 const radioVariants = cva(
   [
-    "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full",
+    "relative inline-flex shrink-0 cursor-[var(--orbit-cursor,pointer)] items-center justify-center rounded-full",
     "size-[22px] md:size-[18px]",
     "border-[1.5px] border-[color-mix(in_srgb,var(--orbit-foreground)_38%,transparent)]",
     "outline-none transition-[background-color,border-color,box-shadow] duration-150",

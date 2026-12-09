@@ -71,7 +71,7 @@ SelectValue.displayName = "SelectValue";
 // ── Trigger ──
 const selectTriggerVariants = cva(
   [
-    "group/select-trigger flex w-full min-w-0 items-center justify-between gap-2 rounded-[var(--orbit-radius)] border border-[var(--orbit-input)]",
+    "group/select-trigger cursor-[var(--orbit-cursor,pointer)] flex w-full min-w-0 items-center justify-between gap-2 rounded-[var(--orbit-radius)] border border-[var(--orbit-input)]",
     "text-left text-[var(--orbit-foreground)] whitespace-nowrap select-none",
     "transition-[border-color,box-shadow] duration-150 outline-none",
     "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
@@ -299,7 +299,7 @@ const SelectItem = React.forwardRef<HTMLDivElement, SelectItemProps>(
       ref={ref}
       data-slot="select-item"
       className={cn(
-        "relative flex min-h-[52px] cursor-default select-none items-center gap-3 rounded-[calc(var(--orbit-radius)*0.8)] px-3 py-2 text-base outline-none",
+        "relative flex min-h-[52px] cursor-[var(--orbit-cursor,pointer)] select-none items-center gap-3 rounded-[calc(var(--orbit-radius)*0.8)] px-3 py-2 text-base outline-none",
         "md:min-h-9 md:gap-2 md:px-2.5 md:py-1.5 md:text-sm",
         "data-[highlighted]:bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,transparent)]",
         "data-[selected]:font-medium",

@@ -220,7 +220,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
     };
 
     const navButton = cn(
-      "inline-flex size-11 items-center justify-center rounded-full outline-none md:size-8",
+      "inline-flex size-11 items-center justify-center rounded-full outline-none md:size-8 cursor-[var(--orbit-cursor,pointer)]",
       "text-[var(--orbit-foreground)] hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)]",
       "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] disabled:pointer-events-none disabled:opacity-30",
       "[&_svg]:size-5 md:[&_svg]:size-4"
@@ -303,7 +303,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                       }}
                       onKeyDown={(e) => onKeyDown(e, day)}
                       className={cn(
-                        "relative inline-flex size-11 items-center justify-center rounded-full text-base tabular-nums outline-none md:size-9 md:text-sm",
+                        "relative inline-flex size-11 items-center justify-center rounded-full text-base tabular-nums outline-none md:size-9 md:text-sm cursor-[var(--orbit-cursor,pointer)]",
                         "transition-[background-color,color,transform] duration-150 active:scale-95 motion-reduce:transition-none",
                         "hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)]",
                         "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
