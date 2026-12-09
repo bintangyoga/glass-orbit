@@ -1,16 +1,31 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/button";
 import { SidebarNav } from "@/components/sidebar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@registry/dialog";
 
+/** Where the docs keep the chosen theme. index.html reads the same key before paint. */
+const THEME_KEY = "glass-orbit-docs-theme";
+
 export function Navbar() {
+  // Prerendered HTML is light; the inline script in index.html may already have
+  // put .dark on <html>, so read it after hydration.
   const [dark, setDark] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
+  useEffect(() => {
+    setDark(document.documentElement.classList.contains("dark"));
+  }, []);
+
   const toggleTheme = () => {
-    setDark(!dark);
-    document.documentElement.classList.toggle("dark");
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      localStorage.setItem(THEME_KEY, next ? "dark" : "light");
+    } catch {
+      // Storage can be blocked (private mode); the theme still changes for this page.
+    }
   };
 
   return (
