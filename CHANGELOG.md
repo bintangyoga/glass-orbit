@@ -4,12 +4,14 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
-## Unreleased
+## 0.8.0 (2026-12-09)
 
-Form controls: switch, checkbox, radio group and textarea, plus a Field that
-lays them out. Design in `design/form-controls.figcraft`.
+Seven new components: form controls (switch, checkbox, radio group and
+textarea), bottom navigation, skeleton and tooltip. (#42, #44, #45)
 
-### New
+### New: form controls
+
+Design in `design/form-controls.figcraft`.
 
 - **`switch`**: an on/off toggle, 48×28px on phones and 40×24px from 768px up
   (`size="sm"` is 32×18px). The thumb slides with the press motion, so
@@ -22,14 +24,6 @@ lays them out. Design in `design/form-controls.figcraft`.
 - **`textarea`**: styled like Input, with 16px text on phones (no iOS zoom),
   error states and `autoResize` / `maxRows`.
 - All four have `variant="glass" | "solid"` and are built on Base UI.
-
-### Changed
-
-- **Field** gets `orientation="horizontal"` (control beside its label, the whole
-  row as a 44px tap target on phones) and new parts `FieldContent`, `FieldSet`,
-  `FieldLegend` and `FieldItem` for groups of choices. Existing fields look the
-  same. To get them in a project, run `npx glass-orbit add field --overwrite`
-  (this replaces your `field.tsx`, so copy over any edits you made to it).
 
 ### New: bottom navigation, skeleton and tooltip
 
@@ -52,6 +46,14 @@ Design in `design/bottom-navigation-skeleton-tooltip.figcraft`.
   `touch="off"` turns that off. `TooltipProvider` and `TooltipShortcut` included.
 - All three take `glass={false}` for a solid look, and follow
   `data-orbit-glass="off"` on a parent.
+
+### Changed
+
+- **Field** gets `orientation="horizontal"` (control beside its label, the whole
+  row as a 44px tap target on phones) and new parts `FieldContent`, `FieldSet`,
+  `FieldLegend` and `FieldItem` for groups of choices. Existing fields look the
+  same. To get them in a project, run `npx glass-orbit add field --overwrite`
+  (this replaces your `field.tsx`, so copy over any edits you made to it).
 
 ## 0.7.0 (2026-12-09)
 
