@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
  * Mobile first: the tab bar fills the width and scrolls sideways when there are
  * more tabs than fit (the active tab scrolls into view), with 44px touch targets.
  * From the md breakpoint (768px) up it shrinks to fit its tabs.
+ * size="sm" makes a compact control, about 32px tall, for small segment switches
+ * such as a chart card's Total / New toggle. Set it on Tabs or on TabsList.
  * The active pill (segmented) or line (underline) slides to the tab you pick.
  * Built on Base UI Tabs.
  *
@@ -28,11 +30,22 @@ import { cn } from "@/lib/utils";
 /** `className` as a plain string, so it can be merged with cn() */
 type WithClassName<P> = Omit<P, "className"> & { className?: string };
 
-const Tabs = React.forwardRef<HTMLDivElement, WithClassName<TabsPrimitive.Root.Props>>(
-  ({ className, ...props }, ref) => (
-    <TabsPrimitive.Root ref={ref} data-slot="tabs" className={className} {...props} />
-  )
-);
+type TabsSize = "md" | "sm";
+
+/** The size set on Tabs, read by TabsList when it has no size of its own */
+const TabsSizeContext = React.createContext<TabsSize | undefined>(undefined);
+
+const Tabs = React.forwardRef<
+  HTMLDivElement,
+  WithClassName<TabsPrimitive.Root.Props> & {
+    /** "md" (default): 44px tabs on phones, 36px from md up. "sm": a compact 32px control. */
+    size?: TabsSize;
+  }
+>(({ className, size, ...props }, ref) => (
+  <TabsSizeContext.Provider value={size}>
+    <TabsPrimitive.Root ref={ref} data-slot="tabs" data-size={size} className={className} {...props} />
+  </TabsSizeContext.Provider>
+));
 Tabs.displayName = "Tabs";
 
 const tabsListVariants = cva(
@@ -47,16 +60,27 @@ const tabsListVariants = cva(
         // Glass track with a raised glass pill on the active tab
         // p-1.5 leaves a clear gap between the track's edge and the active pill
         segmented: [
-          "rounded-[calc(var(--orbit-radius)+0.375rem)] p-1.5",
           "border border-[var(--orbit-border)]",
           "bg-[color-mix(in_srgb,var(--orbit-muted)_60%,transparent)] backdrop-blur-xl",
         ].join(" "),
         // Text tabs with a gradient line under the active one
         underline: "gap-0 border-b border-[var(--orbit-border)]",
       },
+      size: {
+        md: "",
+        // sm: a smaller gap between the tabs
+        sm: "gap-0.5",
+      },
     },
+    compoundVariants: [
+      { variant: "segmented", size: "md", className: "rounded-[calc(var(--orbit-radius)+0.375rem)] p-1.5" },
+      // sm: a 3px gap around the 24px pill, so the control is 32px tall with its border
+      { variant: "segmented", size: "sm", className: "rounded-[calc(var(--orbit-radius)+0.1875rem)] p-[3px]" },
+      { variant: "underline", size: "sm", className: "gap-0" },
+    ],
     defaultVariants: {
       variant: "segmented",
+      size: "md",
     },
   }
 );
@@ -127,7 +151,9 @@ function useTabsIndicator(
 const TabsList = React.forwardRef<
   HTMLDivElement,
   WithClassName<TabsPrimitive.List.Props> & VariantProps<typeof tabsListVariants>
->(({ className, variant = "segmented", activateOnFocus = true, children, ...props }, forwardedRef) => {
+>(({ className, variant = "segmented", size: sizeProp, activateOnFocus = true, children, ...props }, forwardedRef) => {
+  const sizeFromTabs = React.useContext(TabsSizeContext);
+  const size = sizeProp ?? sizeFromTabs ?? "md";
   const listRef = React.useRef<HTMLDivElement | null>(null);
   const indicatorRef = React.useRef<HTMLSpanElement | null>(null);
   const ref = React.useCallback(
@@ -147,11 +173,12 @@ const TabsList = React.forwardRef<
       activateOnFocus={activateOnFocus}
       data-slot="tabs-list"
       data-variant={variant}
+      data-size={size}
       // Until the indicator is placed (server render, first paint), the active tab
       // paints its own pill or line, so nothing jumps.
       data-indicator={ready ? "ready" : undefined}
       data-static={ready ? undefined : variant}
-      className={cn(tabsListVariants({ variant }), className)}
+      className={cn(tabsListVariants({ variant, size }), className)}
       {...props}
     >
       <span
@@ -218,6 +245,11 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, WithClassName<TabsPrimit
       "disabled:pointer-events-none disabled:opacity-50",
       "md:min-h-9 md:flex-none",
       "[&_svg]:size-4 [&_svg]:shrink-0",
+      // sm: 24px pill (32px with the track) or 32px text tab, smaller text, tighter padding.
+      // The same height on phones too: it is meant for small secondary switches.
+      "group-data-[size=sm]/tabs-list:min-h-6 group-data-[size=sm]/tabs-list:gap-1.5 group-data-[size=sm]/tabs-list:px-3",
+      "group-data-[size=sm]/tabs-list:text-xs group-data-[size=sm]/tabs-list:[&_svg]:size-3.5",
+      "group-data-[size=sm]/tabs-list:group-data-[variant=underline]/tabs-list:min-h-8",
       "z-10 data-[active]:text-[var(--orbit-foreground)]",
       // segmented
       "group-data-[variant=segmented]/tabs-list:rounded-[var(--orbit-radius)]",

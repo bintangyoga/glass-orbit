@@ -50,6 +50,57 @@ export default function TabsPage() {
         </ComponentPreview>
       </DocSection>
 
+      <DocSection
+        title="Small"
+        description='size="sm" makes a compact control, about 32px tall, with smaller text and tighter padding. Use it for small switches inside a card, such as Total / New on a chart. Its tabs are 24px tall on phones too, so keep the 44px default for main navigation.'
+      >
+        <ComponentPreview
+          code={`<Tabs defaultValue="total" size="sm">
+  <TabsList aria-label="Chart view">
+    <TabsTrigger value="total">Total</TabsTrigger>
+    <TabsTrigger value="new">New</TabsTrigger>
+  </TabsList>
+</Tabs>`}
+        >
+          <div className="grid w-full max-w-md gap-4">
+            <div className="flex items-start justify-between gap-3 rounded-[var(--orbit-radius)] border border-[var(--orbit-border)] bg-[var(--orbit-card)] p-4">
+              <div>
+                <p className="text-sm font-semibold">Sign-ups</p>
+                <p className="text-xs text-[var(--orbit-muted-foreground)]">Per week</p>
+              </div>
+              <Tabs defaultValue="total" size="sm" className="shrink-0">
+                <TabsList aria-label="Chart view" className="w-auto">
+                  <TabsTrigger value="total">Total</TabsTrigger>
+                  <TabsTrigger value="new">New</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+            <Tabs defaultValue="overview" size="sm">
+              <TabsList variant="underline" aria-label="Section">
+                <TabsTrigger value="overview">Overview</TabsTrigger>
+                <TabsTrigger value="activity">Activity</TabsTrigger>
+                <TabsTrigger value="settings">Settings</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+        </ComponentPreview>
+      </DocSection>
+
+      <DocSection
+        title="Focus ring"
+        description="The ring shows only when you move between tabs with the keyboard (Tab, then the arrow keys). Clicking or tapping a tab shows no ring. It uses :focus-visible, drawn inside the tab."
+      >
+        <ComponentPreview code={`<Tabs defaultValue="day" size="sm">…</Tabs>`}>
+          <Tabs defaultValue="day" size="sm">
+            <TabsList aria-label="Range">
+              <TabsTrigger value="day">Day</TabsTrigger>
+              <TabsTrigger value="week">Week</TabsTrigger>
+              <TabsTrigger value="month">Month</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </ComponentPreview>
+      </DocSection>
+
       <DocSection title="Many tabs" description="Swipe the bar sideways on a narrow screen. The tab you pick scrolls into view.">
         <ComponentPreview code={`<TabsList>{months.map((m) => <TabsTrigger key={m} value={m}>{m}</TabsTrigger>)}</TabsList>`}>
           <Tabs defaultValue="Jan" className="w-full max-w-sm">
@@ -73,6 +124,11 @@ export default function TabsPage() {
       <ApiReference
         props={[
           { name: "variant", type: '"segmented" | "underline"', description: "on TabsList (default segmented)" },
+          {
+            name: "size",
+            type: '"md" | "sm"',
+            description: "on Tabs or TabsList (default md). sm is about 32px tall; a size on TabsList wins over the one on Tabs",
+          },
           { name: "defaultValue / value", type: "string", description: "on Tabs, as in Base UI Tabs" },
         ]}
       />
