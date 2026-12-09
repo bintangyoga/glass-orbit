@@ -49,16 +49,12 @@
 }
 .gol .nav .in { display: flex; align-items: center; gap: 22px; height: 60px; }
 .gol .logo { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 17px; margin-right: auto; }
-.gol .logo i, .gol-dot {
+.gol-dot {
   position: relative; width: 22px; height: 22px; border-radius: 50%;
   background: radial-gradient(circle at 34% 30%, #fff 0 6%, var(--gol-a) 22%, var(--gol-p) 58%, var(--pd));
   box-shadow: 0 0 16px var(--glow);
 }
-.gol .logo i::after {
-  content: ""; position: absolute; inset: -5px -8px; border-radius: 50%;
-  border: 1px solid color-mix(in oklab, var(--gol-a) 60%, transparent);
-  transform: rotate(-22deg) scaleY(0.38);
-}
+.gol .logo svg { width: 24px; height: 24px; color: var(--gol-p); flex: none; }
 .gol .nl { display: flex; gap: 22px; font-size: 14.5px; color: var(--mut); }
 .gol .nl a:hover { color: var(--ink); }
 /* The menu button is for phones only; on wider screens the links are in the bar. */

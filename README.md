@@ -1,4 +1,9 @@
-# glass-orbit
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://orbit.bintangyoga.dev/brand/glass-orbit-lockup-cyan.svg">
+    <img alt="glass-orbit" src="https://orbit.bintangyoga.dev/brand/glass-orbit-lockup-blue.svg" width="360">
+  </picture>
+</h1>
 
 **Glass-style React UI components, built mobile first.**
 

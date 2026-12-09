@@ -11,6 +11,7 @@ import {
 import { ColorPicker, ColorPickerContent, ColorPickerSwatchTrigger } from "@registry/color-picker";
 import "./landing/landing.css";
 import { VERSION } from "@/lib/version";
+import { OrbitMark } from "@/components/orbit-mark";
 
 const GITHUB = "https://github.com/bintangyoga/glass-orbit";
 
@@ -278,7 +279,7 @@ export default function Home() {
       <header className="nav gut">
         <div className="in">
           <a className="logo" href="/">
-            <i aria-hidden />
+            <OrbitMark />
             Glass Orbit
           </a>
           <nav className="nl" aria-label="Main">

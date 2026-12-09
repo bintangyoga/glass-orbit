@@ -4,6 +4,7 @@ import { Button } from "@/components/button";
 import { SidebarNav } from "@/components/sidebar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@registry/dialog";
 import { VERSION } from "@/lib/version";
+import { OrbitMark } from "@/components/orbit-mark";
 
 /** Where the docs keep the chosen theme. index.html reads the same key before paint. */
 const THEME_KEY = "glass-orbit-docs-theme";
@@ -48,9 +49,7 @@ export function Navbar() {
 
           {/* The logo leads back to the landing page. */}
           <a href="/" className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-[var(--orbit-radius)] bg-gradient-to-br from-[var(--orbit-gradient)] to-[var(--orbit-gradient-shadow)] flex items-center justify-center">
-              <span className="text-white text-sm font-bold">O</span>
-            </div>
+            <OrbitMark className="h-7 w-7 text-[var(--orbit-primary)]" />
             <span className="text-lg font-semibold text-[var(--orbit-foreground)]">
               Glass Orbit
             </span>
