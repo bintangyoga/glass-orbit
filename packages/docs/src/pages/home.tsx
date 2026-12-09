@@ -10,6 +10,7 @@ import {
 } from "@registry/dialog";
 import { ColorPicker, ColorPickerContent, ColorPickerSwatchTrigger } from "@registry/color-picker";
 import "./landing/landing.css";
+import { VERSION } from "@/lib/version";
 
 const GITHUB = "https://github.com/bintangyoga/glass-orbit";
 
@@ -74,7 +75,7 @@ const COMPONENTS: Item[] = [
           <i />
           Live
         </span>
-        <span className="m-badge p">v0.9.0</span>
+        <span className="m-badge p">v{VERSION}</span>
       </span>
     ),
   },

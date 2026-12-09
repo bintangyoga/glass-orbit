@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Menu } from "lucide-react";
+import { Menu, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/button";
 import { SidebarNav } from "@/components/sidebar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@registry/dialog";
+import { VERSION } from "@/lib/version";
 
 /** Where the docs keep the chosen theme. index.html reads the same key before paint. */
 const THEME_KEY = "glass-orbit-docs-theme";
@@ -54,6 +55,15 @@ export function Navbar() {
               Glass Orbit
             </span>
           </a>
+          <a
+            href="https://github.com/bintangyoga/glass-orbit/blob/main/CHANGELOG.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="What's new"
+            className="ml-1 rounded-full border border-[var(--orbit-border)] bg-[var(--orbit-muted)] px-2 py-0.5 font-mono text-[11px] text-[var(--orbit-muted-foreground)] transition-colors hover:text-[var(--orbit-foreground)]"
+          >
+            v{VERSION}
+          </a>
         </div>
 
         <div className="flex items-center gap-3">
@@ -72,7 +82,7 @@ export function Navbar() {
             GitHub
           </a>
           <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle dark mode">
-            {dark ? "☀" : "☾"}
+            {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
           </Button>
         </div>
       </div>

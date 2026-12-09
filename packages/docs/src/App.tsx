@@ -36,6 +36,7 @@ import WebViewPage from "@/pages/docs/web-view";
 import IconsPage from "@/pages/docs/icons";
 import { WebViewSetup } from "@registry/webview";
 import NotFound from "@/pages/not-found";
+import { FrameView, getFrameId } from "@/components/frame";
 
 /** Keeps the tab title right during client-side use (prerendered pages already have it). */
 function TitleSync() {
@@ -46,8 +47,49 @@ function TitleSync() {
   return null;
 }
 
+function DocRoutes() {
+  return (
+    <Routes>
+      <Route path="/docs" element={<Introduction />} />
+      <Route path="/docs/installation" element={<Installation />} />
+      <Route path="/docs/theming" element={<Theming />} />
+      <Route path="/docs/motion" element={<Motion />} />
+      <Route path="/docs/icons" element={<IconsPage />} />
+      <Route path="/docs/components/button" element={<ButtonPage />} />
+      <Route
+        path="/docs/components/responsive-sheet"
+        element={<ResponsiveSheetPage />}
+      />
+      <Route path="/docs/components/badge" element={<BadgePage />} />
+      <Route path="/docs/components/card" element={<CardPage />} />
+      <Route path="/docs/components/dialog" element={<DialogPage />} />
+      <Route path="/docs/components/dropdown-menu" element={<DropdownMenuPage />} />
+      <Route path="/docs/components/input" element={<InputPage />} />
+      <Route path="/docs/components/tabs" element={<TabsPage />} />
+      <Route path="/docs/components/calendar" element={<CalendarPage />} />
+      <Route path="/docs/components/color-picker" element={<ColorPickerPage />} />
+      <Route path="/docs/components/date-picker" element={<DatePickerPage />} />
+      <Route path="/docs/components/field" element={<FieldPage />} />
+      <Route path="/docs/components/pagination" element={<PaginationPage />} />
+      <Route path="/docs/components/popover" element={<PopoverPage />} />
+      <Route path="/docs/components/select" element={<SelectPage />} />
+      <Route path="/docs/components/table" element={<TablePage />} />
+      <Route path="/docs/components/toast" element={<ToastPage />} />
+      <Route path="/docs/components/switch" element={<SwitchPage />} />
+      <Route path="/docs/components/checkbox" element={<CheckboxPage />} />
+      <Route path="/docs/components/radio-group" element={<RadioGroupPage />} />
+      <Route path="/docs/components/textarea" element={<TextareaPage />} />
+      <Route path="/docs/components/bottom-navigation" element={<BottomNavigationPage />} />
+      <Route path="/docs/components/skeleton" element={<SkeletonPage />} />
+      <Route path="/docs/components/tooltip" element={<TooltipPage />} />
+      <Route path="/docs/web-view" element={<WebViewPage />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}
+
 export function App() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
 
   // The landing page has its own full-screen layout, without the docs chrome.
   if (pathname === "/") {
@@ -59,6 +101,16 @@ export function App() {
     );
   }
 
+  // The Phone tab's iframe: the same page, showing only one preview (see components/frame.tsx).
+  const frame = getFrameId(search);
+  if (frame) {
+    return (
+      <FrameView id={frame}>
+        <DocRoutes />
+      </FrameView>
+    );
+  }
+
   return (
     <>
       <TitleSync />
@@ -67,42 +119,7 @@ export function App() {
       <Navbar />
       <Sidebar />
       <main className="mt-16 min-h-[calc(100vh-4rem)] md:ml-64">
-        <Routes>
-          <Route path="/docs" element={<Introduction />} />
-          <Route path="/docs/installation" element={<Installation />} />
-          <Route path="/docs/theming" element={<Theming />} />
-          <Route path="/docs/motion" element={<Motion />} />
-          <Route path="/docs/icons" element={<IconsPage />} />
-          <Route path="/docs/components/button" element={<ButtonPage />} />
-          <Route
-            path="/docs/components/responsive-sheet"
-            element={<ResponsiveSheetPage />}
-          />
-          <Route path="/docs/components/badge" element={<BadgePage />} />
-          <Route path="/docs/components/card" element={<CardPage />} />
-          <Route path="/docs/components/dialog" element={<DialogPage />} />
-          <Route path="/docs/components/dropdown-menu" element={<DropdownMenuPage />} />
-          <Route path="/docs/components/input" element={<InputPage />} />
-          <Route path="/docs/components/tabs" element={<TabsPage />} />
-          <Route path="/docs/components/calendar" element={<CalendarPage />} />
-          <Route path="/docs/components/color-picker" element={<ColorPickerPage />} />
-          <Route path="/docs/components/date-picker" element={<DatePickerPage />} />
-          <Route path="/docs/components/field" element={<FieldPage />} />
-          <Route path="/docs/components/pagination" element={<PaginationPage />} />
-          <Route path="/docs/components/popover" element={<PopoverPage />} />
-          <Route path="/docs/components/select" element={<SelectPage />} />
-          <Route path="/docs/components/table" element={<TablePage />} />
-          <Route path="/docs/components/toast" element={<ToastPage />} />
-          <Route path="/docs/components/switch" element={<SwitchPage />} />
-          <Route path="/docs/components/checkbox" element={<CheckboxPage />} />
-          <Route path="/docs/components/radio-group" element={<RadioGroupPage />} />
-          <Route path="/docs/components/textarea" element={<TextareaPage />} />
-          <Route path="/docs/components/bottom-navigation" element={<BottomNavigationPage />} />
-          <Route path="/docs/components/skeleton" element={<SkeletonPage />} />
-          <Route path="/docs/components/tooltip" element={<TooltipPage />} />
-          <Route path="/docs/web-view" element={<WebViewPage />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <DocRoutes />
       </main>
     </>
   );

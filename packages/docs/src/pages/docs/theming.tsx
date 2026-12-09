@@ -1,18 +1,13 @@
 import { BrandPicker } from "@/components/brand-picker";
-import { CodeBlock } from "@/components/doc-page";
+import { CodeBlock, DocPage, DocSection } from "@/components/doc-page";
 
 export default function ThemingPage() {
   return (
-    <div className="p-8 max-w-3xl">
-      <h1 className="text-4xl font-bold tracking-tight mb-4">Theming</h1>
-      <p className="text-lg text-[var(--orbit-muted-foreground)] mb-8">
-        Glass Orbit uses CSS variables for full color customization.
-        Create your own themes with a JSON config file.
-      </p>
-
-      <div className="space-y-8">
-        <div>
-          <h2 className="text-xl font-semibold mb-3" id="brand">Use your brand color</h2>
+    <DocPage
+      title="Theming"
+      description="Glass Orbit uses CSS variables for full color customization. Rebrand with one variable, or create your own theme with a JSON file."
+    >
+        <DocSection id="brand" title="Use your brand color">
           <p className="text-sm text-[var(--orbit-muted-foreground)] mb-4">
             Set one variable after the Glass Orbit theme in your global CSS. Primary, focus ring,
             accent and the glass gradient are all derived from it, in light and dark mode.
@@ -51,10 +46,9 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
             </a>{" "}
             for the bouncy preset and the timing variables.
           </p>
-        </div>
+        </DocSection>
 
-        <div>
-          <h2 className="text-xl font-semibold mb-3" id="custom-themes">Custom Themes</h2>
+        <DocSection id="custom-themes" title="Custom Themes">
           <p className="text-sm text-[var(--orbit-muted-foreground)] mb-4">
             Create a JSON file with your theme definition:
           </p>
@@ -83,10 +77,14 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
   },
   "radius": "0.75rem"
 }`}</CodeBlock>
-        </div>
+          <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4 mb-2">
+            Or answer a few prompts and let the CLI write the file, then apply it to your global CSS:
+          </p>
+          <CodeBlock>{`npx glass-orbit theme generate
+npx glass-orbit theme apply glass-orbit-theme-my-theme.json`}</CodeBlock>
+        </DocSection>
 
-        <div>
-          <h2 className="text-xl font-semibold mb-3">Gradient Settings</h2>
+        <DocSection title="Gradient Settings">
           <div className="text-sm text-[var(--orbit-muted-foreground)] space-y-2">
             <p><strong className="text-[var(--orbit-foreground)]">gradient</strong> — main gradient color used for the glass shine line</p>
             <p><strong className="text-[var(--orbit-foreground)]">gradient-highlight</strong> — lighter version for reflections</p>
@@ -94,10 +92,9 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
             <p><strong className="text-[var(--orbit-foreground)]">gradient-opacity</strong> — visibility of the shine line (0-1)</p>
             <p><strong className="text-[var(--orbit-foreground)]">glow-intensity</strong> — how far the primary button lifts off the page (0-1). 0 gives a flat button with only a 1px contact shadow</p>
           </div>
-        </div>
+        </DocSection>
 
-        <div>
-          <h2 className="text-xl font-semibold mb-3">Included Presets</h2>
+        <DocSection title="Included Presets">
           <div className="grid grid-cols-2 gap-3">
             {[
               { name: "Glass Orbit Dark", color: "#3087ed", desc: "Cyan-blue on dark" },
@@ -125,8 +122,7 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
               </div>
             ))}
           </div>
-        </div>
-      </div>
-    </div>
+        </DocSection>
+    </DocPage>
   );
 }
