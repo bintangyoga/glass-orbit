@@ -4,7 +4,10 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
-## Unreleased
+## 0.9.0 (2026-12-09)
+
+Pointer cursor on every control, a lighter button shadow and a button focus ring
+that fits dark mode, plus a docs page for icons. (#47, #48)
 
 ### Pointer cursor and a lighter button shadow
 
