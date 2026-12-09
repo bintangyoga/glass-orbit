@@ -144,6 +144,22 @@ npx glass-orbit add dialog dropdown-menu tabs
 
 `responsive-sheet` is now part of `dialog`. The old `ResponsiveSheet*` names still work and use `Dialog` underneath.
 
+## Icons
+
+glass-orbit has no icon set of its own. For animated icons, use [iconimotion](https://iconimotion.bintangyoga.dev) (MIT, checked with 2.1.0), a separate library you install from npm. Icons take the text colour, so they fit every component in light and dark mode, and they move when their button is hovered or focused.
+
+```bash
+npm install iconimotion
+```
+
+```tsx
+import { ArrowRightIcon } from "iconimotion/navigation";
+
+<Button>Continue <ArrowRightIcon /></Button>
+```
+
+To match your theme, add `--im-secondary: var(--orbit-brand)` and `--im-easing: var(--orbit-ease-press)` to your global CSS. See [Icons](https://orbit.bintangyoga.dev/docs/icons) for more examples.
+
 ## Included Theme Presets
 
 - **Glass Orbit Dark** — cyan-blue on dark

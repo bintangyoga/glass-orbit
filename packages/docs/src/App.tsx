@@ -33,6 +33,7 @@ import BottomNavigationPage from "@/pages/docs/components/bottom-navigation";
 import SkeletonPage from "@/pages/docs/components/skeleton";
 import TooltipPage from "@/pages/docs/components/tooltip";
 import WebViewPage from "@/pages/docs/web-view";
+import IconsPage from "@/pages/docs/icons";
 import { WebViewSetup } from "@registry/webview";
 import NotFound from "@/pages/not-found";
 
@@ -71,6 +72,7 @@ export function App() {
           <Route path="/docs/installation" element={<Installation />} />
           <Route path="/docs/theming" element={<Theming />} />
           <Route path="/docs/motion" element={<Motion />} />
+          <Route path="/docs/icons" element={<IconsPage />} />
           <Route path="/docs/components/button" element={<ButtonPage />} />
           <Route
             path="/docs/components/responsive-sheet"

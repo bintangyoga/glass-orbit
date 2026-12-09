@@ -4,6 +4,18 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## Unreleased
+
+### Docs: icons with iconimotion
+
+- New **Icons** page (`/docs/icons`): how to use
+  [iconimotion](https://iconimotion.bintangyoga.dev) (MIT, checked with 2.1.0)
+  with glass-orbit, in buttons, badges and the bottom navigation, with states
+  (`active`, `trigger="mount"`, `trigger="loop"`), variants, the color picker,
+  and two CSS lines that tie the duotone tint and the motion curve to the
+  `--orbit-*` theme. iconimotion is not part of the CLI: nothing changes for
+  `glass-orbit add`, and no component changed. (GORB-4)
+
 ## 0.8.0 (2026-12-09)
 
 Seven new components: form controls (switch, checkbox, radio group and

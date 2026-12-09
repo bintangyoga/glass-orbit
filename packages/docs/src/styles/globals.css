@@ -44,6 +44,13 @@
   --orbit-radius: 0.75rem;
 }
 
+/* iconimotion follows the glass-orbit theme (shown on /docs/icons) */
+:root,
+[data-orbit-motion] {
+  --im-secondary: var(--orbit-brand);
+  --im-easing: var(--orbit-ease-press, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
 .dark {
   /* ── glass-orbit-dark ── */
   --orbit-background: #0a0a0f;
