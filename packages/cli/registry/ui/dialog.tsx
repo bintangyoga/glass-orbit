@@ -136,7 +136,10 @@ const MODAL = [
 
 const dialogContentVariants = cva(
   [
-    "orbit-surface fixed z-50 grid gap-4 overflow-y-auto overscroll-contain",
+    // One column that may shrink to the dialog's width (minmax(0,1fr)), long words
+    // that break anywhere, and no sideways scroll: long content, like an email
+    // with no spaces, wraps inside the dialog instead of widening it.
+    "orbit-surface fixed z-50 grid grid-cols-[minmax(0,1fr)] gap-4 overflow-y-auto overflow-x-hidden overscroll-contain [overflow-wrap:anywhere]",
     "border border-[var(--orbit-border)] text-[var(--orbit-popover-foreground)]",
     "shadow-[0_-8px_40px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_35%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
     "focus:outline-none",
@@ -428,7 +431,7 @@ const DialogBody = ({ className, ...props }: React.ComponentProps<"div">) => {
     <div
       data-slot="dialog-body"
       className={cn(
-        "grid min-h-0 flex-auto auto-rows-max content-start gap-4 overflow-y-auto overscroll-contain",
+        "grid min-h-0 min-w-0 flex-auto grid-cols-[minmax(0,1fr)] auto-rows-max content-start gap-4 overflow-y-auto overflow-x-hidden overscroll-contain",
         // Runs from right under the header to right above the footer (over the content's
         // gaps) and fades out its top and bottom 1rem, so content scrolling past stays
         // faintly visible below the header and above the action buttons. At rest, and at

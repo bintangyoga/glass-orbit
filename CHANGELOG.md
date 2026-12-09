@@ -88,6 +88,19 @@ Fixes found in babytomato-dashboard (its PR #5), brought into the library.
 
 To update an app: `npx glass-orbit add dialog popover date-picker --overwrite`.
 
+### Long text stays inside the Dialog
+
+- **A long word no longer makes the Dialog wider.** An email address or link
+  with no spaces (in a field, a description or your own text) stretched the
+  modal past its edge and added a sideways scrollbar. Dialog content and
+  `DialogBody` now have one column that shrinks to the dialog's width
+  (`grid-cols-[minmax(0,1fr)]`), break long words anywhere
+  (`[overflow-wrap:anywhere]`) and never scroll sideways. `Field` and
+  `FieldGroup` shrink the same way, so inputs, selects and date pickers stay as
+  wide as the dialog. The Dialog page has a new "Long text" example.
+
+To update an app: `npx glass-orbit add dialog field --overwrite`.
+
 ## 0.9.0 (2026-12-09)
 
 Pointer cursor on every control, a lighter button shadow and a button focus ring

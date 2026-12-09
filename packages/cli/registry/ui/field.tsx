@@ -72,7 +72,7 @@ const Field = React.forwardRef<HTMLDivElement, FieldProps>(
       data-orientation={orientation}
       className={cn(
         "group/field data-[disabled]:opacity-60",
-        orientation === "horizontal" ? choiceRow : "grid gap-2",
+        orientation === "horizontal" ? choiceRow : "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2",
         className
       )}
       {...props}
@@ -216,7 +216,7 @@ FieldError.displayName = "FieldError";
 // ── Group: stacks fields with even spacing, e.g. a form ──
 const FieldGroup = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} data-slot="field-group" className={cn("grid gap-5", className)} {...props} />
+    <div ref={ref} data-slot="field-group" className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5", className)} {...props} />
   )
 );
 FieldGroup.displayName = "FieldGroup";
