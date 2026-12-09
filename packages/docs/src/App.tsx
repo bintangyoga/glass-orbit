@@ -34,6 +34,7 @@ import SkeletonPage from "@/pages/docs/components/skeleton";
 import TooltipPage from "@/pages/docs/components/tooltip";
 import WebViewPage from "@/pages/docs/web-view";
 import IconsPage from "@/pages/docs/icons";
+import IllustrationsPage from "@/pages/docs/illustrations";
 import { WebViewSetup } from "@registry/webview";
 import NotFound from "@/pages/not-found";
 import { FrameView, getFrameId } from "@/components/frame";
@@ -55,6 +56,7 @@ function DocRoutes() {
       <Route path="/docs/theming" element={<Theming />} />
       <Route path="/docs/motion" element={<Motion />} />
       <Route path="/docs/icons" element={<IconsPage />} />
+      <Route path="/docs/illustrations" element={<IllustrationsPage />} />
       <Route path="/docs/components/button" element={<ButtonPage />} />
       <Route
         path="/docs/components/responsive-sheet"

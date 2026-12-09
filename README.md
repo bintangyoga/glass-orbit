@@ -160,6 +160,23 @@ import { ArrowRightIcon } from "iconimotion/navigation";
 
 To match your theme, add `--im-secondary: var(--orbit-brand)` and `--im-easing: var(--orbit-ease-press)` to your global CSS. See [Icons](https://orbit.bintangyoga.dev/docs/icons) for more examples.
 
+## Illustrations
+
+32 spot illustrations for empty states, dialogs, onboarding and status moments, each with a mini spot for 32 to 96px places. They follow your theme's primary colour in light and dark mode, or take any accent.
+
+```bash
+npx glass-orbit add illustration
+```
+
+```tsx
+import { Illustration } from "@/components/glass-orbit/illustration";
+
+<Illustration name="no-results" className="w-48" />
+<Illustration name="empty-cart" variant="mini-spot" accent="green" className="size-12" />
+```
+
+Search, recolour, copy and download them on [Illustrations](https://orbit.bintangyoga.dev/docs/illustrations).
+
 ## Included Theme Presets
 
 - **Glass Orbit Dark** — cyan-blue on dark

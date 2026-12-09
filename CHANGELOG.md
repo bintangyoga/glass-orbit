@@ -6,6 +6,27 @@ version can contain breaking changes).
 
 ## Unreleased
 
+### Illustrations
+
+- **New `illustration` component** (`npx glass-orbit add illustration`): 32
+  original spot illustrations for empty states, dialogs, onboarding and status,
+  such as no results, empty cart, no payments, inbox zero, maintenance and
+  server error. One file, no other package.
+- **Mini spots.** `variant="mini-spot"` gives a square version of each one with
+  only the main object, so it still reads at 32 to 96px in list rows and toasts.
+- **Recolour.** They follow `--orbit-primary` and `--orbit-gradient-highlight`
+  by default, or `--orbit-illustration-accent` and
+  `--orbit-illustration-accent-2` if you set them. `accent` takes a preset
+  (blue, green, red, orange, grey, ocean, sunset, emerald, aurora) or any CSS
+  colour. Surfaces and lines follow the theme, so light and dark both work.
+- **Keywords and search.** Every illustration has 10 or more keywords, and
+  `searchIllustrations()` finds them by any word.
+- **Copy and download.** `illustrationToSvg()` and `downloadIllustration()` give
+  a standalone SVG with the colours filled in.
+- New **Illustrations** page (`/docs/illustrations`) under Customization: a
+  gallery with search, an Illustration / Mini spot switch, accent chips with a
+  custom colour, and Copy SVG and Download on every card. (#52)
+
 ### Tabs: small size
 
 - **`size="sm"` on Tabs or TabsList.** A compact control about 32px tall (24px
