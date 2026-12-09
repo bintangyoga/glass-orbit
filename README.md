@@ -127,6 +127,7 @@ Mobile first, one import per component: you write the same code for every screen
 | `dropdown-menu` | action sheet with Cancel | menu next to its button |
 | `select` | list in a bottom sheet, big rows | glass list under the field |
 | `popover` | bottom sheet | glass panel next to its trigger |
+| `tooltip` | press and hold to show, tap still works | hover or focus |
 | `date-picker` | calendar in a bottom sheet | panel under the field |
 | `calendar` | 44px days | 36px days |
 | `color-picker` | bottom sheet | glass panel by its trigger |
@@ -134,6 +135,8 @@ Mobile first, one import per component: you write the same code for every screen
 | `pagination` | 44px targets, optional "2 / 9" | numbered pages |
 | `toast` | full width at the bottom, swipe to dismiss | stack in the corner |
 | `tabs` | full width, swipe sideways | fits its tabs |
+| `bottom-navigation` | tab bar on the bottom edge, safe-area padding | hidden (sidebar takes over) |
+| `skeleton` | loading placeholders with a soft shimmer | same |
 
 ```bash
 npx glass-orbit add dialog dropdown-menu tabs

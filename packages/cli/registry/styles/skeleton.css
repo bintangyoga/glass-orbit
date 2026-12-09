@@ -1,0 +1,47 @@
+/* glass-orbit skeleton */
+/* Shimmer and pulse for Skeleton. Added once by `glass-orbit add skeleton`. */
+/*
+ * Tuned with --orbit-* variables, each falling back to the default next to it:
+ *   --orbit-duration-skeleton   one sweep of the shine, or one pulse (1.6s)
+ *   --orbit-skeleton-shine      colour of the moving shine (the theme highlight:
+ *                               white at --orbit-highlight-opacity, so it is soft in dark mode)
+ * With reduced motion the placeholders stay still.
+ */
+
+@keyframes orbit-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes orbit-skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.orbit-skeleton[data-animation="shimmer"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--orbit-skeleton-shine, color-mix(in srgb, var(--orbit-highlight, #fff) calc(var(--orbit-highlight-opacity, 0.7) * 100%), transparent)),
+    transparent
+  );
+  animation: orbit-shimmer var(--orbit-duration-skeleton, 1.6s) ease-in-out infinite;
+}
+
+.orbit-skeleton[data-animation="pulse"] {
+  animation: orbit-skeleton-pulse var(--orbit-duration-skeleton, 1.6s) ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-skeleton,
+  .orbit-skeleton::after {
+    animation: none !important;
+  }
+  .orbit-skeleton::after {
+    display: none;
+  }
+}
