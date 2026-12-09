@@ -121,8 +121,15 @@ const SHEET = [
   "px-5 pt-2 pb-[calc(max(1.25rem,var(--orbit-safe-bottom,env(safe-area-inset-bottom)))_+_var(--orbit-sheet-overscroll,0px))]",
 ];
 
+// The modal is centred with `transform`, not Tailwind's -translate-*-1/2. In
+// Tailwind v4 those set the separate `translate` property, which adds to the
+// `transform` in the orbit-modal-in/out keyframes (motion styles): the modal
+// was off by half its size while it opened and then jumped to the middle.
+// A transform of its own is replaced by the keyframes instead, the same in
+// Tailwind v3 and v4, and the keyframes already hold the centring.
+// (Class names written out in full, so Tailwind finds them when it scans.)
 const MODAL = [
-  "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2",
+  "left-1/2 top-1/2 [transform:translate(-50%,-50%)]",
   "w-[calc(100%-2rem)] max-h-[calc(var(--orbit-viewport-height,100dvh)*0.85)]",
   "rounded-[calc(var(--orbit-radius)*1.5)] p-6",
 ];
@@ -143,7 +150,7 @@ const dialogContentVariants = cva(
       layout: {
         responsive: [
           ...SHEET,
-          "md:mb-0 md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2",
+          "md:mb-0 md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:[transform:translate(-50%,-50%)]",
           "md:w-[calc(100%-2rem)] md:max-h-[calc(var(--orbit-viewport-height,100dvh)*0.85)] md:rounded-[calc(var(--orbit-radius)*1.5)] md:border-b md:p-6",
         ].join(" "),
         sheet: SHEET.join(" "),
