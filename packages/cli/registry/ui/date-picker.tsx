@@ -29,6 +29,21 @@ import {
  *   </DatePickerContent>
  * </DatePicker>
  *
+ * Quick picks are optional. Put DatePickerPresets in one place: inside
+ * DatePickerContent (as above), or under the trigger, where they show without
+ * opening the calendar and save at once. `date={null}` clears the date:
+ *
+ * <DatePicker value={expiry} onValueChange={setExpiry}>
+ *   <DatePickerTrigger placeholder="No end date" />
+ *   <DatePickerContent title="Expiry date">
+ *     <DatePickerCalendar />
+ *   </DatePickerContent>
+ *   <DatePickerPresets>
+ *     <DatePickerPreset date={inDays(30)}>30 days</DatePickerPreset>
+ *     <DatePickerPreset date={null}>No end date</DatePickerPreset>
+ *   </DatePickerPresets>
+ * </DatePicker>
+ *
  * Picking a day saves it and closes. With `confirm`, picking only marks the day
  * and DatePickerFooter's Apply saves it (Cancel throws it away):
  *
@@ -51,6 +66,8 @@ interface DatePickerContextValue {
   draft: Date | null;
   setDraft: (date: Date | null) => void;
   pick: (date: Date | null) => void;
+  /** Saves straight away, also with `confirm` (quick picks outside the panel). */
+  select: (date: Date | null) => void;
   commit: () => void;
   cancel: () => void;
   locale?: string;
@@ -59,6 +76,8 @@ interface DatePickerContextValue {
 }
 
 const DatePickerContext = React.createContext<DatePickerContextValue | null>(null);
+/** True inside DatePickerContent, so a preset knows whether it is in the panel. */
+const InPanelContext = React.createContext(false);
 
 function useDatePicker() {
   const ctx = React.useContext(DatePickerContext);
@@ -138,6 +157,11 @@ function DatePicker({
         save(date);
         setOpen(false);
       }
+    },
+    select: (date) => {
+      setDraft(date);
+      save(date);
+      if (open) setOpen(false);
     },
     commit: () => {
       save(draft);
@@ -251,7 +275,7 @@ const DatePickerContent = React.forwardRef<HTMLDivElement, DatePickerContentProp
           {title}
         </div>
       )}
-      {children}
+      <InPanelContext.Provider value={true}>{children}</InPanelContext.Provider>
     </PopoverContent>
   )
 );
@@ -274,7 +298,10 @@ function DatePickerCalendar(
   );
 }
 
-/** A row of quick picks, e.g. "+30 days". Scrolls sideways on phones. */
+/**
+ * A row of quick picks, e.g. "30 days". Scrolls sideways on phones. Optional:
+ * use it inside DatePickerContent or under the trigger, not both.
+ */
 const DatePickerPresets = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
@@ -292,13 +319,18 @@ const DatePickerPresets = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
 DatePickerPresets.displayName = "DatePickerPresets";
 
 export interface DatePickerPresetProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  date: Date;
+  /** The day it picks; null clears the date (e.g. "No end date"). */
+  date: Date | null;
 }
 
 const DatePickerPreset = React.forwardRef<HTMLButtonElement, DatePickerPresetProps>(
   ({ className, date, onClick, type = "button", ...props }, ref) => {
-    const { draft, value, confirm, pick } = useDatePicker();
-    const active = isSameDay(confirm ? draft : value, date);
+    const { draft, value, confirm, pick, select } = useDatePicker();
+    const inPanel = React.useContext(InPanelContext);
+    // In the panel a preset acts like a day in the calendar (with `confirm` it
+    // only marks it). Under the trigger it saves at once.
+    const current = inPanel && confirm ? draft : value;
+    const active = date === null ? current === null : isSameDay(current, date);
     return (
       <button
         ref={ref}
@@ -308,7 +340,10 @@ const DatePickerPreset = React.forwardRef<HTMLButtonElement, DatePickerPresetPro
         aria-pressed={active}
         onClick={(e) => {
           onClick?.(e);
-          if (!e.defaultPrevented) pick(startOfDay(date));
+          if (e.defaultPrevented) return;
+          const next = date ? startOfDay(date) : null;
+          if (inPanel) pick(next);
+          else select(next);
         }}
         className={cn(
           "cursor-[var(--orbit-cursor,pointer)] inline-flex h-9 shrink-0 items-center rounded-full border border-[var(--orbit-border)] px-3.5 text-sm font-medium whitespace-nowrap outline-none md:h-8 md:px-3 md:text-xs",

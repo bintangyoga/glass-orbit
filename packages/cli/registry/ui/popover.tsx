@@ -25,6 +25,10 @@ import { cn } from "@/lib/utils";
  *   </PopoverContent>
  * </Popover>
  *
+ * Next to its trigger it opens below (or on the `side` you give) and flips to the
+ * other side when there is less room there; it never moves round to the side.
+ * Pass `collisionAvoidance` to change that.
+ *
  * layout="popover" keeps it a panel on phones too (for small things like a hint),
  * layout="sheet" makes it a sheet everywhere. variant="solid" turns the glass off.
  *
@@ -135,8 +139,28 @@ const popupVariants = cva(
 
 type PositionerProps = Pick<
   PopoverPrimitive.Positioner.Props,
-  "side" | "sideOffset" | "align" | "alignOffset" | "collisionPadding" | "sticky" | "anchor"
+  | "side"
+  | "sideOffset"
+  | "align"
+  | "alignOffset"
+  | "collisionPadding"
+  | "collisionAvoidance"
+  | "sticky"
+  | "anchor"
 >;
+
+/**
+ * Where the panel goes when it does not fit: to the other side of the trigger
+ * (below becomes above, and back), slid along it, never round the corner.
+ * Base UI's own popup default moves it beside the trigger when neither side
+ * has room, which puts a calendar next to its field, outside a modal. With
+ * "none" it stays above or below and scrolls inside (max height: the room left).
+ */
+const STAY_ON_AXIS: NonNullable<PositionerProps["collisionAvoidance"]> = {
+  side: "flip",
+  align: "shift",
+  fallbackAxisSide: "none",
+};
 
 export interface PopoverContentProps
   extends WithClassName<PopoverPrimitive.Popup.Props>,
@@ -160,6 +184,7 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
       align = "center",
       alignOffset,
       collisionPadding = 8,
+      collisionAvoidance = STAY_ON_AXIS,
       sticky,
       anchor,
       showCloseButton = true,
@@ -187,6 +212,7 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
           align={align}
           alignOffset={alignOffset}
           collisionPadding={collisionPadding}
+          collisionAvoidance={collisionAvoidance}
           sticky={sticky}
           anchor={anchor}
         >

@@ -42,6 +42,9 @@
 }
 
 /* Centered modal (desktop) */
+/* These hold the centring, translate(-50%, -50%), so the modal must be centred
+   with `transform` too (Dialog does), not with Tailwind's -translate-*-1/2:
+   in Tailwind v4 those set `translate`, which adds to the transform below. */
 @keyframes orbit-modal-in {
   from { opacity: 0; transform: translate(-50%, -48%) scale(var(--orbit-modal-scale, 0.96)); }
   to { opacity: 1; transform: translate(-50%, -50%) scale(1); }

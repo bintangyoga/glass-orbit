@@ -73,6 +73,14 @@ export default function PopoverPage() {
         </ComponentPreview>
       </DocSection>
 
+      <DocSection
+        title="Where it opens"
+        description="From 768px up the panel opens on its side (below unless you pass side). When it does not fit there and the other side has more room, it flips over. It never moves round to the side of its trigger; when neither side has room it takes the larger one and scrolls inside."
+      >
+        <CodeBlock>{`// The default. Base UI's own default would move the panel beside the trigger.
+<PopoverContent collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}>`}</CodeBlock>
+      </DocSection>
+
       <InstallSection name="popover" />
 
       <DocSection title="Usage">
@@ -85,6 +93,7 @@ export default function PopoverPage() {
           { name: "PopoverContent layout", type: '"responsive" | "popover" | "sheet"', description: "default responsive: sheet below 768px, panel above" },
           { name: "PopoverContent variant", type: '"glass" | "solid"', description: "solid turns the glass off" },
           { name: "PopoverContent side / align / sideOffset", type: "Base UI Positioner props", description: "where the panel sits on desktop" },
+          { name: "PopoverContent collisionAvoidance", type: "Base UI Positioner prop", description: "default: flips to the other side, never round to the side of the trigger" },
           { name: "PopoverContent showCloseButton", type: "boolean", description: "the X on the sheet, default true" },
           { name: "PopoverHeader / Title / Description / Footer / Close", type: "parts", description: "the footer stacks full width on the sheet" },
         ]}

@@ -4,6 +4,42 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## Unreleased
+
+### Dialog opens in place; popovers stay above or below
+
+Fixes found in babytomato-dashboard (its PR #5), brought into the library.
+
+- **Dialog no longer jumps when it opens on a wide screen.** In Tailwind v4 apps
+  the centred modal appeared up and to the left, then jumped to the middle when
+  the opening animation ended (and the same on closing). Tailwind v4's
+  `-translate-x-1/2 -translate-y-1/2` set the separate `translate` property,
+  which added to the `transform` in the `orbit-modal-in` / `orbit-modal-out`
+  keyframes. Dialog now centres the modal with
+  `[transform:translate(-50%,-50%)]`, which the keyframes replace, the same in
+  Tailwind v3 and v4. The keyframes stay as they are, so your CSS needs no
+  change: `npx glass-orbit add dialog --overwrite` is enough (also for
+  `responsive-sheet`, which uses Dialog). If you changed the keyframes in your
+  own CSS to drop the `translate(-50%, ...)` part (babytomato-dashboard did),
+  put them back as in `registry/styles/motion.css`.
+- **Popover and DatePicker open below their trigger, or above it, never beside
+  it.** Base UI's default moved the panel round to the side when neither above
+  nor below had room, so a date picker in a modal could open to the right of its
+  field and outside the modal. `PopoverContent` now defaults to
+  `collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}`
+  (open below, flip above when that fits better, slide along the trigger, and
+  scroll inside when neither fits) and passes your own `collisionAvoidance` on
+  (it was not passed before). DatePicker inherits it.
+- **DatePicker quick picks can sit under the field.** `DatePickerPresets` stays
+  optional and now works in either place: inside `DatePickerContent`, or under
+  the trigger, where a tap saves at once (also with `confirm`). Use one place,
+  not both. `DatePickerPreset date={null}` clears the date, for a "No end date"
+  chip. The docs now show the picker without quick picks first, then both
+  placements under "Quick picks", and a "Where it opens" section on the Popover
+  and Date Picker pages.
+
+To update an app: `npx glass-orbit add dialog popover date-picker --overwrite`.
+
 ## 0.9.0 (2026-12-09)
 
 Pointer cursor on every control, a lighter button shadow and a button focus ring

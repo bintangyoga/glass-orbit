@@ -26,15 +26,48 @@ function Simple() {
       <DatePicker value={date} onValueChange={setDate}>
         <DatePickerTrigger id="expiry" placeholder="Pick a date" />
         <DatePickerContent title="Expiry date">
-          <DatePickerPresets>
-            <DatePickerPreset date={inDays(30)}>+30 days</DatePickerPreset>
-            <DatePickerPreset date={inDays(90)}>+90 days</DatePickerPreset>
-            <DatePickerPreset date={inDays(365)}>+1 year</DatePickerPreset>
-          </DatePickerPresets>
           <DatePickerCalendar min={new Date()} />
         </DatePickerContent>
       </DatePicker>
     </Field>
+  );
+}
+
+function PresetsUnderField() {
+  const [date, setDate] = React.useState<Date | null>(null);
+  return (
+    <Field className="w-full max-w-xs">
+      <FieldLabel htmlFor="expiry-presets">Expiry date</FieldLabel>
+      <DatePicker value={date} onValueChange={setDate}>
+        <DatePickerTrigger id="expiry-presets" placeholder="No end date" />
+        <DatePickerContent title="Expiry date">
+          <DatePickerCalendar min={inDays(1)} />
+        </DatePickerContent>
+        <DatePickerPresets aria-label="Quick picks">
+          <DatePickerPreset date={inDays(30)}>30 days</DatePickerPreset>
+          <DatePickerPreset date={inDays(90)}>3 months</DatePickerPreset>
+          <DatePickerPreset date={inDays(365)}>1 year</DatePickerPreset>
+          <DatePickerPreset date={null}>No end date</DatePickerPreset>
+        </DatePickerPresets>
+      </DatePicker>
+    </Field>
+  );
+}
+
+function PresetsInPanel() {
+  const [date, setDate] = React.useState<Date | null>(null);
+  return (
+    <DatePicker value={date} onValueChange={setDate}>
+      <DatePickerTrigger className="max-w-xs" aria-label="Expiry date" placeholder="Pick a date" />
+      <DatePickerContent title="Expiry date">
+        <DatePickerPresets aria-label="Quick picks">
+          <DatePickerPreset date={inDays(30)}>30 days</DatePickerPreset>
+          <DatePickerPreset date={inDays(90)}>3 months</DatePickerPreset>
+          <DatePickerPreset date={inDays(365)}>1 year</DatePickerPreset>
+        </DatePickerPresets>
+        <DatePickerCalendar min={inDays(1)} />
+      </DatePickerContent>
+    </DatePicker>
   );
 }
 
@@ -64,16 +97,53 @@ export default function DatePickerPage() {
   <DatePicker value={date} onValueChange={setDate}>
     <DatePickerTrigger id="expiry" placeholder="Pick a date" />
     <DatePickerContent title="Expiry date">
-      <DatePickerPresets>
-        <DatePickerPreset date={inDays(30)}>+30 days</DatePickerPreset>
-        <DatePickerPreset date={inDays(90)}>+90 days</DatePickerPreset>
-      </DatePickerPresets>
       <DatePickerCalendar min={new Date()} />
     </DatePickerContent>
   </DatePicker>
 </Field>`}
         >
           <Simple />
+        </ComponentPreview>
+      </DocSection>
+
+      <DocSection
+        title="Where it opens"
+        description="From 768px up the calendar opens under the field. When it does not fit there and there is more room above, it opens above the field instead. It never moves to the side of the field, so inside a modal it stays in line with the field; when neither above nor below has room, it takes the larger one and scrolls inside. On phones it is a bottom sheet."
+      >
+        <CodeBlock>{`// The default, from PopoverContent. Pass your own to change it.
+<DatePickerContent collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}>`}</CodeBlock>
+      </DocSection>
+
+      <DocSection
+        title="Quick picks"
+        description="Optional. Put DatePickerPresets under the field, where people see them without opening the calendar and a tap saves at once, or inside the panel. Pick one place, not both. date={null} clears the date."
+      >
+        <ComponentPreview
+          code={`<DatePicker value={date} onValueChange={setDate}>
+  <DatePickerTrigger placeholder="No end date" />
+  <DatePickerContent title="Expiry date">
+    <DatePickerCalendar min={inDays(1)} />
+  </DatePickerContent>
+  <DatePickerPresets aria-label="Quick picks">
+    <DatePickerPreset date={inDays(30)}>30 days</DatePickerPreset>
+    <DatePickerPreset date={inDays(90)}>3 months</DatePickerPreset>
+    <DatePickerPreset date={inDays(365)}>1 year</DatePickerPreset>
+    <DatePickerPreset date={null}>No end date</DatePickerPreset>
+  </DatePickerPresets>
+</DatePicker>`}
+        >
+          <PresetsUnderField />
+        </ComponentPreview>
+        <ComponentPreview
+          code={`<DatePickerContent title="Expiry date">
+  <DatePickerPresets aria-label="Quick picks">
+    <DatePickerPreset date={inDays(30)}>30 days</DatePickerPreset>
+    <DatePickerPreset date={inDays(90)}>3 months</DatePickerPreset>
+  </DatePickerPresets>
+  <DatePickerCalendar min={inDays(1)} />
+</DatePickerContent>`}
+        >
+          <PresetsInPanel />
         </ComponentPreview>
       </DocSection>
 
@@ -105,8 +175,10 @@ export default function DatePickerPage() {
           { name: "DatePicker name", type: "string", description: "adds a hidden input with YYYY-MM-DD for forms" },
           { name: "DatePickerTrigger placeholder / variant / size", type: "ReactNode / glass | solid / sm | default | lg", description: "same heights as Input" },
           { name: "DatePickerContent title / layout", type: 'ReactNode / "responsive" | "popover" | "sheet"', description: "sheet heading on phones" },
+          { name: "DatePickerContent collisionAvoidance", type: "Base UI Positioner prop", description: "default: under the field, above when it fits better, never to the side" },
           { name: "DatePickerCalendar", type: "Calendar props", description: "min, max, disabled, weekStartsOn, labels" },
-          { name: "DatePickerPreset date", type: "Date", description: "a quick-pick chip" },
+          { name: "DatePickerPresets", type: "parts", description: "optional quick picks: inside DatePickerContent or under the trigger, not both" },
+          { name: "DatePickerPreset date", type: "Date | null", description: "a quick-pick chip; null clears the date. Under the trigger it saves at once, also with confirm" },
           { name: "DatePickerFooter applyLabel / cancelLabel", type: "ReactNode", description: "default Apply / Cancel" },
         ]}
       />
