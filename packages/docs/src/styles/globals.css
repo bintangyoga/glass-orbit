@@ -1,5 +1,6 @@
 @import "../../../cli/registry/styles/motion.css";
 @import "../../../cli/registry/styles/webview.css";
+@import "../../../cli/registry/styles/skeleton.css";
 
 @tailwind base;
 @tailwind components;

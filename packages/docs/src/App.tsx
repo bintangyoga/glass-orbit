@@ -29,6 +29,9 @@ import SwitchPage from "@/pages/docs/components/switch";
 import CheckboxPage from "@/pages/docs/components/checkbox";
 import RadioGroupPage from "@/pages/docs/components/radio-group";
 import TextareaPage from "@/pages/docs/components/textarea";
+import BottomNavigationPage from "@/pages/docs/components/bottom-navigation";
+import SkeletonPage from "@/pages/docs/components/skeleton";
+import TooltipPage from "@/pages/docs/components/tooltip";
 import WebViewPage from "@/pages/docs/web-view";
 import { WebViewSetup } from "@registry/webview";
 import NotFound from "@/pages/not-found";
@@ -92,6 +95,9 @@ export function App() {
           <Route path="/docs/components/checkbox" element={<CheckboxPage />} />
           <Route path="/docs/components/radio-group" element={<RadioGroupPage />} />
           <Route path="/docs/components/textarea" element={<TextareaPage />} />
+          <Route path="/docs/components/bottom-navigation" element={<BottomNavigationPage />} />
+          <Route path="/docs/components/skeleton" element={<SkeletonPage />} />
+          <Route path="/docs/components/tooltip" element={<TooltipPage />} />
           <Route path="/docs/web-view" element={<WebViewPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

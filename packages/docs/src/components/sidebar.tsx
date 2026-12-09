@@ -20,6 +20,7 @@ export const navItems = [
     title: "Components",
     items: [
       { title: "Badge", href: "/docs/components/badge" },
+      { title: "Bottom Navigation", href: "/docs/components/bottom-navigation" },
       { title: "Button", href: "/docs/components/button" },
       { title: "Calendar", href: "/docs/components/calendar" },
       { title: "Card", href: "/docs/components/card" },
@@ -34,11 +35,13 @@ export const navItems = [
       { title: "Popover", href: "/docs/components/popover" },
       { title: "Radio Group", href: "/docs/components/radio-group" },
       { title: "Select", href: "/docs/components/select" },
+      { title: "Skeleton", href: "/docs/components/skeleton" },
       { title: "Switch", href: "/docs/components/switch" },
       { title: "Table", href: "/docs/components/table" },
       { title: "Tabs", href: "/docs/components/tabs" },
       { title: "Textarea", href: "/docs/components/textarea" },
       { title: "Toast", href: "/docs/components/toast" },
+      { title: "Tooltip", href: "/docs/components/tooltip" },
     ],
   },
   {

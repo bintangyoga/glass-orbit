@@ -31,6 +31,28 @@ lays them out. Design in `design/form-controls.figcraft`.
   same. To get them in a project, run `npx glass-orbit add field --overwrite`
   (this replaces your `field.tsx`, so copy over any edits you made to it).
 
+### New: bottom navigation, skeleton and tooltip
+
+Design in `design/bottom-navigation-skeleton-tooltip.figcraft`.
+
+- **`bottom-navigation`**: the tab bar at the bottom of a phone screen, for 3 to
+  5 places. `BottomNavigationItem` (a button, or your link with `render`),
+  `BottomNavigationIcon`, `BottomNavigationLabel`, `BottomNavigationBadge` (a
+  count or a dot) and `BottomNavigationSpacer`. It pads itself for the home
+  indicator and the notch (`--orbit-safe-*`, falling back to
+  `env(safe-area-inset-*)`). `active` marks the current page with a pill that
+  grows with the press motion. `variant="floating"` makes it a glass pill; from
+  768px up it is hidden unless `desktop="visible"`.
+- **`skeleton`**: `Skeleton` and `SkeletonText` loading placeholders with a soft
+  shimmer (`animation="pulse"` or `"none"`), still with reduced motion. Adds its
+  keyframes to your global CSS once.
+- **`tooltip`**: a glass hint for icon buttons, on Base UI Tooltip. Hover (400ms)
+  or keyboard focus on desktop; on phones, press and hold for half a second (the
+  press then does not count as a tap) and it hides 1.5s after you let go.
+  `touch="off"` turns that off. `TooltipProvider` and `TooltipShortcut` included.
+- All three take `glass={false}` for a solid look, and follow
+  `data-orbit-glass="off"` on a parent.
+
 ## 0.7.0 (2026-12-09)
 
 A Dialog header that stays put while the content scrolls, with a soft fade at

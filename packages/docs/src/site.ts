@@ -152,6 +152,21 @@ export const pages: PageMeta[] = [
     description: "A glass React textarea with 16px text on phones so iOS does not zoom, error states and optional auto-resize.",
   },
   {
+    path: "/docs/components/bottom-navigation",
+    title: "Bottom Navigation — Glass Orbit",
+    description: "A glass React bottom navigation bar for phones: safe-area aware, badges, a floating variant, and hidden on desktop where a sidebar takes over.",
+  },
+  {
+    path: "/docs/components/skeleton",
+    title: "Skeleton — Glass Orbit",
+    description: "React skeleton loading placeholders with a soft glass shimmer, a text helper, and no motion when the device asks for reduced motion.",
+  },
+  {
+    path: "/docs/components/tooltip",
+    title: "Tooltip — Glass Orbit",
+    description: "A glass React tooltip for icon buttons: hover or focus on desktop, press and hold on phones. Built on Base UI Tooltip.",
+  },
+  {
     path: "/docs/web-view",
     title: "Web View — Glass Orbit",
     description: "React helpers for apps in a web view or in-app browser: safe area for the notch and status bar, keyboard-aware viewport height, web view detection and an iOS scroll lock.",
