@@ -422,8 +422,12 @@ const DialogBody = ({ className, ...props }: React.ComponentProps<"div">) => {
       data-slot="dialog-body"
       className={cn(
         "grid min-h-0 flex-auto auto-rows-max content-start gap-4 overflow-y-auto overscroll-contain",
-        // A little room above and below, so focus rings at the edges are not cut off
-        "-my-1 py-1",
+        // Starts right under the header (over the content's gap) and fades out its top 1rem,
+        // so content scrolling up stays faintly visible below the header. At rest the
+        // first item sits below the fade. A mask, so it works with glass on or off.
+        "-mt-4 pt-4 [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_1rem)] [mask-image:linear-gradient(to_bottom,transparent,#000_1rem)]",
+        // A little room below, so focus rings at the bottom edge are not cut off
+        "-mb-1 pb-1",
         layout === "modal" && "-mx-6 px-6",
         layout === "sheet" && "-mx-5 px-5",
         layout === "responsive" && "-mx-5 px-5 md:-mx-6 md:px-6",
