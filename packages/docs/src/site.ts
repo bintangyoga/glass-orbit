@@ -45,6 +45,12 @@ export const pages: PageMeta[] = [
       "Make Glass Orbit sheets, modals, menus, tabs and buttons slightly bouncy with one attribute, or tune each animation with CSS variables. Calm by default.",
   },
   {
+    path: "/docs/icons",
+    title: "Icons — Glass Orbit",
+    description:
+      "Use iconimotion animated icons with Glass Orbit: install from npm, put icons in buttons, badges and the bottom navigation, and match your theme in light and dark mode.",
+  },
+  {
     path: "/docs/components/button",
     title: "Button — Glass Orbit",
     description:
