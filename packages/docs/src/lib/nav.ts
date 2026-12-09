@@ -33,6 +33,7 @@ export const navGroups: NavGroup[] = [
       { title: "Theming", href: "/docs/theming" },
       { title: "Motion", href: "/docs/motion" },
       { title: "Icons", href: "/docs/icons" },
+      { title: "Illustrations", href: "/docs/illustrations" },
     ],
   },
   {

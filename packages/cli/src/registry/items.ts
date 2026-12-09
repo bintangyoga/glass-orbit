@@ -234,6 +234,14 @@ export const registryEntries: RegistryEntry[] = [
     files: [{ source: "ui/color-picker.tsx", path: "color-picker.tsx", type: "registry:component" }],
   },
   {
+    name: "illustration",
+    type: "registry:ui",
+    description: "32 recolourable spot illustrations with mini spots, keywords and search, for empty states, dialogs and status",
+    dependencies: [],
+    registryDependencies: ["utils"],
+    files: [{ source: "ui/illustration.tsx", path: "illustration.tsx", type: "registry:component" }],
+  },
+  {
     name: "responsive-sheet",
     type: "registry:ui",
     description: "Old name for dialog, kept so existing imports work",

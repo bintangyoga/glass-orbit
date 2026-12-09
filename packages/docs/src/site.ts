@@ -51,6 +51,12 @@ export const pages: PageMeta[] = [
       "Use iconimotion animated icons with Glass Orbit: install from npm, put icons in buttons, badges and the bottom navigation, and match your theme in light and dark mode.",
   },
   {
+    path: "/docs/illustrations",
+    title: "Illustrations — Glass Orbit",
+    description:
+      "32 recolourable spot illustrations for empty states, dialogs, onboarding and status, each with a mini spot for small places. Search, pick an accent, copy the SVG or download it.",
+  },
+  {
     path: "/docs/components/button",
     title: "Button — Glass Orbit",
     description:
