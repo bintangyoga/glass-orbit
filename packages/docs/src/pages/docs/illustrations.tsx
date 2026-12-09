@@ -139,19 +139,31 @@ function IllustrationCard({
           </Button>
         </div>
       ) : (
-        <div className="flex flex-wrap gap-1">
-          <Button size="sm" variant="ghost" className="h-11 md:h-8" onClick={() => copy(ref.current)}>
+        <div className="flex gap-1">
+          {/* Icon buttons on phones (as in the design), text buttons from 768px */}
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-11 w-11 px-0 md:h-8 md:w-auto md:px-3"
+            aria-label={copied ? `Copied ${item.label}` : `Copy ${item.label} SVG`}
+            onClick={() => copy(ref.current)}
+          >
             {copied ? <Check /> : <Copy />}
-            {copied ? "Copied" : copyState === "failed" ? "Couldn't copy" : "Copy SVG"}
+            <span aria-hidden className="max-md:hidden">
+              {copied ? "Copied" : copyState === "failed" ? "Couldn't copy" : "Copy SVG"}
+            </span>
           </Button>
           <Button
             size="sm"
             variant="ghost"
-            className="h-11 md:h-8"
+            className="h-11 w-11 px-0 md:h-8 md:w-auto md:px-3"
             aria-label={`Download ${item.label}`}
             onClick={() => ref.current && downloadIllustration(ref.current)}
           >
-            <Download /> Download
+            <Download />
+            <span aria-hidden className="max-md:hidden">
+              Download
+            </span>
           </Button>
         </div>
       )}
@@ -179,7 +191,7 @@ function Gallery() {
         <div className="relative md:max-w-[560px] md:flex-1">
           <Search
             aria-hidden
-            className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[var(--orbit-muted-foreground)]"
+            className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-[var(--orbit-muted-foreground)]"
           />
           <Input
             type="search"
@@ -275,7 +287,7 @@ function Gallery() {
         <ul
           className={cn(
             "grid gap-3",
-            variant === "mini-spot" ? "grid-cols-3 md:grid-cols-4 lg:grid-cols-6" : "grid-cols-2 md:grid-cols-3 lg:grid-cols-4",
+            variant === "mini-spot" ? "grid-cols-3 md:grid-cols-4 lg:grid-cols-6" : "grid-cols-2 md:grid-cols-3",
           )}
         >
           {results.map((item) => (
