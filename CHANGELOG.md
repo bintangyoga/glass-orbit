@@ -4,7 +4,10 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
-## Unreleased
+## 0.7.0 (2026-12-09)
+
+A Dialog header that stays put while the content scrolls, with a soft fade at
+the edges. (#37, #38, #39, #40)
 
 ### New
 
@@ -12,8 +15,9 @@ version can contain breaking changes).
   `<DialogBody>` and only that part scrolls; the header, footer, drag handle and
   close button stay where they are, on the phone sheet and on the desktop modal.
   As the body scrolls, its content fades out just below the header and just
-  above the footer's buttons instead of being cut off. Dialogs without a `DialogBody` scroll as one, as before. The docs page has a
-  "Header that stays put" example. Design in `design/dialog-fixed-header.figcraft`.
+  above the footer's buttons instead of being cut off. Dialogs without a
+  `DialogBody` scroll as one, as before. The docs page has a "Header that stays
+  put" example. Design in `design/dialog-fixed-header.figcraft`.
   To get it in an existing project, run
   `npx glass-orbit add dialog --overwrite` (this replaces your `dialog.tsx`, so
   copy over any edits you made to it).
