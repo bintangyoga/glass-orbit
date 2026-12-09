@@ -11,7 +11,8 @@ version can contain breaking changes).
 - **Dialog: `DialogBody` keeps the header in place.** Put long content in
   `<DialogBody>` and only that part scrolls; the header, footer, drag handle and
   close button stay where they are, on the phone sheet and on the desktop modal.
-  Dialogs without a `DialogBody` scroll as one, as before. The docs page has a
+  As the body scrolls, its content fades out just below the header instead of
+  being cut off. Dialogs without a `DialogBody` scroll as one, as before. The docs page has a
   "Header that stays put" example. Design in `design/dialog-fixed-header.figcraft`.
   To get it in an existing project, run
   `npx glass-orbit add dialog --overwrite` (this replaces your `dialog.tsx`, so
