@@ -8,6 +8,7 @@ import { RegistryItem, resolveDependencies } from "../registry";
 import { getRegistry } from "../registry/fetch";
 import { detectPackageManager, installDeps } from "../utils/package-manager";
 import { resolveAlias, resolveUtilsFile, rewriteImports } from "../utils/project";
+import { exportedNames, providesExports, sameContent } from "../utils/existing-file";
 
 export function addCommand(): Command {
   return new Command("add")
@@ -88,25 +89,40 @@ export function addCommand(): Command {
                 ? libTargetPath(file.path, config.aliases.utils)
                 : path.join(componentsDir, file.path);
 
-            if ((await fs.pathExists(targetPath)) && !options.overwrite) {
-              const { overwrite } = await import("inquirer").then((m) =>
-                m.default.prompt([
-                  {
-                    type: "confirm",
-                    name: "overwrite",
-                    message: `${targetPath} already exists. Overwrite?`,
-                    default: false,
-                  },
-                ])
-              );
-              if (!overwrite) {
-                spinner.info(`Skipped ${chalk.gray(targetPath)}`);
+            const content = rewriteImports(file.content, config.aliases.utils, targetPath);
+            const shown = path.relative(process.cwd(), targetPath) || targetPath;
+
+            if (await fs.pathExists(targetPath)) {
+              const existing = await fs.readFile(targetPath, "utf-8");
+              // Nothing would change (e.g. the utils.ts that init just wrote): no question
+              if (sameContent(existing, content)) continue;
+              // The utils file only has to provide cn: keep the user's own, even with --overwrite
+              if (isUtilsFile(file) && providesExports(existing, content)) {
+                spinner.info(`Kept ${chalk.gray(shown)}: it already exports ${[...exportedNames(content)].join(", ")}`);
                 continue;
+              }
+              if (!options.overwrite) {
+                spinner.stop();
+                const { overwrite } = await import("inquirer").then((m) =>
+                  m.default.prompt([
+                    {
+                      type: "confirm",
+                      name: "overwrite",
+                      message: `${shown} already exists and is different. Overwrite?`,
+                      default: false,
+                    },
+                  ])
+                );
+                spinner.start();
+                if (!overwrite) {
+                  spinner.info(`Skipped ${chalk.gray(shown)}`);
+                  continue;
+                }
               }
             }
 
             await fs.ensureDir(path.dirname(targetPath));
-            await fs.writeFile(targetPath, rewriteImports(file.content, config.aliases.utils, targetPath));
+            await fs.writeFile(targetPath, content);
           }
 
           if (item.tailwind?.css) {
@@ -158,6 +174,12 @@ async function appendCss(cssPath: string, css: string): Promise<boolean> {
   await fs.ensureFile(cssPath);
   await fs.appendFile(cssPath, `${existing.length ? "\n\n" : ""}${css.trim()}\n`);
   return true;
+}
+
+/** The registry's utils module (the cn helper), as opposed to other lib files. */
+function isUtilsFile(file: { path: string; type: string }): boolean {
+  if (file.type !== "registry:lib") return false;
+  return path.basename(file.path, path.extname(file.path)) === "utils";
 }
 
 /**

@@ -163,7 +163,8 @@ npm install`}</CodeBlock>
       >
         <CodeBlock>{`npx glass-orbit add button dialog`}</CodeBlock>
         <p className={muted}>
-          If it asks to overwrite <code className={code}>src/lib/utils.ts</code>, answer N: init already wrote that file.
+          It leaves <code className={code}>src/lib/utils.ts</code> as it is, also when you have changed it, as long as
+          it still exports <code className={code}>cn</code>.
         </p>
       </DocSection>
 
