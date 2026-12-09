@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!--app-head-->
+    <script>
+      // Put the saved theme on <html> before the page paints, so a reload
+      // or another docs page never flashes light first. Kept in sync with
+      // THEME_KEY in src/components/navbar.tsx.
+      try {
+        if (localStorage.getItem("glass-orbit-docs-theme") === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body class="antialiased">
     <div id="root"><!--app-html--></div>
