@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "pr": 39,
+  "head": "8a48ec4e19234447d2225672de5b63bfd3d9bb74",
+  "files": [
+    {
+      "path": "design/dialog-fixed-header.figcraft",
+      "frames": [
+        {
+          "page": "Dialog header that stays put",
+          "frame": "Dialog / Header that stays put / Desktop / Light",
+          "changedRatio": 0.03182675438596491,
+          "before": "pr-39/8a48ec4e/f0-0-before.png",
+          "after": "pr-39/8a48ec4e/f0-0-after.png",
+          "diff": "pr-39/8a48ec4e/f0-0-diff.png"
+        },
+        {
+          "page": "Dialog header that stays put",
+          "frame": "Dialog / Header that stays put / Desktop / Dark",
+          "changedRatio": 0.03205263157894737,
+          "before": "pr-39/8a48ec4e/f0-1-before.png",
+          "after": "pr-39/8a48ec4e/f0-1-after.png",
+          "diff": "pr-39/8a48ec4e/f0-1-diff.png"
+        },
+        {
+          "page": "Dialog header that stays put",
+          "frame": "Dialog / Header that stays put / Phone / Light",
+          "changedRatio": 0.0694981164175477,
+          "before": "pr-39/8a48ec4e/f0-2-before.png",
+          "after": "pr-39/8a48ec4e/f0-2-after.png",
+          "diff": "pr-39/8a48ec4e/f0-2-diff.png"
+        },
+        {
+          "page": "Dialog header that stays put",
+          "frame": "Dialog / Header that stays put / Phone / Dark",
+          "changedRatio": 0.07016344634828048,
+          "before": "pr-39/8a48ec4e/f0-3-before.png",
+          "after": "pr-39/8a48ec4e/f0-3-after.png",
+          "diff": "pr-39/8a48ec4e/f0-3-diff.png"
+        },
+        {
+          "page": "Dialog header that stays put",
+          "frame": "Dialog / Header that stays put / How it works",
+          "changedRatio": 0.18100954369221592,
+          "before": "pr-39/8a48ec4e/f0-4-before.png",
+          "after": "pr-39/8a48ec4e/f0-4-after.png",
+          "diff": "pr-39/8a48ec4e/f0-4-diff.png"
+        }
+      ]
+    }
+  ]
+}
