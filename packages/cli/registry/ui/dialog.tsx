@@ -421,7 +421,7 @@ const DialogBody = ({ className, ...props }: React.ComponentProps<"div">) => {
     <div
       data-slot="dialog-body"
       className={cn(
-        "grid min-h-0 flex-auto content-start gap-4 overflow-y-auto overscroll-contain",
+        "grid min-h-0 flex-auto auto-rows-max content-start gap-4 overflow-y-auto overscroll-contain",
         // A little room above and below, so focus rings at the edges are not cut off
         "-my-1 py-1",
         layout === "modal" && "-mx-6 px-6",
