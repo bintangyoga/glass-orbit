@@ -4,7 +4,12 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
-## Unreleased
+## 0.10.0 (2026-12-10)
+
+Spot illustrations, a small size for Tabs, a Dialog that opens in place and
+keeps long text inside, popovers that stay above or below their trigger, and
+`add` that stops asking about `utils.ts`. The docs get grouped navigation and
+the Satelit logo. (#50 to #57)
 
 ### Illustrations
 
@@ -25,7 +30,8 @@ version can contain breaking changes).
   a standalone SVG with the colours filled in.
 - New **Illustrations** page (`/docs/illustrations`) under Customization: a
   gallery with search, an Illustration / Mini spot switch, accent chips with a
-  custom colour, and Copy SVG and Download on every card. (#52)
+  custom colour, and Copy SVG and Download on every card. The search icon
+  shows, and on phones each card has two 44px icon buttons. (#52, #55)
 
 ### Tabs: small size
 
@@ -36,7 +42,9 @@ version can contain breaking changes).
   are 24px tall on phones too, so keep the default for main navigation.
 - **Focus ring only from the keyboard.** The ring on a tab still uses
   `:focus-visible` and stays hidden after a click or tap; the docs now say so.
-- Design: `design/tabs-size-sm.figcraft`.
+- Design: `design/tabs-size-sm.figcraft`. (#54)
+
+To update an app: `npx glass-orbit add tabs --overwrite`.
 
 ### `add` no longer asks to overwrite `utils.ts` after `init`
 
@@ -52,7 +60,7 @@ version can contain breaking changes).
   asks when the file is missing `cn`.
 - The overwrite question now shows the path relative to your project and says
   that the file is different. The Installation page no longer tells you to
-  answer N.
+  answer N. (#51)
 
 ### Dialog opens in place; popovers stay above or below
 
@@ -87,6 +95,7 @@ Fixes found in babytomato-dashboard (its PR #5), brought into the library.
   and Date Picker pages.
 
 To update an app: `npx glass-orbit add dialog popover date-picker --overwrite`.
+(#53)
 
 ### Long text stays inside the Dialog
 
@@ -97,9 +106,23 @@ To update an app: `npx glass-orbit add dialog popover date-picker --overwrite`.
   (`grid-cols-[minmax(0,1fr)]`), break long words anywhere
   (`[overflow-wrap:anywhere]`) and never scroll sideways. `Field` and
   `FieldGroup` shrink the same way, so inputs, selects and date pickers stay as
-  wide as the dialog. The Dialog page has a new "Long text" example.
+  wide as the dialog. The Dialog page has a new "Long text" example. (#56)
 
 To update an app: `npx glass-orbit add dialog field --overwrite`.
+
+### Docs: grouped navigation and the Satelit logo
+
+Docs only; no component changed.
+
+- **Grouped navigation.** The sidebar groups pages into Get Started,
+  Customization, Forms, Components and Overlays, with a breadcrumb and
+  previous/next links. Every page has "On this page", every example has
+  Preview, Phone and Code tabs, and command blocks switch between npm, pnpm,
+  yarn and bun. Installation walks through a minimal working app.
+  (#50, GORB-1, GORB-2)
+- **Satelit logo.** The navbar, landing page, favicon and app icons use the
+  Satelit symbol, and the README opens with the full lockup, on GitHub and on
+  npm from this release. (#57)
 
 ## 0.9.0 (2026-12-09)
 
