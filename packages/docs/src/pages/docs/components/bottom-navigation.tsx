@@ -21,7 +21,8 @@ const ITEMS = [
 function PhoneFrame({ children, label }: { children: React.ReactNode; label: string }) {
   return (
     <div
-      className="relative flex h-[380px] w-full max-w-[360px] flex-col overflow-hidden rounded-[2rem] border border-[var(--orbit-border)] bg-[var(--orbit-background)]"
+      className="relative flex h-[380px] w-full max-w-[360px] flex-col overflow-hidden rounded-[2rem] border border-[var(--orbit-border)] bg-[var(--orbit-background)] [clip-path:inset(0_round_2rem)]"
+      // clip-path, not only overflow-hidden: Chrome lets backdrop-blur leak past rounded corners
       // Pretend the phone has a home indicator, so the safe area padding shows
       style={{ "--orbit-safe-bottom": "20px" } as React.CSSProperties}
     >
