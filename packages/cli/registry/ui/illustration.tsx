@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { Backdrop, Gear, glass, lineProps, MiniBackdrop, ml, P, round, sparkle, star, type Draw } from "./illustration-parts";
+import { scenes } from "./illustration-scenes";
 
 /**
  * glass-orbit Illustration
@@ -27,8 +29,14 @@ import { cn } from "@/lib/utils";
  * illustrations lists every drawing with a label and search keywords, and
  * searchIllustrations() finds them by any word.
  *
- * Neutral parts use --orbit-background and --orbit-foreground, so dark mode needs
- * nothing extra. Without `title` the picture is decorative (aria-hidden); with it,
+ * Each one also has 5 more scenes: the same subject in another moment, such as a
+ * folder with files or a locked folder. Pass scene={1} to scene={5};
+ * illustrationScenes lists their labels. The scenes live in
+ * illustration-scenes.tsx and the shared paints in illustration-parts.tsx.
+ *
+ * Neutral parts use --orbit-background and --orbit-foreground. In dark mode set
+ * --orbit-illustration-surface, -muted, -line and -ink (the dark theme does) so
+ * panels and outlines stand out from the page. Without `title` the picture is decorative (aria-hidden); with it,
  * screen readers announce the title.
  *
  * illustrationToSvg() turns a rendered illustration into a standalone SVG file
@@ -53,19 +61,6 @@ export const illustrationAccents = {
 
 export type IllustrationAccent = keyof typeof illustrationAccents;
 
-/** The paints the drawings use. Each reads a variable set on the root <svg>. */
-const P = {
-  a: "var(--illo-a)",
-  b: "var(--illo-b)",
-  soft: "var(--illo-soft)",
-  ring: "var(--illo-ring)",
-  surface: "var(--illo-surface)",
-  muted: "var(--illo-muted)",
-  line: "var(--illo-line)",
-  ink: "var(--illo-ink)",
-  on: "var(--illo-on)",
-} as const;
-
 function accentVars(accent?: string, accent2?: string): Record<string, string> {
   const preset = accent && accent in illustrationAccents
     ? (illustrationAccents[accent as IllustrationAccent] as readonly string[])
@@ -77,70 +72,6 @@ function accentVars(accent?: string, accent2?: string): Record<string, string> {
   if (b) vars["--illo-b"] = b;
   return vars;
 }
-
-/* ── Shared pieces ───────────────────────────────────────────────────── */
-
-type Draw = (fill: string) => React.ReactNode;
-
-/** A four-point sparkle centred on x, y. */
-function sparkle(x: number, y: number, s: number) {
-  const k = s * 0.22;
-  return `M${x} ${y - s}C${x + k} ${y - k} ${x + k} ${y - k} ${x + s} ${y}C${x + k} ${y + k} ${x + k} ${y + k} ${x} ${y + s}C${x - k} ${y + k} ${x - k} ${y + k} ${x - s} ${y}C${x - k} ${y - k} ${x - k} ${y - k} ${x} ${y - s}Z`;
-}
-
-/** The glass-orbit backdrop: a soft halo, a dotted orbit with a planet, sparkles and a ground shadow. */
-function Backdrop({ ground = 150, groundRx = 56, fill }: { ground?: number; groundRx?: number; fill: string }) {
-  return (
-    <g data-part="backdrop">
-      <circle cx="120" cy="88" r="68" fill={P.soft} />
-      <ellipse
-        cx="120"
-        cy="92"
-        rx="100"
-        ry="26"
-        transform="rotate(-10 120 92)"
-        fill="none"
-        stroke={P.ring}
-        strokeWidth="1.5"
-        strokeDasharray="1 6"
-        strokeLinecap="round"
-      />
-      <circle cx="211" cy="67" r="5" fill={fill} />
-      <circle cx="29" cy="117" r="3" fill={P.b} />
-      <path d={sparkle(52, 44, 6)} fill={P.b} />
-      <path d={sparkle(190, 132, 4)} fill={P.a} fillOpacity="0.6" />
-      {ground > 0 && <ellipse cx="120" cy={ground} rx={groundRx} ry="6" fill={P.line} fillOpacity="0.5" />}
-    </g>
-  );
-}
-
-/** A five-point star centred on x, y. */
-function star(x: number, y: number, outer: number, inner: number) {
-  const pts: string[] = [];
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 ? inner : outer;
-    const t = (Math.PI / 5) * i - Math.PI / 2;
-    pts.push(`${(x + r * Math.cos(t)).toFixed(1)} ${(y + r * Math.sin(t)).toFixed(1)}`);
-  }
-  return `M${pts.join("L")}Z`;
-}
-
-/** A cog: a body, square teeth drawn as a dashed ring, and a hole. */
-function Gear({ x, y, r, fill, hole }: { x: number; y: number; r: number; fill: string; hole: string }) {
-  const ring = r + r * 0.12;
-  const c = 2 * Math.PI * ring;
-  return (
-    <>
-      <circle cx={x} cy={y} r={ring} stroke={fill} strokeWidth={r * 0.36} strokeDasharray={`${c / 16} ${c / 16}`} />
-      <circle cx={x} cy={y} r={r} fill={fill} />
-      <circle cx={x} cy={y} r={r * 0.36} fill={hole} />
-    </>
-  );
-}
-
-const lineProps = { stroke: P.line, strokeWidth: 2 } as const;
-const glass = { fill: P.surface, fillOpacity: 0.86 } as const;
-const round = { strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 /* ── The drawings (viewBox 0 0 240 180) ─────────────────────────────── */
 
@@ -503,12 +434,6 @@ export type IllustrationName = keyof typeof drawings;
 /* ── Mini spots (viewBox 0 0 96 96) ─────────────────────────────────── */
 /* One idea each, big shapes and few parts, so they still read at 32 to 64px. */
 
-const ml = { stroke: P.line, strokeWidth: 2.5 } as const;
-
-function MiniBackdrop() {
-  return <circle data-part="backdrop" cx="48" cy="48" r="42" fill={P.soft} />;
-}
-
 const minis: Record<IllustrationName, Draw> = {
   folder: (g) => (
     <>
@@ -752,6 +677,11 @@ const minis: Record<IllustrationName, Draw> = {
 };
 
 /** Every illustration with a label, where it fits and search keywords, for galleries and pickers. */
+/** Every illustration's extra scenes, by name: the label of scene 1, 2, … */
+export const illustrationScenes: Partial<Record<IllustrationName, string[]>> = Object.fromEntries(
+  Object.entries(scenes).map(([name, list]) => [name, list!.map((s) => s.label)]),
+);
+
 export const illustrations: { name: IllustrationName; label: string; use: string; keywords: string[] }[] = [
   {
     name: "folder",
@@ -989,15 +919,18 @@ export interface IllustrationProps extends Omit<React.SVGProps<SVGSVGElement>, "
   accent2?: string;
   /** "illustration" (default, 240 × 180) or "mini-spot", a square version with fewer parts for 32 to 96px. */
   variant?: IllustrationVariant;
+  /** 0 (default) is the main scene; 1 to 5 show the same idea in another moment. See illustrationScenes. */
+  scene?: number;
   /** Announced by screen readers. Without it the illustration is decorative. */
   title?: string;
 }
 
 const Illustration = React.forwardRef<SVGSVGElement, IllustrationProps>(
-  ({ name, variant = "illustration", accent, accent2, title, className, style, ...props }, ref) => {
+  ({ name, variant = "illustration", scene = 0, accent, accent2, title, className, style, ...props }, ref) => {
     const id = "illo" + React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
     const mini = variant === "mini-spot";
-    const draw: Draw = mini ? minis[name] : drawings[name];
+    const extra = scene > 0 ? scenes[name]?.[scene - 1] : undefined;
+    const draw: Draw = extra ? (mini ? extra.mini : extra.draw) : mini ? minis[name] : drawings[name];
     const fill = `url(#${id}-a)`;
     return (
       <svg
@@ -1009,6 +942,7 @@ const Illustration = React.forwardRef<SVGSVGElement, IllustrationProps>(
         aria-labelledby={title ? `${id}-t` : undefined}
         data-illustration={name}
         data-variant={variant}
+        data-scene={extra ? scene : undefined}
         className={cn("block h-auto w-full", className)}
         style={
           {
@@ -1016,10 +950,10 @@ const Illustration = React.forwardRef<SVGSVGElement, IllustrationProps>(
             "--illo-b": "var(--orbit-illustration-accent-2, var(--orbit-gradient-highlight, #7cc4ff))",
             "--illo-soft": "color-mix(in srgb, var(--illo-a) 13%, transparent)",
             "--illo-ring": "color-mix(in srgb, var(--illo-a) 45%, transparent)",
-            "--illo-surface": "var(--orbit-background, #ffffff)",
-            "--illo-muted": "color-mix(in srgb, var(--orbit-foreground, #0a0a0f) 9%, var(--orbit-background, #ffffff))",
-            "--illo-line": "color-mix(in srgb, var(--orbit-foreground, #0a0a0f) 18%, var(--orbit-background, #ffffff))",
-            "--illo-ink": "color-mix(in srgb, var(--orbit-foreground, #0a0a0f) 45%, var(--orbit-background, #ffffff))",
+            "--illo-surface": "var(--orbit-illustration-surface, var(--orbit-background, #ffffff))",
+            "--illo-muted": "var(--orbit-illustration-muted, color-mix(in srgb, var(--orbit-foreground, #0a0a0f) 9%, var(--orbit-background, #ffffff)))",
+            "--illo-line": "var(--orbit-illustration-line, color-mix(in srgb, var(--orbit-foreground, #0a0a0f) 18%, var(--orbit-background, #ffffff)))",
+            "--illo-ink": "var(--orbit-illustration-ink, color-mix(in srgb, var(--orbit-foreground, #0a0a0f) 45%, var(--orbit-background, #ffffff)))",
             "--illo-on": "#ffffff",
             ...accentVars(accent, accent2),
             ...style,
@@ -1106,7 +1040,7 @@ export function illustrationToSvg(svg: SVGSVGElement, { size = 480 }: { size?: n
 /** Saves a rendered illustration as an .svg file. Runs in the browser. */
 export function downloadIllustration(
   svg: SVGSVGElement,
-  filename = `${svg.dataset.illustration ?? "illustration"}${svg.dataset.variant === "mini-spot" ? "-mini-spot" : ""}.svg`,
+  filename = `${svg.dataset.illustration ?? "illustration"}${svg.dataset.scene ? `-scene-${svg.dataset.scene}` : ""}${svg.dataset.variant === "mini-spot" ? "-mini-spot" : ""}.svg`,
 ) {
   const url = URL.createObjectURL(new Blob([illustrationToSvg(svg)], { type: "image/svg+xml" }));
   const a = Object.assign(document.createElement("a"), { href: url, download: filename });
