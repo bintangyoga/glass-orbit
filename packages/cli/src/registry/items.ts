@@ -236,10 +236,15 @@ export const registryEntries: RegistryEntry[] = [
   {
     name: "illustration",
     type: "registry:ui",
-    description: "32 recolourable spot illustrations with mini spots, keywords and search, for empty states, dialogs and status",
+    description:
+      "32 recolourable spot illustrations with mini spots, 5 more scenes each, keywords and search, for empty states, dialogs and status",
     dependencies: [],
     registryDependencies: ["utils"],
-    files: [{ source: "ui/illustration.tsx", path: "illustration.tsx", type: "registry:component" }],
+    files: [
+      { source: "ui/illustration.tsx", path: "illustration.tsx", type: "registry:component" },
+      { source: "ui/illustration-parts.tsx", path: "illustration-parts.tsx", type: "registry:component" },
+      { source: "ui/illustration-scenes.tsx", path: "illustration-scenes.tsx", type: "registry:component" },
+    ],
   },
   {
     name: "responsive-sheet",

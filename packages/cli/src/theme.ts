@@ -88,6 +88,14 @@ export interface OrbitDepthConfig {
   "dialog-border"?: string;
   /** Top highlight opacity of dialogs and sheets, 0-1 (default: highlight-opacity) */
   "dialog-highlight-opacity"?: number;
+  /** Illustration panel fill (default: the background color) */
+  "illustration-surface"?: string;
+  /** Illustration soft fill, such as rows and shelves (default: 9% foreground on background) */
+  "illustration-muted"?: string;
+  /** Illustration outlines (default: 18% foreground on background) */
+  "illustration-line"?: string;
+  /** Illustration small marks such as dashes and text lines (default: 45% foreground on background) */
+  "illustration-ink"?: string;
 }
 
 export interface OrbitTheme {
@@ -148,6 +156,10 @@ export const orbitDark: OrbitTheme = {
     "surface-opacity": 0.85,
     "dialog-border": "#3a3a66",
     "dialog-highlight-opacity": 0.18,
+    "illustration-surface": "#1e1e34",
+    "illustration-muted": "#32325a",
+    "illustration-line": "#565688",
+    "illustration-ink": "#a8a8d0",
   },
   radius: "0.75rem",
 };
