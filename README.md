@@ -167,7 +167,7 @@ To match your theme, add `--im-secondary: var(--orbit-brand)` and `--im-easing: 
 
 ## Illustrations
 
-32 spot illustrations for empty states, dialogs, onboarding and status moments, each with a mini spot for 32 to 96px places. They follow your theme's primary colour in light and dark mode, or take any accent.
+32 spot illustrations for empty states, dialogs, onboarding and status moments, each with a mini spot for 32 to 96px places and 5 more scenes of the same subject. They follow your theme's primary colour in light and dark mode, or take any accent.
 
 ```bash
 npx glass-orbit add illustration
@@ -178,6 +178,7 @@ import { Illustration } from "@/components/glass-orbit/illustration";
 
 <Illustration name="no-results" className="w-48" />
 <Illustration name="empty-cart" variant="mini-spot" accent="green" className="size-12" />
+<Illustration name="folder" scene={2} className="w-48" />
 ```
 
 Search, recolour, copy and download them on [Illustrations](https://orbit.bintangyoga.dev/docs/illustrations).

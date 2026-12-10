@@ -41,6 +41,15 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
             <code>--orbit-highlight-opacity</code>.
           </p>
           <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4">
+            Illustrations have four dark mode colors of their own:{" "}
+            <code>--orbit-illustration-surface</code>, <code>--orbit-illustration-muted</code>,{" "}
+            <code>--orbit-illustration-line</code> and <code>--orbit-illustration-ink</code>. The dark
+            theme sets them to <code>#1e1e34</code>, <code>#32325a</code>, <code>#565688</code> and{" "}
+            <code>#a8a8d0</code>, so panels and outlines stand out from the page. Left unset, as in
+            light mode, they are mixed from <code>--orbit-background</code> and{" "}
+            <code>--orbit-foreground</code> as before.
+          </p>
+          <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4">
             Every control that can be pressed (buttons, tabs, switches, checkboxes, menu items,
             select and date triggers, calendar days) shows the pointer cursor on hover, and no
             pointer when disabled. For the operating system&apos;s arrow everywhere instead, set{" "}
