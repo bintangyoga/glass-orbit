@@ -84,6 +84,10 @@ export interface OrbitDepthConfig {
   overlay?: string;
   /** How solid sheets, dialogs and menus are, 0-1 (default 0.92). Lower shows more of the page through the glass. */
   "surface-opacity"?: number;
+  /** Border color of dialogs and sheets (default: the border color) */
+  "dialog-border"?: string;
+  /** Top highlight opacity of dialogs and sheets, 0-1 (default: highlight-opacity) */
+  "dialog-highlight-opacity"?: number;
 }
 
 export interface OrbitTheme {
@@ -142,6 +146,8 @@ export const orbitDark: OrbitTheme = {
     shadow: "#000000",
     overlay: "rgb(0 0 0 / 0.6)",
     "surface-opacity": 0.85,
+    "dialog-border": "#3a3a66",
+    "dialog-highlight-opacity": 0.18,
   },
   radius: "0.75rem",
 };

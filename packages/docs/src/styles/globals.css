@@ -84,6 +84,8 @@
   --orbit-shadow: #000000;
   --orbit-overlay: rgb(0 0 0 / 0.6);
   --orbit-surface-opacity: 0.85;
+  --orbit-dialog-border: #3a3a66;
+  --orbit-dialog-highlight-opacity: 0.18;
   --orbit-radius: 0.75rem;
 }
 

@@ -4,6 +4,15 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## Unreleased
+
+- Dialog: in dark mode the modal and the sheet get a brighter edge and a light
+  line along the top, so they stand out from the page (GORB-5). Two new
+  variables set it: `--orbit-dialog-border` (dark `#3a3a66`) and
+  `--orbit-dialog-highlight-opacity` (dark `0.18`). Light mode and themes that
+  don't set them look the same as before. Run `npx glass-orbit add dialog
+  --overwrite` and `theme apply` again to get it.
+
 ## 0.10.0 (2026-12-10)
 
 Spot illustrations, a small size for Tabs, a Dialog that opens in place and
