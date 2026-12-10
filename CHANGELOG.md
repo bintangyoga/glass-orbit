@@ -4,7 +4,9 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
-## Unreleased
+## 0.11.0 (2026-12-10)
+
+A clearer Dialog in dark mode. (#59)
 
 - Dialog: in dark mode the modal and the sheet get a brighter edge and a light
   line along the top, so they stand out from the page (GORB-5). Two new
