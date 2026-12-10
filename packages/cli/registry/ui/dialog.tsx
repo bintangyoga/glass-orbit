@@ -140,8 +140,8 @@ const dialogContentVariants = cva(
     // that break anywhere, and no sideways scroll: long content, like an email
     // with no spaces, wraps inside the dialog instead of widening it.
     "orbit-surface fixed z-50 grid grid-cols-[minmax(0,1fr)] gap-4 overflow-y-auto overflow-x-hidden overscroll-contain [overflow-wrap:anywhere]",
-    "border border-[var(--orbit-border)] text-[var(--orbit-popover-foreground)]",
-    "shadow-[0_-8px_40px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_35%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
+    "border border-[var(--orbit-dialog-border,var(--orbit-border))] text-[var(--orbit-popover-foreground)]",
+    "shadow-[0_-8px_40px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_35%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-dialog-highlight-opacity,var(--orbit-highlight-opacity))*100%),transparent)]",
     "focus:outline-none",
     // With a DialogBody inside, the content stops scrolling as a whole: it becomes a
     // column and only the body scrolls, so header and footer stay in place.

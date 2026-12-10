@@ -33,6 +33,14 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
             <code>--orbit-shadow</code> for shadow color. Components use no fixed colors of their own.
           </p>
           <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4">
+            Dialogs and sheets have their own edge, so they stand out from the page in dark mode:{" "}
+            <code>--orbit-dialog-border</code> for the border and{" "}
+            <code>--orbit-dialog-highlight-opacity</code> for the light line along the top (0 to 1).
+            The dark theme sets them to <code>#3a3a66</code> and <code>0.18</code>. Left unset, as in
+            light mode, they use <code>--orbit-border</code> and{" "}
+            <code>--orbit-highlight-opacity</code>.
+          </p>
+          <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4">
             Every control that can be pressed (buttons, tabs, switches, checkboxes, menu items,
             select and date triggers, calendar days) shows the pointer cursor on hover, and no
             pointer when disabled. For the operating system&apos;s arrow everywhere instead, set{" "}
