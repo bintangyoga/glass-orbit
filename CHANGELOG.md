@@ -4,28 +4,36 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
-## Unreleased
+## 0.11.0 (2026-12-10)
 
-- Dialog: in dark mode the modal and the sheet get a brighter edge and a light
+A clearer Dialog in dark mode, and 5 more scenes for every illustration with a
+brighter dark mode. (#59, #61)
+
+### Dialog
+
+- In dark mode the modal and the sheet get a brighter edge and a light
   line along the top, so they stand out from the page (GORB-5). Two new
   variables set it: `--orbit-dialog-border` (dark `#3a3a66`) and
   `--orbit-dialog-highlight-opacity` (dark `0.18`). Light mode and themes that
   don't set them look the same as before. Run `npx glass-orbit add dialog
-  --overwrite` and `theme apply` again to get it.
-- Illustration: every illustration and mini spot gets 5 more scenes, the same
+  --overwrite` and `theme apply` again to get it. (#59)
+
+### Illustrations
+
+- Every illustration and mini spot gets 5 more scenes, the same
   subject in another moment (for example Folder: with files, stack of folders,
   searching, new folder, locked). Use `<Illustration name="folder" scene={2} />`;
   `illustrationScenes` lists the labels. Scenes recolour with the accent like
   the main drawing. The docs gallery has a "See 5 more scenes" button that opens
-  every scene with its own Copy SVG and Download.
-- Illustration: in dark mode panels and outlines no longer blend into the page.
+  every scene with its own Copy SVG and Download. (#61)
+- In dark mode panels and outlines no longer blend into the page.
   Four new variables, set by the dark theme: `--orbit-illustration-surface`
   (`#1e1e34`), `--orbit-illustration-muted` (`#32325a`),
   `--orbit-illustration-line` (`#565688`) and `--orbit-illustration-ink`
-  (`#a8a8d0`). Light mode looks the same as before.
+  (`#a8a8d0`). Light mode looks the same as before. (#61)
 - `add illustration` now copies three files: `illustration.tsx`,
   `illustration-parts.tsx` and `illustration-scenes.tsx`. Run
-  `npx glass-orbit add illustration --overwrite` and `theme apply` again.
+  `npx glass-orbit add illustration --overwrite` and `theme apply` again. (#61)
 
 ## 0.10.0 (2026-12-10)
 
