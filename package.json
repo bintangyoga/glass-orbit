@@ -1,6 +1,6 @@
 {
   "name": "glass-orbit-monorepo",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Monorepo for glass-orbit: glass-style React UI components, built mobile first (CLI and docs)",
   "workspaces": [
     "packages/*"
