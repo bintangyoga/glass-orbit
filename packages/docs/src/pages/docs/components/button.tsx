@@ -90,6 +90,28 @@ export default function ButtonPage() {
 :root { --orbit-glow-intensity: 0; }`}</CodeBlock>
       </DocSection>
 
+      <DocSection
+        title="Shine"
+        description={
+          <>Every button has a light sheen along the top edge and a softer one along the bottom edge, like light catching both rims of a glass. <code>--orbit-button-sheen-bottom</code> sets the bottom sheen as a share of the top one (default <code>0.7</code>, <code>0</code> for top only); <code>--orbit-button-highlight-opacity</code> sets the top one.</>
+        }
+      >
+        <ComponentPreview
+          code={`<Button>Default</Button>
+<Button variant="glass">Glass</Button>
+<Button variant="secondary">Secondary</Button>`}
+        >
+          <Button>Default</Button>
+          <Button variant="glass">Glass</Button>
+          <Button variant="secondary">Secondary</Button>
+        </ComponentPreview>
+        <CodeBlock title="css">{`/* Same sheen top and bottom */
+:root { --orbit-button-sheen-bottom: 1; }
+
+/* Top only, the old look */
+:root { --orbit-button-sheen-bottom: 0; }`}</CodeBlock>
+      </DocSection>
+
       <InstallSection name="button" />
 
       <DocSection title="Usage">
