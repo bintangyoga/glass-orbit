@@ -4,7 +4,9 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
-## Unreleased
+## 0.12.0 (2026-12-11)
+
+The Button sheen now shows on the bottom edge too. (#62)
 
 ### Button
 
@@ -13,7 +15,7 @@ version can contain breaking changes).
   default and glass buttons get a second shine line on the bottom edge. A new
   variable sets it: `--orbit-button-sheen-bottom` (share of the top sheen,
   default `0.7`, `0` for top only). Design in `design/button-sheen.figcraft`.
-  Run `npx glass-orbit add button --overwrite` to get it.
+  Run `npx glass-orbit add button --overwrite` to get it. (#62)
 
 ## 0.11.0 (2026-12-10)
 
