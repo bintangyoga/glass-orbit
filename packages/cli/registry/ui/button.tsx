@@ -33,13 +33,17 @@ const buttonVariants = cva(
     "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
     // Border (shape comes from the `shape` variant below)
     "border border-[var(--orbit-border)]",
-    // Inner depth gradient (top-to-bottom shading). Sized to the border box and not
-    // repeated: by default it starts inside the border and tiles, so the 1px border
-    // row on top showed the gradient's dark end as a stray line.
-    // Its strength is --orbit-button-highlight-opacity when set, otherwise the theme's
-    // --orbit-highlight-opacity capped at 0.18: the light theme's 0.7 (meant for the thin
-    // edge lines on cards and sheets) washed the top of every button out to white.
-    "bg-gradient-to-b from-[color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-button-highlight-opacity,min(var(--orbit-highlight-opacity),0.18))*100%),transparent)] to-transparent",
+    // Sheen strengths. Top: --orbit-button-highlight-opacity when set, otherwise the theme's
+    // --orbit-highlight-opacity capped at 0.18 (the light theme's 0.7, meant for the thin
+    // edge lines on cards and sheets, washed the top of every button out to white).
+    // Bottom: --orbit-button-sheen-bottom times the top (default 0.7, 0 = top only).
+    "[--orbit-btn-sheen:var(--orbit-button-highlight-opacity,min(var(--orbit-highlight-opacity),0.18))]",
+    "[--orbit-btn-sheen-b:calc(var(--orbit-btn-sheen)*var(--orbit-button-sheen-bottom,0.7))]",
+    // Inner depth gradient: bright at the top, clear through the middle, a softer
+    // reflection along the bottom. Sized to the border box and not repeated: by default
+    // it starts inside the border and tiles, so the 1px border row on top showed the
+    // gradient's dark end as a stray line.
+    "bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-btn-sheen)*100%),transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-btn-sheen-b)*100%),transparent))]",
     "bg-origin-border bg-no-repeat",
   ].join(" "),
   {
@@ -53,9 +57,11 @@ const buttonVariants = cva(
           "before:absolute before:inset-0 before:rounded-[inherit]",
           "before:bg-gradient-to-b before:from-transparent before:via-[color-mix(in_srgb,var(--orbit-gradient-highlight)_12%,transparent)] before:to-transparent",
           "before:pointer-events-none",
-          // Shine line along the top edge (replaces the old mid-button band, which read as a stray block)
-          "after:absolute after:inset-x-[12%] after:top-0 after:h-px",
-          "after:bg-gradient-to-r after:from-transparent after:via-[color-mix(in_srgb,var(--orbit-highlight)_60%,transparent)] after:to-transparent",
+          // Shine lines along the top edge and, softer, the bottom edge (they replace the old
+          // mid-button band, which read as a stray block)
+          "after:absolute after:inset-x-[12%] after:inset-y-0",
+          "after:bg-[linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_60%,transparent),transparent),linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_calc(60%*var(--orbit-button-sheen-bottom,0.7)),transparent),transparent)]",
+          "after:bg-[length:100%_1px] after:bg-[position:top,bottom] after:bg-no-repeat",
           "after:pointer-events-none",
           // Depth: a 1px contact shadow plus a small tinted lift right under the button.
           // Kept short and faint so it reads as a lift, not a glow (the earlier versions
@@ -79,7 +85,7 @@ const buttonVariants = cva(
           "text-[var(--orbit-secondary-foreground)]",
           "bg-[var(--orbit-secondary)]",
           "before:absolute before:inset-0 before:rounded-[inherit]",
-          "before:bg-gradient-to-b before:from-[color-mix(in_srgb,var(--orbit-highlight)_4%,transparent)] before:to-transparent",
+          "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_4%,transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(4%*var(--orbit-button-sheen-bottom,0.7)),transparent))]",
           "before:pointer-events-none",
           "hover:bg-[color-mix(in_srgb,var(--orbit-secondary)_80%,transparent)]",
           "focus-visible:ring-[var(--orbit-ring)]",
@@ -91,7 +97,7 @@ const buttonVariants = cva(
           "bg-transparent",
           "border-[var(--orbit-border)]",
           "before:absolute before:inset-0 before:rounded-[inherit]",
-          "before:bg-gradient-to-b before:from-[color-mix(in_srgb,var(--orbit-highlight)_3%,transparent)] before:to-transparent",
+          "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_3%,transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(3%*var(--orbit-button-sheen-bottom,0.7)),transparent))]",
           "before:pointer-events-none",
           "hover:bg-[color-mix(in_srgb,var(--orbit-accent)_10%,transparent)]",
           "hover:text-[var(--orbit-accent)]",
@@ -113,7 +119,7 @@ const buttonVariants = cva(
           "text-[var(--orbit-destructive-foreground)]",
           "bg-[var(--orbit-destructive)]",
           "before:absolute before:inset-0 before:rounded-[inherit]",
-          "before:bg-gradient-to-b before:from-[color-mix(in_srgb,var(--orbit-highlight)_10%,transparent)] before:to-transparent",
+          "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_10%,transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(10%*var(--orbit-button-sheen-bottom,0.7)),transparent))]",
           "before:pointer-events-none",
           "hover:bg-[color-mix(in_srgb,var(--orbit-destructive)_90%,transparent)]",
           "focus-visible:ring-[var(--orbit-destructive)]",
@@ -126,11 +132,12 @@ const buttonVariants = cva(
           "backdrop-blur-md",
           "border-[color-mix(in_srgb,var(--orbit-border)_50%,transparent)]",
           "before:absolute before:inset-0 before:rounded-[inherit]",
-          "before:bg-gradient-to-b before:from-[color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-button-highlight-opacity,min(var(--orbit-highlight-opacity),0.18))*100%),transparent)] before:to-transparent",
+          "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-btn-sheen)*100%),transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-btn-sheen-b)*100%),transparent))]",
           "before:pointer-events-none",
-          // Shine line along the top edge
-          "after:absolute after:inset-x-[12%] after:top-0 after:h-px",
-          "after:bg-gradient-to-r after:from-transparent after:via-[color-mix(in_srgb,var(--orbit-highlight)_40%,transparent)] after:to-transparent",
+          // Shine lines along the top edge and, softer, the bottom edge
+          "after:absolute after:inset-x-[12%] after:inset-y-0",
+          "after:bg-[linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_40%,transparent),transparent),linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_calc(40%*var(--orbit-button-sheen-bottom,0.7)),transparent),transparent)]",
+          "after:bg-[length:100%_1px] after:bg-[position:top,bottom] after:bg-no-repeat",
           "after:pointer-events-none",
           "hover:bg-[color-mix(in_srgb,var(--orbit-background)_60%,transparent)]",
           "hover:border-[color-mix(in_srgb,var(--orbit-accent)_30%,transparent)]",
