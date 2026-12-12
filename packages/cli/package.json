@@ -1,6 +1,6 @@
 {
   "name": "glass-orbit",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Glass-style React UI components, built mobile first: bottom sheets on phones, modals and menus on desktop. Copy them in with one command, theme with one brand color. Base UI + Tailwind.",
   "repository": {
     "type": "git",

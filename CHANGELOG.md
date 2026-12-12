@@ -4,9 +4,9 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
-## Unreleased
+## 0.13.0 (2026-12-12)
 
-Illustrations can move, and you control when and how (GORB-6).
+Illustrations can move, and you control when and how (GORB-6). (#65)
 
 ### Illustration
 
@@ -25,7 +25,7 @@ Illustrations can move, and you control when and how (GORB-6).
   `data-illustration-trigger`, or the illustration's parent, so a whole card
   can start it.
 - With `animate` on, the motion styles sit inside the `<svg>`, so a
-  downloaded SVG moves too (it always plays). Run `npx glass-orbit add illustration --overwrite` to get it.
+  downloaded SVG moves too (it always plays). Run `npx glass-orbit add illustration --overwrite` to get it. (#65)
 
 ## 0.12.0 (2026-12-11)
 
