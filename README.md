@@ -181,6 +181,14 @@ import { Illustration } from "@/components/glass-orbit/illustration";
 <Illustration name="folder" scene={2} className="w-48" />
 ```
 
+They can move too. `animate` makes the picture float gently while its small parts move (a lid lifts, a check draws itself, dots blink). It plays always, on hover or focus (`animate="hover"`) or once it scrolls into view (`animate="in-view"`). `loop={false}` plays it once, `paused` freezes it and `speed` sets the pace. Motion stops for people who ask their device for reduced motion, and under any parent with `data-orbit-motion="off"`.
+
+```tsx
+<Illustration name="success" animate />
+<Illustration name="no-results" animate="hover" speed={0.75} />
+<Illustration name="celebrate" animate="in-view" loop={false} />
+```
+
 Search, recolour, copy and download them on [Illustrations](https://orbit.bintangyoga.dev/docs/illustrations).
 
 ## Included Theme Presets

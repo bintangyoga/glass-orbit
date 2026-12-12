@@ -4,6 +4,29 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## Unreleased
+
+Illustrations can move, and you control when and how (GORB-6).
+
+### Illustration
+
+- New props: `animate` (`true`, `"hover"` or `"in-view"`), `loop` (default
+  `true`, `false` plays once), `paused` and `speed` (`1` is the normal pace).
+  The picture floats gently, the orbit, planet and sparkles behind it drift,
+  and each of the 32 illustrations and mini spots moves its own small parts.
+  Every scene, and any new illustration, gets the gentle float with no extra
+  work. The still picture without `animate` is unchanged.
+- `data-state` on the `<svg>` reads `idle`, `playing` or `paused`. Moving
+  parts carry `data-part` and `data-motion`, so you can restyle or stop one
+  part with CSS. `--orbit-illustration-speed` sets the pace for every
+  illustration, and `data-orbit-motion="off"` on any parent stops all motion.
+  `prefers-reduced-motion` stops it too.
+- `animate="hover"` listens on the nearest parent with
+  `data-illustration-trigger`, or the illustration's parent, so a whole card
+  can start it.
+- With `animate` on, the motion styles sit inside the `<svg>`, so a
+  downloaded SVG moves too (it always plays). Run `npx glass-orbit add illustration --overwrite` to get it.
+
 ## 0.12.0 (2026-12-11)
 
 The Button sheen now shows on the bottom edge too. (#62)

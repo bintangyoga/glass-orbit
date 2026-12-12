@@ -1291,6 +1291,8 @@ export function illustrationToSvg(svg: SVGSVGElement, { size = 480 }: { size?: n
   copy.removeAttribute("style");
   copy.removeAttribute("class");
   copy.removeAttribute("aria-hidden");
+  // An animated file always plays: the hover, in-view and pause controls live in the page, not the file.
+  if (copy.hasAttribute("data-animate")) copy.setAttribute("data-state", "playing");
   copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   copy.setAttribute("width", String(size));
   const [, , vw, vh] = (svg.getAttribute("viewBox") ?? "0 0 240 180").split(" ").map(Number);
