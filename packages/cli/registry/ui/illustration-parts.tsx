@@ -35,8 +35,9 @@ export function sparkle(x: number, y: number, s: number) {
 export function Backdrop({ ground = 150, groundRx = 56, fill }: { ground?: number; groundRx?: number; fill: string }) {
   return (
     <g data-part="backdrop">
-      <circle cx="120" cy="88" r="68" fill={P.soft} />
+      <circle data-part="halo" cx="120" cy="88" r="68" fill={P.soft} />
       <ellipse
+        data-part="orbit"
         cx="120"
         cy="92"
         rx="100"
@@ -48,11 +49,11 @@ export function Backdrop({ ground = 150, groundRx = 56, fill }: { ground?: numbe
         strokeDasharray="1 6"
         strokeLinecap="round"
       />
-      <circle cx="211" cy="67" r="5" fill={fill} />
-      <circle cx="29" cy="117" r="3" fill={P.b} />
-      <path d={sparkle(52, 44, 6)} fill={P.b} />
-      <path d={sparkle(190, 132, 4)} fill={P.a} fillOpacity="0.6" />
-      {ground > 0 && <ellipse cx="120" cy={ground} rx={groundRx} ry="6" fill={P.line} fillOpacity="0.5" />}
+      <circle data-part="planet" cx="211" cy="67" r="5" fill={fill} />
+      <circle data-part="moon" cx="29" cy="117" r="3" fill={P.b} />
+      <path data-part="sparkle" d={sparkle(52, 44, 6)} fill={P.b} />
+      <path data-part="sparkle" style={{ "--illo-delay": 1 } as React.CSSProperties} d={sparkle(190, 132, 4)} fill={P.a} fillOpacity="0.6" />
+      {ground > 0 && <ellipse data-part="shadow" cx="120" cy={ground} rx={groundRx} ry="6" fill={P.line} fillOpacity="0.5" />}
     </g>
   );
 }
@@ -88,7 +89,7 @@ export const round = { strokeLinecap: "round", strokeLinejoin: "round" } as cons
 export const ml = { stroke: P.line, strokeWidth: 2.5 } as const;
 
 export function MiniBackdrop() {
-  return <circle data-part="backdrop" cx="48" cy="48" r="42" fill={P.soft} />;
+  return <circle data-part="backdrop halo" cx="48" cy="48" r="42" fill={P.soft} />;
 }
 
 /* ── Pieces used by scenes ───────────────────────────────────────────── */
@@ -114,3 +115,85 @@ export function Badge({ x, y, r, fill, children }: { x: number; y: number; r: nu
     </>
   );
 }
+
+/* ── Motion ──────────────────────────────────────────────────────────── */
+
+/** How a part moves. Each name is one keyframe set in ILLUSTRATION_MOTION_CSS. */
+export type Motion =
+  | "spin" // turns all the way round (gears, loaders)
+  | "swing" // rocks from its top edge (bells, tags)
+  | "wiggle" // small back and forth turn (tools, keys)
+  | "bob" // moves up and down a little
+  | "pulse" // grows a little and back (rings, badges)
+  | "blink" // fades out and in (typing dots, lights)
+  | "pop" // grows in from nothing, then rests
+  | "draw" // the stroke draws itself (check marks, lines); give the path pathLength="1"
+  | "sweep" // drifts in a small circle (magnifier, cursor)
+  | "rise" // floats up and fades (zzz, steam, confetti)
+  | "twinkle"; // shrinks and fades like a star
+
+/**
+ * One moving part. Wrap the shapes that move together; `delay` is in steps of
+ * a quarter of the part's cycle, so dots in a row can take 0, 1, 2.
+ */
+export function Move({ motion, part, delay, children }: { motion: Motion; part?: string; delay?: number; children: React.ReactNode }) {
+  return (
+    <g data-motion={motion} data-part={part} style={delay ? ({ "--illo-delay": delay } as React.CSSProperties) : undefined}>
+      {children}
+    </g>
+  );
+}
+
+/**
+ * The motion styles. <Illustration animate> puts them in its <svg>, so they
+ * also travel with a downloaded SVG. Every rule waits for [data-animate] and
+ * stops for prefers-reduced-motion or data-orbit-motion="off" on any parent.
+ * Durations divide by --illo-speed; play state reads --illo-play. data-state is
+ * "idle" (still, at rest), "playing" or "paused" (frozen where it is).
+ */
+export const ILLUSTRATION_MOTION_CSS = `
+[data-animate] [data-part="subject"],[data-animate] [data-part],[data-animate] [data-motion]{transform-box:fill-box;transform-origin:center}
+[data-animate] *{animation-play-state:var(--illo-play,running);animation-timing-function:cubic-bezier(.45,0,.55,1);animation-iteration-count:var(--illo-count,infinite);animation-fill-mode:both}
+[data-animate] [data-part="subject"]{animation-name:illo-float;animation-duration:calc(4.8s / var(--illo-speed,1))}
+[data-animate] [data-part="shadow"]{animation-name:illo-shadow;animation-duration:calc(4.8s / var(--illo-speed,1))}
+[data-animate] [data-part~="halo"]{animation-name:illo-breathe;animation-duration:calc(6s / var(--illo-speed,1))}
+[data-animate] [data-part="orbit"]{animation-name:illo-orbit;animation-duration:calc(3s / var(--illo-speed,1));animation-timing-function:linear}
+[data-animate] [data-part="planet"]{animation-name:illo-planet;animation-duration:calc(6s / var(--illo-speed,1))}
+[data-animate] [data-part="moon"]{animation-name:illo-planet;animation-duration:calc(7s / var(--illo-speed,1));animation-direction:reverse}
+[data-animate] [data-part="sparkle"],[data-animate] [data-motion="twinkle"]{animation-name:illo-twinkle;animation-duration:calc(2.4s / var(--illo-speed,1))}
+[data-animate] [data-motion="spin"]{animation-name:illo-spin;animation-duration:calc(6s / var(--illo-speed,1));animation-timing-function:linear}
+[data-animate] [data-motion="swing"]{transform-origin:50% 0;animation-name:illo-swing;animation-duration:calc(2.4s / var(--illo-speed,1))}
+[data-animate] [data-motion="wiggle"]{animation-name:illo-wiggle;animation-duration:calc(2.4s / var(--illo-speed,1))}
+[data-animate] [data-motion="bob"]{animation-name:illo-bob;animation-duration:calc(3s / var(--illo-speed,1))}
+[data-animate] [data-motion="pulse"]{animation-name:illo-pulse;animation-duration:calc(2.4s / var(--illo-speed,1))}
+[data-animate] [data-motion="blink"]{animation-name:illo-blink;animation-duration:calc(1.2s / var(--illo-speed,1))}
+[data-animate] [data-motion="pop"]{animation-name:illo-pop;animation-duration:calc(3.6s / var(--illo-speed,1))}
+[data-animate] [data-motion="draw"] path{stroke-dasharray:1;animation-name:illo-draw;animation-duration:calc(3.6s / var(--illo-speed,1))}
+[data-animate] [data-motion="sweep"]{animation-name:illo-sweep;animation-duration:calc(4s / var(--illo-speed,1));animation-timing-function:linear}
+[data-animate] [data-motion="rise"]{animation-name:illo-rise;animation-duration:calc(3s / var(--illo-speed,1));animation-timing-function:ease-out}
+[data-animate] [style*="--illo-delay"]{animation-delay:calc(var(--illo-delay) * -.25 * 2.4s / var(--illo-speed,1))}
+[data-animate] :is([data-motion="blink"],[data-motion="pop"])[style*="--illo-delay"]{animation-delay:calc(var(--illo-delay) * .2s / var(--illo-speed,1))}
+[data-animate][data-loop="false"]{--illo-count:1}
+[data-animate][data-loop="false"] [data-part="subject"]{animation-name:illo-enter;animation-duration:calc(.9s / var(--illo-speed,1));animation-timing-function:cubic-bezier(.22,1,.36,1)}
+[data-animate][data-loop="false"] [data-part="backdrop"] *{animation:none}
+[data-animate][data-state="idle"] *{animation:none}
+@media (prefers-reduced-motion:reduce){[data-animate] *{animation:none!important}}
+[data-orbit-motion="off"] [data-animate] *,[data-orbit-motion="off"][data-animate] *{animation:none!important}
+@keyframes illo-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes illo-shadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.86);opacity:.7}}
+@keyframes illo-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes illo-orbit{to{stroke-dashoffset:-14}}
+@keyframes illo-planet{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,3px)}50%{transform:translate(0,5px)}75%{transform:translate(3px,2px)}}
+@keyframes illo-twinkle{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.55);opacity:.45}}
+@keyframes illo-spin{to{transform:rotate(360deg)}}
+@keyframes illo-swing{0%,100%{transform:rotate(0)}15%{transform:rotate(12deg)}35%{transform:rotate(-9deg)}55%{transform:rotate(5deg)}75%{transform:rotate(-2deg)}}
+@keyframes illo-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@keyframes illo-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes illo-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes illo-blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes illo-pop{0%{transform:scale(0);opacity:0}18%{transform:scale(1.12);opacity:1}28%,100%{transform:scale(1);opacity:1}}
+@keyframes illo-draw{0%{stroke-dashoffset:1}35%,100%{stroke-dashoffset:0}}
+@keyframes illo-sweep{0%{transform:translate(0,0)}25%{transform:translate(-6px,-4px)}50%{transform:translate(-10px,2px)}75%{transform:translate(-4px,5px)}100%{transform:translate(0,0)}}
+@keyframes illo-rise{0%{transform:translateY(4px);opacity:0}30%{opacity:1}100%{transform:translateY(-10px);opacity:0}}
+@keyframes illo-enter{0%{transform:translateY(8px) scale(.96);opacity:0}100%{transform:none;opacity:1}}
+`;

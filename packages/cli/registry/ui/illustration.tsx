@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { Backdrop, Gear, glass, lineProps, MiniBackdrop, ml, P, round, sparkle, star, type Draw } from "./illustration-parts";
+import { Backdrop, Gear, glass, ILLUSTRATION_MOTION_CSS, lineProps, MiniBackdrop, ml, Move, P, round, sparkle, star, type Draw } from "./illustration-parts";
 import { scenes } from "./illustration-scenes";
 
 /**
@@ -94,18 +94,24 @@ const drawings = {
       <rect x="72" y="58" width="44" height="6" rx="3" fill={P.muted} />
       <rect x="72" y="72" width="62" height="6" rx="3" fill={P.muted} />
       <rect x="72" y="86" width="36" height="6" rx="3" fill={P.muted} />
-      <path d="M168 120l18 18" stroke={g} strokeWidth="11" {...round} />
-      <circle cx="150" cy="102" r="25" fill={P.surface} fillOpacity="0.72" stroke={g} strokeWidth="8" />
-      <path d="M143 95l14 14M157 95l-14 14" stroke={P.ink} strokeWidth="4" {...round} />
+      <Move motion="sweep" part="lens">
+        <path d="M168 120l18 18" stroke={g} strokeWidth="11" {...round} />
+        <circle cx="150" cy="102" r="25" fill={P.surface} fillOpacity="0.72" stroke={g} strokeWidth="8" />
+        <path d="M143 95l14 14M157 95l-14 14" stroke={P.ink} strokeWidth="4" {...round} />
+      </Move>
     </>
   ),
   "no-messages": (g) => (
     <>
       <Backdrop ground={150} fill={g} />
-      <path d="M126 46h48a14 14 0 0 1 14 14v20a14 14 0 0 1-14 14h-2v10l-12-10h-34a14 14 0 0 1-14-14V60a14 14 0 0 1 14-14Z" fill={g} />
-      <circle cx="136" cy="70" r="4" fill={P.on} />
-      <circle cx="150" cy="70" r="4" fill={P.on} />
-      <circle cx="164" cy="70" r="4" fill={P.on} />
+      <Move motion="bob" part="reply">
+        <path d="M126 46h48a14 14 0 0 1 14 14v20a14 14 0 0 1-14 14h-2v10l-12-10h-34a14 14 0 0 1-14-14V60a14 14 0 0 1 14-14Z" fill={g} />
+        {[136, 150, 164].map((x, i) => (
+          <Move key={x} motion="blink" part="dot" delay={i}>
+            <circle cx={x} cy="70" r="4" fill={P.on} />
+          </Move>
+        ))}
+      </Move>
       <path d="M70 78h56a14 14 0 0 1 14 14v24a14 14 0 0 1-14 14H82l-14 10v-10.5A14 14 0 0 1 56 116V92a14 14 0 0 1 14-14Z" {...glass} {...lineProps} />
       <rect x="70" y="96" width="50" height="6" rx="3" fill={P.muted} />
       <rect x="70" y="110" width="32" height="6" rx="3" fill={P.muted} />
@@ -223,11 +229,19 @@ const drawings = {
   success: (g) => (
     <>
       <Backdrop ground={150} fill={g} />
-      <circle cx="120" cy="88" r="52" fill="none" stroke={P.ring} strokeWidth="2" />
+      <Move motion="pulse" part="ring">
+        <circle cx="120" cy="88" r="52" fill="none" stroke={P.ring} strokeWidth="2" />
+      </Move>
       <circle cx="120" cy="88" r="40" fill={g} />
-      <path d="M102 89l13 13 25-26" stroke={P.on} strokeWidth="9" fill="none" {...round} />
-      <rect x="168" y="44" width="8" height="8" rx="2" transform="rotate(20 172 48)" fill={P.b} />
-      <circle cx="70" cy="52" r="4" fill={P.a} />
+      <Move motion="draw" part="check">
+        <path d="M102 89l13 13 25-26" pathLength="1" stroke={P.on} strokeWidth="9" fill="none" {...round} />
+      </Move>
+      <Move motion="twinkle" part="confetti">
+        <rect x="168" y="44" width="8" height="8" rx="2" transform="rotate(20 172 48)" fill={P.b} />
+      </Move>
+      <Move motion="twinkle" part="confetti" delay={2}>
+        <circle cx="70" cy="52" r="4" fill={P.a} />
+      </Move>
     </>
   ),
   warning: (g) => (
@@ -241,24 +255,40 @@ const drawings = {
   celebrate: (g) => (
     <>
       <Backdrop ground={148} groundRx={40} fill={g} />
-      <path d="M78 138 104 74l40 40Z" fill={g} stroke={g} strokeWidth="6" strokeLinejoin="round" />
-      <ellipse cx="124" cy="94" rx="29" ry="9" transform="rotate(45 124 94)" fill={P.b} />
-      <path d="M95 96l20 20M88 114l12 12" stroke={P.on} strokeOpacity="0.5" strokeWidth="4" {...round} />
-      <path d="M126 70c8-10 18-6 22-18M150 96c10-4 16 6 28 0" stroke={P.b} strokeWidth="4" fill="none" {...round} />
-      <path d="M114 58c-2-8 4-14 0-22" stroke={P.ink} strokeWidth="3" fill="none" {...round} />
-      <circle cx="164" cy="60" r="5" fill={P.a} />
-      <rect x="136" y="38" width="9" height="9" rx="2" transform="rotate(25 140 42)" fill={P.b} />
-      <circle cx="178" cy="112" r="3.5" fill={P.ink} />
-      <rect x="160" y="76" width="7" height="7" rx="1.5" transform="rotate(-20 163 80)" fill={P.a} />
+      <Move motion="wiggle" part="popper">
+        <path d="M78 138 104 74l40 40Z" fill={g} stroke={g} strokeWidth="6" strokeLinejoin="round" />
+        <ellipse cx="124" cy="94" rx="29" ry="9" transform="rotate(45 124 94)" fill={P.b} />
+        <path d="M95 96l20 20M88 114l12 12" stroke={P.on} strokeOpacity="0.5" strokeWidth="4" {...round} />
+      </Move>
+      <Move motion="draw" part="streamers">
+        <path d="M126 70c8-10 18-6 22-18M150 96c10-4 16 6 28 0" pathLength="1" stroke={P.b} strokeWidth="4" fill="none" {...round} />
+        <path d="M114 58c-2-8 4-14 0-22" pathLength="1" stroke={P.ink} strokeWidth="3" fill="none" {...round} />
+      </Move>
+      <Move motion="pop" part="confetti">
+        <circle cx="164" cy="60" r="5" fill={P.a} />
+      </Move>
+      <Move motion="pop" part="confetti" delay={1}>
+        <rect x="136" y="38" width="9" height="9" rx="2" transform="rotate(25 140 42)" fill={P.b} />
+      </Move>
+      <Move motion="pop" part="confetti" delay={2}>
+        <circle cx="178" cy="112" r="3.5" fill={P.ink} />
+      </Move>
+      <Move motion="pop" part="confetti" delay={3}>
+        <rect x="160" y="76" width="7" height="7" rx="1.5" transform="rotate(-20 163 80)" fill={P.a} />
+      </Move>
     </>
   ),
   "no-notifications": (g) => (
     <>
       <Backdrop ground={146} fill={g} />
-      <circle cx="120" cy="42" r="6" fill={g} />
-      <path d="M120 46c-20 0-32 16-32 34v20l-10 14h84l-10-14V80c0-18-12-34-32-34Z" {...glass} {...lineProps} strokeLinejoin="round" />
-      <circle cx="120" cy="124" r="8" fill={g} />
-      <path d="M146 52h11l-11 13h11M164 38h7l-7 8h7" stroke={P.a} strokeWidth="3" fill="none" {...round} />
+      <Move motion="swing" part="bell">
+        <circle cx="120" cy="42" r="6" fill={g} />
+        <path d="M120 46c-20 0-32 16-32 34v20l-10 14h84l-10-14V80c0-18-12-34-32-34Z" {...glass} {...lineProps} strokeLinejoin="round" />
+        <circle cx="120" cy="124" r="8" fill={g} />
+      </Move>
+      <Move motion="rise" part="zzz">
+        <path d="M146 52h11l-11 13h11M164 38h7l-7 8h7" stroke={P.a} strokeWidth="3" fill="none" {...round} />
+      </Move>
     </>
   ),
   "no-users": (g) => (
@@ -335,11 +365,15 @@ const drawings = {
   maintenance: (g) => (
     <>
       <Backdrop ground={148} fill={g} />
-      <Gear x={102} y={94} r={30} fill={g} hole={P.surface} />
+      <Move motion="spin" part="gear">
+        <Gear x={102} y={94} r={30} fill={g} hole={P.surface} />
+      </Move>
+      <Move motion="wiggle" part="wrench">
       <g transform="rotate(38 146 96)">
         <path d="M140 52.2A17 17 0 1 0 152 52.2V62h-12Z" fill={P.ink} stroke={P.surface} strokeWidth="3" strokeLinejoin="round" />
         <rect x="140.5" y="80" width="11" height="60" rx="5.5" fill={P.ink} stroke={P.surface} strokeWidth="3" />
       </g>
+      </Move>
     </>
   ),
   "server-error": (g) => (
@@ -444,17 +478,21 @@ const minis: Record<IllustrationName, Draw> = {
   ),
   "no-results": (g) => (
     <>
-      <path d="M57 57l14 14" stroke={g} strokeWidth="10" {...round} />
-      <circle cx="42" cy="42" r="20" fill={P.surface} fillOpacity="0.8" stroke={g} strokeWidth="7" />
-      <path d="M35 35l14 14M49 35 35 49" stroke={P.ink} strokeWidth="4.5" {...round} />
+      <Move motion="sweep" part="lens">
+        <path d="M57 57l14 14" stroke={g} strokeWidth="10" {...round} />
+        <circle cx="42" cy="42" r="20" fill={P.surface} fillOpacity="0.8" stroke={g} strokeWidth="7" />
+        <path d="M35 35l14 14M49 35 35 49" stroke={P.ink} strokeWidth="4.5" {...round} />
+      </Move>
     </>
   ),
   "no-messages": (g) => (
     <>
       <path d="M26 24h44a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10H46l-14 11V64h-6a10 10 0 0 1-10-10V34a10 10 0 0 1 10-10Z" fill={g} />
-      <circle cx="36" cy="44" r="4.5" fill={P.on} />
-      <circle cx="48" cy="44" r="4.5" fill={P.on} />
-      <circle cx="60" cy="44" r="4.5" fill={P.on} />
+      {[36, 48, 60].map((x, i) => (
+        <Move key={x} motion="blink" part="dot" delay={i}>
+          <circle cx={x} cy="44" r="4.5" fill={P.on} />
+        </Move>
+      ))}
     </>
   ),
   empty: (g) => (
@@ -534,7 +572,9 @@ const minis: Record<IllustrationName, Draw> = {
   success: (g) => (
     <>
       <circle cx="48" cy="48" r="28" fill={g} />
-      <path d="M36 49l8 8 16-17" stroke={P.on} strokeWidth="7" {...round} />
+      <Move motion="draw" part="check">
+        <path d="M36 49l8 8 16-17" pathLength="1" stroke={P.on} strokeWidth="7" {...round} />
+      </Move>
     </>
   ),
   warning: (g) => (
@@ -546,18 +586,28 @@ const minis: Record<IllustrationName, Draw> = {
   ),
   celebrate: (g) => (
     <>
-      <path d="M22 78 37 40l23 23Z" fill={g} stroke={g} strokeWidth="4" strokeLinejoin="round" />
-      <ellipse cx="49" cy="51" rx="17" ry="5.5" transform="rotate(45 49 51)" fill={P.b} />
-      <path d="M54 34c5-6 11-3 13-11M64 52c6-2 9 3 17 0" stroke={P.b} strokeWidth="4" {...round} />
-      <circle cx="71" cy="38" r="4.5" fill={P.a} />
+      <Move motion="wiggle" part="popper">
+        <path d="M22 78 37 40l23 23Z" fill={g} stroke={g} strokeWidth="4" strokeLinejoin="round" />
+        <ellipse cx="49" cy="51" rx="17" ry="5.5" transform="rotate(45 49 51)" fill={P.b} />
+      </Move>
+      <Move motion="draw" part="streamers">
+        <path d="M54 34c5-6 11-3 13-11M64 52c6-2 9 3 17 0" pathLength="1" stroke={P.b} strokeWidth="4" {...round} />
+      </Move>
+      <Move motion="pop" part="confetti">
+        <circle cx="71" cy="38" r="4.5" fill={P.a} />
+      </Move>
     </>
   ),
   "no-notifications": (g) => (
     <>
-      <circle cx="46" cy="19" r="4.5" fill={g} />
-      <path d="M46 22c-13 0-20 10-20 22v11l-7 10h54l-7-10V44c0-12-7-22-20-22Z" {...glass} {...ml} strokeLinejoin="round" />
-      <circle cx="46" cy="72" r="6.5" fill={g} />
-      <path d="M66 16h10l-10 11h10" stroke={P.a} strokeWidth="3.5" {...round} />
+      <Move motion="swing" part="bell">
+        <circle cx="46" cy="19" r="4.5" fill={g} />
+        <path d="M46 22c-13 0-20 10-20 22v11l-7 10h54l-7-10V44c0-12-7-22-20-22Z" {...glass} {...ml} strokeLinejoin="round" />
+        <circle cx="46" cy="72" r="6.5" fill={g} />
+      </Move>
+      <Move motion="rise" part="zzz">
+        <path d="M66 16h10l-10 11h10" stroke={P.a} strokeWidth="3.5" {...round} />
+      </Move>
     </>
   ),
   "no-users": (g) => (
@@ -609,7 +659,11 @@ const minis: Record<IllustrationName, Draw> = {
       <circle cx="63" cy="37" r="6.5" fill={P.b} />
     </>
   ),
-  maintenance: (g) => <Gear x={48} y={48} r={22} fill={g} hole={P.surface} />,
+  maintenance: (g) => (
+    <Move motion="spin" part="gear">
+      <Gear x={48} y={48} r={22} fill={g} hole={P.surface} />
+    </Move>
+  ),
   "server-error": (g) => (
     <>
       <rect x="16" y="24" width="56" height="22" rx="7" {...glass} {...ml} />
@@ -923,18 +977,81 @@ export interface IllustrationProps extends Omit<React.SVGProps<SVGSVGElement>, "
   scene?: number;
   /** Announced by screen readers. Without it the illustration is decorative. */
   title?: string;
+  /**
+   * When it moves: `true` plays as soon as it shows, "hover" while the pointer is on it
+   * (or on the closest [data-illustration-trigger] parent, such as a card), "in-view"
+   * while it is on screen. Leave out for a still picture.
+   */
+  animate?: boolean | "hover" | "in-view";
+  /** Repeat the motion (default). `false` plays it once each time it starts, then rests. */
+  loop?: boolean;
+  /** Stop the motion where it is. For a play/pause button. */
+  paused?: boolean;
+  /** 1 is normal, 0.5 half speed, 2 double. Also settable with --orbit-illustration-speed. */
+  speed?: number;
+}
+
+/** Splits a drawing into its backdrop and the subject, so the subject can float on its own. */
+function withSubject(node: React.ReactNode): React.ReactNode {
+  const kids = React.isValidElement<{ children?: React.ReactNode }>(node) && node.type === React.Fragment
+    ? React.Children.toArray(node.props.children)
+    : React.Children.toArray(node);
+  const back = kids.filter((k) => React.isValidElement(k) && k.type === Backdrop);
+  const rest = kids.filter((k) => !(React.isValidElement(k) && k.type === Backdrop));
+  return (
+    <>
+      {back}
+      <g data-part="subject">{rest}</g>
+    </>
+  );
+}
+
+/** Whether the picture should be moving right now, for "hover" and "in-view". */
+function useTrigger(ref: React.RefObject<SVGSVGElement | null>, mode: IllustrationProps["animate"]) {
+  const [on, setOn] = React.useState(mode === true);
+  React.useEffect(() => {
+    const svg = ref.current;
+    if (!svg || !mode) return;
+    if (mode === true) return setOn(true);
+    if (mode === "in-view") {
+      const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { threshold: 0.35 });
+      io.observe(svg);
+      return () => io.disconnect();
+    }
+    const host = (svg.closest("[data-illustration-trigger]") as HTMLElement | null) ?? svg.parentElement ?? svg;
+    const start = () => setOn(true);
+    const stop = () => setOn(false);
+    host.addEventListener("pointerenter", start);
+    host.addEventListener("pointerleave", stop);
+    host.addEventListener("focusin", start);
+    host.addEventListener("focusout", stop);
+    return () => {
+      host.removeEventListener("pointerenter", start);
+      host.removeEventListener("pointerleave", stop);
+      host.removeEventListener("focusin", start);
+      host.removeEventListener("focusout", stop);
+    };
+  }, [ref, mode]);
+  return on;
 }
 
 const Illustration = React.forwardRef<SVGSVGElement, IllustrationProps>(
-  ({ name, variant = "illustration", scene = 0, accent, accent2, title, className, style, ...props }, ref) => {
+  (
+    { name, variant = "illustration", scene = 0, accent, accent2, title, animate, loop = true, paused, speed, className, style, ...props },
+    ref,
+  ) => {
     const id = "illo" + React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
+    const own = React.useRef<SVGSVGElement | null>(null);
+    React.useImperativeHandle(ref, () => own.current as SVGSVGElement);
+    const triggered = useTrigger(own, animate);
+    const playing = !!animate && triggered && !paused;
     const mini = variant === "mini-spot";
     const extra = scene > 0 ? scenes[name]?.[scene - 1] : undefined;
     const draw: Draw = extra ? (mini ? extra.mini : extra.draw) : mini ? minis[name] : drawings[name];
     const fill = `url(#${id}-a)`;
     return (
       <svg
-        ref={ref}
+        ref={own}
         viewBox={mini ? "0 0 96 96" : "0 0 240 180"}
         fill="none"
         role={title ? "img" : undefined}
@@ -943,6 +1060,9 @@ const Illustration = React.forwardRef<SVGSVGElement, IllustrationProps>(
         data-illustration={name}
         data-variant={variant}
         data-scene={extra ? scene : undefined}
+        data-animate={animate ? (animate === true ? "on" : animate) : undefined}
+        data-loop={animate ? String(loop) : undefined}
+        data-state={animate ? (!triggered ? "idle" : paused ? "paused" : "playing") : undefined}
         className={cn("block h-auto w-full", className)}
         style={
           {
@@ -955,6 +1075,10 @@ const Illustration = React.forwardRef<SVGSVGElement, IllustrationProps>(
             "--illo-line": "var(--orbit-illustration-line, color-mix(in srgb, var(--orbit-foreground, #0a0a0f) 18%, var(--orbit-background, #ffffff)))",
             "--illo-ink": "var(--orbit-illustration-ink, color-mix(in srgb, var(--orbit-foreground, #0a0a0f) 45%, var(--orbit-background, #ffffff)))",
             "--illo-on": "#ffffff",
+            ...(animate && {
+              "--illo-speed": speed ?? "var(--orbit-illustration-speed, 1)",
+              "--illo-play": playing ? "running" : "paused",
+            }),
             ...accentVars(accent, accent2),
             ...style,
           } as React.CSSProperties
@@ -968,8 +1092,9 @@ const Illustration = React.forwardRef<SVGSVGElement, IllustrationProps>(
             <stop offset="1" stopColor={P.b} />
           </linearGradient>
         </defs>
+        {animate && <style>{ILLUSTRATION_MOTION_CSS}</style>}
         {mini && <MiniBackdrop />}
-        {draw(fill)}
+        {withSubject(draw(fill))}
       </svg>
     );
   },
