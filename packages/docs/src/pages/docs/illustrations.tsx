@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Check, Copy, Download, Layers, Search, X } from "lucide-react";
+import { Check, Copy, Download, Layers, Pause, Play, Search, X } from "lucide-react";
 import {
   Illustration,
   downloadIllustration,
@@ -34,6 +34,16 @@ const card =
 
 const PRESETS = Object.keys(illustrationAccents) as (keyof typeof illustrationAccents)[];
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+/** The gallery's motion settings, passed to every card and scene tile. */
+type MotionMode = "still" | "hover" | "always";
+type MotionProps = { animate: boolean | "hover"; paused: boolean; speed: number };
+const SPEEDS = [0.5, 1, 2] as const;
+const motionProps = (mode: MotionMode, paused: boolean, speed: number): MotionProps => ({
+  animate: mode === "still" ? false : mode === "hover" ? "hover" : true,
+  paused,
+  speed,
+});
 
 /** The dot shown on an accent chip. */
 function AccentDot({ colors }: { colors?: readonly string[] }) {
@@ -115,6 +125,7 @@ function IllustrationCard({
   accent,
   accent2,
   query,
+  motion,
   onOpenScenes,
 }: {
   item: IllustrationInfo;
@@ -122,6 +133,7 @@ function IllustrationCard({
   accent?: string;
   accent2?: string;
   query: string;
+  motion?: MotionProps;
   onOpenScenes?: () => void;
 }) {
   const ref = React.useRef<SVGSVGElement>(null);
@@ -144,7 +156,7 @@ function IllustrationCard({
   );
 
   return (
-    <li className={cn(card, "flex flex-col gap-3 p-3", mini && "items-center text-center")}>
+    <li data-illustration-trigger className={cn(card, "flex flex-col gap-3 p-3", mini && "items-center text-center")}>
       <div
         className={cn(
           "relative flex w-full items-center justify-center rounded-[var(--orbit-radius)] bg-[color-mix(in_srgb,var(--orbit-muted)_45%,transparent)]",
@@ -157,6 +169,7 @@ function IllustrationCard({
           variant={variant}
           accent={accent}
           accent2={accent2}
+          {...motion}
           className={mini ? "size-16" : "h-auto w-full"}
         />
         {more > 0 && <ScenesBadge count={more + 1} compact={mini} />}
@@ -243,12 +256,14 @@ function SceneTile({
   label,
   variant,
   accent,
+  motion,
 }: {
   name: IllustrationName;
   scene: number;
   label: string;
   variant: IllustrationVariant;
   accent?: string;
+  motion?: MotionProps;
 }) {
   const ref = React.useRef<SVGSVGElement>(null);
   const [copyState, copy] = useCopy();
@@ -259,6 +274,7 @@ function SceneTile({
 
   return (
     <li
+      data-illustration-trigger
       className={cn(
         card,
         "flex flex-col gap-2 p-2.5",
@@ -272,6 +288,7 @@ function SceneTile({
           scene={scene}
           variant={variant}
           accent={accent}
+          {...motion}
           className={mini ? "size-24 md:size-28" : "h-auto max-h-full w-full"}
         />
       </div>
@@ -320,6 +337,7 @@ function ScenesViewer({
   variant: pageVariant,
   accent,
   accentLabel,
+  motion,
 }: {
   item: IllustrationInfo | null;
   open: boolean;
@@ -327,6 +345,7 @@ function ScenesViewer({
   variant: IllustrationVariant;
   accent?: string;
   accentLabel: string;
+  motion?: MotionProps;
 }) {
   // Starts at the page's variant each time it opens; switching here leaves the page as it is.
   const [variant, setVariant] = React.useState(pageVariant);
@@ -369,6 +388,7 @@ function ScenesViewer({
                   label={label}
                   variant={variant}
                   accent={accent}
+                  motion={motion}
                 />
               ))}
             </ul>
@@ -384,6 +404,11 @@ function Gallery() {
   const [variant, setVariant] = React.useState<IllustrationVariant>("illustration");
   const [preset, setPreset] = React.useState<string>("theme");
   const [custom, setCustom] = React.useState("#7c3aed");
+  const [mode, setMode] = React.useState<MotionMode>("always");
+  const [paused, setPaused] = React.useState(false);
+  const [speed, setSpeed] = React.useState<number>(1);
+  const motion = motionProps(mode, paused, speed);
+  const nextSpeed = SPEEDS[(SPEEDS.indexOf(speed as (typeof SPEEDS)[number]) + 1) % SPEEDS.length];
 
   const [viewing, setViewing] = React.useState<IllustrationInfo | null>(null);
   const [viewerOpen, setViewerOpen] = React.useState(false);
@@ -486,6 +511,64 @@ function Gallery() {
         </div>
       </div>
 
+      <div className="space-y-2">
+        <p id="motion-label" className="text-sm font-medium text-[var(--orbit-foreground)]">
+          Motion
+        </p>
+        <div role="group" aria-labelledby="motion-label" className="flex flex-wrap items-center gap-2 md:gap-3">
+          <Tabs value={mode} onValueChange={(v) => setMode(v as MotionMode)} className="max-md:flex-1">
+            <TabsList aria-label="When illustrations move" className="w-full md:w-fit">
+              <TabsTrigger value="still" className="h-11 flex-1 md:h-auto">
+                Still
+              </TabsTrigger>
+              <TabsTrigger value="hover" className="h-11 flex-1 md:h-auto">
+                On hover
+              </TabsTrigger>
+              <TabsTrigger value="always" className="h-11 flex-1 md:h-auto">
+                Always
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Button
+            variant="outline"
+            className="size-11 rounded-full px-0 md:h-9 md:w-auto md:px-4"
+            disabled={mode === "still"}
+            aria-pressed={paused}
+            aria-label={paused ? "Play" : "Pause"}
+            onClick={() => setPaused((p) => !p)}
+          >
+            {paused ? <Play /> : <Pause />}
+            <span aria-hidden className="max-md:hidden">
+              {paused ? "Play" : "Pause"}
+            </span>
+          </Button>
+          {/* Phones: one button that steps through the speeds; from 768px: all three */}
+          <Button
+            variant="outline"
+            className="h-11 min-w-[62px] rounded-full tabular-nums md:hidden"
+            disabled={mode === "still"}
+            aria-label={`Speed ${speed}×, change to ${nextSpeed}×`}
+            onClick={() => setSpeed(nextSpeed)}
+          >
+            {speed}×
+          </Button>
+          <div className="flex items-center gap-2 max-md:hidden">
+            <span id="speed-label" className={muted}>
+              Speed
+            </span>
+            <Tabs value={String(speed)} onValueChange={(v) => setSpeed(Number(v))}>
+              <TabsList aria-labelledby="speed-label">
+                {SPEEDS.map((s) => (
+                  <TabsTrigger key={s} value={String(s)} disabled={mode === "still"} className="tabular-nums">
+                    {s}×
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          </div>
+        </div>
+      </div>
+
       <p aria-live="polite" className={muted}>
         {q
           ? `${results.length} ${results.length === 1 ? "result" : "results"} for “${q}”`
@@ -506,6 +589,7 @@ function Gallery() {
               variant={variant}
               accent={accent}
               query={q}
+              motion={motion}
               onOpenScenes={() => {
                 setViewing(item);
                 setViewerOpen(true);
@@ -531,6 +615,7 @@ function Gallery() {
         variant={variant}
         accent={accent}
         accentLabel={accentLabel}
+        motion={motion}
       />
     </div>
   );
@@ -588,6 +673,41 @@ function SizesDemo() {
 const SCENE_COUNT = Object.keys(illustrationScenes).length;
 const SCENE_NAMES = illustrations.filter((i) => illustrationScenes[i.name]?.length).map((i) => i.label);
 
+/** Three ways to start the motion, side by side. */
+function AnimationDemo() {
+  const cell = "flex flex-col items-center gap-2 text-center";
+  return (
+    <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-3">
+      <div className={cell}>
+        <Illustration name="success" animate className="h-auto w-full max-w-[200px]" />
+        <p className={muted}>animate</p>
+      </div>
+      <div data-illustration-trigger className={cell}>
+        <Illustration name="no-results" animate="hover" className="h-auto w-full max-w-[200px]" />
+        <p className={muted}>animate="hover" (hover or focus here)</p>
+      </div>
+      <div className={cell}>
+        <Illustration name="email-sent" animate="in-view" loop={false} className="h-auto w-full max-w-[200px]" />
+        <p className={muted}>animate="in-view", loop={"{false}"}</p>
+      </div>
+    </div>
+  );
+}
+
+const MOTION_CSS = `/* Slow every illustration down, or speed it up */
+:root { --orbit-illustration-speed: 0.8; }
+
+/* Turn motion off for a part of the page, or the whole app */
+<body data-orbit-motion="off">`;
+
+const MOVE_CODE = `import { Move } from "@/components/glass-orbit/illustration-parts"
+
+// In your own drawing: wrap a part to give it one of the built-in motions
+<Move motion="spin" part="gear">
+  <circle cx="120" cy="90" r="18" />
+</Move>
+// spin, swing, wiggle, bob, pulse, blink, pop, draw, sweep, rise, twinkle`;
+
 const RECOLOUR = `/* Every illustration follows these, so one line recolours them all */
 :root {
   --orbit-illustration-accent: #0090fe;    /* default: --orbit-primary */
@@ -598,14 +718,15 @@ export default function IllustrationsPage() {
   return (
     <DocPage
       title="Illustrations"
-      description="32 illustrations for empty states, dialogs, onboarding and status moments, each with a mini spot for small places and more scenes of the same subject. Search, pick an accent, then copy the SVG or download it."
+      description="32 illustrations for empty states, dialogs, onboarding and status moments, each with a mini spot for small places and more scenes of the same subject. Each one can move, and you control when and how fast. Search, pick an accent, then copy the SVG or download it."
     >
       <DocSection title="Gallery">
         <p className={cn(muted, "mb-4")}>
           Search by any word, such as <em>pay</em>, <em>mail</em> or <em>offline</em>. Every illustration follows your
           theme until you pick an accent. Copy SVG and Download give you a plain file with the colours filled in, ready
           for Figma or any app. A card with a scenes badge has more scenes of the same subject: open them with See more
-          scenes to copy or download any one.
+          scenes to copy or download any one. Motion sets when the illustrations move, and Pause and Speed try the
+          controls that the <code>paused</code> and <code>speed</code> props give you.
         </p>
         <Gallery />
       </DocSection>
@@ -704,6 +825,36 @@ export default function IllustrationsPage() {
         <CodeBlock>{RECOLOUR}</CodeBlock>
       </DocSection>
 
+      <DocSection title="Animation">
+        <p className={cn(muted, "mb-4")}>
+          Add <code>animate</code> and the illustration moves: the main object floats and its details move on their
+          own, like a gear that turns or a check that draws itself. It loops by default. <code>animate="hover"</code>{" "}
+          plays while the pointer is over it or it has focus, and <code>animate="in-view"</code> plays once it is on
+          screen. Without <code>animate</code> nothing moves and no extra CSS is added.
+        </p>
+        <ComponentPreview
+          code={`<Illustration name="success" animate />
+<Illustration name="no-results" animate="hover" />
+<Illustration name="email-sent" animate="in-view" loop={false} />`}
+        >
+          <AnimationDemo />
+        </ComponentPreview>
+        <p className={cn(muted, "my-4")}>
+          <code>loop={"{false}"}</code> plays the entrance once and stops in the rest pose. <code>paused</code> holds
+          the current frame, and <code>speed</code> scales every motion (2 is twice as fast). For hover on a whole card,
+          put <code>data-illustration-trigger</code> on the card, as this page's gallery does; otherwise the parent
+          element is used. Motion stops for people who ask for reduced motion, and you can switch it off or change its
+          speed everywhere with CSS.
+        </p>
+        <CodeBlock>{MOTION_CSS}</CodeBlock>
+        <p className={cn(muted, "my-4")}>
+          The SVG carries <code>data-state</code> (idle, playing or paused) for your own styles, and each moving part
+          has <code>data-part</code> and <code>data-motion</code>, so you can restyle or retime one part. A downloaded
+          SVG of an animated illustration keeps its motion and always plays.
+        </p>
+        <CodeBlock>{MOVE_CODE}</CodeBlock>
+      </DocSection>
+
       <DocSection title="Search keywords">
         <p className={cn(muted, "mb-4")}>
           Every illustration has 10 or more keywords, so people find it by what they mean, not by its exact name.{" "}
@@ -744,6 +895,10 @@ illustrationScenes.folder
           { name: "accent", type: "string", description: "a preset name or any CSS colour; default the theme's primary" },
           { name: "accent2", type: "string", description: "the gradient's second colour; default the preset's, or a tint of accent" },
           { name: "title", type: "string", description: "accessible name; without it the illustration is decorative" },
+          { name: "animate", type: 'boolean | "hover" | "in-view"', description: "default false. true plays now; hover plays on hover or focus; in-view plays once on screen" },
+          { name: "loop", type: "boolean", description: "default true. false plays the entrance once and rests" },
+          { name: "paused", type: "boolean", description: "default false. holds the current frame" },
+          { name: "speed", type: "number", description: "default 1. 2 is twice as fast, 0.5 half as fast" },
         ]}
       />
     </DocPage>
