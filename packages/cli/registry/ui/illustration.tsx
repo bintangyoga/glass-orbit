@@ -80,9 +80,11 @@ const drawings = {
     <>
       <Backdrop ground={146} fill={g} />
       <path d="M70 52h34l8 10h58a6 6 0 0 1 6 6v64a6 6 0 0 1-6 6H70a6 6 0 0 1-6-6V58a6 6 0 0 1 6-6Z" fill={g} />
-      <rect x="82" y="58" width="76" height="52" rx="5" fill={P.surface} {...lineProps} />
-      <rect x="92" y="68" width="40" height="5" rx="2.5" fill={P.muted} />
-      <rect x="92" y="78" width="54" height="5" rx="2.5" fill={P.muted} />
+      <Move motion="bob" part="paper">
+        <rect x="82" y="58" width="76" height="52" rx="5" fill={P.surface} {...lineProps} />
+        <rect x="92" y="68" width="40" height="5" rx="2.5" fill={P.muted} />
+        <rect x="92" y="78" width="54" height="5" rx="2.5" fill={P.muted} />
+      </Move>
       <path d="M62 82h116a6 6 0 0 1 6 6.8l-5.4 43a6 6 0 0 1-6 5.2H67.4a6 6 0 0 1-6-5.2l-5.4-43A6 6 0 0 1 62 82Z" {...glass} {...lineProps} />
       <rect x="104" y="100" width="32" height="6" rx="3" fill={P.b} />
     </>
@@ -121,8 +123,12 @@ const drawings = {
     <>
       <Backdrop ground={148} fill={g} />
       <path d="M68 92 80 72h80l12 20Z" fill={P.muted} {...lineProps} {...round} />
-      <path d="M68 92 80 72 58 63 46 83Z" fill={P.surface} {...lineProps} {...round} />
-      <path d="M172 92 160 72l22-9 12 20Z" fill={P.surface} {...lineProps} {...round} />
+      <Move motion="wiggle" part="flap">
+        <path d="M68 92 80 72 58 63 46 83Z" fill={P.surface} {...lineProps} {...round} />
+      </Move>
+      <Move motion="wiggle" part="flap" delay={2}>
+        <path d="M172 92 160 72l22-9 12 20Z" fill={P.surface} {...lineProps} {...round} />
+      </Move>
       <path d="M68 92h104v44a6 6 0 0 1-6 6H74a6 6 0 0 1-6-6Z" fill={g} />
       <rect x="80" y="104" width="30" height="6" rx="3" fill={P.on} fillOpacity="0.6" />
       <rect x="80" y="116" width="18" height="6" rx="3" fill={P.on} fillOpacity="0.35" />
@@ -142,9 +148,13 @@ const drawings = {
           ),
         ),
       )}
-      <rect x="114" y="96" width="12" height="10" rx="3" fill="none" stroke={P.a} strokeWidth="1.5" strokeDasharray="2 2" />
-      <circle cx="172" cy="128" r="16" fill={g} />
-      <path d="M172 120v8l5 4" stroke={P.on} strokeWidth="3" fill="none" {...round} />
+      <Move motion="blink" part="slot">
+        <rect x="114" y="96" width="12" height="10" rx="3" fill="none" stroke={P.a} strokeWidth="1.5" strokeDasharray="2 2" />
+      </Move>
+      <Move motion="pulse" part="clock">
+        <circle cx="172" cy="128" r="16" fill={g} />
+        <path d="M172 120v8l5 4" stroke={P.on} strokeWidth="3" fill="none" {...round} />
+      </Move>
     </>
   ),
   "not-found": (g) => (
@@ -153,7 +163,9 @@ const drawings = {
       <path d="M80 62 58 100h34M84 78v40" stroke={P.ink} strokeWidth="11" fill="none" {...round} />
       <path d="M168 62l-22 38h34M172 78v40" stroke={P.ink} strokeWidth="11" fill="none" {...round} />
       <circle cx="120" cy="90" r="24" fill={g} />
-      <ellipse cx="120" cy="90" rx="38" ry="10" transform="rotate(-20 120 90)" fill="none" stroke={P.a} strokeWidth="2.5" />
+      <Move motion="wiggle" part="ring">
+        <ellipse cx="120" cy="90" rx="38" ry="10" transform="rotate(-20 120 90)" fill="none" stroke={P.a} strokeWidth="2.5" />
+      </Move>
       <circle cx="112" cy="82" r="5" fill={P.on} fillOpacity="0.5" />
     </>
   ),
@@ -161,8 +173,10 @@ const drawings = {
     <>
       <Backdrop ground={146} fill={g} />
       <path d="M86 122a22 22 0 0 1 2-44 30 30 0 0 1 56-6 24 24 0 0 1 10 50Z" {...glass} {...lineProps} />
-      <path d="M103 99a24 24 0 0 1 34 0M110 106a13 13 0 0 1 20 0" stroke={P.ink} strokeWidth="4" fill="none" {...round} />
-      <circle cx="120" cy="113" r="3.5" fill={P.ink} />
+      <Move motion="blink" part="signal">
+        <path d="M103 99a24 24 0 0 1 34 0M110 106a13 13 0 0 1 20 0" stroke={P.ink} strokeWidth="4" fill="none" {...round} />
+        <circle cx="120" cy="113" r="3.5" fill={P.ink} />
+      </Move>
       <path d="M80 58l84 78" stroke={P.surface} strokeWidth="15" {...round} />
       <path d="M80 58l84 78" stroke={g} strokeWidth="8" {...round} />
     </>
@@ -174,7 +188,9 @@ const drawings = {
       <rect x="57" y="98" width="18" height="4" rx="2" fill={P.muted} />
       <rect x="57" y="107" width="12" height="4" rx="2" fill={P.muted} />
       <path d="M92 124a22 22 0 0 1 2-44 30 30 0 0 1 56-6 24 24 0 0 1 10 50Z" fill={g} />
-      <path d="M126 114V86M114 98l12-12 12 12" stroke={P.on} strokeWidth="7" fill="none" {...round} />
+      <Move motion="bob" part="arrow">
+        <path d="M126 114V86M114 98l12-12 12 12" stroke={P.on} strokeWidth="7" fill="none" {...round} />
+      </Move>
     </>
   ),
   trash: (g) => (
@@ -182,21 +198,29 @@ const drawings = {
       <Backdrop ground={150} fill={g} />
       <path d="M84 74h72l-6 62a8 8 0 0 1-8 7h-44a8 8 0 0 1-8-7Z" {...glass} {...lineProps} />
       <path d="M104 88l2 40M120 88v40M136 88l-2 40" stroke={P.muted} strokeWidth="5" {...round} />
-      <g transform="rotate(-10 120 64)">
-        <rect x="108" y="48" width="24" height="12" rx="5" fill="none" stroke={P.a} strokeWidth="4" />
-        <rect x="76" y="58" width="88" height="11" rx="5.5" fill={g} />
-      </g>
+      <Move motion="wiggle" part="lid">
+        <g transform="rotate(-10 120 64)">
+          <rect x="108" y="48" width="24" height="12" rx="5" fill="none" stroke={P.a} strokeWidth="4" />
+          <rect x="76" y="58" width="88" height="11" rx="5.5" fill={g} />
+        </g>
+      </Move>
     </>
   ),
   "get-started": (g) => (
     <>
       <Backdrop ground={152} groundRx={30} fill={g} />
-      <path d="M108 102h24c0 14-6 24-12 32-6-8-12-18-12-32Z" fill={P.b} />
-      <path d="M98 84 84 104v12l18-8Z" fill={g} />
-      <path d="M142 84l14 20v12l-18-8Z" fill={g} />
-      <path d="M120 34c18 14 26 38 22 66H98c-4-28 4-52 22-66Z" fill={P.surface} {...lineProps} />
-      <circle cx="120" cy="68" r="10" fill={g} stroke={P.surface} strokeWidth="3" />
-      <path d="M70 70h14M64 86h12M160 60h12" stroke={P.ring} strokeWidth="3" {...round} />
+      <Move motion="bob" part="rocket">
+        <Move motion="pulse" part="flame">
+          <path d="M108 102h24c0 14-6 24-12 32-6-8-12-18-12-32Z" fill={P.b} />
+        </Move>
+        <path d="M98 84 84 104v12l18-8Z" fill={g} />
+        <path d="M142 84l14 20v12l-18-8Z" fill={g} />
+        <path d="M120 34c18 14 26 38 22 66H98c-4-28 4-52 22-66Z" fill={P.surface} {...lineProps} />
+        <circle cx="120" cy="68" r="10" fill={g} stroke={P.surface} strokeWidth="3" />
+      </Move>
+      <Move motion="blink" part="lines">
+        <path d="M70 70h14M64 86h12M160 60h12" stroke={P.ring} strokeWidth="3" {...round} />
+      </Move>
     </>
   ),
   "no-data": (g) => (
@@ -209,17 +233,23 @@ const drawings = {
         [104, 82],
         [128, 106],
         [150, 72],
-      ].map(([x, y]) => (
-        <rect key={x} x={x} y={y} width="14" height={126 - y - 6} rx="4" fill="none" stroke={P.ink} strokeOpacity="0.55" strokeWidth="1.5" strokeDasharray="3 3" />
+      ].map(([x, y], i) => (
+        <Move key={x} motion="blink" part="bar" delay={i}>
+          <rect x={x} y={y} width="14" height={126 - y - 6} rx="4" fill="none" stroke={P.ink} strokeOpacity="0.55" strokeWidth="1.5" strokeDasharray="3 3" />
+        </Move>
       ))}
-      <circle cx="178" cy="54" r="14" fill={g} />
-      <path d="M172 54h12" stroke={P.on} strokeWidth="3.5" {...round} />
+      <Move motion="pulse" part="badge">
+        <circle cx="178" cy="54" r="14" fill={g} />
+        <path d="M172 54h12" stroke={P.on} strokeWidth="3.5" {...round} />
+      </Move>
     </>
   ),
   locked: (g) => (
     <>
       <Backdrop ground={148} fill={g} />
-      <path d="M98 84V68a22 22 0 0 1 44 0v16" stroke={P.ink} strokeWidth="9" fill="none" {...round} />
+      <Move motion="bob" part="shackle">
+        <path d="M98 84V68a22 22 0 0 1 44 0v16" stroke={P.ink} strokeWidth="9" fill="none" {...round} />
+      </Move>
       <rect x="84" y="80" width="72" height="58" rx="14" fill={g} />
       <rect x="92" y="86" width="56" height="7" rx="3.5" fill={P.on} fillOpacity="0.28" />
       <circle cx="120" cy="105" r="7" fill={P.on} />
@@ -247,9 +277,11 @@ const drawings = {
   warning: (g) => (
     <>
       <Backdrop ground={148} fill={g} />
-      <path d="M120 44 166 126H74Z" fill={g} stroke={g} strokeWidth="14" strokeLinejoin="round" />
-      <rect x="115.5" y="72" width="9" height="32" rx="4.5" fill={P.on} />
-      <circle cx="120" cy="115" r="5.5" fill={P.on} />
+      <Move motion="pulse" part="sign">
+        <path d="M120 44 166 126H74Z" fill={g} stroke={g} strokeWidth="14" strokeLinejoin="round" />
+        <rect x="115.5" y="72" width="9" height="32" rx="4.5" fill={P.on} />
+        <circle cx="120" cy="115" r="5.5" fill={P.on} />
+      </Move>
     </>
   ),
   celebrate: (g) => (
@@ -298,14 +330,18 @@ const drawings = {
       <path d="M118 134c0-20 13-34 30-34s30 14 30 34Z" {...glass} {...lineProps} />
       <circle cx="104" cy="72" r="19" fill={g} />
       <path d="M68 142c0-24 16-40 36-40s36 16 36 40Z" fill={g} />
-      <circle cx="172" cy="120" r="15" fill={P.surface} stroke={P.a} strokeWidth="3" />
-      <path d="M172 112v16M164 120h16" stroke={P.a} strokeWidth="3.5" {...round} />
+      <Move motion="pulse" part="badge">
+        <circle cx="172" cy="120" r="15" fill={P.surface} stroke={P.a} strokeWidth="3" />
+        <path d="M172 112v16M164 120h16" stroke={P.a} strokeWidth="3.5" {...round} />
+      </Move>
     </>
   ),
   "no-documents": (g) => (
     <>
       <Backdrop ground={150} fill={g} />
-      <rect x="98" y="40" width="70" height="92" rx="9" transform="rotate(9 133 86)" fill={P.muted} {...lineProps} />
+      <Move motion="wiggle" part="sheet">
+        <rect x="98" y="40" width="70" height="92" rx="9" transform="rotate(9 133 86)" fill={P.muted} {...lineProps} />
+      </Move>
       <path d="M80 44h46l22 22v70a7 7 0 0 1-7 7H80a7 7 0 0 1-7-7V51a7 7 0 0 1 7-7Z" {...glass} {...lineProps} />
       <path d="M126 44v15a7 7 0 0 0 7 7h15" fill={P.muted} {...lineProps} {...round} />
       <rect x="86" y="60" width="26" height="9" rx="4.5" fill={g} />
@@ -317,7 +353,9 @@ const drawings = {
   "empty-cart": (g) => (
     <>
       <Backdrop ground={150} fill={g} />
-      <rect x="108" y="40" width="30" height="24" rx="6" stroke={P.a} strokeWidth="2.5" strokeDasharray="4 4" />
+      <Move motion="bob" part="ghost">
+        <rect x="108" y="40" width="30" height="24" rx="6" stroke={P.a} strokeWidth="2.5" strokeDasharray="4 4" />
+      </Move>
       <path d="M84 72h84l-12 44H94Z" fill={g} fillOpacity="0.9" />
       <path d="M100 84v20M120 84v20M140 84v20" stroke={P.on} strokeOpacity="0.45" strokeWidth="4" {...round} />
       <path d="M54 58h16l16 62h68" stroke={P.ink} strokeWidth="6" {...round} />
@@ -328,11 +366,13 @@ const drawings = {
   "no-payments": (g) => (
     <>
       <Backdrop ground={150} fill={g} />
-      <g transform="rotate(-12 124 72)">
-        <rect x="80" y="42" width="94" height="60" rx="10" fill={g} />
-        <rect x="80" y="56" width="94" height="11" fill={P.ink} fillOpacity="0.4" />
-        <rect x="90" y="80" width="28" height="6" rx="3" fill={P.on} fillOpacity="0.6" />
-      </g>
+      <Move motion="bob" part="card">
+        <g transform="rotate(-12 124 72)">
+          <rect x="80" y="42" width="94" height="60" rx="10" fill={g} />
+          <rect x="80" y="56" width="94" height="11" fill={P.ink} fillOpacity="0.4" />
+          <rect x="90" y="80" width="28" height="6" rx="3" fill={P.on} fillOpacity="0.6" />
+        </g>
+      </Move>
       <rect x="62" y="80" width="116" height="62" rx="12" {...glass} {...lineProps} />
       <path d="M148 98h30v26h-30a13 13 0 0 1 0-26Z" fill={P.muted} {...lineProps} />
       <circle cx="150" cy="111" r="5" fill={g} />
@@ -345,7 +385,9 @@ const drawings = {
       <rect x="74" y="44" width="92" height="102" rx="12" {...glass} {...lineProps} />
       <rect x="100" y="36" width="40" height="16" rx="7" fill={g} />
       <rect x="88" y="66" width="15" height="15" rx="4.5" fill={g} />
-      <path d="M91.5 73.5l3 3 5.5-6" stroke={P.on} strokeWidth="2.5" {...round} />
+      <Move motion="draw" part="check">
+        <path d="M91.5 73.5l3 3 5.5-6" pathLength="1" stroke={P.on} strokeWidth="2.5" {...round} />
+      </Move>
       <rect x="88" y="90" width="15" height="15" rx="4.5" stroke={P.ink} strokeOpacity="0.6" strokeWidth="2" />
       <rect x="88" y="114" width="15" height="15" rx="4.5" stroke={P.ink} strokeOpacity="0.6" strokeWidth="2" />
       <rect x="112" y="71" width="40" height="6" rx="3" fill={P.muted} />
@@ -359,7 +401,9 @@ const drawings = {
       <rect x="90" y="40" width="92" height="72" rx="10" transform="rotate(10 136 76)" fill={P.muted} {...lineProps} />
       <rect x="58" y="54" width="108" height="84" rx="12" {...glass} {...lineProps} />
       <path d="M68 128l28-32 18 20 12-12 30 24Z" fill={g} strokeLinejoin="round" />
-      <circle cx="138" cy="78" r="9" fill={P.b} />
+      <Move motion="pulse" part="sun">
+        <circle cx="138" cy="78" r="9" fill={P.b} />
+      </Move>
     </>
   ),
   maintenance: (g) => (
@@ -381,13 +425,17 @@ const drawings = {
       <Backdrop ground={150} fill={g} />
       <rect x="70" y="48" width="100" height="38" rx="10" {...glass} {...lineProps} />
       <rect x="70" y="94" width="100" height="38" rx="10" {...glass} {...lineProps} />
-      <circle cx="87" cy="67" r="5" fill={P.b} />
+      <Move motion="blink" part="light">
+        <circle cx="87" cy="67" r="5" fill={P.b} />
+      </Move>
       <circle cx="87" cy="113" r="5" fill={P.ink} fillOpacity="0.5" />
       <rect x="101" y="64" width="44" height="6" rx="3" fill={P.muted} />
       <rect x="101" y="110" width="30" height="6" rx="3" fill={P.muted} />
-      <circle cx="168" cy="128" r="19" fill={g} stroke={P.surface} strokeWidth="3" />
-      <path d="M168 118v11" stroke={P.on} strokeWidth="4.5" {...round} />
-      <circle cx="168" cy="137.5" r="2.8" fill={P.on} />
+      <Move motion="pulse" part="badge">
+        <circle cx="168" cy="128" r="19" fill={g} stroke={P.surface} strokeWidth="3" />
+        <path d="M168 118v11" stroke={P.on} strokeWidth="4.5" {...round} />
+        <circle cx="168" cy="137.5" r="2.8" fill={P.on} />
+      </Move>
     </>
   ),
   "no-favorites": (g) => (
@@ -395,24 +443,32 @@ const drawings = {
       <Backdrop ground={148} fill={g} />
       <path d={star(114, 92, 46, 20)} {...glass} {...lineProps} strokeLinejoin="round" />
       <path d={star(114, 92, 22, 10)} fill={P.muted} />
-      <path d="M166 76c-11-7-16-12-16-18a8 8 0 0 1 16-2 8 8 0 0 1 16 2c0 6-5 11-16 18Z" fill={g} />
+      <Move motion="pulse" part="heart">
+        <path d="M166 76c-11-7-16-12-16-18a8 8 0 0 1 16-2 8 8 0 0 1 16 2c0 6-5 11-16 18Z" fill={g} />
+      </Move>
     </>
   ),
   "inbox-zero": (g) => (
     <>
       <Backdrop ground={150} fill={g} />
       <path d="M66 100l18-46h72l18 46v32a8 8 0 0 1-8 8H74a8 8 0 0 1-8-8Z" {...glass} {...lineProps} strokeLinejoin="round" />
-      <path d="M98 72h44M104 86h32" stroke={P.muted} strokeWidth="6" {...round} />
+      <Move motion="bob" part="lines">
+        <path d="M98 72h44M104 86h32" stroke={P.muted} strokeWidth="6" {...round} />
+      </Move>
       <path d="M66 100h30l6 13h36l6-13h30v32a8 8 0 0 1-8 8H74a8 8 0 0 1-8-8Z" fill={g} />
     </>
   ),
   "email-sent": (g) => (
     <>
       <Backdrop ground={148} groundRx={34} fill={g} />
-      <path d="M44 132c16 8 34 4 46-8" stroke={P.ring} strokeWidth="2.5" strokeDasharray="2 6" {...round} />
-      <path d="M58 92 180 44 118 106Z" {...glass} {...lineProps} strokeLinejoin="round" />
-      <path d="M118 106 180 44l-32 90Z" fill={g} />
-      <path d="M118 106l-6 26 18-15Z" fill={P.b} />
+      <Move motion="blink" part="trail">
+        <path d="M44 132c16 8 34 4 46-8" stroke={P.ring} strokeWidth="2.5" strokeDasharray="2 6" {...round} />
+      </Move>
+      <Move motion="sweep" part="plane">
+        <path d="M58 92 180 44 118 106Z" {...glass} {...lineProps} strokeLinejoin="round" />
+        <path d="M118 106 180 44l-32 90Z" fill={g} />
+        <path d="M118 106l-6 26 18-15Z" fill={P.b} />
+      </Move>
     </>
   ),
   "no-location": (g) => (
@@ -420,9 +476,13 @@ const drawings = {
       <Backdrop ground={0} fill={g} />
       <path d="M56 120l34-10 32 10 32-10 30 8v26l-30-8-32 10-32-10-34 10Z" {...glass} {...lineProps} strokeLinejoin="round" />
       <path d="M90 110v26M122 120v26M154 110v26" stroke={P.line} strokeWidth="2" />
-      <ellipse cx="120" cy="120" rx="16" ry="5" stroke={P.a} strokeWidth="2" strokeDasharray="3 3" />
-      <path d="M120 34a27 27 0 0 1 27 27c0 22-27 49-27 49s-27-27-27-49a27 27 0 0 1 27-27Z" fill={g} />
-      <circle cx="120" cy="61" r="10" fill={P.surface} />
+      <Move motion="pulse" part="spot">
+        <ellipse cx="120" cy="120" rx="16" ry="5" stroke={P.a} strokeWidth="2" strokeDasharray="3 3" />
+      </Move>
+      <Move motion="bob" part="pin">
+        <path d="M120 34a27 27 0 0 1 27 27c0 22-27 49-27 49s-27-27-27-49a27 27 0 0 1 27-27Z" fill={g} />
+        <circle cx="120" cy="61" r="10" fill={P.surface} />
+      </Move>
     </>
   ),
   secure: (g) => (
@@ -430,18 +490,24 @@ const drawings = {
       <Backdrop ground={150} groundRx={40} fill={g} />
       <path d="M120 36l42 15v31c0 29-19 48-42 58-23-10-42-29-42-58V51Z" fill={g} />
       <path d="M120 48l30 11v23c0 21-12 36-30 45Z" fill={P.on} fillOpacity="0.18" />
-      <path d="M103 89l12 12 22-24" stroke={P.on} strokeWidth="8" {...round} />
+      <Move motion="draw" part="check">
+        <path d="M103 89l12 12 22-24" pathLength="1" stroke={P.on} strokeWidth="8" {...round} />
+      </Move>
     </>
   ),
   expired: (g) => (
     <>
       <Backdrop ground={152} groundRx={42} fill={g} />
-      <path d="M92 46h56c0 24-20 30-20 44s20 20 20 44H92c0-24 20-30 20-44s-20-20-20-44Z" {...glass} {...lineProps} />
-      <path d="M104 62h32c-3 9-11 13-16 19-5-6-13-10-16-19Z" fill={g} />
-      <path d="M100 132c3-14 13-19 20-19s17 5 20 19Z" fill={g} />
-      <path d="M120 92v16" stroke={P.a} strokeWidth="2.5" strokeDasharray="2 4" {...round} />
-      <rect x="82" y="36" width="76" height="11" rx="5.5" fill={P.ink} />
-      <rect x="82" y="133" width="76" height="11" rx="5.5" fill={P.ink} />
+      <Move motion="wiggle" part="hourglass">
+        <path d="M92 46h56c0 24-20 30-20 44s20 20 20 44H92c0-24 20-30 20-44s-20-20-20-44Z" {...glass} {...lineProps} />
+        <path d="M104 62h32c-3 9-11 13-16 19-5-6-13-10-16-19Z" fill={g} />
+        <path d="M100 132c3-14 13-19 20-19s17 5 20 19Z" fill={g} />
+        <Move motion="blink" part="sand">
+          <path d="M120 92v16" stroke={P.a} strokeWidth="2.5" strokeDasharray="2 4" {...round} />
+        </Move>
+        <rect x="82" y="36" width="76" height="11" rx="5.5" fill={P.ink} />
+        <rect x="82" y="133" width="76" height="11" rx="5.5" fill={P.ink} />
+      </Move>
     </>
   ),
   error: (g) => (
@@ -449,16 +515,26 @@ const drawings = {
       <Backdrop ground={150} fill={g} />
       <circle cx="120" cy="88" r="52" stroke={P.ring} strokeWidth="2" />
       <circle cx="120" cy="88" r="40" fill={g} />
-      <path d="M106 74l28 28M134 74l-28 28" stroke={P.on} strokeWidth="9" {...round} />
-      <rect x="166" y="46" width="8" height="8" rx="2" transform="rotate(20 170 50)" fill={P.b} />
+      <Move motion="wiggle" part="mark">
+        <path d="M106 74l28 28M134 74l-28 28" stroke={P.on} strokeWidth="9" {...round} />
+      </Move>
+      <Move motion="twinkle" part="confetti">
+        <rect x="166" y="46" width="8" height="8" rx="2" transform="rotate(20 170 50)" fill={P.b} />
+      </Move>
     </>
   ),
   "no-integrations": (g) => (
     <>
       <Backdrop ground={148} fill={g} />
-      <path d="M62 62h46v16a9 9 0 1 1 0 18v16H62Z" transform="rotate(-8 85 87)" fill={g} strokeLinejoin="round" />
-      <path d="M134 70h46v50h-46v-16a9 9 0 1 0 0-18Z" transform="rotate(10 157 95)" {...glass} {...lineProps} strokeLinejoin="round" />
-      <path d="M112 96c4-10 12-10 18-4" stroke={P.ring} strokeWidth="2.5" strokeDasharray="2 5" {...round} />
+      <Move motion="bob" part="piece">
+        <path d="M62 62h46v16a9 9 0 1 1 0 18v16H62Z" transform="rotate(-8 85 87)" fill={g} strokeLinejoin="round" />
+      </Move>
+      <Move motion="bob" part="piece" delay={2}>
+        <path d="M134 70h46v50h-46v-16a9 9 0 1 0 0-18Z" transform="rotate(10 157 95)" {...glass} {...lineProps} strokeLinejoin="round" />
+      </Move>
+      <Move motion="blink" part="link">
+        <path d="M112 96c4-10 12-10 18-4" stroke={P.ring} strokeWidth="2.5" strokeDasharray="2 5" {...round} />
+      </Move>
     </>
   ),
 } satisfies Record<string, Draw>;
@@ -473,7 +549,9 @@ const minis: Record<IllustrationName, Draw> = {
     <>
       <path d="M22 28h18l5 6h29a4 4 0 0 1 4 4v8H18V32a4 4 0 0 1 4-4Z" fill={g} />
       <path d="M18 42h60a4 4 0 0 1 4 4.5l-3 22a4 4 0 0 1-4 3.5H21a4 4 0 0 1-4-3.5l-3-22A4 4 0 0 1 18 42Z" {...glass} {...ml} />
-      <rect x="38" y="54" width="20" height="7" rx="3.5" fill={P.b} />
+      <Move motion="pulse" part="label">
+        <rect x="38" y="54" width="20" height="7" rx="3.5" fill={P.b} />
+      </Move>
     </>
   ),
   "no-results": (g) => (
@@ -498,8 +576,12 @@ const minis: Record<IllustrationName, Draw> = {
   empty: (g) => (
     <>
       <path d="M22 46 30 34h36l8 12Z" fill={P.muted} {...ml} {...round} />
-      <path d="M22 46 30 34 16 28 9 40Z" fill={P.surface} {...ml} {...round} />
-      <path d="M74 46 66 34l14-6 7 12Z" fill={P.surface} {...ml} {...round} />
+      <Move motion="wiggle" part="flap">
+        <path d="M22 46 30 34 16 28 9 40Z" fill={P.surface} {...ml} {...round} />
+      </Move>
+      <Move motion="wiggle" part="flap" delay={2}>
+        <path d="M74 46 66 34l14-6 7 12Z" fill={P.surface} {...ml} {...round} />
+      </Move>
       <path d="M22 46h52v26a5 5 0 0 1-5 5H27a5 5 0 0 1-5-5Z" fill={g} />
     </>
   ),
@@ -509,13 +591,17 @@ const minis: Record<IllustrationName, Draw> = {
       <path d="M28 24h40a10 10 0 0 1 10 10v7H18v-7a10 10 0 0 1 10-10Z" fill={g} />
       <rect x="30" y="17" width="6" height="13" rx="3" fill={P.ink} />
       <rect x="60" y="17" width="6" height="13" rx="3" fill={P.ink} />
-      <rect x="39" y="50" width="18" height="16" rx="4.5" stroke={P.a} strokeWidth="2.5" strokeDasharray="3.5 3.5" />
+      <Move motion="blink" part="slot">
+        <rect x="39" y="50" width="18" height="16" rx="4.5" stroke={P.a} strokeWidth="2.5" strokeDasharray="3.5 3.5" />
+      </Move>
     </>
   ),
   "not-found": (g) => (
     <>
       <circle cx="48" cy="48" r="22" fill={g} />
-      <ellipse cx="48" cy="48" rx="36" ry="9" transform="rotate(-20 48 48)" stroke={P.a} strokeWidth="3" />
+      <Move motion="wiggle" part="ring">
+        <ellipse cx="48" cy="48" rx="36" ry="9" transform="rotate(-20 48 48)" stroke={P.a} strokeWidth="3" />
+      </Move>
       <path d="M42 42a6.5 6.5 0 1 1 9.5 5.8c-2 1-3.5 2.6-3.5 5" stroke={P.on} strokeWidth="4.5" {...round} />
       <circle cx="48" cy="61" r="2.8" fill={P.on} />
     </>
@@ -523,47 +609,63 @@ const minis: Record<IllustrationName, Draw> = {
   "no-connection": (g) => (
     <>
       <path d="M30 70a14 14 0 0 1 1-28 19 19 0 0 1 35-4 15 15 0 0 1 5 32Z" {...glass} {...ml} />
-      <path d="M24 24l48 48" stroke={P.surface} strokeWidth="12" {...round} />
-      <path d="M24 24l48 48" stroke={g} strokeWidth="7" {...round} />
+      <Move motion="blink" part="slash">
+        <path d="M24 24l48 48" stroke={P.surface} strokeWidth="12" {...round} />
+        <path d="M24 24l48 48" stroke={g} strokeWidth="7" {...round} />
+      </Move>
     </>
   ),
   upload: (g) => (
     <>
       <path d="M30 72a14 14 0 0 1 1-28 19 19 0 0 1 35-4 15 15 0 0 1 5 32Z" fill={g} />
-      <path d="M49 63V44M40 52l9-9 9 9" stroke={P.on} strokeWidth="5.5" {...round} />
+      <Move motion="bob" part="arrow">
+        <path d="M49 63V44M40 52l9-9 9 9" stroke={P.on} strokeWidth="5.5" {...round} />
+      </Move>
     </>
   ),
   trash: (g) => (
     <>
       <path d="M28 38h40l-4 36a5 5 0 0 1-5 4H37a5 5 0 0 1-5-4Z" {...glass} {...ml} />
       <path d="M42 50v18M54 50v18" stroke={P.muted} strokeWidth="5" {...round} />
-      <g transform="rotate(-10 48 28)">
-        <rect x="40" y="18" width="16" height="9" rx="4" stroke={P.a} strokeWidth="3" />
-        <rect x="22" y="26" width="52" height="9" rx="4.5" fill={g} />
-      </g>
+      <Move motion="wiggle" part="lid">
+        <g transform="rotate(-10 48 28)">
+          <rect x="40" y="18" width="16" height="9" rx="4" stroke={P.a} strokeWidth="3" />
+          <rect x="22" y="26" width="52" height="9" rx="4.5" fill={g} />
+        </g>
+      </Move>
     </>
   ),
   "get-started": (g) => (
     <>
-      <path d="M41 58h14c0 8-3 14-7 19-4-5-7-11-7-19Z" fill={P.b} />
-      <path d="M36 46l-9 13v9l12-5Z" fill={g} />
-      <path d="M60 46l9 13v9l-12-5Z" fill={g} />
-      <path d="M48 14c12 9 16 24 14 44H34c-2-20 2-35 14-44Z" fill={P.surface} {...ml} />
-      <circle cx="48" cy="37" r="7" fill={g} stroke={P.surface} strokeWidth="2" />
+      <Move motion="bob" part="rocket">
+        <Move motion="pulse" part="flame">
+          <path d="M41 58h14c0 8-3 14-7 19-4-5-7-11-7-19Z" fill={P.b} />
+        </Move>
+        <path d="M36 46l-9 13v9l12-5Z" fill={g} />
+        <path d="M60 46l9 13v9l-12-5Z" fill={g} />
+        <path d="M48 14c12 9 16 24 14 44H34c-2-20 2-35 14-44Z" fill={P.surface} {...ml} />
+        <circle cx="48" cy="37" r="7" fill={g} stroke={P.surface} strokeWidth="2" />
+      </Move>
     </>
   ),
   "no-data": (g) => (
     <>
       <rect x="16" y="22" width="64" height="54" rx="10" {...glass} {...ml} />
       <path d="M26 66h44" stroke={P.line} strokeWidth="2.5" {...round} />
-      <rect x="30" y="48" width="9" height="13" rx="3" stroke={P.ink} strokeOpacity="0.55" strokeWidth="2" strokeDasharray="3 3" />
-      <rect x="44" y="36" width="9" height="25" rx="3" stroke={P.ink} strokeOpacity="0.55" strokeWidth="2" strokeDasharray="3 3" />
+      <Move motion="blink" part="bar">
+        <rect x="30" y="48" width="9" height="13" rx="3" stroke={P.ink} strokeOpacity="0.55" strokeWidth="2" strokeDasharray="3 3" />
+      </Move>
+      <Move motion="blink" part="bar" delay={1}>
+        <rect x="44" y="36" width="9" height="25" rx="3" stroke={P.ink} strokeOpacity="0.55" strokeWidth="2" strokeDasharray="3 3" />
+      </Move>
       <rect x="58" y="42" width="9" height="19" rx="3" fill={g} />
     </>
   ),
   locked: (g) => (
     <>
-      <path d="M35 44v-8a13 13 0 0 1 26 0v8" stroke={P.ink} strokeWidth="6.5" {...round} />
+      <Move motion="bob" part="shackle">
+        <path d="M35 44v-8a13 13 0 0 1 26 0v8" stroke={P.ink} strokeWidth="6.5" {...round} />
+      </Move>
       <rect x="25" y="42" width="46" height="36" rx="10" fill={g} />
       <circle cx="48" cy="56" r="5" fill={P.on} />
       <rect x="46" y="57" width="4" height="11" rx="2" fill={P.on} />
@@ -579,9 +681,11 @@ const minis: Record<IllustrationName, Draw> = {
   ),
   warning: (g) => (
     <>
-      <path d="M48 20 75 68H21Z" fill={g} stroke={g} strokeWidth="9" strokeLinejoin="round" />
-      <rect x="45" y="36" width="6" height="19" rx="3" fill={P.on} />
-      <circle cx="48" cy="62" r="3.8" fill={P.on} />
+      <Move motion="pulse" part="sign">
+        <path d="M48 20 75 68H21Z" fill={g} stroke={g} strokeWidth="9" strokeLinejoin="round" />
+        <rect x="45" y="36" width="6" height="19" rx="3" fill={P.on} />
+        <circle cx="48" cy="62" r="3.8" fill={P.on} />
+      </Move>
     </>
   ),
   celebrate: (g) => (
@@ -614,39 +718,49 @@ const minis: Record<IllustrationName, Draw> = {
     <>
       <circle cx="42" cy="34" r="13" fill={g} />
       <path d="M18 76c0-16 11-27 24-27s24 11 24 27Z" fill={g} />
-      <circle cx="70" cy="62" r="12" fill={P.surface} stroke={P.a} strokeWidth="3" />
-      <path d="M70 56v12M64 62h12" stroke={P.a} strokeWidth="3.5" {...round} />
+      <Move motion="pulse" part="badge">
+        <circle cx="70" cy="62" r="12" fill={P.surface} stroke={P.a} strokeWidth="3" />
+        <path d="M70 56v12M64 62h12" stroke={P.a} strokeWidth="3.5" {...round} />
+      </Move>
     </>
   ),
   "no-documents": (g) => (
     <>
       <path d="M30 16h26l15 15v44a5 5 0 0 1-5 5H30a5 5 0 0 1-5-5V21a5 5 0 0 1 5-5Z" {...glass} {...ml} />
       <path d="M56 16v11a4 4 0 0 0 4 4h11" fill={P.muted} {...ml} {...round} />
-      <rect x="33" y="44" width="30" height="7" rx="3.5" fill={g} />
+      <Move motion="pulse" part="label">
+        <rect x="33" y="44" width="30" height="7" rx="3.5" fill={g} />
+      </Move>
       <rect x="33" y="58" width="20" height="7" rx="3.5" fill={P.muted} />
     </>
   ),
   "empty-cart": (g) => (
     <>
-      <path d="M33 34h47l-8 28H40Z" fill={g} />
-      <path d="M14 24h10l11 40h40" stroke={P.ink} strokeWidth="5.5" {...round} />
-      <circle cx="40" cy="75" r="5.5" fill={P.surface} stroke={P.ink} strokeWidth="4" />
-      <circle cx="68" cy="75" r="5.5" fill={P.surface} stroke={P.ink} strokeWidth="4" />
+      <Move motion="wiggle" part="cart">
+        <path d="M33 34h47l-8 28H40Z" fill={g} />
+        <path d="M14 24h10l11 40h40" stroke={P.ink} strokeWidth="5.5" {...round} />
+        <circle cx="40" cy="75" r="5.5" fill={P.surface} stroke={P.ink} strokeWidth="4" />
+        <circle cx="68" cy="75" r="5.5" fill={P.surface} stroke={P.ink} strokeWidth="4" />
+      </Move>
     </>
   ),
   "no-payments": (g) => (
-    <g transform="rotate(-10 48 48)">
-      <rect x="14" y="26" width="68" height="44" rx="9" fill={g} />
-      <rect x="14" y="36" width="68" height="9" fill={P.ink} fillOpacity="0.4" />
-      <rect x="23" y="54" width="18" height="7" rx="3.5" fill={P.on} fillOpacity="0.7" />
-    </g>
+    <Move motion="wiggle" part="card">
+      <g transform="rotate(-10 48 48)">
+        <rect x="14" y="26" width="68" height="44" rx="9" fill={g} />
+        <rect x="14" y="36" width="68" height="9" fill={P.ink} fillOpacity="0.4" />
+        <rect x="23" y="54" width="18" height="7" rx="3.5" fill={P.on} fillOpacity="0.7" />
+      </g>
+    </Move>
   ),
   "no-tasks": (g) => (
     <>
       <rect x="22" y="22" width="52" height="58" rx="10" {...glass} {...ml} />
       <rect x="36" y="15" width="24" height="12" rx="5.5" fill={g} />
       <rect x="32" y="37" width="14" height="14" rx="4" fill={g} />
-      <path d="M35.5 44l3 3 4.5-5.5" stroke={P.on} strokeWidth="2.5" {...round} />
+      <Move motion="draw" part="check">
+        <path d="M35.5 44l3 3 4.5-5.5" pathLength="1" stroke={P.on} strokeWidth="2.5" {...round} />
+      </Move>
       <rect x="32" y="58" width="14" height="14" rx="4" stroke={P.ink} strokeOpacity="0.6" strokeWidth="2.5" />
       <rect x="51" y="41" width="15" height="6" rx="3" fill={P.muted} />
       <rect x="51" y="62" width="12" height="6" rx="3" fill={P.muted} />
@@ -656,7 +770,9 @@ const minis: Record<IllustrationName, Draw> = {
     <>
       <rect x="16" y="22" width="64" height="52" rx="10" {...glass} {...ml} />
       <path d="M23 67l17-20 11 12 8-8 15 16Z" fill={g} strokeLinejoin="round" />
-      <circle cx="63" cy="37" r="6.5" fill={P.b} />
+      <Move motion="pulse" part="sun">
+        <circle cx="63" cy="37" r="6.5" fill={P.b} />
+      </Move>
     </>
   ),
   maintenance: (g) => (
@@ -668,17 +784,23 @@ const minis: Record<IllustrationName, Draw> = {
     <>
       <rect x="16" y="24" width="56" height="22" rx="7" {...glass} {...ml} />
       <rect x="16" y="52" width="56" height="22" rx="7" {...glass} {...ml} />
-      <circle cx="27" cy="35" r="4" fill={P.b} />
+      <Move motion="blink" part="light">
+        <circle cx="27" cy="35" r="4" fill={P.b} />
+      </Move>
       <circle cx="27" cy="63" r="4" fill={P.ink} fillOpacity="0.5" />
-      <circle cx="70" cy="68" r="14" fill={g} stroke={P.surface} strokeWidth="3" />
-      <path d="M70 61v8" stroke={P.on} strokeWidth="4" {...round} />
-      <circle cx="70" cy="74.5" r="2.3" fill={P.on} />
+      <Move motion="pulse" part="badge">
+        <circle cx="70" cy="68" r="14" fill={g} stroke={P.surface} strokeWidth="3" />
+        <path d="M70 61v8" stroke={P.on} strokeWidth="4" {...round} />
+        <circle cx="70" cy="74.5" r="2.3" fill={P.on} />
+      </Move>
     </>
   ),
   "no-favorites": (g) => (
     <>
       <path d={star(44, 52, 30, 13)} {...glass} {...ml} strokeLinejoin="round" />
-      <path d="M71 34c-8-5-12-9-12-13a6 6 0 0 1 12-1.5 6 6 0 0 1 12 1.5c0 4-4 8-12 13Z" fill={g} />
+      <Move motion="pulse" part="heart">
+        <path d="M71 34c-8-5-12-9-12-13a6 6 0 0 1 12-1.5 6 6 0 0 1 12 1.5c0 4-4 8-12 13Z" fill={g} />
+      </Move>
     </>
   ),
   "inbox-zero": (g) => (
@@ -689,43 +811,59 @@ const minis: Record<IllustrationName, Draw> = {
   ),
   "email-sent": (g) => (
     <>
-      <path d="M14 46 82 18 48 56Z" {...glass} {...ml} strokeLinejoin="round" />
-      <path d="M48 56 82 18 62 76Z" fill={g} />
-      <path d="M48 56l-3 18 11-10Z" fill={P.b} />
+      <Move motion="sweep" part="plane">
+        <path d="M14 46 82 18 48 56Z" {...glass} {...ml} strokeLinejoin="round" />
+        <path d="M48 56 82 18 62 76Z" fill={g} />
+        <path d="M48 56l-3 18 11-10Z" fill={P.b} />
+      </Move>
     </>
   ),
   "no-location": (g) => (
     <>
-      <ellipse cx="48" cy="75" rx="15" ry="4.5" stroke={P.a} strokeWidth="2.5" strokeDasharray="3.5 3.5" />
-      <path d="M48 14a20 20 0 0 1 20 20c0 17-20 38-20 38S28 51 28 34a20 20 0 0 1 20-20Z" fill={g} />
-      <circle cx="48" cy="34" r="7.5" fill={P.surface} />
+      <Move motion="pulse" part="spot">
+        <ellipse cx="48" cy="75" rx="15" ry="4.5" stroke={P.a} strokeWidth="2.5" strokeDasharray="3.5 3.5" />
+      </Move>
+      <Move motion="bob" part="pin">
+        <path d="M48 14a20 20 0 0 1 20 20c0 17-20 38-20 38S28 51 28 34a20 20 0 0 1 20-20Z" fill={g} />
+        <circle cx="48" cy="34" r="7.5" fill={P.surface} />
+      </Move>
     </>
   ),
   secure: (g) => (
     <>
       <path d="M48 14l28 10v21c0 19-13 32-28 38-15-6-28-19-28-38V24Z" fill={g} />
-      <path d="M37 47l8 8 15-16" stroke={P.on} strokeWidth="6.5" {...round} />
+      <Move motion="draw" part="check">
+        <path d="M37 47l8 8 15-16" pathLength="1" stroke={P.on} strokeWidth="6.5" {...round} />
+      </Move>
     </>
   ),
   expired: (g) => (
     <>
-      <path d="M33 24h30c0 15-12 18-12 24s12 9 12 24H33c0-15 12-18 12-24s-12-9-12-24Z" {...glass} {...ml} />
-      <path d="M39 33h18c-2 5-7 8-9 11-2-3-7-6-9-11Z" fill={g} />
-      <path d="M37 71c2-8 8-11 11-11s9 3 11 11Z" fill={g} />
-      <rect x="27" y="17" width="42" height="8" rx="4" fill={P.ink} />
-      <rect x="27" y="71" width="42" height="8" rx="4" fill={P.ink} />
+      <Move motion="wiggle" part="hourglass">
+        <path d="M33 24h30c0 15-12 18-12 24s12 9 12 24H33c0-15 12-18 12-24s-12-9-12-24Z" {...glass} {...ml} />
+        <path d="M39 33h18c-2 5-7 8-9 11-2-3-7-6-9-11Z" fill={g} />
+        <path d="M37 71c2-8 8-11 11-11s9 3 11 11Z" fill={g} />
+        <rect x="27" y="17" width="42" height="8" rx="4" fill={P.ink} />
+        <rect x="27" y="71" width="42" height="8" rx="4" fill={P.ink} />
+      </Move>
     </>
   ),
   error: (g) => (
     <>
       <circle cx="48" cy="48" r="28" fill={g} />
-      <path d="M38 38l20 20M58 38 38 58" stroke={P.on} strokeWidth="7" {...round} />
+      <Move motion="wiggle" part="mark">
+        <path d="M38 38l20 20M58 38 38 58" stroke={P.on} strokeWidth="7" {...round} />
+      </Move>
     </>
   ),
   "no-integrations": (g) => (
     <>
-      <path d="M12 30h28v11a7 7 0 1 1 0 14v11H12Z" transform="rotate(-8 26 48)" fill={g} />
-      <path d="M56 32h28v32H56V55a7 7 0 1 0 0-14Z" transform="rotate(10 70 48)" {...glass} {...ml} strokeLinejoin="round" />
+      <Move motion="bob" part="piece">
+        <path d="M12 30h28v11a7 7 0 1 1 0 14v11H12Z" transform="rotate(-8 26 48)" fill={g} />
+      </Move>
+      <Move motion="bob" part="piece" delay={2}>
+        <path d="M56 32h28v32H56V55a7 7 0 1 0 0-14Z" transform="rotate(10 70 48)" {...glass} {...ml} strokeLinejoin="round" />
+      </Move>
     </>
   ),
 };
