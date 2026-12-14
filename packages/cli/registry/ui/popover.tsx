@@ -100,6 +100,8 @@ const SHEET_LOOK =
 const popupVariants = cva(
   [
     "relative flex flex-col gap-3 border border-[var(--orbit-border)] text-[var(--orbit-popover-foreground)] outline-none",
+    // Rim and inner depth (depth styles); the shadow below is the flat look
+    "orbit-rim-edge orbit-depth",
     "shadow-[0_16px_40px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_30%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
     "motion-reduce:!animate-none",
   ].join(" "),

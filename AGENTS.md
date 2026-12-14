@@ -43,6 +43,24 @@ With glass off, surfaces are solid: no backdrop blur, full opacity, the same col
 - Designs show each component with glass on and off.
 
 Where the code stands (0.4.0): components turn glass off with `variant="solid"` (Table also has `"plain"`). The `glass` prop, the `data-orbit-glass` attribute and the `--orbit-glass-*` variables are not built yet; until they are, keep `variant` working when you add them. `useIsDesktop()` is exported from `registry/ui/popover.tsx`.
+## Volume and sheen
+
+Surfaces and controls have depth, like the reference images Bintang shared (Dec 2026). The rules live in `registry/styles/depth.css` (registry item `depth`), and the design is `design/volume-sheen.figcraft`. Four rules apply to every component:
+
+1. **Gradient rim with inner depth.** Cards, popovers, menus, toasts and the floating bottom nav get a rim that is light along the top and fades into the border colour, plus a soft tinted glow inside. Use `orbit-rim` (a masked `::after`) on surfaces that do not scroll or clip and are positioned; use `orbit-rim-edge` (border colours only) on anything that scrolls, clips with `overflow`, or is a field. Add `orbit-depth` for the inner glow and drop shadow. A `tint` (Card's `tint` prop, or `--orbit-rim-tint`) colours both.
+2. **Fade where content is cut off.** A scroll area that cuts content fades it instead: `orbit-fade-y` or `orbit-fade-x`, with padding equal to `--orbit-fade-size` so the first and last items are not faded at rest. Do not put a fade mask on an element whose own border or background is the glass surface (it would fade the border too); wrap the scrolling list instead. Floating bars get a gradient scrim behind them.
+3. **Shiny glass.** Glass surfaces get `orbit-sheen`, a soft highlight from the top left (`--orbit-sheen`, `--orbit-sheen-angle`). It turns itself off for `prefers-reduced-transparency`.
+4. **3D buttons and controls.** Filled buttons use `orbit-volume` with `--orbit-volume-base` set to their colour: a fill that is lighter at the top and darker at the bottom, a darker border, an inner highlight and a coloured shadow. Controls use `orbit-volume-on`, which applies only while they are checked, selected or active. Tracks that things sit in (switch, segmented tabs) use `orbit-sunken`.
+
+How to build it:
+
+- Every default is derived from `--orbit-highlight-opacity` and `--orbit-inner-shadow`, so themes need no new values; light is subtle, dark is deeper. Expose a token only when a component needs to differ (checkbox and radio set lighter `--orbit-volume-*` values).
+- Offsets and blurs of volume and sunken shadows are in `em`, so every size gets the same proportions. A control sets `[font-size:…]` on itself to scale the effect; 1px hairlines stay 1px.
+- Every box-shadow keeps `var(--tw-ring-offset-shadow)` and `var(--tw-ring-shadow)` so focus rings still show, and `orbit-rim-edge` and `orbit-volume-on` step aside for `:focus-visible` and invalid states.
+- Only standard CSS: `color-mix()`, `mask-composite` with the `-webkit-` fallback inside `@supports`, static gradients. No scroll-driven animations or other features that look different between Chromium, WebKit and Firefox.
+- `data-orbit-depth="flat"` on any element or wrapper turns all of it off. `prefers-contrast: more` swaps the gradient rim for a solid one.
+- Check new components in light and dark at 1440px and 500px, and in more than one browser engine when you can.
+
 
 <!-- figdiff:start (added by figdiff init; rerun with --force to update) -->
 # Design files in this repository: instructions for coding agents

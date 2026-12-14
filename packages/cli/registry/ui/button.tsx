@@ -11,6 +11,11 @@ import { cn } from "@/lib/utils";
  * A beautiful button with glass gradient effect and inner depth.
  * Fully themeable via CSS variables defined in your glass-orbit theme.
  *
+ * Default, secondary and destructive are 3D (the depth styles): the colour runs lighter
+ * at the top and deeper at the bottom, with a border a shade darker, a light line inside
+ * the top edge, a shade inside the bottom and a coloured lift. The shadows are in em, so
+ * sm, default and lg keep the same proportions. data-orbit-depth="flat" turns it off.
+ *
  * @see https://orbit.bintangyoga.dev
  */
 
@@ -53,6 +58,8 @@ const buttonVariants = cva(
         default: [
           "text-[var(--orbit-primary-foreground)]",
           "bg-[var(--orbit-primary)]",
+          // 3D fill, border and shadows (depth styles); the classes below are the flat look
+          "orbit-volume [--orbit-volume-base:var(--orbit-primary)]",
           // Glass gradient overlay — creates the signature shine line
           "before:absolute before:inset-0 before:rounded-[inherit]",
           "before:bg-gradient-to-b before:from-transparent before:via-[color-mix(in_srgb,var(--orbit-gradient-highlight)_12%,transparent)] before:to-transparent",
@@ -84,6 +91,7 @@ const buttonVariants = cva(
         secondary: [
           "text-[var(--orbit-secondary-foreground)]",
           "bg-[var(--orbit-secondary)]",
+          "orbit-volume [--orbit-volume-base:var(--orbit-secondary)] hover:brightness-[1.04]",
           "before:absolute before:inset-0 before:rounded-[inherit]",
           "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_4%,transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(4%*var(--orbit-button-sheen-bottom,0.7)),transparent))]",
           "before:pointer-events-none",
@@ -118,6 +126,7 @@ const buttonVariants = cva(
         destructive: [
           "text-[var(--orbit-destructive-foreground)]",
           "bg-[var(--orbit-destructive)]",
+          "orbit-volume [--orbit-volume-base:var(--orbit-destructive)] hover:brightness-105",
           "before:absolute before:inset-0 before:rounded-[inherit]",
           "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_10%,transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(10%*var(--orbit-button-sheen-bottom,0.7)),transparent))]",
           "before:pointer-events-none",
@@ -130,7 +139,7 @@ const buttonVariants = cva(
           "text-[var(--orbit-foreground)]",
           "bg-[color-mix(in_srgb,var(--orbit-background)_40%,transparent)]",
           "backdrop-blur-md",
-          "border-[color-mix(in_srgb,var(--orbit-border)_50%,transparent)]",
+          "border-[color-mix(in_srgb,var(--orbit-border)_50%,transparent)] orbit-rim-edge [--orbit-rim-strength:24%]",
           "before:absolute before:inset-0 before:rounded-[inherit]",
           "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-btn-sheen)*100%),transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-btn-sheen-b)*100%),transparent))]",
           "before:pointer-events-none",

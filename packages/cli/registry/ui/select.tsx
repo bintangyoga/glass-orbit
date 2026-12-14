@@ -146,6 +146,8 @@ const SHEET_LOOK =
 const selectContentVariants = cva(
   [
     "relative flex flex-col overflow-hidden border border-[var(--orbit-border)] text-[var(--orbit-popover-foreground)] outline-none",
+    // Rim and inner depth (depth styles); the shadow below is the flat look
+    "orbit-rim-edge orbit-depth",
     "shadow-[0_16px_40px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_30%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
     "motion-reduce:!animate-none",
   ].join(" "),
@@ -263,7 +265,10 @@ const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps>(
             <SelectPrimitive.List
               data-slot="select-list"
               className={cn(
-                "min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1",
+                "min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-py-3",
+                // Options scrolling past the ends fade out instead of being cut; the padding keeps
+                // the first and last option clear of the fade at rest
+                "orbit-fade-y py-3 [--orbit-fade-size:0.75rem]",
                 resolved === "sheet" && "px-2",
                 resolved === "responsive" && "max-md:px-2"
               )}

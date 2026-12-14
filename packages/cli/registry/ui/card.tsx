@@ -23,6 +23,11 @@ import { cn } from "@/lib/utils";
  *
  * Use `render` to make the whole card a link: <Card render={<a href="/x" />} interactive>...</Card>
  *
+ * Volume and sheen (glass and solid): a gradient rim that is bright at the top and takes
+ * the tint lower down, a soft tinted glow inside and light catching the top corner. They
+ * come from the depth styles. Pass `tint` to colour a card, e.g. <Card tint="#14b8a6">,
+ * and data-orbit-depth="flat" for the flat look.
+ *
  * @see https://orbit.bintangyoga.dev/docs/components/card
  */
 
@@ -36,11 +41,17 @@ const cardVariants = cva(
     variants: {
       variant: {
         glass: [
-          "bg-[color-mix(in_srgb,var(--orbit-card)_65%,transparent)]",
+          // The card colour with a touch of the tint (none without one)
+          "bg-[color-mix(in_srgb,color-mix(in_srgb,var(--orbit-card-tint,var(--orbit-card))_8%,var(--orbit-card))_65%,transparent)]",
           "backdrop-blur-xl backdrop-saturate-150",
+          // Flat look (data-orbit-depth="flat"); orbit-depth replaces it otherwise
           "shadow-[0_8px_32px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_25%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
+          "orbit-rim orbit-depth orbit-sheen",
         ].join(" "),
-        solid: "bg-[var(--orbit-card)] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]",
+        solid: [
+          "bg-[color-mix(in_srgb,var(--orbit-card-tint,var(--orbit-card))_8%,var(--orbit-card))] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]",
+          "orbit-rim orbit-depth",
+        ].join(" "),
         outline: "bg-transparent",
       },
       /** Hover and press feedback, for cards that are links or buttons */
@@ -67,11 +78,16 @@ export interface CardProps
     VariantProps<typeof cardVariants> {
   /** Older way to render as your own element (still works). New code uses `render`. */
   asChild?: boolean;
+  /** A colour for the rim, the inner glow and a touch of the background, e.g. "#14b8a6" */
+  tint?: string;
 }
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, variant, interactive, asChild = false, render, children, ...props }, ref) => {
+  ({ className, variant, interactive, asChild = false, tint, style, render, children, ...props }, ref) => {
     const slotted = asChild && React.isValidElement(children);
+    const tinted = tint
+      ? ({ "--orbit-card-tint": tint, "--orbit-rim-tint": tint, ...style } as React.CSSProperties)
+      : style;
     return useRender({
       defaultTagName: "div",
       render: slotted ? children : render,
@@ -79,6 +95,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
       props: {
         "data-slot": "card",
         className: cn(cardVariants({ variant, interactive }), className),
+        style: tinted,
         ...(slotted ? {} : { children }),
         ...props,
       },

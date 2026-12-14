@@ -7,7 +7,7 @@ export default function ButtonPage() {
   return (
     <DocPage
       title="Button"
-      description="A glass button with a soft shine and a small lift. Rounded or pill, with label and icon-only sizes, 44px tall on phones."
+      description="A glass button with a soft shine and a raised, 3D fill and border. Rounded or pill, with label and icon-only sizes, 44px tall on phones."
     >
       <DocSection title="Default">
         <ComponentPreview code={`<Button>Label</Button>`}>
@@ -52,7 +52,7 @@ export default function ButtonPage() {
         </ComponentPreview>
       </DocSection>
 
-      <DocSection title="Sizes">
+      <DocSection title="Sizes" description="The 3D depth is sized in em, so sm, default and lg buttons all have the same proportions.">
         <ComponentPreview
           code={`<Button size="sm">Small</Button>
 <Button size="default">Default</Button>
