@@ -4,6 +4,40 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## 0.14.0 (2026-12-15)
+
+Components get volume and sheen: a gradient rim, inner depth, a glass sheen
+and 3D buttons and controls. (#67)
+
+### Depth styles
+
+- New registry style `depth.css` (item `depth`), added once by
+  `glass-orbit add` and pulled in by 18 components. Every value is worked out
+  from `--orbit-highlight-opacity` and `--orbit-inner-shadow`, so existing
+  themes need nothing new. Variables such as `--orbit-rim-tint`,
+  `--orbit-inner-depth`, `--orbit-sheen` and `--orbit-volume-glow` tune it;
+  the full list is at the top of `depth.css`.
+- `data-orbit-depth="flat"` on `<html>` or any component turns rim, depth,
+  sheen and volume off and keeps the flat glass look. Focus rings stay. The
+  sheen goes when the system asks for less transparency, and the rim becomes
+  a plain border when it asks for more contrast.
+
+### Components
+
+- Card: gradient rim, inner depth and sheen. New `tint` prop colours a card,
+  e.g. `<Card tint="#14b8a6">`.
+- Popover, Select, Dropdown Menu, Toast, Dialog, Table, Input, Textarea and
+  Badge: gradient rim on the border, tinted by status on Toast and Badge.
+- Button default, secondary and destructive: 3D fill and border. Shadows are
+  in em, so `sm`, default and `lg` keep the same proportions.
+- Checkbox, Radio Group, Switch, segmented Tabs, Calendar days and
+  Pagination: volume while active. Switch and Tabs tracks look sunken.
+- Select list fades where it is cut off. The floating Bottom Navigation gets
+  a scrim, rim and sheen.
+- Rules in `AGENTS.md` ("Volume and sheen"), design in
+  `design/volume-sheen.figcraft`. Run
+  `npx glass-orbit add <component> --overwrite` to get it. (#67)
+
 ## 0.13.0 (2026-12-12)
 
 Illustrations can move, and you control when and how (GORB-6). (#65)
