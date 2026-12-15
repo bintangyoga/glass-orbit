@@ -4,6 +4,22 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## 0.14.1 (2026-12-15)
+
+Smoother volume and sheen on buttons and cards. (#69)
+
+- Button: the 1px shine lines at the top and bottom now follow the button's
+  own radius and stop before the edge curves, so they no longer stick out on
+  pill and round buttons. The default button's bottom edge is one clean shade
+  instead of stacked bands, and the volume border is softer
+  (84% instead of 72% mix with black).
+- Depth: the rim keeps the plain border colour down the sides and only tints
+  towards the bottom; rim strength now scales down as
+  `--orbit-inner-shadow` rises (about 44% light, 36% dark). The bottom inner
+  glow is gentler and the top highlight softer, so dark tinted cards no
+  longer get a sharp bottom line. Every value is still an `--orbit-*`
+  variable a theme can turn back up.
+
 ## 0.14.0 (2026-12-15)
 
 Components get volume and sheen: a gradient rim, inner depth, a glass sheen
