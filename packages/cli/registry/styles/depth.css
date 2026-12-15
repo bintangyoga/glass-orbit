@@ -7,15 +7,15 @@
  * and --orbit-inner-shadow already differ between light and dark), so nothing needs
  * setting. Set one to tune it:
  *   --orbit-rim-tint        colour mixed into the rim and the inner glow (primary)
- *   --orbit-rim-strength    how much of the tint the rim takes (48% light, 58% dark)
+ *   --orbit-rim-strength    how much of the tint the rim takes at the bottom (44% light, 36% dark)
  *   --orbit-rim-top         rim colour along the top edge (white at 0.95 light, 0.12 dark)
  *   --orbit-inner-depth     strength of the tinted inner glow (12% light, 20% dark)
  *   --orbit-sheen           colour of the glass sheen in the top corner (white at 0.65 light, 0.05 dark)
  *   --orbit-sheen-angle     direction of the sheen (155deg)
  *   --orbit-volume-top      how much of the colour stays at the top of a 3D button (88% light, 80% dark; the rest is white)
  *   --orbit-volume-bottom   the same at the bottom (92% light, 86% dark; the rest is black)
- *   --orbit-volume-highlight / --orbit-volume-shade   inner top light and bottom shade (0.28 / 0.12 light, 0.4 / 0.2 dark)
- *   --orbit-volume-glow     coloured lift under a 3D button (45% light, 70% dark)
+ *   --orbit-volume-highlight / --orbit-volume-shade   inner top light and bottom shade (0.23 / 0.12 light, 0.29 / 0.2 dark)
+ *   --orbit-volume-glow     coloured lift under a 3D button (35% light, 45% dark)
  *   --orbit-fade-size       length of the fade where content is cut off (1rem)
  *
  * Shadows on 3D buttons and controls are in em, so they grow and shrink with the
@@ -41,15 +41,17 @@
   );
   --_orbit-rim-bottom: color-mix(
     in srgb,
-    var(--_orbit-rim-tint) var(--orbit-rim-strength, calc(43% + var(--orbit-inner-shadow, 0.1) * 50%)),
+    var(--_orbit-rim-tint) var(--orbit-rim-strength, calc(48% - var(--orbit-inner-shadow, 0.1) * 40%)),
     var(--orbit-rim-base, var(--orbit-border))
   );
   --_orbit-glow: var(--orbit-inner-depth, calc(8% + var(--orbit-inner-shadow, 0.1) * 40%));
 }
 
 /* ── 1. Gradient rim ──
-   A 1px edge that is bright at the top and takes the tint lower down. Drawn over the
-   element's own border by ::after, so where masks are missing the plain border stays.
+   A 1px edge that is bright at the top, plain border colour through the middle and takes
+   the tint only towards the bottom, so the sides stay calm and the bottom is no hard
+   line. Drawn over the element's own border by ::after, so where masks are missing the
+   plain border stays.
    Needs a positioned element (relative, absolute or fixed) that does not scroll and does
    not clip its edges; surfaces that scroll use .orbit-rim-edge instead. */
 @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
@@ -60,7 +62,7 @@
     padding: var(--orbit-rim-width, 1px);
     border-radius: inherit;
     pointer-events: none;
-    background: linear-gradient(to bottom, var(--_orbit-rim-top), var(--_orbit-rim-bottom));
+    background: linear-gradient(to bottom, var(--_orbit-rim-top), var(--orbit-rim-base, var(--orbit-border)) 45%, var(--_orbit-rim-bottom));
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
@@ -83,7 +85,7 @@
     var(--tw-ring-shadow, 0 0 #0000),
     inset 0 1px 0 color-mix(in srgb, var(--orbit-highlight, #fff) calc(var(--orbit-highlight-opacity, 0.7) * 100%), transparent),
     inset 0 0 1.375rem color-mix(in srgb, var(--_orbit-rim-tint) var(--_orbit-glow), transparent),
-    inset 0 -0.875rem 1.5rem -1rem color-mix(in srgb, var(--_orbit-rim-tint) calc(var(--_orbit-glow) * 2), transparent),
+    inset 0 -0.875rem 1.5rem -1rem color-mix(in srgb, var(--_orbit-rim-tint) calc(var(--_orbit-glow) * 1.25), transparent),
     0 0.75rem 2rem -1rem color-mix(in srgb, var(--orbit-shadow, #000) calc(2.5% + var(--orbit-inner-shadow, 0.1) * 175%), transparent);
 }
 
@@ -127,14 +129,14 @@
   );
   background-origin: border-box;
   background-repeat: no-repeat;
-  border-color: var(--orbit-volume-border, color-mix(in srgb, var(--_orbit-vb) 72%, #000));
+  border-color: var(--orbit-volume-border, color-mix(in srgb, var(--_orbit-vb) 84%, #000));
   box-shadow:
     var(--tw-ring-offset-shadow, 0 0 #0000),
     var(--tw-ring-shadow, 0 0 #0000),
-    inset 0 1px 0 rgb(255 255 255 / var(--orbit-volume-highlight, calc(0.22 + var(--_orbit-vs) * 0.6))),
+    inset 0 1px 1px rgb(255 255 255 / var(--orbit-volume-highlight, calc(0.2 + var(--_orbit-vs) * 0.3))),
     inset 0 -0.2143em 0.4286em -0.1429em rgb(0 0 0 / var(--orbit-volume-shade, calc(0.08 + var(--_orbit-vs) * 0.4))),
     0 1px 2px rgb(0 0 0 / 0.12),
-    0 0.5714em 1.1429em -0.5714em color-mix(in srgb, var(--_orbit-vb) var(--orbit-volume-glow, calc(32.5% + var(--_orbit-vs) * 125%)), transparent);
+    0 0.5714em 1.1429em -0.5714em color-mix(in srgb, var(--_orbit-vb) var(--orbit-volume-glow, calc(30% + var(--_orbit-vs) * 50%)), transparent);
 }
 
 /* A recessed track (switch, segmented tabs): darker along the top inside edge. */
