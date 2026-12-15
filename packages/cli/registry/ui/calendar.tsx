@@ -310,6 +310,8 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                         "data-[outside]:text-[color-mix(in_srgb,var(--orbit-muted-foreground)_70%,transparent)]",
                         "data-[today]:font-semibold data-[today]:after:absolute data-[today]:after:bottom-1.5 data-[today]:after:size-1 data-[today]:after:rounded-full data-[today]:after:bg-current",
                         "data-[selected]:bg-[var(--orbit-primary)] data-[selected]:font-semibold data-[selected]:text-[var(--orbit-primary-foreground)] data-[selected]:hover:bg-[var(--orbit-primary)]",
+                        // The picked day is 3D like a Button (depth styles)
+                        "orbit-volume-on border border-transparent",
                         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-35 data-[disabled]:line-through data-[disabled]:hover:bg-transparent"
                       )}
                     >

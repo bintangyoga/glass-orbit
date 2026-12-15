@@ -53,13 +53,14 @@ const bottomNavigationVariants = cva("group/bottom-nav z-40 text-[var(--orbit-fo
   variants: {
     variant: {
       bar: [
-        "border-t border-[var(--orbit-border)]",
+        "border-t border-[var(--orbit-border)] orbit-rim-edge [--orbit-rim-tint:var(--orbit-border)]",
         GLASS_SURFACE,
         "shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
         "pb-[var(--orbit-safe-bottom,env(safe-area-inset-bottom,0px))] pl-[var(--orbit-safe-left,env(safe-area-inset-left,0px))] pr-[var(--orbit-safe-right,env(safe-area-inset-right,0px))]",
       ].join(" "),
+      // Floating: the page fades out behind the pill instead of being cut by it
       floating:
-        "pointer-events-none pb-[max(0.75rem,var(--orbit-safe-bottom,env(safe-area-inset-bottom,0px)))] pl-[calc(0.75rem+var(--orbit-safe-left,env(safe-area-inset-left,0px)))] pr-[calc(0.75rem+var(--orbit-safe-right,env(safe-area-inset-right,0px)))]",
+        "before:pointer-events-none before:absolute before:inset-x-0 before:-top-6 before:bottom-0 before:-z-10 before:bg-[linear-gradient(to_bottom,transparent,color-mix(in_srgb,var(--orbit-background)_85%,transparent)_75%)] pointer-events-none pb-[max(0.75rem,var(--orbit-safe-bottom,env(safe-area-inset-bottom,0px)))] pl-[calc(0.75rem+var(--orbit-safe-left,env(safe-area-inset-left,0px)))] pr-[calc(0.75rem+var(--orbit-safe-right,env(safe-area-inset-right,0px)))]",
     },
     position: {
       fixed: "fixed inset-x-0 bottom-0",
@@ -82,6 +83,8 @@ const listVariants = cva("flex h-16 items-stretch", {
         "pointer-events-auto mx-auto max-w-lg rounded-3xl border border-[var(--orbit-border)] px-1.5",
         GLASS_SURFACE,
         "shadow-[0_12px_32px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_30%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
+        // Rim, inner depth and sheen (depth styles); the shadow above is the flat look
+        "relative orbit-rim orbit-depth orbit-sheen",
       ].join(" "),
     },
   },

@@ -83,6 +83,8 @@ const LINK_BASE = [
   "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
   "aria-disabled:pointer-events-none aria-disabled:opacity-40",
   "data-[active]:bg-[var(--orbit-primary)] data-[active]:text-[var(--orbit-primary-foreground)] data-[active]:hover:bg-[var(--orbit-primary)]",
+  // The current page is 3D like a Button (depth styles)
+  "orbit-volume-on",
   "motion-reduce:transition-none motion-reduce:active:scale-100",
   "[&_svg]:size-4 [&_svg]:shrink-0",
 ].join(" ");

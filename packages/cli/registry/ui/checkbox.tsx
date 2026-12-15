@@ -51,6 +51,8 @@ const checkboxVariants = cva(
     "focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
     "data-[checked]:border-[var(--orbit-primary)] data-[checked]:bg-[var(--orbit-primary)]",
     "data-[indeterminate]:border-[var(--orbit-primary)] data-[indeterminate]:bg-[var(--orbit-primary)]",
+    // Checked: a light 3D fill (depth styles), lighter than a Button's
+    "orbit-volume-on [--orbit-volume-top:93%] [--orbit-volume-bottom:94%] [--orbit-volume-highlight:0.22] [--orbit-volume-shade:0.06] [--orbit-volume-glow:0%] [font-size:0.5rem]",
     "data-[invalid]:border-[var(--orbit-destructive)] aria-[invalid=true]:border-[var(--orbit-destructive)]",
     "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
     "data-[readonly]:cursor-default",

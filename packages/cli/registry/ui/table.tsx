@@ -57,6 +57,8 @@ const tableContainerVariants = cva("group/table relative w-full", {
         "rounded-[calc(var(--orbit-radius)*1.5)] border border-[var(--orbit-border)]",
         "bg-[color-mix(in_srgb,var(--orbit-card,var(--orbit-popover))_calc(var(--orbit-surface-opacity,0.92)*100%),transparent)] backdrop-blur-xl",
         "shadow-[0_1px_2px_color-mix(in_srgb,var(--orbit-shadow,#000)_5%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
+        // Rim (depth styles; border colours, since the table scrolls), neutral so rows stay calm
+        "orbit-rim-edge [--orbit-rim-strength:20%]",
         // Pinned cells: the card's glass tint over the page colour, fully opaque,
         // so text sliding underneath never shows through.
         "[--orbit-table-sticky-bg:color-mix(in_srgb,var(--orbit-card,var(--orbit-popover))_calc(var(--orbit-surface-opacity,0.92)*100%),var(--orbit-background,#fff))]",

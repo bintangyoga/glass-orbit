@@ -62,6 +62,8 @@ const tabsListVariants = cva(
         segmented: [
           "border border-[var(--orbit-border)]",
           "bg-[color-mix(in_srgb,var(--orbit-muted)_60%,transparent)] backdrop-blur-xl",
+          // A recessed track (depth styles)
+          "orbit-sunken",
         ].join(" "),
         // Text tabs with a gradient line under the active one
         underline: "gap-0 border-b border-[var(--orbit-border)]",
@@ -202,7 +204,11 @@ const TabsList = React.forwardRef<
           "group-data-[variant=underline]/tabs-list:after:bottom-0 group-data-[variant=underline]/tabs-list:after:h-0.5",
           "group-data-[variant=underline]/tabs-list:after:rounded-full group-data-[variant=underline]/tabs-list:after:bg-gradient-to-r",
           "group-data-[variant=underline]/tabs-list:after:from-[var(--orbit-gradient-highlight)]",
-          "group-data-[variant=underline]/tabs-list:after:to-[var(--orbit-gradient)]"
+          "group-data-[variant=underline]/tabs-list:after:to-[var(--orbit-gradient)]",
+          // segmented: the pill is 3D like a Button, in the surface colour (depth styles)
+          variant === "segmented" &&
+            "border orbit-volume [--orbit-volume-base:var(--orbit-popover)] [--orbit-volume-border:var(--orbit-border)] [--orbit-volume-glow:0%]",
+          variant === "segmented" && (size === "sm" ? "[font-size:0.5rem]" : "[font-size:0.75rem]")
         )}
       />
       {children}

@@ -41,7 +41,8 @@ const textareaVariants = cva(
   {
     variants: {
       variant: {
-        glass: "bg-[color-mix(in_srgb,var(--orbit-background)_45%,transparent)] backdrop-blur-md",
+        // A quiet rim (depth styles): a little lighter along the top, lightly tinted below
+        glass: "bg-[color-mix(in_srgb,var(--orbit-background)_45%,transparent)] backdrop-blur-md orbit-rim-edge [--orbit-rim-base:var(--orbit-input)] [--orbit-rim-strength:20%] [--orbit-rim-top:color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*70%),transparent)]",
         solid: "bg-[var(--orbit-background)]",
       },
     },

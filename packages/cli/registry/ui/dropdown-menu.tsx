@@ -175,6 +175,8 @@ DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
 // ── Content ──
 const GLASS = [
   "border border-[var(--orbit-border)]",
+  // Rim and inner depth (depth styles); the shadow below is the flat look
+  "orbit-rim-edge orbit-depth",
   "bg-[color-mix(in_srgb,var(--orbit-popover)_calc(var(--orbit-surface-opacity,0.92)*100%),transparent)]",
   "backdrop-blur-2xl backdrop-saturate-150",
   "text-[var(--orbit-popover-foreground)]",
