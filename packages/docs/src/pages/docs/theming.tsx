@@ -76,10 +76,10 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
             theme needs nothing new: light stays subtle, dark is deeper.
           </p>
           <CodeBlock title="globals.css">{`:root {
-  --orbit-rim-strength: 48%;   /* how much the tint colours the rim */
+  --orbit-rim-strength: 44%;   /* how much the tint colours the rim */
   --orbit-sheen: 0.65;         /* sheen opacity on glass */
   --orbit-sheen-angle: 155deg;
-  --orbit-volume-glow: 45%;    /* coloured shadow under raised buttons */
+  --orbit-volume-glow: 35%;    /* coloured shadow under raised buttons */
   --orbit-fade-size: 1rem;     /* length of the fade on cut-off content */
 }`}</CodeBlock>
           <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4">
