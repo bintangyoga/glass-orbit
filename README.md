@@ -137,7 +137,7 @@ Mobile first, one import per component: you write the same code for every screen
 | `date-picker` | calendar in a bottom sheet | panel under the field |
 | `calendar` | 44px days | 36px days |
 | `color-picker` | bottom sheet | glass panel by its trigger |
-| `table` | scrolls sideways or each row a card, sticky columns | table with sortable headers |
+| `table` | each row folds into a short item that opens on tap, stacks into a card, or scrolls sideways; sticky columns | table with sortable headers |
 | `pagination` | 44px targets, optional "2 / 9" | numbered pages |
 | `toast` | full width at the bottom, swipe to dismiss | stack in the corner |
 | `tabs` | full width, swipe sideways | fits its tabs |

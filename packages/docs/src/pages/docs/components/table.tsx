@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Ellipsis } from "lucide-react";
+import { Check, Copy, Ellipsis } from "lucide-react";
 import { Badge } from "@registry/badge";
 import {
   Table,
@@ -16,7 +16,7 @@ import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/
 
 type Status = "active" | "redeemed" | "expired";
 const rows: { code: string; email: string; days: number; status: Status }[] = [
-  { code: "AB12-CD34", email: "dina@example.com", days: 30, status: "active" },
+  { code: "AB12-CD34", email: "dina.pratiwi.wulandari@example.com", days: 30, status: "active" },
   { code: "EF56-GH78", email: "raka@example.com", days: 90, status: "redeemed" },
   { code: "IJ90-KL12", email: "sari@example.com", days: 7, status: "expired" },
 ];
@@ -26,11 +26,29 @@ const badge: Record<Status, "success" | "info" | "neutral"> = {
   expired: "neutral",
 };
 
-function CodesTable({ layout }: { layout: "scroll" | "stack" }) {
+function CopyButton({ value }: { value: string }) {
+  const [copied, setCopied] = React.useState(false);
+  return (
+    <button
+      type="button"
+      aria-label={copied ? `Copied ${value}` : `Copy ${value}`}
+      onClick={() => {
+        void navigator.clipboard?.writeText(value);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1500);
+      }}
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-[calc(var(--orbit-radius)*0.75)] text-[var(--orbit-muted-foreground)] outline-none hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] hover:text-[var(--orbit-foreground)] focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]"
+    >
+      {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+    </button>
+  );
+}
+
+function CodesTable({ layout }: { layout: "scroll" | "stack" | "collapse" }) {
   const [sort, setSort] = React.useState<"asc" | "desc">("asc");
   const sorted = [...rows].sort((a, b) => (sort === "asc" ? a.days - b.days : b.days - a.days));
   return (
-    <Table layout={layout} containerClassName="w-full">
+    <Table layout={layout} summaryColumns={[0, 3]} containerClassName="w-full">
       <TableHeader>
         <TableRow>
           <TableHead>Code</TableHead>
@@ -46,7 +64,10 @@ function CodesTable({ layout }: { layout: "scroll" | "stack" }) {
       <TableBody>
         {sorted.map((r) => (
           <TableRow key={r.code}>
-            <TableCell label="Code" className="font-mono">{r.code}</TableCell>
+            <TableCell label="Code" className="whitespace-nowrap font-mono">
+              {r.code}
+              <CopyButton value={r.code} />
+            </TableCell>
             <TableCell label="Email">{r.email}</TableCell>
             <TableCell label="Days" className="tabular-nums">{r.days}</TableCell>
             <TableCell label="Status">
@@ -134,8 +155,53 @@ export default function TablePage() {
   return (
     <DocPage
       title="Table"
-      description="Plain, composable table parts on a glass card. On phones the table scrolls sideways, or each row stacks into a card."
+      description="Plain, composable table parts on a glass card. On phones each row folds into a short item that opens on tap, stacks into a card, or the table scrolls sideways."
     >
+      <DocSection title="Collapsible rows on phones">
+        <p className="mb-4 text-sm text-[var(--orbit-muted-foreground)]">
+          On a screen under 768px wide each row is one line: its summary columns side by side and a
+          chevron. Tap the row or the chevron to open the other cells under it, one line each with its{" "}
+          <code>label</code>. Pick the summary with <code>summaryColumns</code> (0-based, default the
+          first column), or put <code>summary</code> on a cell. A value too long for its line stays on
+          that line and scrolls sideways inside its cell, so the list never runs down the page. Buttons
+          and links inside a row keep working and don&apos;t open it. From 768px up it is a normal table.
+        </p>
+        <ComponentPreview
+          code={`<Table layout="collapse" summaryColumns={[0, 3]}>
+  <TableHeader>
+    <TableRow>
+      <TableHead>Code</TableHead>
+      <TableHead>Email</TableHead>
+      <TableHead>Days</TableHead>
+      <TableHead>Status</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow>
+      <TableCell label="Code">AB12-CD34 <CopyButton /></TableCell>
+      <TableCell label="Email">dina@example.com</TableCell>
+      <TableCell label="Days">30</TableCell>
+      <TableCell label="Status"><Badge>Active</Badge></TableCell>
+    </TableRow>
+  </TableBody>
+</Table>`}
+        >
+          <CodesTable layout="collapse" />
+        </ComponentPreview>
+        <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
+          A row can be controlled with <code>open</code> and <code>onOpenChange</code> on{" "}
+          <code>TableRow</code>, for example to open every row at once. Name the chevron in your
+          language with <code>detailsLabels</code>:
+        </p>
+        <CodeBlock>{`<Table layout="collapse" detailsLabels={{ expand: "Lihat detail", collapse: "Tutup detail" }}>`}</CodeBlock>
+        <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
+          <code>cellOverflow</code> picks what a long value does on phones: <code>"scroll"</code>{" "}
+          (default for collapse) scrolls it sideways, <code>"truncate"</code> cuts it with an ellipsis,
+          and <code>"wrap"</code> (default for stack) runs it onto more lines.
+        </p>
+        <CodeBlock>{`<Table layout="collapse" cellOverflow="truncate">`}</CodeBlock>
+      </DocSection>
+
       <DocSection title="Stacked on phones">
         <ComponentPreview
           code={`<Table layout="stack">
@@ -232,12 +298,17 @@ export default function TablePage() {
 
       <ApiReference
         props={[
-          { name: "Table layout", type: '"scroll" | "stack"', description: "phones only: scroll sideways (default) or stack rows into cards" },
+          { name: "Table layout", type: '"scroll" | "stack" | "collapse"', description: "phones only: scroll sideways (default), stack rows into cards, or fold rows into items that open on tap" },
+          { name: "Table summaryColumns", type: "number[]", description: "collapse: 0-based columns that stay visible while a row is closed; default [0]" },
+          { name: "Table cellOverflow", type: '"scroll" | "truncate" | "wrap"', description: 'stack and collapse, phones: a long value scrolls sideways on its line, is cut with an ellipsis, or wraps; default "scroll" for collapse and "wrap" for stack' },
+          { name: "Table detailsLabels", type: "{ expand?: string; collapse?: string }", description: 'collapse: names of the chevron button; default "Show details" and "Hide details"' },
+          { name: "TableRow open / defaultOpen / onOpenChange", type: "boolean / boolean / (open) => void", description: "collapse: control whether a row's details are open on phones" },
+          { name: "TableCell summary", type: "boolean", description: "collapse: keep this cell in the summary (true) or move it into the details (false); wins over summaryColumns" },
           { name: "Table variant", type: '"glass" | "solid" | "plain"', description: "plain draws no card" },
           { name: "TableHead sort", type: '"asc" | "desc" | false', description: "sets aria-sort" },
           { name: "TableSortButton sort", type: '"asc" | "desc" | false', description: "label with a sort arrow; toggle in onClick" },
           { name: "TableHead sticky", type: '"left" | "right"', description: "pins the column to that edge while the table scrolls sideways; give its TableCells the same value" },
-          { name: "TableCell label", type: "string", description: "column name shown in front of the value when stacked" },
+          { name: "TableCell label", type: "string", description: "column name shown in front of the value when stacked or in a row's details" },
           { name: "TableCell sticky", type: '"left" | "right"', description: "pins the cell with its column; several pinned columns line up by themselves" },
           { name: "--orbit-table-sticky-bg", type: "CSS colour", description: "opaque background of pinned cells; set it on containerClassName when a plain table sits on another surface" },
           { name: "TableEmpty colSpan", type: "number", description: "a full-width row for empty and loading states" },
