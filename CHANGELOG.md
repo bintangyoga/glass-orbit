@@ -4,9 +4,29 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
-## Unreleased
+## 0.15.0 (2026-12-16)
 
-Back-office components for admin dashboards, such as an online shop's.
+Glass Orbit is agent ready, and gets back-office components for admin
+dashboards.
+
+### Agent skill (#71)
+
+- New: an Agent Skill that teaches Claude Code and other coding agents how to
+  use glass-orbit: adding and importing components, the style and
+  mobile-first rules, and every component with its examples, props, exports
+  and packages, plus theming, motion, icons, illustrations and web view.
+  It is generated from the registry, the CLI and the docs pages, and the
+  package ships the one for its version.
+- `init` adds it to `.claude/skills/glass-orbit`. `--no-skill` leaves it out
+  and writes `"skill": false` to `glass-orbit.json`.
+- `add` adds it to projects set up before this release and updates an older
+  glass-orbit skill. It never downgrades, respects `"skill": false` and
+  leaves a `SKILL.md` it didn't write alone.
+- New command `glass-orbit skill` (`--path`, `--force`) and
+  `glass-orbit skill remove`.
+- Docs: new AI Agents page.
+
+### Back-office components (#72)
 
 - New: `app-shell` (sidebar layout with a drawer on phones and a collapsible
   rail from 768px), `stat-card` and `StatCardGrid` (a figure with its change
