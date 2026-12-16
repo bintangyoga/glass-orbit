@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/combobox
 
 - Add: `npx glass-orbit add combobox`
 - Import from: `@/components/glass-orbit/combobox` (use the project's own components alias)
-- Brings along: `utils`, `motion`, `depth`
+- Brings along: `utils`, `motion`
 - npm packages: `@base-ui/react`, `class-variance-authority`, `lucide-react`
 
 Exports of `combobox.tsx`:

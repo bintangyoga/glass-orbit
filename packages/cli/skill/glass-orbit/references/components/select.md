@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/select
 
 - Add: `npx glass-orbit add select`
 - Import from: `@/components/glass-orbit/select` (use the project's own components alias)
-- Brings along: `utils`, `motion`, `depth`
+- Brings along: `utils`, `motion`
 - npm packages: `@base-ui/react`, `class-variance-authority`, `lucide-react`
 
 Exports of `select.tsx`:

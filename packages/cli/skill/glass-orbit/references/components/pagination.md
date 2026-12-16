@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/pagination
 
 - Add: `npx glass-orbit add pagination`
 - Import from: `@/components/glass-orbit/pagination` (use the project's own components alias)
-- Brings along: `utils`, `depth`
+- Brings along: `utils`
 - npm packages: `@base-ui/react`, `lucide-react`
 
 Exports of `pagination.tsx`:

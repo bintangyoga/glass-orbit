@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/app-shell
 
 - Add: `npx glass-orbit add app-shell`
 - Import from: `@/components/glass-orbit/app-shell` (use the project's own components alias)
-- Brings along: `utils`, `motion`, `depth`
+- Brings along: `utils`, `motion`
 - npm packages: `@base-ui/react`, `lucide-react`
 
 Exports of `app-shell.tsx`:

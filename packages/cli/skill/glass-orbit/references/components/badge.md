@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/badge
 
 - Add: `npx glass-orbit add badge`
 - Import from: `@/components/glass-orbit/badge` (use the project's own components alias)
-- Brings along: `utils`, `depth`
+- Brings along: `utils`
 - npm packages: `@base-ui/react`, `class-variance-authority`
 
 Exports of `badge.tsx`:

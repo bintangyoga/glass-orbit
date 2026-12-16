@@ -65,12 +65,12 @@ percentChange(5, 0)       // null: nothing to compare with, so no change is show
         </p>
       </DocSection>
 
-      <DocSection title="Glass off and tint">
+      <DocSection title="Glass off">
         <ComponentPreview code={`<StatCard glass={false} label="Active codes" value="42" />
-<StatCard tint="#14b8a6" label="Stock left" value="1.204" />`}>
+<StatCard label="Stock left" value="1.204" />`}>
           <StatCardGrid columns={2} className="w-full max-w-xl lg:grid-cols-2">
             <StatCard glass={false} label="Active codes" value="42" />
-            <StatCard tint="#14b8a6" label="Stock left" value="1.204" />
+            <StatCard label="Stock left" value="1.204" />
           </StatCardGrid>
         </ComponentPreview>
       </DocSection>
@@ -91,7 +91,7 @@ percentChange(5, 0)       // null: nothing to compare with, so no change is show
           { name: "icon", type: "ReactNode", description: "shown in a tile at the top right" },
           { name: "loading", type: "boolean", description: "skeletons in place of the number and change" },
           { name: "locale / fractionDigits", type: "string / number", description: "how the percent is written; default 1 digit" },
-          { name: "glass / tint", type: "boolean / string", description: "solid card, or a tinted one" },
+          { name: "glass", type: "boolean", description: "false gives a solid card" },
           { name: "StatCardGrid columns", type: "2 | 3 | 4", description: "cards per row from 1024px; default 4" },
         ]}
       />

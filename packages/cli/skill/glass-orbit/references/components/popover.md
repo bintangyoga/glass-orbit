@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/popover
 
 - Add: `npx glass-orbit add popover`
 - Import from: `@/components/glass-orbit/popover` (use the project's own components alias)
-- Brings along: `utils`, `motion`, `depth`
+- Brings along: `utils`, `motion`
 - npm packages: `@base-ui/react`, `class-variance-authority`, `lucide-react`
 
 Exports of `popover.tsx`:

@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/table
 
 - Add: `npx glass-orbit add table`
 - Import from: `@/components/glass-orbit/table` (use the project's own components alias)
-- Brings along: `utils`, `depth`
+- Brings along: `utils`
 - npm packages: `class-variance-authority`, `lucide-react`
 
 Exports of `table.tsx`:

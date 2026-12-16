@@ -36,24 +36,6 @@ Every control that can be pressed (buttons, tabs, switches, checkboxes, menu ite
 
 Animations are customizable the same way. See [Motion](motion.md) for the bouncy preset and the timing variables.
 
-## Volume and sheen
-
-Surfaces and controls have depth. Cards, menus, popovers, toasts and the floating bottom nav get a rim that is light along the top and fades into the border, a soft glow inside, and glass gets a sheen from the top left. Filled buttons and active controls (checkbox, radio, switch, segmented tabs, calendar day, current page) look raised, and scrolling lists fade where they are cut off. Every value is derived from `--orbit-highlight-opacity` and `--orbit-inner-shadow`, so your theme needs nothing new: light stays subtle, dark is deeper.
-
-`globals.css`:
-
-```css
-:root {
-  --orbit-rim-strength: 44%;   /* how much the tint colours the rim */
-  --orbit-sheen: 0.65;         /* sheen opacity on glass */
-  --orbit-sheen-angle: 155deg;
-  --orbit-volume-glow: 35%;    /* coloured shadow under raised buttons */
-  --orbit-fade-size: 1rem;     /* length of the fade on cut-off content */
-}
-```
-
-Button and control shadows are sized in `em`, so small and large buttons have the same proportions. To turn it all off, for the whole app or one part of it, set `data-orbit-depth="flat"` on `<html>` or any wrapper. It also steps back by itself for `prefers-reduced-transparency` (no sheen) and `prefers-contrast: more` (solid rim). Focus rings stay visible on every raised control. The styles come with each component, from the `depth` registry item.
-
 ## Custom Themes
 
 Create a JSON file with your theme definition:

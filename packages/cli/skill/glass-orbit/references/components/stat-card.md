@@ -42,11 +42,11 @@ percentChange(5, 0)       // null: nothing to compare with, so no change is show
 
 Pass `locale="id-ID"` to show "+23,3%" with a comma, and `directionLabels` for the words screen readers hear (default "up", "down", "no change").
 
-## Glass off and tint
+## Glass off
 
 ```tsx
 <StatCard glass={false} label="Active codes" value="42" />
-<StatCard tint="#14b8a6" label="Stock left" value="1.204" />
+<StatCard label="Stock left" value="1.204" />
 ```
 
 ## Installation
@@ -73,5 +73,5 @@ import { StatCard, StatCardGrid, percentChange } from "@/components/glass-orbit/
 | `icon` | `ReactNode` | shown in a tile at the top right |
 | `loading` | `boolean` | skeletons in place of the number and change |
 | `locale / fractionDigits` | `string / number` | how the percent is written; default 1 digit |
-| `glass / tint` | `boolean / string` | solid card, or a tinted one |
+| `glass` | `boolean` | false gives a solid card |
 | `StatCardGrid columns` | `2 \| 3 \| 4` | cards per row from 1024px; default 4 |

@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/bulk-action-bar
 
 - Add: `npx glass-orbit add bulk-action-bar`
 - Import from: `@/components/glass-orbit/bulk-action-bar` (use the project's own components alias)
-- Brings along: `utils`, `depth`
+- Brings along: `utils`
 - npm packages: `lucide-react`
 
 Exports of `bulk-action-bar.tsx`:

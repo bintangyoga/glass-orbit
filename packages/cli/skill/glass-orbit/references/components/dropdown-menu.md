@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/dropdown-menu
 
 - Add: `npx glass-orbit add dropdown-menu`
 - Import from: `@/components/glass-orbit/dropdown-menu` (use the project's own components alias)
-- Brings along: `utils`, `motion`, `depth`
+- Brings along: `utils`, `motion`
 - npm packages: `@base-ui/react`, `lucide-react`
 
 Exports of `dropdown-menu.tsx`:

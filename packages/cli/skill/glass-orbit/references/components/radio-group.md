@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/radio-group
 
 - Add: `npx glass-orbit add radio-group`
 - Import from: `@/components/glass-orbit/radio-group` (use the project's own components alias)
-- Brings along: `utils`, `depth`
+- Brings along: `utils`
 - npm packages: `@base-ui/react`, `class-variance-authority`
 
 Exports of `radio-group.tsx`:

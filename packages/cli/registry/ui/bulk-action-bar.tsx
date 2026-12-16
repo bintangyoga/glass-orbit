@@ -122,7 +122,7 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
             "bg-[color-mix(in_srgb,var(--orbit-popover)_calc(var(--orbit-surface-opacity,0.92)*100%),transparent)] backdrop-blur-2xl backdrop-saturate-150",
             "data-[orbit-glass=off]:bg-[var(--orbit-popover)] data-[orbit-glass=off]:backdrop-blur-none",
             "[[data-orbit-glass=off]_&]:bg-[var(--orbit-popover)] [[data-orbit-glass=off]_&]:backdrop-blur-none",
-            "orbit-rim-edge shadow-[0_12px_40px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_35%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
+            "shadow-[0_12px_40px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_35%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
             // Slide and fade; hidden bars leave the tab order (visibility)
             "transition-[transform,opacity,visibility] duration-[var(--orbit-duration-sheet,320ms)] ease-[var(--orbit-ease-sheet,cubic-bezier(0.32,0.72,0,1))] motion-reduce:transition-none",
             "data-[open=false]:invisible data-[open=false]:pointer-events-none data-[open=false]:opacity-0 data-[open=false]:translate-y-[calc(100%+1.5rem)]",

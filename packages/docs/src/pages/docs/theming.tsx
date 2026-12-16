@@ -65,33 +65,6 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
           </p>
         </DocSection>
 
-        <DocSection id="volume" title="Volume and sheen">
-          <p className="text-sm text-[var(--orbit-muted-foreground)] mb-4">
-            Surfaces and controls have depth. Cards, menus, popovers, toasts and the floating bottom
-            nav get a rim that is light along the top and fades into the border, a soft glow inside,
-            and glass gets a sheen from the top left. Filled buttons and active controls (checkbox,
-            radio, switch, segmented tabs, calendar day, current page) look raised, and scrolling
-            lists fade where they are cut off. Every value is derived from{" "}
-            <code>--orbit-highlight-opacity</code> and <code>--orbit-inner-shadow</code>, so your
-            theme needs nothing new: light stays subtle, dark is deeper.
-          </p>
-          <CodeBlock title="globals.css">{`:root {
-  --orbit-rim-strength: 44%;   /* how much the tint colours the rim */
-  --orbit-sheen: 0.65;         /* sheen opacity on glass */
-  --orbit-sheen-angle: 155deg;
-  --orbit-volume-glow: 35%;    /* coloured shadow under raised buttons */
-  --orbit-fade-size: 1rem;     /* length of the fade on cut-off content */
-}`}</CodeBlock>
-          <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4">
-            Button and control shadows are sized in <code>em</code>, so small and large buttons have
-            the same proportions. To turn it all off, for the whole app or one part of it, set{" "}
-            <code>data-orbit-depth="flat"</code> on <code>&lt;html&gt;</code> or any wrapper. It
-            also steps back by itself for <code>prefers-reduced-transparency</code> (no sheen) and{" "}
-            <code>prefers-contrast: more</code> (solid rim). Focus rings stay visible on every raised
-            control. The styles come with each component, from the <code>depth</code> registry item.
-          </p>
-        </DocSection>
-
         <DocSection id="custom-themes" title="Custom Themes">
           <p className="text-sm text-[var(--orbit-muted-foreground)] mb-4">
             Create a JSON file with your theme definition:
