@@ -1,0 +1,63 @@
+# Input
+
+A glass text field. 44px tall with 16px text on phones, so iOS Safari doesn't zoom in when you tap it.
+
+Docs: https://orbit.bintangyoga.dev/docs/components/input
+
+- Add: `npx glass-orbit add input`
+- Import from: `@/components/glass-orbit/input` (use the project's own components alias)
+- Brings along: `utils`, `depth`
+- npm packages: `@base-ui/react`, `class-variance-authority`
+
+Exports of `input.tsx`:
+
+- Components and helpers: `Input`, `inputVariants`
+
+## Default
+
+```tsx
+<Input type="email" placeholder="you@example.com" />
+```
+
+## With a label
+
+```tsx
+<label className="grid gap-1.5 text-sm font-medium">
+  Name
+  <Input placeholder="Your name" />
+</label>
+```
+
+## States
+
+```tsx
+<Input aria-invalid="true" defaultValue="not-an-email" />
+<Input disabled placeholder="Disabled" />
+<Input variant="solid" placeholder="Solid" />
+```
+
+## Sizes
+
+```tsx
+<Input size="sm" />  <Input />  <Input size="lg" />
+```
+
+## Installation
+
+```bash
+npx glass-orbit add input
+```
+
+## Usage
+
+```tsx
+import { Input } from "@/components/glass-orbit/input"
+```
+
+## API Reference
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `variant` | `"glass" \| "solid"` | default glass |
+| `size` | `"sm" \| "default" \| "lg"` | 36 / 44 / 56px tall on phones, 32 / 40 / 48px from 768px up. Phone text stays 16px or more to avoid zoom |
+| `aria-invalid` | `boolean` | shows the error style |

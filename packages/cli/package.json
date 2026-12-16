@@ -36,12 +36,15 @@
   "files": [
     "dist",
     "registry",
+    "skill",
     "README.md"
   ],
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "prepack": "cp ../../README.md README.md",
+    "skill": "tsc && node scripts/generate-skill.mjs",
+    "skill:check": "tsc && node scripts/generate-skill.mjs --check",
+    "prepack": "cp ../../README.md README.md && node scripts/generate-skill.mjs",
     "prepublishOnly": "npm run build"
   },
   "dependencies": {

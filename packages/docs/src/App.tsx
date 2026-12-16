@@ -6,6 +6,7 @@ import { getPageMeta } from "@/site";
 import Home from "@/pages/home";
 import Introduction from "@/pages/docs/introduction";
 import Installation from "@/pages/docs/installation";
+import AiAgentsPage from "@/pages/docs/ai-agents";
 import Theming from "@/pages/docs/theming";
 import Motion from "@/pages/docs/motion";
 import ButtonPage from "@/pages/docs/components/button";
@@ -62,6 +63,7 @@ function DocRoutes() {
     <Routes>
       <Route path="/docs" element={<Introduction />} />
       <Route path="/docs/installation" element={<Installation />} />
+      <Route path="/docs/ai-agents" element={<AiAgentsPage />} />
       <Route path="/docs/theming" element={<Theming />} />
       <Route path="/docs/motion" element={<Motion />} />
       <Route path="/docs/icons" element={<IconsPage />} />

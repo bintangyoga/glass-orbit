@@ -24,6 +24,7 @@ npx glass-orbit add dialog
 - **Composable, like shadcn/ui.** Small parts (`Card`, `CardHeader`, `CardTitle`...) you copy into your app and own. No runtime dependency on glass-orbit.
 - **Built for real apps.** Table with sticky columns, date picker, select, color picker, toasts, pagination, plus helpers for apps inside a web view or PWA.
 - **Accessible by default.** Built on Base UI primitives, with full keyboard support. Works with Next.js, Vite, React Router, Remix and Astro.
+- **Agent ready.** `init` adds an Agent Skill to `.claude/skills/glass-orbit`, so Claude Code and other coding agents know every component, the theme and the mobile-first rules. It is regenerated on every change and updated by `add`. Leave it out with `--no-skill`. See [AI Agents](https://orbit.bintangyoga.dev/docs/ai-agents).
 
 ## Quick Start
 
@@ -214,7 +215,9 @@ Search, recolour, copy and download them on [Illustrations](https://orbit.bintan
 glass-orbit/
 ├── packages/
 │   ├── cli/                 ← CLI tool (published as glass-orbit on npm)
-│   │   └── registry/        ← component sources (.tsx) that `add` copies
+│   │   ├── registry/        ← component sources (.tsx) that `add` copies
+│   │   ├── skill-src/       ← template for the agent skill
+│   │   └── skill/           ← generated agent skill (don't edit, run `npm run skill`)
 │   └── docs/                ← Documentation website (Vite, prerendered)
 ├── templates/               ← Theme presets (JSON)
 └── README.md

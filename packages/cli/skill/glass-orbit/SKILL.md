@@ -1,0 +1,96 @@
+---
+name: glass-orbit
+description: Build and change UI with glass-orbit, the glass-style, mobile-first React component library (Base UI, CVA and Tailwind CSS) that the glass-orbit CLI copies into this project. Use it when adding, composing, theming or fixing glass-orbit components (Button, Card, Dialog, Select, Table, Toast, DatePicker, illustrations and the rest), when the project has a glass-orbit.json file or a components/glass-orbit folder, or when asked to build screens, forms, sheets or empty states in an app that uses glass-orbit.
+metadata:
+  version: "0.14.1"
+  generated-by: glass-orbit
+---
+
+# glass-orbit
+
+glass-orbit is a set of React components with a glass look, built mobile first: overlays are bottom sheets on phones and modals or menus from 768px up, with the same code. The CLI copies each component's source into this project, so the code is the project's own and can be edited. Components are built on Base UI, CVA and Tailwind CSS, and every colour comes from `--orbit-*` CSS variables.
+
+This skill was generated from glass-orbit 0.14.1. Its files are rewritten when the skill is updated, so keep project notes elsewhere.
+
+## Before you write UI
+
+1. Read `glass-orbit.json` at the project root (`orbit-ui.json` in older projects). `aliases.components` is where components live and how to import them, `aliases.utils` is the `cn()` helper, `tailwind.css` is the global CSS file with the theme.
+2. Look in the components folder for what is already there, and import from it with the project's alias. The examples in this skill use the default alias, `@/components/glass-orbit/<file>`: swap it for the project's own.
+3. When a component is missing, add it with the CLI rather than writing it by hand. It also adds the parts it depends on, installs npm packages and appends the CSS it needs:
+
+   ```bash
+   npx glass-orbit add dialog select
+   npx glass-orbit list          # every component, with a one-line description
+   ```
+
+4. To update a component the project already has, run `npx glass-orbit@latest add <name> --overwrite`. It replaces the file, local edits included, so check `git diff` afterwards and put back any changes the project made on purpose.
+5. Read the component's reference file (table below) before using it: it has every example and prop from the docs.
+
+## Rules that keep it looking right
+
+- **Mobile first.** Build for a phone first. Dialog, DropdownMenu, Select, Popover, DatePicker and ColorPicker switch form at 768px by themselves (sheet on phones; modal, menu or popover on desktop). Use the `layout` prop only to force one form (`"sheet"`, or the desktop form). Table stacks rows into cards on phones; Pagination shows "2 / 8" on phones.
+- **Compose the parts.** Components are small parts, like shadcn/ui: `Card`, `CardHeader`, `CardTitle`, `CardContent`, `CardFooter`. Every part takes `className` (merged with `cn()`) and carries a `data-slot` to style it by.
+- **Render prop, not asChild.** Base UI parts take `render` to become another element: `<DialogTrigger render={<Button />}>Open</DialogTrigger>`, `<Button render={<a href="/x" />}>Link</Button>`.
+- **Colours from variables only.** Use `var(--orbit-primary)`, `var(--orbit-muted-foreground)`, `var(--orbit-border)` and the rest; no hex colours or Tailwind palette colours in components. To rebrand, set `--orbit-brand` after the theme block, or run `npx glass-orbit theme apply <file>.json`. Light and dark both come from the theme.
+- **Depth and glass are built in.** Filled buttons look raised, surfaces have a light rim and glass a sheen. Do not add shadows or gradients of your own on top. `data-orbit-depth="flat"` on any wrapper turns depth off; for an opaque surface use the component's own option (most take `variant="solid"`, BottomNavigation takes `glass={false}`).
+- **Touch first.** Keep tap targets at least 44px tall on phones, and text fields at 16px text so iOS does not zoom. Give icon-only buttons an `aria-label`, and give every `DialogContent` a `DialogTitle`.
+- **Motion.** Animations use the `--orbit-ease-*` and `--orbit-duration-*` variables and respect reduced motion; reuse them for anything you animate next to a component.
+- **Web views and PWAs.** Add the `webview` item and mount `<WebViewSetup />` once near the root; sheets then respect the safe area and the on-screen keyboard. See the Web View guide.
+- **Leave the CSS blocks alone.** The theme block and the blocks that `add` appends to the global CSS start with a marker comment the CLI looks for. Override variables after them instead of editing them.
+
+## Components
+
+26 items. Add any of them with `npx glass-orbit add <name>`.
+
+| Add | What it is | Main exports | Reference |
+| --- | --- | --- | --- |
+| `badge` | Small glass status label | `Badge`, `badgeVariants` | [badge.md](references/components/badge.md) |
+| `bottom-navigation` | Tab bar at the bottom of the phone screen, safe-area aware, hidden on desktop | `BottomNavigation`, `BottomNavigationItem`, `BottomNavigationIcon`, `BottomNavigationLabel`, `BottomNavigationBadge`, `BottomNavigationSpacer`, … | [bottom-navigation.md](references/components/bottom-navigation.md) |
+| `button` | Glass gradient button with a render prop | `Button`, `buttonVariants` | [button.md](references/components/button.md) |
+| `calendar` | Month grid with keyboard support and Intl names, no date library | `Calendar`, `startOfDay`, `addDays`, `addMonths`, `isSameDay` | [calendar.md](references/components/calendar.md) |
+| `card` | Glass surface with header, content and footer parts | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, … | [card.md](references/components/card.md) |
+| `checkbox` | Checkbox and checkbox group, with an indeterminate state | `Checkbox`, `CheckboxGroup`, `checkboxVariants` | [checkbox.md](references/components/checkbox.md) |
+| `color-picker` | Glass colour picker: area, hue, hex/RGB, eyedropper, swatches; sheet on mobile | `ColorPicker`, `ColorPickerTrigger`, `ColorPickerSwatchTrigger`, `ColorPickerContent`, `ColorPickerArea`, `ColorPickerHue`, … | [color-picker.md](references/components/color-picker.md) |
+| `date-picker` | Date field with a calendar sheet on mobile, panel on desktop | `DatePicker`, `DatePickerTrigger`, `DatePickerContent`, `DatePickerCalendar`, `DatePickerPresets`, `DatePickerPreset`, … | [date-picker.md](references/components/date-picker.md) |
+| `dialog` | Bottom sheet on mobile, modal on desktop, swipe down to close | `Dialog`, `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent`, `DialogHeader`, … | [dialog.md](references/components/dialog.md) |
+| `dropdown-menu` | Action sheet on mobile, anchored menu on desktop | `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, … | [dropdown-menu.md](references/components/dropdown-menu.md) |
+| `field` | Label, hint and error linked to a control for screen readers | `Field`, `FieldContent`, `FieldItem`, `FieldSet`, `FieldLegend`, `FieldLabel`, … | [field.md](references/components/field.md) |
+| `illustration` | 32 recolourable spot illustrations with mini spots, 5 more scenes each, keywords and search, for empty states, dialogs and status | `Illustration`, `illustrationAccents`, `illustrationScenes`, `illustrations`, `searchIllustrations`, `illustrationToSvg`, … | [illustrations.md](references/illustrations.md) |
+| `input` | Text field sized for touch, no zoom on iOS | `Input`, `inputVariants` | [input.md](references/components/input.md) |
+| `pagination` | Page links with touch-sized buttons and a page range helper | `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext`, … | [pagination.md](references/components/pagination.md) |
+| `popover` | Bottom sheet on mobile, glass panel by its trigger on desktop | `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription`, … | [popover.md](references/components/popover.md) |
+| `radio-group` | Pick one option, with arrow-key navigation | `RadioGroup`, `RadioGroupItem`, `radioVariants` | [radio-group.md](references/components/radio-group.md) |
+| `responsive-sheet` | Old name for dialog, kept so existing imports work | `ResponsiveSheet`, `ResponsiveSheetTrigger`, `ResponsiveSheetContent`, `ResponsiveSheetHeader`, `ResponsiveSheetFooter`, `ResponsiveSheetTitle`, … | [responsive-sheet.md](references/components/responsive-sheet.md) |
+| `select` | Pick one option: sheet with big rows on mobile, list on desktop | `Select`, `SelectGroup`, `SelectValue`, `SelectTrigger`, `SelectContent`, `SelectItem`, … | [select.md](references/components/select.md) |
+| `skeleton` | Loading placeholders with a soft shimmer, still with reduced motion | `Skeleton`, `SkeletonText`, `skeletonVariants` | [skeleton.md](references/components/skeleton.md) |
+| `switch` | On/off toggle sized for touch, with a sliding thumb | `Switch`, `switchVariants` | [switch.md](references/components/switch.md) |
+| `table` | Composable table that scrolls or stacks into cards on mobile | `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, … | [table.md](references/components/table.md) |
+| `tabs` | Swipeable glass segmented tabs | `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`, `tabsListVariants` | [tabs.md](references/components/tabs.md) |
+| `textarea` | Multi-line text field, no zoom on iOS, optional auto-resize | `Textarea`, `textareaVariants` | [textarea.md](references/components/textarea.md) |
+| `toast` | toast() from anywhere, stacked glass notifications | `Toaster`, `ToastProvider`, `ToastViewport`, `ToastItem`, `toast`, `toastManager`, … | [toast.md](references/components/toast.md) |
+| `tooltip` | Glass hint for icon buttons: hover, focus, or press and hold on touch | `Tooltip`, `TooltipProvider`, `TooltipTrigger`, `TooltipContent`, `TooltipShortcut` | [tooltip.md](references/components/tooltip.md) |
+| `webview` | Safe area, keyboard-aware viewport height, web view detection, status bar and scroll lock helpers | `WebViewSetup`, `SafeArea`, `StatusBarSpacer`, `detectWebView`, `useWebView`, `setSafeAreaInsets`, … | [web-view.md](references/web-view.md) |
+
+## Guides
+
+| Guide | Read it for |
+| --- | --- |
+| [Introduction](references/introduction.md) | Glass Orbit is a collection of glass-style React components you copy into your app. Built mobile first, fully customizable with your own themes. |
+| [Installation](references/installation.md) | Add Glass Orbit to a React app with Tailwind CSS. The CLI copies each component into your project, so you own the code. |
+| [Web View](references/web-view.md) | Helpers for apps shown inside a native web view, an in-app browser like Instagram or TikTok, or an installed PWA: safe areas for the notch and status bar, a screen height that follows the keyboard, web view detection, theme color and a scroll lock that holds on iOS. |
+| [Theming](references/theming.md) | Glass Orbit uses CSS variables for full color customization. Rebrand with one variable, or create your own theme with a JSON file. |
+| [Motion](references/motion.md) | Glass Orbit moves calmly by default. Switch to the bouncy preset for a small overshoot that settles, or tune each animation with CSS variables. Closing always stays quick. |
+| [Icons](references/icons.md) | Glass Orbit has no icon set of its own. For animated icons, use iconimotion: icons that draw in and move a little on hover, with pure CSS. They take the colour of the text around them, so they fit every glass-orbit component in light and dark mode. |
+| [Illustrations](references/illustrations.md) | 32 illustrations for empty states, dialogs, onboarding and status moments, each with a mini spot for small places and more scenes of the same subject. Each one can move, and you control when and how fast. Search, pick an accent, then copy the SVG or download it. |
+
+## Styles and helpers
+
+These come along with the components that need them; you rarely add them yourself.
+
+- `utils`: cn() class merging helper
+- `motion`: Keyframes for sheets, modals and menus
+- `depth`: Gradient rim, inner depth, glass sheen, 3D buttons and soft fades (volume and sheen rules)
+
+## Keeping this skill current
+
+`npx glass-orbit skill` installs or updates this skill to the CLI's version, and `npx glass-orbit add` updates it when it is older than the CLI. `npx glass-orbit skill remove` takes it out and stops `add` from putting it back. Docs: https://orbit.bintangyoga.dev/docs/ai-agents

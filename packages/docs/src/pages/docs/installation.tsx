@@ -152,6 +152,11 @@ npm install`}</CodeBlock>
         }
       >
         <CodeBlock>{`npx glass-orbit init`}</CodeBlock>
+        <p className={muted}>
+          It also adds the Glass Orbit skill to <code className={code}>.claude/skills/glass-orbit</code>, so Claude Code
+          and other coding agents know how to use the components. Add <code className={code}>--no-skill</code> to leave
+          it out. See <a href="/docs/ai-agents" className="text-[var(--orbit-foreground)] underline underline-offset-4">AI Agents</a>.
+        </p>
         <p className={muted}>Then install the three helpers every component uses:</p>
         <CodeBlock>{`npm install clsx tailwind-merge class-variance-authority`}</CodeBlock>
       </DocSection>

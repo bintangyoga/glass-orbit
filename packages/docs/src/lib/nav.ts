@@ -25,6 +25,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { title: "Installation", href: "/docs/installation" },
       { title: "Web View", href: "/docs/web-view" },
+      { title: "AI Agents", href: "/docs/ai-agents" },
     ],
   },
   {

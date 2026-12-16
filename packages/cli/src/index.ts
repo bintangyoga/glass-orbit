@@ -5,6 +5,7 @@ import { initCommand } from "./commands/init";
 import { addCommand } from "./commands/add";
 import { listCommand } from "./commands/list";
 import { themeCommand } from "./commands/theme";
+import { skillCommand } from "./commands/skill";
 
 // Read from package.json so `glass-orbit --version` always matches the published version.
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -21,5 +22,6 @@ program.addCommand(initCommand());
 program.addCommand(addCommand());
 program.addCommand(listCommand());
 program.addCommand(themeCommand());
+program.addCommand(skillCommand());
 
 program.parse();
