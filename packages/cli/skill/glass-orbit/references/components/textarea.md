@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/textarea
 
 - Add: `npx glass-orbit add textarea`
 - Import from: `@/components/glass-orbit/textarea` (use the project's own components alias)
-- Brings along: `utils`, `depth`
+- Brings along: `utils`
 - npm packages: `@base-ui/react`, `class-variance-authority`
 
 Exports of `textarea.tsx`:

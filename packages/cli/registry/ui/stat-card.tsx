@@ -26,7 +26,7 @@ import { Skeleton } from "./skeleton";
  * goes up and red when it goes down; pass `invert` for numbers where down is good
  * (returns, cancelled orders). It is spelled out for screen readers ("up 23.3%"),
  * not only shown with colour and an arrow. `loading` shows skeleton bars.
- * glass={false} gives a solid card, `tint` colours it like Card.
+ * glass={false} gives a solid card.
  *
  * @see https://orbit.bintangyoga.dev/docs/components/stat-card
  */

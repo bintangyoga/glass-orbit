@@ -151,7 +151,6 @@ const SHEET_LOOK =
 const comboboxContentVariants = cva(
   [
     "relative flex flex-col overflow-hidden border border-[var(--orbit-border)] text-[var(--orbit-popover-foreground)] outline-none",
-    "orbit-rim-edge orbit-depth",
     "shadow-[0_16px_40px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_30%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
     "motion-reduce:!animate-none",
   ].join(" "),
@@ -319,7 +318,7 @@ const ComboboxList = React.forwardRef<HTMLDivElement, WithClassName<ComboboxPrim
         ref={ref}
         data-slot="combobox-list"
         className={cn(
-          "min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-py-2 py-2 orbit-fade-y [--orbit-fade-size:0.75rem]",
+          "min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-py-2 py-2",
           "data-[empty]:hidden",
           layout === "popover" ? "px-1" : "px-2",
           layout === "responsive" && "md:px-1",

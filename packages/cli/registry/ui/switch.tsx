@@ -39,8 +39,6 @@ const switchVariants = cva(
     // On: the brand colour with a thin highlight along the top, like the default Button
     "data-[checked]:border-[color-mix(in_srgb,var(--orbit-gradient-shadow)_30%,transparent)] data-[checked]:bg-[var(--orbit-primary)]",
     "data-[checked]:shadow-[inset_0_1px_0_color-mix(in_srgb,var(--orbit-highlight)_25%,transparent)]",
-    // Depth styles: a recessed track when off, a 3D brand fill when on
-    "orbit-sunken orbit-volume-on [--orbit-volume-glow:30%] [font-size:0.625rem]",
     "data-[invalid]:border-[var(--orbit-destructive)]",
     "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
     "data-[readonly]:cursor-default",
@@ -70,16 +68,14 @@ const thumbVariants = cva(
   [
     "pointer-events-none block rounded-full bg-white",
     "shadow-[0_1px_3px_rgb(10_10_31/0.25),0_0_0_0.5px_rgb(10_10_31/0.04)]",
-    // A 3D thumb (depth styles): white, lighter at the top, a soft shade at the bottom
-    "orbit-volume [--orbit-volume-base:#fff] [--orbit-volume-border:rgb(10_10_31/0.1)] [--orbit-volume-glow:0%] [--orbit-volume-bottom:94%] border",
     "transition-transform duration-[var(--orbit-duration-press,200ms)] ease-[var(--orbit-ease-press,cubic-bezier(0.4,0,0.2,1))]",
     "motion-reduce:transition-none",
   ].join(" "),
   {
     variants: {
       size: {
-        default: "size-6 data-[checked]:translate-x-5 md:size-5 md:data-[checked]:translate-x-4 [font-size:0.5rem]",
-        sm: "size-3.5 data-[checked]:translate-x-3.5 [font-size:0.3rem]",
+        default: "size-6 data-[checked]:translate-x-5 md:size-5 md:data-[checked]:translate-x-4",
+        sm: "size-3.5 data-[checked]:translate-x-3.5",
       },
     },
     defaultVariants: { size: "default" },

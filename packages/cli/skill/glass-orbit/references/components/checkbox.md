@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/checkbox
 
 - Add: `npx glass-orbit add checkbox`
 - Import from: `@/components/glass-orbit/checkbox` (use the project's own components alias)
-- Brings along: `utils`, `depth`
+- Brings along: `utils`
 - npm packages: `@base-ui/react`, `class-variance-authority`, `lucide-react`
 
 Exports of `checkbox.tsx`:

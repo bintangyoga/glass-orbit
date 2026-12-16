@@ -167,11 +167,6 @@ const toastItemVariants = cva(
     ROOT_STACK,
     "rounded-[calc(var(--orbit-radius)*1.25)] border border-[var(--orbit-border)] text-[var(--orbit-popover-foreground)]",
     "shadow-[0_12px_32px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_30%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
-    // Rim and inner depth in the toast's status colour (depth styles)
-    "orbit-rim-edge orbit-depth",
-    "data-[type=success]:[--orbit-rim-tint:var(--orbit-success,#169a4f)] data-[type=error]:[--orbit-rim-tint:var(--orbit-destructive)]",
-    "data-[type=warning]:[--orbit-rim-tint:var(--orbit-warning,#b76e00)] data-[type=info]:[--orbit-rim-tint:var(--orbit-info,var(--orbit-primary))]",
-    "data-[type=loading]:[--orbit-rim-tint:var(--orbit-muted-foreground)]",
   ].join(" "),
   {
     variants: {

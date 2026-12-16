@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/tabs
 
 - Add: `npx glass-orbit add tabs`
 - Import from: `@/components/glass-orbit/tabs` (use the project's own components alias)
-- Brings along: `utils`, `depth`
+- Brings along: `utils`
 - npm packages: `@base-ui/react`, `class-variance-authority`
 
 Exports of `tabs.tsx`:

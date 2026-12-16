@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/input
 
 - Add: `npx glass-orbit add input`
 - Import from: `@/components/glass-orbit/input` (use the project's own components alias)
-- Brings along: `utils`, `depth`
+- Brings along: `utils`
 - npm packages: `@base-ui/react`, `class-variance-authority`
 
 Exports of `input.tsx`:

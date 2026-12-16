@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/dialog
 
 - Add: `npx glass-orbit add dialog`
 - Import from: `@/components/glass-orbit/dialog` (use the project's own components alias)
-- Brings along: `utils`, `motion`, `depth`
+- Brings along: `utils`, `motion`
 - npm packages: `@base-ui/react`, `class-variance-authority`, `lucide-react`
 
 Exports of `dialog.tsx`:

@@ -1,12 +1,12 @@
 # Button
 
-A glass button with a soft shine and a raised, 3D fill and border. Rounded or pill, with label and icon-only sizes, 44px tall on phones.
+A glass button with a soft shine and a small lift. Rounded or pill, with label and icon-only sizes, 44px tall on phones.
 
 Docs: https://orbit.bintangyoga.dev/docs/components/button
 
 - Add: `npx glass-orbit add button`
 - Import from: `@/components/glass-orbit/button` (use the project's own components alias)
-- Brings along: `utils`, `depth`
+- Brings along: `utils`
 - npm packages: `@base-ui/react`, `class-variance-authority`
 
 Exports of `button.tsx`:
@@ -41,8 +41,6 @@ Exports of `button.tsx`:
 ```
 
 ## Sizes
-
-The 3D depth is sized in em, so sm, default and lg buttons all have the same proportions.
 
 ```tsx
 <Button size="sm">Small</Button>

@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/switch
 
 - Add: `npx glass-orbit add switch`
 - Import from: `@/components/glass-orbit/switch` (use the project's own components alias)
-- Brings along: `utils`, `depth`
+- Brings along: `utils`
 - npm packages: `@base-ui/react`, `class-variance-authority`
 
 Exports of `switch.tsx`:

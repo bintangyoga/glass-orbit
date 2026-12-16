@@ -39,13 +39,6 @@ export const registryEntries: RegistryEntry[] = [
     css: "styles/motion.css",
   },
   {
-    name: "depth",
-    type: "registry:style",
-    description: "Gradient rim, inner depth, glass sheen, 3D buttons and soft fades (volume and sheen rules)",
-    files: [],
-    css: "styles/depth.css",
-  },
-  {
     name: "webview",
     type: "registry:hook",
     description: "Safe area, keyboard-aware viewport height, web view detection, status bar and scroll lock helpers",
@@ -58,7 +51,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Glass gradient button with a render prop",
     dependencies: ["@base-ui/react", "class-variance-authority"],
-    registryDependencies: ["utils", "depth"],
+    registryDependencies: ["utils"],
     files: [{ source: "ui/button.tsx", path: "button.tsx", type: "registry:component" }],
   },
   {
@@ -66,7 +59,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Small glass status label",
     dependencies: ["@base-ui/react", "class-variance-authority"],
-    registryDependencies: ["utils", "depth"],
+    registryDependencies: ["utils"],
     files: [{ source: "ui/badge.tsx", path: "badge.tsx", type: "registry:component" }],
   },
   {
@@ -74,7 +67,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Glass surface with header, content and footer parts",
     dependencies: ["@base-ui/react", "class-variance-authority"],
-    registryDependencies: ["utils", "depth"],
+    registryDependencies: ["utils"],
     files: [{ source: "ui/card.tsx", path: "card.tsx", type: "registry:component" }],
   },
   {
@@ -82,7 +75,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Text field sized for touch, no zoom on iOS",
     dependencies: ["@base-ui/react", "class-variance-authority"],
-    registryDependencies: ["utils", "depth"],
+    registryDependencies: ["utils"],
     files: [{ source: "ui/input.tsx", path: "input.tsx", type: "registry:component" }],
   },
   {
@@ -90,7 +83,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Bottom sheet on mobile, modal on desktop, swipe down to close",
     dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
-    registryDependencies: ["utils", "motion", "depth"],
+    registryDependencies: ["utils", "motion"],
     files: [{ source: "ui/dialog.tsx", path: "dialog.tsx", type: "registry:component" }],
   },
   {
@@ -98,7 +91,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Action sheet on mobile, anchored menu on desktop",
     dependencies: ["@base-ui/react", "lucide-react"],
-    registryDependencies: ["utils", "motion", "depth"],
+    registryDependencies: ["utils", "motion"],
     files: [
       { source: "ui/dropdown-menu.tsx", path: "dropdown-menu.tsx", type: "registry:component" },
     ],
@@ -108,7 +101,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Swipeable glass segmented tabs",
     dependencies: ["@base-ui/react", "class-variance-authority"],
-    registryDependencies: ["utils", "depth"],
+    registryDependencies: ["utils"],
     files: [{ source: "ui/tabs.tsx", path: "tabs.tsx", type: "registry:component" }],
   },
   {
@@ -124,7 +117,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "On/off toggle sized for touch, with a sliding thumb",
     dependencies: ["@base-ui/react", "class-variance-authority"],
-    registryDependencies: ["utils", "depth"],
+    registryDependencies: ["utils"],
     files: [{ source: "ui/switch.tsx", path: "switch.tsx", type: "registry:component" }],
   },
   {
@@ -132,7 +125,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Checkbox and checkbox group, with an indeterminate state",
     dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
-    registryDependencies: ["utils", "depth"],
+    registryDependencies: ["utils"],
     files: [{ source: "ui/checkbox.tsx", path: "checkbox.tsx", type: "registry:component" }],
   },
   {
@@ -140,7 +133,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Pick one option, with arrow-key navigation",
     dependencies: ["@base-ui/react", "class-variance-authority"],
-    registryDependencies: ["utils", "depth"],
+    registryDependencies: ["utils"],
     files: [{ source: "ui/radio-group.tsx", path: "radio-group.tsx", type: "registry:component" }],
   },
   {
@@ -148,7 +141,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Multi-line text field, no zoom on iOS, optional auto-resize",
     dependencies: ["@base-ui/react", "class-variance-authority"],
-    registryDependencies: ["utils", "depth"],
+    registryDependencies: ["utils"],
     files: [{ source: "ui/textarea.tsx", path: "textarea.tsx", type: "registry:component" }],
   },
   {
@@ -156,7 +149,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Bottom sheet on mobile, glass panel by its trigger on desktop",
     dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
-    registryDependencies: ["utils", "motion", "depth"],
+    registryDependencies: ["utils", "motion"],
     files: [{ source: "ui/popover.tsx", path: "popover.tsx", type: "registry:component" }],
   },
   {
@@ -172,7 +165,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Tab bar at the bottom of the phone screen, safe-area aware, hidden on desktop",
     dependencies: ["@base-ui/react", "class-variance-authority"],
-    registryDependencies: ["utils", "depth"],
+    registryDependencies: ["utils"],
     files: [{ source: "ui/bottom-navigation.tsx", path: "bottom-navigation.tsx", type: "registry:component" }],
   },
   {
@@ -189,7 +182,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Pick one option: sheet with big rows on mobile, list on desktop",
     dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
-    registryDependencies: ["utils", "motion", "depth"],
+    registryDependencies: ["utils", "motion"],
     files: [{ source: "ui/select.tsx", path: "select.tsx", type: "registry:component" }],
   },
   {
@@ -197,7 +190,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Composable table that scrolls or stacks into cards on mobile",
     dependencies: ["class-variance-authority", "lucide-react"],
-    registryDependencies: ["utils", "depth"],
+    registryDependencies: ["utils"],
     files: [{ source: "ui/table.tsx", path: "table.tsx", type: "registry:component" }],
   },
   {
@@ -205,7 +198,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Page links with touch-sized buttons and a page range helper",
     dependencies: ["@base-ui/react", "lucide-react"],
-    registryDependencies: ["utils", "depth"],
+    registryDependencies: ["utils"],
     files: [{ source: "ui/pagination.tsx", path: "pagination.tsx", type: "registry:component" }],
   },
   {
@@ -213,7 +206,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "toast() from anywhere, stacked glass notifications",
     dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
-    registryDependencies: ["utils", "depth"],
+    registryDependencies: ["utils"],
     files: [{ source: "ui/toast.tsx", path: "toast.tsx", type: "registry:component" }],
   },
   {
@@ -221,7 +214,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Month grid with keyboard support and Intl names, no date library",
     dependencies: ["lucide-react"],
-    registryDependencies: ["utils", "depth"],
+    registryDependencies: ["utils"],
     files: [{ source: "ui/calendar.tsx", path: "calendar.tsx", type: "registry:component" }],
   },
   {
@@ -258,7 +251,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Dashboard frame: sidebar rail that folds to icons on desktop, drawer from the left on mobile",
     dependencies: ["@base-ui/react", "lucide-react"],
-    registryDependencies: ["utils", "motion", "depth"],
+    registryDependencies: ["utils", "motion"],
     files: [{ source: "ui/app-shell.tsx", path: "app-shell.tsx", type: "registry:component" }],
   },
   {
@@ -298,7 +291,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Select with a search box for long lists: sheet on mobile, list on desktop",
     dependencies: ["@base-ui/react", "class-variance-authority", "lucide-react"],
-    registryDependencies: ["utils", "motion", "depth"],
+    registryDependencies: ["utils", "motion"],
     files: [{ source: "ui/combobox.tsx", path: "combobox.tsx", type: "registry:component" }],
   },
   {
@@ -314,7 +307,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Actions for selected table rows: bottom bar on mobile, floating pill on desktop",
     dependencies: ["lucide-react"],
-    registryDependencies: ["utils", "depth"],
+    registryDependencies: ["utils"],
     files: [{ source: "ui/bulk-action-bar.tsx", path: "bulk-action-bar.tsx", type: "registry:component" }],
   },
   {

@@ -6,7 +6,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/calendar
 
 - Add: `npx glass-orbit add calendar`
 - Import from: `@/components/glass-orbit/calendar` (use the project's own components alias)
-- Brings along: `utils`, `depth`
+- Brings along: `utils`
 - npm packages: `lucide-react`
 
 Exports of `calendar.tsx`:

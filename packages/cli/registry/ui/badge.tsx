@@ -18,9 +18,6 @@ import { cn } from "@/lib/utils";
  * use --orbit-success (#169a4f), --orbit-warning (#b76e00) and --orbit-info (your
  * primary) when you set them, and the fallbacks in brackets otherwise.
  *
- * Outline, glass and the status colors get a rim in their own color (brighter along the
- * top), from the depth styles.
- *
  * @see https://orbit.bintangyoga.dev/docs/components/badge
  */
 
@@ -40,38 +37,37 @@ const badgeVariants = cva(
         ].join(" "),
         secondary:
           "border-transparent bg-[var(--orbit-secondary)] text-[var(--orbit-secondary-foreground)]",
-        outline: "border-[var(--orbit-border)] text-[var(--orbit-foreground)] orbit-rim-edge [--orbit-rim-tint:var(--orbit-border)]",
+        outline: "border-[var(--orbit-border)] text-[var(--orbit-foreground)]",
         destructive:
           "border-transparent bg-[var(--orbit-destructive)] text-[var(--orbit-destructive-foreground)]",
         glass: [
           "border-[var(--orbit-border)] text-[var(--orbit-foreground)]",
           "bg-[color-mix(in_srgb,var(--orbit-card)_55%,transparent)] backdrop-blur-md",
-          "orbit-rim-edge",
           "shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
         ].join(" "),
         // Soft status colors. Written out in full so Tailwind can find the classes.
         success: [
-          "border-transparent orbit-rim-edge [--orbit-rim-tint:var(--orbit-success,#169a4f)]",
+          "border-transparent",
           "bg-[color-mix(in_srgb,var(--orbit-success,#169a4f)_12%,transparent)]",
           "text-[color-mix(in_srgb,var(--orbit-success,#169a4f)_88%,var(--orbit-foreground))]",
         ].join(" "),
         warning: [
-          "border-transparent orbit-rim-edge [--orbit-rim-tint:var(--orbit-warning,#b76e00)]",
+          "border-transparent",
           "bg-[color-mix(in_srgb,var(--orbit-warning,#b76e00)_13%,transparent)]",
           "text-[color-mix(in_srgb,var(--orbit-warning,#b76e00)_88%,var(--orbit-foreground))]",
         ].join(" "),
         info: [
-          "border-transparent orbit-rim-edge [--orbit-rim-tint:var(--orbit-info,var(--orbit-primary))]",
+          "border-transparent",
           "bg-[color-mix(in_srgb,var(--orbit-info,var(--orbit-primary))_12%,transparent)]",
           "text-[color-mix(in_srgb,var(--orbit-info,var(--orbit-primary))_88%,var(--orbit-foreground))]",
         ].join(" "),
         danger: [
-          "border-transparent orbit-rim-edge [--orbit-rim-tint:var(--orbit-destructive)]",
+          "border-transparent",
           "bg-[color-mix(in_srgb,var(--orbit-destructive)_11%,transparent)]",
           "text-[color-mix(in_srgb,var(--orbit-destructive)_88%,var(--orbit-foreground))]",
         ].join(" "),
         neutral: [
-          "border-transparent orbit-rim-edge [--orbit-rim-tint:var(--orbit-muted-foreground)]",
+          "border-transparent",
           "bg-[color-mix(in_srgb,var(--orbit-muted-foreground)_12%,transparent)]",
           "text-[var(--orbit-muted-foreground)]",
         ].join(" "),
