@@ -41,8 +41,11 @@ export const navGroups: NavGroup[] = [
     items: [
       component("Checkbox", "checkbox"),
       component("Color Picker", "color-picker"),
+      component("Combobox", "combobox"),
+      component("Currency Input", "currency-input"),
       component("Date Picker", "date-picker"),
       component("Field", "field"),
+      component("Image Upload", "image-upload"),
       component("Input", "input"),
       component("Radio Group", "radio-group"),
       component("Select", "select"),
@@ -53,15 +56,21 @@ export const navGroups: NavGroup[] = [
   {
     title: "Components",
     items: [
+      component("App Shell", "app-shell"),
       component("Badge", "badge"),
       component("Bottom Navigation", "bottom-navigation"),
+      component("Bulk Action Bar", "bulk-action-bar"),
       component("Button", "button"),
       component("Calendar", "calendar"),
       component("Card", "card"),
+      component("Empty State", "empty-state"),
       component("Pagination", "pagination"),
+      component("Print", "print"),
       component("Skeleton", "skeleton"),
+      component("Stat Card", "stat-card"),
       component("Table", "table"),
       component("Tabs", "tabs"),
+      component("Timeline", "timeline"),
     ],
   },
   {

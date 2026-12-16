@@ -1,0 +1,345 @@
+// Tests for the registry components, with no extra packages: Vite loads the TSX
+// sources (with the same aliases as the docs) and react-dom/server renders them.
+// Run with `npm test` in packages/docs (node --test).
+import { after, before, describe, test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
+import * as React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+let server;
+const load = (file) => server.ssrLoadModule(file);
+const ui = (name) => load(`@registry/${name}`);
+const h = (...args) => React.createElement(...args);
+const html = (element) => renderToStaticMarkup(element);
+
+before(async () => {
+  server = await createServer({
+    root,
+    configFile: path.join(root, "vite.config.ts"),
+    logLevel: "error",
+    server: { middlewareMode: true, hmr: false, watch: null },
+    appType: "custom",
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+});
+
+after(async () => {
+  await server?.close();
+});
+
+describe("registry", () => {
+  const names = [
+    "app-shell",
+    "stat-card",
+    "currency-input",
+    "empty-state",
+    "image-upload",
+    "combobox",
+    "timeline",
+    "bulk-action-bar",
+    "print",
+  ];
+
+  test("every new component is listed, with files that exist", async () => {
+    const { registryEntries: registry } = await load(path.join(root, "../cli/src/registry/items.ts"));
+    for (const name of names) {
+      const item = registry.find((entry) => entry.name === name);
+      assert.ok(item, `${name} is in the registry`);
+      for (const file of item.files) {
+        assert.ok(fs.existsSync(path.join(root, "../cli/registry", file.source)), `${file.source} exists`);
+      }
+      if (item.css) assert.ok(fs.existsSync(path.join(root, "../cli/registry", item.css)), `${item.css} exists`);
+      for (const dep of item.registryDependencies) {
+        assert.ok(registry.some((entry) => entry.name === dep), `${name} depends on ${dep}, which exists`);
+      }
+    }
+  });
+
+  test("every new component has a docs page, a nav entry and page meta", async () => {
+    const { navGroups } = await load("@/lib/nav");
+    const { pages } = await load("@/site");
+    const hrefs = navGroups.flatMap((group) => group.items.map((item) => item.href));
+    for (const name of names) {
+      const href = `/docs/components/${name}`;
+      assert.ok(hrefs.includes(href), `${href} is in the nav`);
+      assert.ok(pages.some((page) => page.path === href), `${href} has meta`);
+      assert.ok(fs.existsSync(path.join(root, `src/pages/docs/components/${name}.tsx`)), `${name} has a page`);
+    }
+  });
+});
+
+describe("currency-input", () => {
+  test("parses only the digits", async () => {
+    const { parseCurrencyInput } = await ui("currency-input");
+    assert.equal(parseCurrencyInput("Rp 1.250.000"), 1250000);
+    assert.equal(parseCurrencyInput("1,250,000"), 1250000);
+    assert.equal(parseCurrencyInput("Rp 1.250.000,-"), 1250000);
+    assert.equal(parseCurrencyInput("007"), 7);
+    assert.equal(parseCurrencyInput("0"), 0);
+    assert.equal(parseCurrencyInput(""), null);
+    assert.equal(parseCurrencyInput("Rp "), null);
+    assert.equal(parseCurrencyInput("99999999999999999999"), Number.MAX_SAFE_INTEGER);
+  });
+
+  test("groups thousands for the locale, with no decimals", async () => {
+    const { formatCurrencyNumber, groupSeparator } = await ui("currency-input");
+    assert.equal(formatCurrencyNumber(1250000), "1.250.000");
+    assert.equal(formatCurrencyNumber(1250000, "en-US"), "1,250,000");
+    assert.equal(formatCurrencyNumber(999), "999");
+    assert.equal(formatCurrencyNumber(0), "0");
+    assert.equal(formatCurrencyNumber(12500.7), "12.500");
+    assert.equal(formatCurrencyNumber(null), "");
+    assert.equal(formatCurrencyNumber(Number.NaN), "");
+    assert.equal(groupSeparator("id-ID"), ".");
+    assert.equal(groupSeparator("en-US"), ",");
+  });
+
+  test("puts the caret after the same number of digits", async () => {
+    const { caretAfterDigits } = await ui("currency-input");
+    assert.equal(caretAfterDigits("1.250.000", 0), 0);
+    assert.equal(caretAfterDigits("1.250.000", 1), 1);
+    assert.equal(caretAfterDigits("1.250.000", 2), 3);
+    assert.equal(caretAfterDigits("1.250.000", 4), 5);
+    assert.equal(caretAfterDigits("1.250.000", 7), 9);
+    assert.equal(caretAfterDigits("", 3), 0);
+  });
+
+  test("renders the grouped value, the prefix and a numeric keypad", async () => {
+    const { CurrencyInput } = await ui("currency-input");
+    const out = html(h(CurrencyInput, { value: 125000, onValueChange() {}, name: "price", "aria-label": "Price" }));
+    assert.match(out, /value="125\.000"/);
+    assert.match(out, /inputMode="numeric"|inputmode="numeric"/i);
+    assert.match(out, />Rp</);
+    assert.match(out, /type="hidden"[^>]*name="price"[^>]*value="125000"|name="price"[^>]*type="hidden"|type="hidden"[^>]*value="125000"[^>]*name="price"/);
+  });
+});
+
+describe("stat-card", () => {
+  test("works out the change in percent", async () => {
+    const { percentChange } = await ui("stat-card");
+    assert.equal(percentChange(120, 100), 20);
+    assert.equal(percentChange(80, 100), -20);
+    assert.equal(percentChange(5, 0), null);
+    assert.equal(percentChange(null, 100), null);
+    assert.equal(percentChange(10, undefined), null);
+    assert.equal(percentChange(-50, -100), 50);
+  });
+
+  test("writes the change with a sign", async () => {
+    const { formatPercentChange } = await ui("stat-card");
+    assert.equal(formatPercentChange(23.25, "id-ID"), "+23,3%");
+    assert.equal(formatPercentChange(23.25, "en-US"), "+23.3%");
+    assert.equal(formatPercentChange(-4, "en-US"), "−4%");
+    assert.equal(formatPercentChange(0.01, "en-US"), "0%");
+  });
+
+  test("spells out the direction and flips the colour with invert", async () => {
+    const { StatCard } = await ui("stat-card");
+    const down = html(h(StatCard, { label: "Returns", value: "3", change: -40, invert: true }));
+    assert.match(down, /data-direction="down"/);
+    assert.match(down, /data-good="true"/);
+    assert.match(down, /<span class="sr-only">down <\/span>/);
+    const up = html(h(StatCard, { label: "Sales", value: "Rp 1", change: 12 }));
+    assert.match(up, /data-good="true"/);
+    const none = html(h(StatCard, { label: "New", value: "5", change: null }));
+    assert.doesNotMatch(none, /data-slot="stat-card-change"/);
+    const loading = html(h(StatCard, { label: "Sales", value: "Rp 1", loading: true }));
+    assert.match(loading, /aria-busy="true"/);
+    assert.doesNotMatch(loading, /data-slot="stat-card-value"/);
+  });
+});
+
+describe("empty-state", () => {
+  test("renders a heading, the description and the actions", async () => {
+    const { EmptyState } = await ui("empty-state");
+    const out = html(
+      h(EmptyState, {
+        illustration: "empty-cart",
+        title: "No orders yet",
+        description: "New orders show up here.",
+        actions: h("button", null, "Add a product"),
+      })
+    );
+    assert.match(out, /<h2[^>]*>No orders yet<\/h2>/);
+    assert.match(out, /New orders show up here\./);
+    assert.match(out, /<svg/);
+    assert.match(out, /Add a product/);
+    const small = html(h(EmptyState, { size: "sm", title: "None", titleAs: "h3" }));
+    assert.match(small, /<h3[^>]*>None<\/h3>/);
+  });
+});
+
+describe("image-upload", () => {
+  test("matches files against accept", async () => {
+    const { acceptsFile } = await ui("image-upload");
+    assert.equal(acceptsFile({ name: "a.jpg", type: "image/jpeg" }, "image/*"), true);
+    assert.equal(acceptsFile({ name: "a.pdf", type: "application/pdf" }, "image/*"), false);
+    assert.equal(acceptsFile({ name: "a.WEBP", type: "" }, "image/png,.webp"), true);
+    assert.equal(acceptsFile({ name: "a.gif", type: "image/gif" }, "image/png, image/jpeg"), false);
+  });
+
+  test("turns away the wrong type, big files and files past the limit", async () => {
+    const { validateImageFiles } = await ui("image-upload");
+    const file = (name, type, size) => ({ name, type, size });
+    const { accepted, rejected } = validateImageFiles(
+      [file("a.jpg", "image/jpeg", 10), file("b.pdf", "application/pdf", 10), file("c.png", "image/png", 9e6), file("d.png", "image/png", 10), file("e.png", "image/png", 10)],
+      { accept: "image/*", maxSize: 5e6, remaining: 2 }
+    );
+    assert.deepEqual(accepted.map((f) => f.name), ["a.jpg", "d.png"]);
+    assert.deepEqual(rejected.map((r) => [r.file.name, r.reason]), [["b.pdf", "type"], ["c.png", "size"], ["e.png", "count"]]);
+  });
+
+  test("moves an item without changing the original", async () => {
+    const { moveItem } = await ui("image-upload");
+    const list = ["a", "b", "c", "d"];
+    assert.deepEqual(moveItem(list, 2, 0), ["c", "a", "b", "d"]);
+    assert.deepEqual(moveItem(list, 0, 3), ["b", "c", "d", "a"]);
+    assert.deepEqual(moveItem(list, 1, 99), ["a", "c", "d", "b"]);
+    assert.deepEqual(moveItem(list, 9, 0), list);
+    assert.deepEqual(list, ["a", "b", "c", "d"]);
+  });
+
+  test("marks the cover and labels every button", async () => {
+    const { ImageUpload } = await ui("image-upload");
+    const items = [
+      { id: "1", src: "https://example.com/1.jpg", alt: "Front" },
+      { id: "2", src: "https://example.com/2.jpg", alt: "Back", status: "uploading", progress: 40 },
+    ];
+    const out = html(h(ImageUpload, { value: items, onValueChange() {}, maxFiles: 2 }));
+    assert.equal((out.match(/>Cover</g) ?? []).length, 1);
+    assert.match(out, /aria-label="Remove photo 1"/);
+    assert.match(out, /aria-label="Move photo 2 earlier"/);
+    assert.match(out, /aria-label="Move photo 1 earlier"[^>]*disabled|disabled[^>]*aria-label="Move photo 1 earlier"/);
+    assert.match(out, /role="progressbar"[^>]*aria-valuenow="40"/);
+    // Full: no add tile
+    assert.doesNotMatch(out, /type="file"/);
+    const empty = html(h(ImageUpload, { defaultValue: [] }));
+    assert.match(empty, /type="file"/);
+    assert.match(empty, /accept="image\/\*"/);
+  });
+});
+
+describe("timeline", () => {
+  test("marks the current step and says each status", async () => {
+    const { Timeline, TimelineItem, TimelineTitle } = await ui("timeline");
+    const out = html(
+      h(
+        Timeline,
+        { "aria-label": "Order" },
+        h(TimelineItem, { status: "done" }, h(TimelineTitle, null, "Paid")),
+        h(TimelineItem, { status: "current" }, h(TimelineTitle, null, "Packed")),
+        h(TimelineItem, { status: "error" }, h(TimelineTitle, null, "Failed")),
+        h(TimelineItem, { status: "upcoming" }, h(TimelineTitle, null, "Shipped"))
+      )
+    );
+    assert.match(out, /^<ol/);
+    assert.equal((out.match(/aria-current="step"/g) ?? []).length, 1);
+    assert.match(out, /Current: <\/span><p[^>]*>Packed/);
+    assert.match(out, /Done: /);
+    assert.match(out, /Failed: /);
+    const id = html(h(Timeline, { statusLabels: { done: "Selesai" } }, h(TimelineItem, { status: "done" }, "x")));
+    assert.match(id, /Selesai: /);
+  });
+});
+
+describe("bulk-action-bar", () => {
+  test("hides itself at 0 and shows the count above it", async () => {
+    const { BulkActionBar } = await ui("bulk-action-bar");
+    const hidden = html(h(BulkActionBar, { count: 0, onClear() {} }));
+    assert.match(hidden, /data-open="false"/);
+    assert.match(hidden, /aria-hidden="true"/);
+    assert.match(hidden, /tabindex="-1"/i);
+    const open = html(h(BulkActionBar, { count: 3, onClear() {}, label: (n) => `${n} pesanan dipilih` }, h("button", null, "Kirim")));
+    assert.match(open, /data-open="true"/);
+    assert.match(open, /role="status"[^>]*>3 pesanan dipilih</);
+    assert.match(open, /role="region" aria-label="Bulk actions"/);
+    assert.match(open, /aria-label="Clear selection"/);
+    const noClear = html(h(BulkActionBar, { count: 1 }));
+    assert.doesNotMatch(noClear, /Clear selection/);
+  });
+});
+
+describe("print", () => {
+  test("knows the paper sizes", async () => {
+    const { resolvePageSize, pageRule } = await ui("print");
+    assert.deepEqual(resolvePageSize("A4"), { width: 210, height: 297 });
+    assert.deepEqual(resolvePageSize("A4", "landscape"), { width: 297, height: 210 });
+    assert.deepEqual(resolvePageSize("A6"), { width: 105, height: 148 });
+    assert.deepEqual(resolvePageSize("label"), { width: 100, height: 150 });
+    assert.deepEqual(resolvePageSize({ width: 150, height: 100 }), { width: 100, height: 150 });
+    assert.equal(pageRule("label"), "@page { size: 100mm 150mm; margin: 0; }");
+  });
+
+  test("previews the pages at their size, light whatever the theme", async () => {
+    const { PrintArea, PrintPage, PrintGrid } = await ui("print");
+    const out = html(
+      h(PrintArea, { id: "slip", pageSize: "A6", margin: 7 }, h(PrintPage, null, h(PrintGrid, { columns: 2, cutMarks: true }, h("div", null, "A"), h("div", null, "B"))))
+    );
+    assert.match(out, /data-print-id="slip"/);
+    assert.match(out, /width:105mm;height:148mm;padding:7mm/);
+    assert.match(out, /bg-white text-black/);
+    assert.equal((out.match(/data-slot="print-grid-cell"/g) ?? []).length, 2);
+    assert.doesNotMatch(out, /orbit-print-root/);
+    assert.equal(html(h(PrintArea, { id: "x", preview: false }, h(PrintPage, null, "A"))), "");
+  });
+
+  test("ships print styles that hide the rest of the app", () => {
+    const css = fs.readFileSync(path.join(root, "../cli/registry/styles/print.css"), "utf8");
+    assert.match(css, /^\/\* glass-orbit print \*\//);
+    assert.match(css, /@media print/);
+    assert.match(css, /html\[data-orbit-printing\] body > \*:not\(\.orbit-print-root\)/);
+  });
+});
+
+describe("app-shell", () => {
+  test("renders the rail, marks the current page and labels the buttons", async () => {
+    const m = await ui("app-shell");
+    const out = html(
+      h(
+        m.AppShell,
+        { defaultCollapsed: true },
+        h(
+          m.Sidebar,
+          null,
+          h(m.SidebarContent, null, h(m.SidebarItem, { active: true }, "Overview"), h(m.SidebarItem, null, "Orders")),
+          h(m.SidebarFooter, null, h(m.SidebarCollapseButton))
+        ),
+        h(m.AppShellBody, null, h(m.AppShellHeader, null, h(m.SidebarTrigger)), h(m.AppShellMain, null, "Page"))
+      )
+    );
+    assert.match(out, /<aside[^>]*data-collapsed="true"/);
+    assert.match(out, /<nav aria-label="Main"/);
+    assert.equal((out.match(/aria-current="page"/g) ?? []).length, 1);
+    assert.match(out, /title="Overview"/);
+    assert.match(out, /aria-label="Expand sidebar"/);
+    assert.match(out, /aria-label="Open menu"[^>]*aria-expanded="false"|aria-expanded="false"[^>]*aria-label="Open menu"/);
+    assert.match(out, /<main[^>]*>Page<\/main>/);
+  });
+
+  test("throws a clear error outside AppShell", async () => {
+    const { SidebarTrigger } = await ui("app-shell");
+    assert.throws(() => html(h(SidebarTrigger)), /inside <AppShell>/);
+  });
+});
+
+describe("combobox", () => {
+  test("renders a trigger with the placeholder", async () => {
+    const m = await ui("combobox");
+    const out = html(
+      h(
+        m.Combobox,
+        { items: ["Red", "Cream"] },
+        h(m.ComboboxTrigger, { "aria-label": "Colour" }, h(m.ComboboxValue, { placeholder: "Pick a colour" })),
+        h(m.ComboboxContent, null, h(m.ComboboxList, null, (item) => h(m.ComboboxItem, { key: item, value: item }, item)))
+      )
+    );
+    assert.match(out, /data-slot="combobox-trigger"/);
+    assert.match(out, /Pick a colour/);
+    assert.match(out, /aria-label="Colour"/);
+  });
+});

@@ -2,6 +2,7 @@
 @import "../../../cli/registry/styles/webview.css";
 @import "../../../cli/registry/styles/skeleton.css";
 @import "../../../cli/registry/styles/depth.css";
+@import "../../../cli/registry/styles/print.css";
 
 @tailwind base;
 @tailwind components;

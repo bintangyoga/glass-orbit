@@ -1,0 +1,41 @@
+name: CI
+
+# Type checks the CLI and the docs (which also cover every registry component),
+# runs the component tests and builds the docs site.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type check the CLI
+        run: npx tsc --noEmit -p packages/cli
+
+      - name: Type check the docs and registry
+        run: npm run typecheck --workspace=packages/docs
+
+      - name: Component tests
+        run: npm test --workspace=packages/docs
+
+      - name: Build the docs
+        run: npm run build --workspace=packages/docs

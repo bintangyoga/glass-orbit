@@ -4,6 +4,25 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## Unreleased
+
+Back-office components for admin dashboards, such as an online shop's.
+
+- New: `app-shell` (sidebar layout with a drawer on phones and a collapsible
+  rail from 768px), `stat-card` and `StatCardGrid` (a figure with its change
+  in percent, spelled out for screen readers, with `invert` for figures where
+  down is good), `currency-input` (thousands grouped for the locale as you
+  type, `id-ID` by default, value is a whole number), `empty-state`,
+  `image-upload` (cover photo, reorder by buttons or drag, size and type
+  checks, progress and errors), `combobox` (searchable select, bottom sheet on
+  phones), `timeline`, `bulk-action-bar` and `print` (A4, A5, A6 and 100×150mm
+  label pages, preview on screen, prints only the chosen area; adds
+  `print.css`).
+- Every visible word has an English default and a prop to change it.
+- Docs page for each, and component tests that run with Node's built-in test
+  runner (`npm test`), plus a CI workflow for type checks, tests and the docs
+  build.
+
 ## 0.14.1 (2026-12-15)
 
 Smoother volume and sheen on buttons and cards. (#69)

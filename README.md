@@ -142,6 +142,15 @@ Mobile first, one import per component: you write the same code for every screen
 | `tabs` | full width, swipe sideways | fits its tabs |
 | `bottom-navigation` | tab bar on the bottom edge, safe-area padding | hidden (sidebar takes over) |
 | `skeleton` | loading placeholders with a soft shimmer | same |
+| `app-shell` | top bar and a sidebar drawer from the left | fixed sidebar that collapses to icons |
+| `stat-card` | figure with its change up or down, two to a row | up to four in a row |
+| `currency-input` | numeric keypad, thousands grouped as you type (Rp 1.250.000), whole number value | same |
+| `empty-state` | illustration, title and full-width actions | actions in a row |
+| `image-upload` | 3 photos to a row, first one is the cover, move buttons | drag to reorder, up to 5 to a row |
+| `combobox` | searchable list in a bottom sheet above the keyboard | searchable list under the field |
+| `timeline` | steps with done, current, upcoming and failed | same |
+| `bulk-action-bar` | bar above the bottom edge when rows are picked | floating pill |
+| `print` | A4, A5, A6 and 100×150 label pages, preview scaled to fit | same |
 
 ```bash
 npx glass-orbit add dialog dropdown-menu tabs

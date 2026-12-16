@@ -174,6 +174,51 @@ export const pages: PageMeta[] = [
     description: "React skeleton loading placeholders with a soft glass shimmer, a text helper, and no motion when the device asks for reduced motion.",
   },
   {
+    path: "/docs/components/app-shell",
+    title: "App Shell — Glass Orbit",
+    description: "A glass React dashboard shell: a sidebar rail that folds to icons on desktop, a drawer from the left on phones, a sticky top bar and safe-area padding.",
+  },
+  {
+    path: "/docs/components/stat-card",
+    title: "Stat Card — Glass Orbit",
+    description: "A glass React stat card for dashboards: one number with its change since the period before, spelled out for screen readers, two to a row on phones.",
+  },
+  {
+    path: "/docs/components/currency-input",
+    title: "Currency Input — Glass Orbit",
+    description: "A React money input that groups thousands as you type (Rp 1.250.000), keeps the value as a whole number and opens the numeric keypad on phones.",
+  },
+  {
+    path: "/docs/components/empty-state",
+    title: "Empty State — Glass Orbit",
+    description: "A React empty state with glass-orbit illustrations, a title, a description and actions that stack on phones. For empty lists and searches with no results.",
+  },
+  {
+    path: "/docs/components/image-upload",
+    title: "Image Upload — Glass Orbit",
+    description: "A React image upload for product photos: instant previews, remove and reorder with buttons on phones or drag and drop on desktop, the first photo as cover.",
+  },
+  {
+    path: "/docs/components/combobox",
+    title: "Combobox — Glass Orbit",
+    description: "A glass React combobox: a select with a search box for long lists, a bottom sheet on phones and a list on desktop. Built on Base UI Combobox.",
+  },
+  {
+    path: "/docs/components/timeline",
+    title: "Timeline — Glass Orbit",
+    description: "A React timeline for order and status history: done, current, upcoming and failed steps, told in words for screen readers as well as colour.",
+  },
+  {
+    path: "/docs/components/bulk-action-bar",
+    title: "Bulk Action Bar — Glass Orbit",
+    description: "A glass React bulk action bar for selected table rows: a bottom bar on phones, a floating pill on desktop, with the count read out to screen readers.",
+  },
+  {
+    path: "/docs/components/print",
+    title: "Print — Glass Orbit",
+    description: "React print layouts at real size: packing slips, shipping labels and code cards on A4, with an on-screen preview and a one-call print of just that area.",
+  },
+  {
     path: "/docs/components/tooltip",
     title: "Tooltip — Glass Orbit",
     description: "A glass React tooltip for icon buttons: hover or focus on desktop, press and hold on phones. Built on Base UI Tooltip.",
