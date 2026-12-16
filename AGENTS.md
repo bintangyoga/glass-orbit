@@ -62,6 +62,10 @@ How to build it:
 - Check new components in light and dark at 1440px and 500px, and in more than one browser engine when you can.
 
 
+## Agent skill
+
+`packages/cli/skill/glass-orbit` is the skill that `glass-orbit init` puts in users' repos. It is generated from the registry, the CLI and the docs pages by `packages/cli/scripts/generate-skill.mjs`, with the hand-written parts in `packages/cli/skill-src/SKILL.template.md`. Don't edit the generated files. After changing a component, its docs page or the CLI, run `npm run skill --workspace=packages/cli` and commit the result. On a pull request, the Agent skill workflow does this for you.
+
 <!-- figdiff:start (added by figdiff init; rerun with --force to update) -->
 # Design files in this repository: instructions for coding agents
 

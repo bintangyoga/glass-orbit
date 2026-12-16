@@ -33,6 +33,12 @@ export const pages: PageMeta[] = [
       "Set up Glass Orbit in a React app with Tailwind CSS: create the app, run npx glass-orbit init, add components, plus a minimal example app you can copy.",
   },
   {
+    path: "/docs/ai-agents",
+    title: "AI Agents — Glass Orbit",
+    description:
+      "Glass Orbit is agent ready: every release ships an Agent Skill that teaches Claude Code and other coding agents the components, theming and mobile-first rules, and npx glass-orbit init adds it to your repo.",
+  },
+  {
     path: "/docs/theming",
     title: "Theming — Glass Orbit",
     description:

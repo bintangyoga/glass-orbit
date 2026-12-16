@@ -35,6 +35,12 @@ export interface OrbitUIConfig {
     /** Utility directory (cn helper, etc.) */
     utils: string;
   };
+  /**
+   * The agent skill (SKILL.md for Claude Code and other coding agents).
+   * `{ path }` is where it lives; false means the project opted out.
+   * Missing in projects set up before the skill existed: `add` installs it then.
+   */
+  skill?: { path: string } | false;
   /** Custom theme overrides */
   theme?: {
     /** Path to custom theme file (glass-orbit-theme.json) */
@@ -75,4 +81,11 @@ export async function readConfig(): Promise<OrbitUIConfig> {
     return fs.readJSON(CONFIG_FILE);
   }
   return fs.readJSON(LEGACY_CONFIG_FILE);
+}
+
+/** Writes the config back to the file it came from (glass-orbit.json unless only orbit-ui.json exists). */
+export async function writeConfig(config: OrbitUIConfig): Promise<void> {
+  const file =
+    !(await fs.pathExists(CONFIG_FILE)) && (await fs.pathExists(LEGACY_CONFIG_FILE)) ? LEGACY_CONFIG_FILE : CONFIG_FILE;
+  await fs.writeJSON(file, config, { spaces: 2 });
 }

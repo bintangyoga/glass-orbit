@@ -9,12 +9,14 @@ import { generateThemeCSS, orbitDark, orbitLight } from "../theme";
 import { generateCNUtil } from "../utils/cn";
 import { detectAliases, detectGlobalCss, resolveUtilsFile } from "../utils/project";
 import { hasThemeBlock } from "../utils/theme-block";
+import { DEFAULT_SKILL_PATH, installSkill } from "../skill";
 
 export function initCommand(): Command {
   return new Command("init")
     .description("Initialize Glass Orbit in your project")
     .option("-y, --yes", "Skip prompts, use defaults")
-    .action(async (options) => {
+    .option("--no-skill", `Do not add the agent skill (${DEFAULT_SKILL_PATH}) for coding agents`)
+    .action(async (options: { yes?: boolean; skill: boolean }) => {
       console.log(chalk.cyan("\n✨ Welcome to Glass Orbit!\n"));
 
       let config: OrbitUIConfig;
@@ -26,6 +28,7 @@ export function initCommand(): Command {
           ...defaultConfig,
           tailwind: { ...defaultConfig.tailwind, css: detectGlobalCss() },
           aliases: detected,
+          skill: options.skill ? { path: DEFAULT_SKILL_PATH } : false,
         };
       } else {
         const answers = await inquirer.prompt([
@@ -63,6 +66,13 @@ export function initCommand(): Command {
             message: "Where should the cn utility be installed?",
             default: detected.utils,
           },
+          {
+            type: "confirm",
+            name: "skill",
+            message: `Add the agent skill to ${DEFAULT_SKILL_PATH}, so Claude Code and other coding agents know how to use glass-orbit?`,
+            default: true,
+            when: () => options.skill,
+          },
         ]);
 
         config = {
@@ -76,6 +86,7 @@ export function initCommand(): Command {
             components: answers.componentsAlias,
             utils: answers.utilsAlias,
           },
+          skill: options.skill && answers.skill !== false ? { path: DEFAULT_SKILL_PATH } : false,
         };
       }
 
@@ -110,12 +121,29 @@ export function initCommand(): Command {
         await fs.ensureDir(path.dirname(utilsPath));
         await fs.writeFile(utilsPath, generateCNUtil());
 
+        // 4. Agent skill, so coding agents know the components and rules
+        if (config.skill) {
+          const result = await installSkill(config.skill.path);
+          if (result === "not-ours") {
+            spinner.warn(`${chalk.cyan(config.skill.path)} already holds another skill; left it alone`);
+            config.skill = false;
+            await fs.writeJSON(CONFIG_FILE, config, { spaces: 2 });
+          } else if (result !== "missing-bundle") {
+            spinner.info(`Added the agent skill to ${chalk.cyan(config.skill.path)}`);
+          }
+        }
+
         spinner.succeed(chalk.green("Glass Orbit initialized! ✨"));
         console.log();
         console.log(chalk.gray("  Next steps:"));
         console.log(chalk.gray("  1. Install dependencies:  ") + chalk.cyan("npm install clsx tailwind-merge class-variance-authority"));
         console.log(chalk.gray("  2. Add components:         ") + chalk.cyan("npx glass-orbit add button"));
         console.log(chalk.gray("  3. Customize theme:        ") + chalk.cyan("npx glass-orbit theme"));
+        if (config.skill) {
+          console.log();
+          console.log(chalk.gray("  Coding agents: the skill in ") + chalk.cyan(config.skill.path) + chalk.gray(" teaches them glass-orbit."));
+          console.log(chalk.gray("  Commit it with your code. ") + chalk.cyan("npx glass-orbit skill remove") + chalk.gray(" takes it out."));
+        }
         console.log();
       } catch (err: any) {
         spinner.fail(chalk.red("Failed to initialize"));

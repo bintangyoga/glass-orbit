@@ -9,6 +9,7 @@ import { getRegistry } from "../registry/fetch";
 import { detectPackageManager, installDeps } from "../utils/package-manager";
 import { resolveAlias, resolveUtilsFile, rewriteImports } from "../utils/project";
 import { exportedNames, providesExports, sameContent } from "../utils/existing-file";
+import { syncSkill } from "../skill";
 
 export function addCommand(): Command {
   return new Command("add")
@@ -153,6 +154,12 @@ export function addCommand(): Command {
           console.log();
           console.log(chalk.gray("  Web view: add ") + chalk.cyan("viewport-fit=cover") + chalk.gray(" to your viewport meta tag"));
           console.log(chalk.gray("  and mount ") + chalk.cyan("<WebViewSetup />") + chalk.gray(" once near the root of your app."));
+        }
+        // Keep the agent skill in step with this CLI (respects "skill": false)
+        const skillNote = await syncSkill(config).catch(() => undefined);
+        if (skillNote) {
+          console.log();
+          console.log(skillNote);
         }
         console.log();
       } catch (err: any) {

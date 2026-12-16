@@ -24,6 +24,10 @@ export default function DocsPage() {
             that pass through className and carry a data-slot to style them by
           </li>
           <li>Built on Base UI, CVA and Tailwind CSS</li>
+          <li>
+            Agent ready: init adds an Agent Skill to your repo, so Claude Code and other coding agents know every
+            component. See <a href="/docs/ai-agents" className="text-[var(--orbit-foreground)] underline underline-offset-4">AI Agents</a>.
+          </li>
         </ul>
       </DocSection>
 
