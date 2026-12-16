@@ -1,0 +1,57 @@
+/* glass-orbit print */
+/* Print layouts for PrintArea. Added once by `glass-orbit add print`. */
+/*
+ * While printArea() runs, <html> gets data-orbit-printing and only the print copy
+ * (.orbit-print-root) is printed: the rest of the app is hidden, so a code card or a
+ * packing slip comes out alone, at its real size. Each PrintPage is one sheet.
+ * Colours print as they are (backgrounds included) and the page is always light.
+ */
+
+.orbit-print-root {
+  display: none;
+}
+
+@media print {
+  html[data-orbit-printing] body > *:not(.orbit-print-root) {
+    display: none !important;
+  }
+
+  html[data-orbit-printing],
+  html[data-orbit-printing] body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color-scheme: light;
+  }
+
+  html[data-orbit-printing] .orbit-print-root {
+    display: block !important;
+  }
+
+  .orbit-print-root,
+  .orbit-print-root * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .orbit-print-root .orbit-print-page {
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    break-after: page;
+    page-break-after: always;
+    break-inside: avoid;
+    overflow: hidden;
+  }
+
+  .orbit-print-root .orbit-print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .orbit-print-root .orbit-print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

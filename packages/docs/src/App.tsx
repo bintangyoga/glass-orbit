@@ -31,6 +31,15 @@ import RadioGroupPage from "@/pages/docs/components/radio-group";
 import TextareaPage from "@/pages/docs/components/textarea";
 import BottomNavigationPage from "@/pages/docs/components/bottom-navigation";
 import SkeletonPage from "@/pages/docs/components/skeleton";
+import AppShellPage from "@/pages/docs/components/app-shell";
+import StatCardPage from "@/pages/docs/components/stat-card";
+import CurrencyInputPage from "@/pages/docs/components/currency-input";
+import EmptyStatePage from "@/pages/docs/components/empty-state";
+import ImageUploadPage from "@/pages/docs/components/image-upload";
+import ComboboxPage from "@/pages/docs/components/combobox";
+import TimelinePage from "@/pages/docs/components/timeline";
+import BulkActionBarPage from "@/pages/docs/components/bulk-action-bar";
+import PrintDocPage from "@/pages/docs/components/print";
 import TooltipPage from "@/pages/docs/components/tooltip";
 import WebViewPage from "@/pages/docs/web-view";
 import IconsPage from "@/pages/docs/icons";
@@ -83,6 +92,15 @@ function DocRoutes() {
       <Route path="/docs/components/textarea" element={<TextareaPage />} />
       <Route path="/docs/components/bottom-navigation" element={<BottomNavigationPage />} />
       <Route path="/docs/components/skeleton" element={<SkeletonPage />} />
+      <Route path="/docs/components/app-shell" element={<AppShellPage />} />
+      <Route path="/docs/components/stat-card" element={<StatCardPage />} />
+      <Route path="/docs/components/currency-input" element={<CurrencyInputPage />} />
+      <Route path="/docs/components/empty-state" element={<EmptyStatePage />} />
+      <Route path="/docs/components/image-upload" element={<ImageUploadPage />} />
+      <Route path="/docs/components/combobox" element={<ComboboxPage />} />
+      <Route path="/docs/components/timeline" element={<TimelinePage />} />
+      <Route path="/docs/components/bulk-action-bar" element={<BulkActionBarPage />} />
+      <Route path="/docs/components/print" element={<PrintDocPage />} />
       <Route path="/docs/components/tooltip" element={<TooltipPage />} />
       <Route path="/docs/web-view" element={<WebViewPage />} />
       <Route path="*" element={<NotFound />} />

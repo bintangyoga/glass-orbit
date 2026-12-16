@@ -1,0 +1,87 @@
+import { useState } from "react";
+import { CurrencyInput, formatCurrencyNumber } from "@registry/currency-input";
+import { Field, FieldDescription, FieldLabel } from "@registry/field";
+import { ComponentPreview } from "@/components/component-preview";
+import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/components/doc-page";
+
+export default function CurrencyInputPage() {
+  const [price, setPrice] = useState<number | null>(125000);
+  const [usd, setUsd] = useState<number | null>(1999);
+
+  return (
+    <DocPage
+      title="Currency Input"
+      description="A money field that groups thousands as you type (Rp 1.250.000) and keeps the value as a whole number, ready to save. The numeric keypad opens on phones."
+    >
+      <DocSection title="Rupiah">
+        <ComponentPreview
+          code={`const [price, setPrice] = useState<number | null>(125000);
+
+<Field>
+  <FieldLabel>Price</FieldLabel>
+  <CurrencyInput value={price} onValueChange={setPrice} />
+  <FieldDescription>Saved as {price}</FieldDescription>
+</Field>`}
+        >
+          <Field className="w-full max-w-xs">
+            <FieldLabel>Price</FieldLabel>
+            <CurrencyInput value={price} onValueChange={setPrice} />
+            <FieldDescription>Saved as {price === null ? "null" : price}</FieldDescription>
+          </Field>
+        </ComponentPreview>
+        <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
+          Only digits count: a pasted "Rp 1.250.000" or "1,250,000" both become 1250000. The caret stays next to the
+          digit you typed, and an empty field gives <code>null</code>, not 0.
+        </p>
+      </DocSection>
+
+      <DocSection title="Other currencies">
+        <ComponentPreview
+          code={`<CurrencyInput locale="en-US" prefix="$" value={usd} onValueChange={setUsd} />`}
+        >
+          <div className="w-full max-w-xs">
+            <CurrencyInput locale="en-US" prefix="$" aria-label="Amount in dollars" value={usd} onValueChange={setUsd} />
+          </div>
+        </ComponentPreview>
+      </DocSection>
+
+      <DocSection title="Limits and forms">
+        <ComponentPreview
+          code={`<CurrencyInput name="price" min={1000} max={50000000} placeholder="0" />
+// Typing past max stops at max; min is applied when the field loses focus.
+// name adds a hidden input with the plain number, for a <form>.`}
+        >
+          <div className="w-full max-w-xs">
+            <CurrencyInput aria-label="Price" name="price" min={1000} max={50000000} placeholder="0" />
+          </div>
+        </ComponentPreview>
+      </DocSection>
+
+      <DocSection title="Format on its own">
+        <CodeBlock>{`formatCurrencyNumber(1250000)            // "${formatCurrencyNumber(1250000)}"
+formatCurrencyNumber(1250000, "en-US")   // "${formatCurrencyNumber(1250000, "en-US")}"
+parseCurrencyInput("Rp 1.250.000")       // 1250000`}</CodeBlock>
+      </DocSection>
+
+      <InstallSection name="currency-input" />
+
+      <DocSection title="Usage">
+        <CodeBlock>{`import { CurrencyInput } from "@/components/glass-orbit/currency-input"`}</CodeBlock>
+      </DocSection>
+
+      <ApiReference
+        props={[
+          { name: "value / defaultValue", type: "number | null", description: "whole number; null is empty" },
+          { name: "onValueChange", type: "(value: number | null) => void", description: "called with the plain number" },
+          { name: "locale", type: "string", description: 'default "id-ID" (dot for thousands)' },
+          { name: "prefix", type: "ReactNode", description: 'default "Rp"; null for none' },
+          { name: "suffix", type: "ReactNode", description: "after the number, e.g. /bulan" },
+          { name: "min / max", type: "number", description: "max stops typing; min applies on blur" },
+          { name: "name", type: "string", description: "adds a hidden input with the plain number" },
+          { name: "size", type: '"sm" | "default" | "lg"', description: "same sizes as Input" },
+          { name: "wrapperClassName", type: "string", description: "classes for the wrapper (className goes to the input)" },
+        ]}
+      />
+    </DocPage>
+  );
+}
