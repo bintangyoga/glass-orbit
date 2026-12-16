@@ -4,9 +4,9 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
-## Unreleased
+## 0.16.0 (2026-12-17)
 
-Table rows that fold on phones.
+Table rows that fold on phones. (#76)
 
 - New: `layout="collapse"` on Table. Under 768px each row shows only its
   summary columns (`summaryColumns`, 0-based, default the first) and a
@@ -27,6 +27,9 @@ Table rows that fold on phones.
   span (`data-slot="table-cell-value"`, `display: contents` from 768px up)
   that wraps long words.
 - Table tests added.
+- Agent skill regenerated for 0.16.0.
+- To get the new Table in an app, run
+  `npx glass-orbit add table --overwrite`.
 
 ## 0.15.1 (2026-12-16)
 
