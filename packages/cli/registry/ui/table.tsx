@@ -34,13 +34,17 @@ import { cn } from "@/lib/utils";
  *   in front of it.
  * - layout="collapse": each row becomes a short item that shows only its
  *   summary columns (`summaryColumns`, default the first one) and a chevron.
- *   Tapping the item or the chevron opens the other cells under it, each with
- *   its `label`. Long lists stay short, and nothing scrolls sideways.
+ *   Several summary columns sit side by side on that one line. Tapping the
+ *   item or the chevron opens the other cells under it, one line each, with
+ *   their `label`. Long lists stay short.
  * From the md breakpoint (768px) up all three are a normal table.
  *
  * In "stack" and "collapse" each cell's content is wrapped in one span, so a
- * value with a button (a code with a copy button) stays together and long
- * values such as email addresses wrap instead of widening the page.
+ * value with a button (a code with a copy button) stays together.
+ * `cellOverflow` says what a value too long for its line does on phones:
+ * "scroll" (default for "collapse") keeps it on one line and lets it scroll
+ * sideways inside its cell, "truncate" cuts it with an ellipsis, and "wrap"
+ * (default for "stack") lets it run onto more lines.
  *
  * variant="glass" (default) puts it on a glass card, "solid" turns the glass off,
  * "plain" draws no card (when it already sits in one).
@@ -57,14 +61,17 @@ import { cn } from "@/lib/utils";
  */
 
 type Layout = "scroll" | "stack" | "collapse";
+type CellOverflow = "scroll" | "truncate" | "wrap";
 
 interface TableContextValue {
   layout: Layout;
+  cellOverflow: CellOverflow;
   summaryColumns: number[];
   detailsLabels: { expand: string; collapse: string };
 }
 const TableContext = React.createContext<TableContextValue>({
   layout: "scroll",
+  cellOverflow: "wrap",
   summaryColumns: [0],
   detailsLabels: { expand: "Show details", collapse: "Hide details" },
 });
@@ -130,6 +137,13 @@ export interface TableProps
   summaryColumns?: number[];
   /** layout="collapse" only: names of the chevron button. Default "Show details" and "Hide details". */
   detailsLabels?: { expand?: string; collapse?: string };
+  /**
+   * layout="stack" and "collapse", on phones: what a value too long for its
+   * line does. "scroll" keeps it on one line and scrolls it sideways inside its
+   * cell, "truncate" cuts it with an ellipsis, "wrap" runs it onto more lines.
+   * Default "scroll" for "collapse" and "wrap" for "stack".
+   */
+  cellOverflow?: CellOverflow;
 }
 
 type Sticky = "left" | "right";
@@ -286,18 +300,20 @@ function stickyClasses(sticky: Sticky | undefined, layout: Layout, head: boolean
 }
 
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
-  ({ className, containerClassName, variant, layout, summaryColumns, detailsLabels, ...props }, ref) => {
+  ({ className, containerClassName, variant, layout, summaryColumns, detailsLabels, cellOverflow, ...props }, ref) => {
     const resolved: Layout = layout ?? "scroll";
+    const overflow: CellOverflow = cellOverflow ?? (resolved === "collapse" ? "scroll" : "wrap");
     const summaryKey = (summaryColumns ?? [0]).join(",");
     const expand = detailsLabels?.expand ?? "Show details";
     const collapse = detailsLabels?.collapse ?? "Hide details";
     const context = React.useMemo<TableContextValue>(
       () => ({
         layout: resolved,
+        cellOverflow: overflow,
         summaryColumns: summaryKey ? summaryKey.split(",").map(Number) : [],
         detailsLabels: { expand, collapse },
       }),
-      [resolved, summaryKey, expand, collapse]
+      [resolved, overflow, summaryKey, expand, collapse]
     );
     const containerRef = React.useRef<HTMLDivElement>(null);
     const tableRef = React.useRef<HTMLTableElement>(null);
@@ -409,7 +425,7 @@ export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement>
 }
 
 const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
-  ({ className, open: openProp, defaultOpen = false, onOpenChange, onClick, children, ...props }, ref) => {
+  ({ className, style, open: openProp, defaultOpen = false, onOpenChange, onClick, children, ...props }, ref) => {
     const { layout, summaryColumns, detailsLabels } = React.useContext(TableContext);
     const section = React.useContext(SectionContext);
     const collapsible = layout === "collapse" && section === "body";
@@ -423,6 +439,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
 
     let content: React.ReactNode = children;
     let detailIds: string[] = [];
+    let summaryCount = 0;
     if (collapsible) {
       const cells = React.Children.toArray(children);
       content = cells.map((child, index) => {
@@ -430,6 +447,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
         const summary = props?.summary ?? summaryColumns.includes(index);
         const id = summary ? undefined : props?.id ?? `${baseId}-cell-${index}`;
         if (id) detailIds.push(id);
+        else summaryCount += 1;
         return (
           <CellContext.Provider
             key={React.isValidElement(child) && child.key != null ? child.key : index}
@@ -441,6 +459,21 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
       });
     }
     const hasDetails = collapsible && detailIds.length > 0;
+    // One line on phones: the first summary column takes the room that is left,
+    // the others take what they need (up to a share of the row), then the chevron.
+    const others = Math.max(summaryCount - 1, 0);
+    const rowStyle: React.CSSProperties | undefined = collapsible
+      ? ({
+          "--orbit-table-summary-columns": [
+            summaryCount > 0 ? "minmax(0,1fr)" : null,
+            ...Array.from({ length: others }, () => `fit-content(${Math.floor(60 / others)}%)`),
+            hasDetails ? "auto" : null,
+          ]
+            .filter(Boolean)
+            .join(" ") || "minmax(0,1fr)",
+          ...style,
+        } as React.CSSProperties)
+      : style;
 
     const handleClick = (event: React.MouseEvent<HTMLTableRowElement>) => {
       onClick?.(event);
@@ -459,6 +492,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
         data-slot="table-row"
         data-open={hasDetails ? String(open) : undefined}
         onClick={hasDetails ? handleClick : onClick}
+        style={rowStyle}
         className={cn(
           "transition-colors duration-150",
           // The tint is a variable so pinned cells, which paint their own background, follow it.
@@ -468,8 +502,9 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
           layout === "stack" && ["max-md:relative max-md:flex max-md:min-w-0 max-md:flex-col max-md:gap-2 max-md:p-4", ...CARD],
           layout === "collapse" &&
             section === "body" && [
-              // Summary cells on the left, the chevron top right, details full width below.
-              "max-md:relative max-md:grid max-md:min-w-0 max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:px-4 max-md:py-3",
+              // Summary cells side by side on the first line, the chevron at its end,
+              // details full width below, one line each.
+              "max-md:relative max-md:grid max-md:min-w-0 max-md:grid-cols-[var(--orbit-table-summary-columns)] max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:px-4 max-md:py-3",
               hasDetails && "max-md:cursor-[var(--orbit-cursor,pointer)]",
               ...CARD,
             ],
@@ -480,7 +515,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
       >
         {content}
         {hasDetails && (
-          <td data-slot="table-row-toggle" className="hidden max-md:col-start-2 max-md:row-start-1 max-md:flex max-md:self-start">
+          <td data-slot="table-row-toggle" className="hidden max-md:row-start-1 max-md:flex max-md:self-center max-md:[grid-column:-2/-1]">
             <button
               type="button"
               aria-expanded={open}
@@ -591,9 +626,27 @@ export interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElem
   summary?: boolean;
 }
 
+/** The value span of a stacked or collapsible cell on phones. */
+function valueClasses(overflow: CellOverflow, summary: boolean) {
+  if (overflow === "scroll")
+    return [
+      // One line; anything longer scrolls sideways inside the cell. The small
+      // padding keeps focus rings of buttons inside from being clipped.
+      "max-md:-m-1 max-md:flex max-md:items-center max-md:gap-x-2 max-md:overflow-x-auto max-md:overscroll-x-contain max-md:whitespace-nowrap max-md:p-1",
+      "max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden max-md:[&>*]:shrink-0",
+    ];
+  if (overflow === "truncate") return "max-md:block max-md:truncate";
+  return [
+    "max-md:[overflow-wrap:anywhere]",
+    summary
+      ? "max-md:block"
+      : "max-md:inline-flex max-md:flex-wrap max-md:items-center max-md:justify-end max-md:gap-x-2 max-md:gap-y-1",
+  ];
+}
+
 const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
   ({ className, label, sticky, summary: _summary, id, children, ...props }, ref) => {
-    const layout = useLayout();
+    const { layout, cellOverflow } = React.useContext(TableContext);
     const cell = React.useContext(CellContext);
     const summary = layout === "collapse" && cell?.summary === true;
     const detail = layout === "collapse" && cell !== null && !cell.summary;
@@ -615,12 +668,12 @@ const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
             "max-md:before:shrink-0 max-md:before:text-left max-md:before:text-[var(--orbit-muted-foreground)] max-md:before:content-[attr(data-label)]",
           ],
           detail && [
-            "max-md:col-span-2",
+            "max-md:[grid-column:1/-1]",
             !cell?.open && "max-md:hidden",
           ],
           // Summary: the value alone, on the left, in front of the details.
           summary &&
-            "max-md:col-start-1 max-md:-order-1 max-md:block max-md:h-auto max-md:min-w-0 max-md:border-0 max-md:p-0 max-md:first:pl-0 max-md:last:pr-0 max-md:text-left",
+            "max-md:row-start-1 max-md:block max-md:h-auto max-md:min-w-0 max-md:border-0 max-md:p-0 max-md:first:pl-0 max-md:last:pr-0 max-md:text-left",
           stickyClasses(sticky, layout, false),
           className
         )}
@@ -629,10 +682,8 @@ const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
         {wrap ? (
           <span
             data-slot="table-cell-value"
-            className={cn(
-              "md:contents max-md:min-w-0 max-md:[overflow-wrap:anywhere]",
-              summary ? "max-md:block" : "max-md:inline-flex max-md:flex-wrap max-md:items-center max-md:justify-end max-md:gap-x-2 max-md:gap-y-1"
-            )}
+            data-overflow={cellOverflow}
+            className={cn("md:contents max-md:min-w-0", valueClasses(cellOverflow, summary))}
           >
             {children}
           </span>
@@ -673,7 +724,7 @@ const TableEmpty = React.forwardRef<
 ));
 TableEmpty.displayName = "TableEmpty";
 
-export type { Layout as TableLayout };
+export type { Layout as TableLayout, CellOverflow as TableCellOverflow };
 
 export {
   Table,

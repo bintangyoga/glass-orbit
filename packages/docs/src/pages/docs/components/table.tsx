@@ -159,11 +159,12 @@ export default function TablePage() {
     >
       <DocSection title="Collapsible rows on phones">
         <p className="mb-4 text-sm text-[var(--orbit-muted-foreground)]">
-          On a screen under 768px wide each row shows only its summary columns and a chevron. Tap the
-          row or the chevron to open the other cells under it, each with its <code>label</code>. A long
-          list stays short and nothing scrolls sideways. Pick the summary with <code>summaryColumns</code>{" "}
-          (0-based, default the first column), or put <code>summary</code> on a cell. Buttons and links
-          inside a row keep working and don&apos;t open it. From 768px up it is a normal table.
+          On a screen under 768px wide each row is one line: its summary columns side by side and a
+          chevron. Tap the row or the chevron to open the other cells under it, one line each with its{" "}
+          <code>label</code>. Pick the summary with <code>summaryColumns</code> (0-based, default the
+          first column), or put <code>summary</code> on a cell. A value too long for its line stays on
+          that line and scrolls sideways inside its cell, so the list never runs down the page. Buttons
+          and links inside a row keep working and don&apos;t open it. From 768px up it is a normal table.
         </p>
         <ComponentPreview
           code={`<Table layout="collapse" summaryColumns={[0, 3]}>
@@ -193,6 +194,12 @@ export default function TablePage() {
           language with <code>detailsLabels</code>:
         </p>
         <CodeBlock>{`<Table layout="collapse" detailsLabels={{ expand: "Lihat detail", collapse: "Tutup detail" }}>`}</CodeBlock>
+        <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
+          <code>cellOverflow</code> picks what a long value does on phones: <code>"scroll"</code>{" "}
+          (default for collapse) scrolls it sideways, <code>"truncate"</code> cuts it with an ellipsis,
+          and <code>"wrap"</code> (default for stack) runs it onto more lines.
+        </p>
+        <CodeBlock>{`<Table layout="collapse" cellOverflow="truncate">`}</CodeBlock>
       </DocSection>
 
       <DocSection title="Stacked on phones">
@@ -293,6 +300,7 @@ export default function TablePage() {
         props={[
           { name: "Table layout", type: '"scroll" | "stack" | "collapse"', description: "phones only: scroll sideways (default), stack rows into cards, or fold rows into items that open on tap" },
           { name: "Table summaryColumns", type: "number[]", description: "collapse: 0-based columns that stay visible while a row is closed; default [0]" },
+          { name: "Table cellOverflow", type: '"scroll" | "truncate" | "wrap"', description: 'stack and collapse, phones: a long value scrolls sideways on its line, is cut with an ellipsis, or wraps; default "scroll" for collapse and "wrap" for stack' },
           { name: "Table detailsLabels", type: "{ expand?: string; collapse?: string }", description: 'collapse: names of the chevron button; default "Show details" and "Hide details"' },
           { name: "TableRow open / defaultOpen / onOpenChange", type: "boolean / boolean / (open) => void", description: "collapse: control whether a row's details are open on phones" },
           { name: "TableCell summary", type: "boolean", description: "collapse: keep this cell in the summary (true) or move it into the details (false); wins over summaryColumns" },

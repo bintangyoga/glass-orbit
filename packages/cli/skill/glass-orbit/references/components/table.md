@@ -12,11 +12,11 @@ Docs: https://orbit.bintangyoga.dev/docs/components/table
 Exports of `table.tsx`:
 
 - Components and helpers: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableSortButton`, `TableCell`, `TableCaption`, `TableEmpty`
-- Types: `TableLayout`
+- Types: `TableLayout`, `TableCellOverflow`
 
 ## Collapsible rows on phones
 
-On a screen under 768px wide each row shows only its summary columns and a chevron. Tap the row or the chevron to open the other cells under it, each with its `label`. A long list stays short and nothing scrolls sideways. Pick the summary with `summaryColumns` (0-based, default the first column), or put `summary` on a cell. Buttons and links inside a row keep working and don't open it. From 768px up it is a normal table.
+On a screen under 768px wide each row is one line: its summary columns side by side and a chevron. Tap the row or the chevron to open the other cells under it, one line each with its `label`. Pick the summary with `summaryColumns` (0-based, default the first column), or put `summary` on a cell. A value too long for its line stays on that line and scrolls sideways inside its cell, so the list never runs down the page. Buttons and links inside a row keep working and don't open it. From 768px up it is a normal table.
 
 ```tsx
 <Table layout="collapse" summaryColumns={[0, 3]}>
@@ -43,6 +43,12 @@ A row can be controlled with `open` and `onOpenChange` on `TableRow`, for exampl
 
 ```tsx
 <Table layout="collapse" detailsLabels={{ expand: "Lihat detail", collapse: "Tutup detail" }}>
+```
+
+`cellOverflow` picks what a long value does on phones: `"scroll"` (default for collapse) scrolls it sideways, `"truncate"` cuts it with an ellipsis, and `"wrap"` (default for stack) runs it onto more lines.
+
+```tsx
+<Table layout="collapse" cellOverflow="truncate">
 ```
 
 ## Stacked on phones
@@ -131,6 +137,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 | --- | --- | --- |
 | `Table layout` | `"scroll" \| "stack" \| "collapse"` | phones only: scroll sideways (default), stack rows into cards, or fold rows into items that open on tap |
 | `Table summaryColumns` | `number[]` | collapse: 0-based columns that stay visible while a row is closed; default [0] |
+| `Table cellOverflow` | `"scroll" \| "truncate" \| "wrap"` | stack and collapse, phones: a long value scrolls sideways on its line, is cut with an ellipsis, or wraps; default "scroll" for collapse and "wrap" for stack |
 | `Table detailsLabels` | `{ expand?: string; collapse?: string }` | collapse: names of the chevron button; default "Show details" and "Hide details" |
 | `TableRow open / defaultOpen / onOpenChange` | `boolean / boolean / (open) => void` | collapse: control whether a row's details are open on phones |
 | `TableCell summary` | `boolean` | collapse: keep this cell in the summary (true) or move it into the details (false); wins over summaryColumns |

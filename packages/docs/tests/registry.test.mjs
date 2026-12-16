@@ -419,6 +419,36 @@ describe("table", () => {
     assert.doesNotMatch(out, /table-row-toggle/);
   });
 
+  test("collapse keeps each row on one line and scrolls long values sideways", async () => {
+    const out = await render({ summaryColumns: [0, 1] });
+    // Summary cells share the first grid line, sized by the row's column template
+    assert.match(out, /--orbit-table-summary-columns:minmax\(0,1fr\) fit-content\(60%\) auto/);
+    assert.match(out, /max-md:grid-cols-\[var\(--orbit-table-summary-columns\)\]/);
+    const summaryCell = out.match(/<td [^>]*data-summary=""[^>]*class="([^"]*)"/);
+    assert.ok(summaryCell);
+    assert.match(summaryCell[1], /max-md:row-start-1/);
+    assert.match(out, /max-md:\[grid-column:-2\/-1\]/);
+    // Values stay on one line and scroll inside their cell
+    assert.match(out, /data-overflow="scroll"/);
+    assert.match(out, /max-md:whitespace-nowrap/);
+    assert.match(out, /max-md:overflow-x-auto/);
+    assert.doesNotMatch(out, /overflow-wrap:anywhere/);
+  });
+
+  test("cellOverflow can truncate or wrap instead", async () => {
+    const truncated = await render({ cellOverflow: "truncate" });
+    assert.match(truncated, /data-overflow="truncate"[^>]*class="[^"]*max-md:truncate/);
+    const wrapped = await render({ cellOverflow: "wrap" });
+    assert.match(wrapped, /max-md:\[overflow-wrap:anywhere\]/);
+    assert.doesNotMatch(wrapped, /max-md:whitespace-nowrap/);
+  });
+
+  test("a row with only summary cells has no chevron column", async () => {
+    const out = await render({ summaryColumns: [0, 1, 2] });
+    assert.doesNotMatch(out, /table-row-toggle/);
+    assert.match(out, /--orbit-table-summary-columns:minmax\(0,1fr\) fit-content\(30%\) fit-content\(30%\)"/);
+  });
+
   test("scroll layout renders cells as before", async () => {
     const out = await render({ layout: "scroll" });
     assert.doesNotMatch(out, /table-cell-value|table-row-toggle|data-summary/);

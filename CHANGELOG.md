@@ -15,6 +15,11 @@ Table rows that fold on phones.
   the row (a copy button, a checkbox) keep working and don't open it.
   `TableRow` takes `open`, `defaultOpen` and `onOpenChange`, `TableCell` takes
   `summary`, and `detailsLabels` names the chevron in your language.
+- Collapsed rows stay on one line: several summary columns sit side by side
+  with the chevron at the end, and each detail is one line too. A value too
+  long for its line scrolls sideways inside its cell. `cellOverflow` on Table
+  picks `"scroll"` (default for collapse), `"truncate"` or `"wrap"` (default
+  for stack).
 - Fixed: in `layout="stack"` the first cell kept its left padding on phones,
   a cell with a value and a button (a code with a copy button) split them
   apart and could overlap, and long values such as email addresses could make
