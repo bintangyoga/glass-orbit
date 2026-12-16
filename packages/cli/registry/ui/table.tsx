@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -28,10 +28,19 @@ import { cn } from "@/lib/utils";
  *   </TableBody>
  * </Table>
  *
- * Mobile first, two layouts for phones:
+ * Mobile first, three layouts for phones:
  * - layout="scroll" (default): the table keeps its columns and scrolls sideways.
  * - layout="stack": each row becomes a card, and each cell shows its `label`
- *   in front of it. From the md breakpoint (768px) up both are a normal table.
+ *   in front of it.
+ * - layout="collapse": each row becomes a short item that shows only its
+ *   summary columns (`summaryColumns`, default the first one) and a chevron.
+ *   Tapping the item or the chevron opens the other cells under it, each with
+ *   its `label`. Long lists stay short, and nothing scrolls sideways.
+ * From the md breakpoint (768px) up all three are a normal table.
+ *
+ * In "stack" and "collapse" each cell's content is wrapped in one span, so a
+ * value with a button (a code with a copy button) stays together and long
+ * values such as email addresses wrap instead of widening the page.
  *
  * variant="glass" (default) puts it on a glass card, "solid" turns the glass off,
  * "plain" draws no card (when it already sits in one).
@@ -47,8 +56,35 @@ import { cn } from "@/lib/utils";
  * @see https://orbit.bintangyoga.dev/docs/components/table
  */
 
-type Layout = "scroll" | "stack";
-const LayoutContext = React.createContext<Layout>("scroll");
+type Layout = "scroll" | "stack" | "collapse";
+
+interface TableContextValue {
+  layout: Layout;
+  summaryColumns: number[];
+  detailsLabels: { expand: string; collapse: string };
+}
+const TableContext = React.createContext<TableContextValue>({
+  layout: "scroll",
+  summaryColumns: [0],
+  detailsLabels: { expand: "Show details", collapse: "Hide details" },
+});
+const useLayout = () => React.useContext(TableContext).layout;
+
+type Section = "head" | "body" | "foot";
+const SectionContext = React.createContext<Section>("body");
+
+/** Set by a collapsible TableRow for each of its cells. */
+interface CellContextValue {
+  index: number;
+  summary: boolean;
+  open: boolean;
+  id?: string;
+}
+const CellContext = React.createContext<CellContextValue | null>(null);
+
+const PHONE_QUERY = "(max-width: 767.98px)";
+const INTERACTIVE =
+  "a,button,input,select,textarea,label,summary,[role=button],[role=checkbox],[role=link],[role=menuitem],[role=switch],[contenteditable=true]";
 
 const tableContainerVariants = cva("group/table relative w-full", {
   variants: {
@@ -73,7 +109,9 @@ const tableContainerVariants = cva("group/table relative w-full", {
       scroll: "overflow-x-auto overscroll-x-contain",
       // The cards bring their own surface on phones.
       stack:
-        "max-md:!border-0 max-md:!bg-transparent max-md:!shadow-none max-md:!backdrop-blur-none md:overflow-x-auto",
+        "max-md:min-w-0 max-md:!border-0 max-md:!bg-transparent max-md:!shadow-none max-md:!backdrop-blur-none md:overflow-x-auto",
+      collapse:
+        "max-md:min-w-0 max-md:!border-0 max-md:!bg-transparent max-md:!shadow-none max-md:!backdrop-blur-none md:overflow-x-auto",
     },
   },
   defaultVariants: { variant: "glass", layout: "scroll" },
@@ -84,6 +122,14 @@ export interface TableProps
     VariantProps<typeof tableContainerVariants> {
   /** Class for the wrapper that draws the card and scrolls. */
   containerClassName?: string;
+  /**
+   * layout="collapse" only: the columns (0-based, counted like the cells of a
+   * row) that stay visible on phones while a row is closed. Default [0].
+   * A TableCell's own `summary` prop wins over this.
+   */
+  summaryColumns?: number[];
+  /** layout="collapse" only: names of the chevron button. Default "Show details" and "Hide details". */
+  detailsLabels?: { expand?: string; collapse?: string };
 }
 
 type Sticky = "left" | "right";
@@ -233,21 +279,32 @@ function stickyClasses(sticky: Sticky | undefined, layout: Layout, head: boolean
     "data-[sticky-edge=right]:after:right-full data-[sticky-edge=right]:after:border-r data-[sticky-edge=right]:after:border-[var(--orbit-border)] data-[sticky-edge=right]:after:bg-gradient-to-l",
     "group-data-[overflow-left]/table:data-[sticky-edge=left]:after:opacity-100",
     "group-data-[overflow-right]/table:data-[sticky-edge=right]:after:opacity-100",
-    // Stacked rows on phones are cards: nothing to pin.
-    layout === "stack" &&
+    // Stacked and collapsible rows on phones are cards: nothing to pin.
+    layout !== "scroll" &&
       "max-md:static max-md:z-auto max-md:[background:none] max-md:backdrop-blur-none max-md:after:hidden"
   );
 }
 
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
-  ({ className, containerClassName, variant, layout, ...props }, ref) => {
+  ({ className, containerClassName, variant, layout, summaryColumns, detailsLabels, ...props }, ref) => {
     const resolved: Layout = layout ?? "scroll";
+    const summaryKey = (summaryColumns ?? [0]).join(",");
+    const expand = detailsLabels?.expand ?? "Show details";
+    const collapse = detailsLabels?.collapse ?? "Hide details";
+    const context = React.useMemo<TableContextValue>(
+      () => ({
+        layout: resolved,
+        summaryColumns: summaryKey ? summaryKey.split(",").map(Number) : [],
+        detailsLabels: { expand, collapse },
+      }),
+      [resolved, summaryKey, expand, collapse]
+    );
     const containerRef = React.useRef<HTMLDivElement>(null);
     const tableRef = React.useRef<HTMLTableElement>(null);
     React.useImperativeHandle(ref, () => tableRef.current as HTMLTableElement);
     useStickyColumns(containerRef, tableRef);
     return (
-      <LayoutContext.Provider value={resolved}>
+      <TableContext.Provider value={context}>
         <div
           ref={containerRef}
           data-slot="table-container"
@@ -259,13 +316,13 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
             data-layout={resolved}
             className={cn(
               "w-full caption-bottom border-separate border-spacing-0 text-sm text-[var(--orbit-foreground)]",
-              resolved === "stack" && "max-md:block",
+              resolved !== "scroll" && "max-md:block max-md:w-full max-md:min-w-0",
               className
             )}
             {...props}
           />
         </div>
-      </LayoutContext.Provider>
+      </TableContext.Provider>
     );
   }
 );
@@ -273,18 +330,20 @@ Table.displayName = "Table";
 
 const TableHeader = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
   ({ className, ...props }, ref) => {
-    const layout = React.useContext(LayoutContext);
+    const layout = useLayout();
     return (
-      <thead
-        ref={ref}
-        data-slot="table-header"
-        className={cn(
-          // On a stacked phone layout the labels move into each cell.
-          layout === "stack" && "max-md:sr-only",
-          className
-        )}
-        {...props}
-      />
+      <SectionContext.Provider value="head">
+        <thead
+          ref={ref}
+          data-slot="table-header"
+          className={cn(
+            // On stacked and collapsible phone layouts the labels move into each cell.
+            layout !== "scroll" && "max-md:sr-only",
+            className
+          )}
+          {...props}
+        />
+      </SectionContext.Provider>
     );
   }
 );
@@ -292,18 +351,21 @@ TableHeader.displayName = "TableHeader";
 
 const TableBody = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
   ({ className, ...props }, ref) => {
-    const layout = React.useContext(LayoutContext);
+    const layout = useLayout();
     return (
-      <tbody
-        ref={ref}
-        data-slot="table-body"
-        className={cn(
-          "[&>tr:last-child>td]:border-b-0",
-          layout === "stack" && "max-md:flex max-md:flex-col max-md:gap-3",
-          className
-        )}
-        {...props}
-      />
+      <SectionContext.Provider value="body">
+        <tbody
+          ref={ref}
+          data-slot="table-body"
+          className={cn(
+            "[&>tr:last-child>td]:border-b-0",
+            layout === "stack" && "max-md:flex max-md:min-w-0 max-md:flex-col max-md:gap-3",
+            layout === "collapse" && "max-md:flex max-md:min-w-0 max-md:flex-col max-md:gap-2",
+            className
+          )}
+          {...props}
+        />
+      </SectionContext.Provider>
     );
   }
 );
@@ -311,47 +373,140 @@ TableBody.displayName = "TableBody";
 
 const TableFooter = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
   ({ className, ...props }, ref) => {
-    const layout = React.useContext(LayoutContext);
+    const layout = useLayout();
     return (
-      <tfoot
-        ref={ref}
-        data-slot="table-footer"
-        className={cn(
-          "font-medium [&>tr>td]:border-b-0 [&>tr>td]:border-t [&>tr>td]:border-[var(--orbit-border)]",
-          layout === "stack" && "max-md:block max-md:pt-3",
-          className
-        )}
-        {...props}
-      />
+      <SectionContext.Provider value="foot">
+        <tfoot
+          ref={ref}
+          data-slot="table-footer"
+          className={cn(
+            "font-medium [&>tr>td]:border-b-0 [&>tr>td]:border-t [&>tr>td]:border-[var(--orbit-border)]",
+            layout !== "scroll" && "max-md:block max-md:pt-3",
+            className
+          )}
+          {...props}
+        />
+      </SectionContext.Provider>
     );
   }
 );
 TableFooter.displayName = "TableFooter";
 
-const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
-  ({ className, ...props }, ref) => {
-    const layout = React.useContext(LayoutContext);
+const CARD = [
+  "max-md:rounded-[calc(var(--orbit-radius)*1.25)] max-md:border max-md:border-[var(--orbit-border)]",
+  "max-md:bg-[color-mix(in_srgb,var(--orbit-card,var(--orbit-popover))_calc(var(--orbit-surface-opacity,0.92)*100%),transparent)] max-md:backdrop-blur-xl",
+  "max-md:shadow-[0_1px_2px_color-mix(in_srgb,var(--orbit-shadow,#000)_5%,transparent)]",
+  "max-md:[tbody>&]:hover:bg-[color-mix(in_srgb,var(--orbit-card,var(--orbit-popover))_calc(var(--orbit-surface-opacity,0.92)*100%),transparent)]",
+];
+
+export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {
+  /** layout="collapse": whether the row's details are open on phones (controlled). */
+  open?: boolean;
+  /** layout="collapse": open on first render. Default false. */
+  defaultOpen?: boolean;
+  /** layout="collapse": called when the row opens or closes. */
+  onOpenChange?: (open: boolean) => void;
+}
+
+const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
+  ({ className, open: openProp, defaultOpen = false, onOpenChange, onClick, children, ...props }, ref) => {
+    const { layout, summaryColumns, detailsLabels } = React.useContext(TableContext);
+    const section = React.useContext(SectionContext);
+    const collapsible = layout === "collapse" && section === "body";
+    const baseId = React.useId();
+    const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
+    const open = openProp ?? uncontrolled;
+    const setOpen = (next: boolean) => {
+      if (openProp === undefined) setUncontrolled(next);
+      onOpenChange?.(next);
+    };
+
+    let content: React.ReactNode = children;
+    let detailIds: string[] = [];
+    if (collapsible) {
+      const cells = React.Children.toArray(children);
+      content = cells.map((child, index) => {
+        const props = React.isValidElement<{ summary?: boolean; id?: string }>(child) ? child.props : undefined;
+        const summary = props?.summary ?? summaryColumns.includes(index);
+        const id = summary ? undefined : props?.id ?? `${baseId}-cell-${index}`;
+        if (id) detailIds.push(id);
+        return (
+          <CellContext.Provider
+            key={React.isValidElement(child) && child.key != null ? child.key : index}
+            value={{ index, summary, open, id }}
+          >
+            {child}
+          </CellContext.Provider>
+        );
+      });
+    }
+    const hasDetails = collapsible && detailIds.length > 0;
+
+    const handleClick = (event: React.MouseEvent<HTMLTableRowElement>) => {
+      onClick?.(event);
+      if (!hasDetails || event.defaultPrevented) return;
+      const target = event.target as HTMLElement;
+      // Tapping the summary opens the row on phones; controls inside it keep working.
+      if (!target.closest("[data-summary]") || target.closest(INTERACTIVE)) return;
+      if (typeof window === "undefined" || !window.matchMedia(PHONE_QUERY).matches) return;
+      if (window.getSelection?.()?.toString()) return;
+      setOpen(!open);
+    };
+
     return (
       <tr
         ref={ref}
         data-slot="table-row"
+        data-open={hasDetails ? String(open) : undefined}
+        onClick={hasDetails ? handleClick : onClick}
         className={cn(
           "transition-colors duration-150",
           // The tint is a variable so pinned cells, which paint their own background, follow it.
           "bg-[var(--orbit-table-row-tint)] [--orbit-table-row-tint:transparent]",
           "[tbody>&]:hover:[--orbit-table-row-tint:color-mix(in_srgb,var(--orbit-foreground)_3%,transparent)]",
           "data-[state=selected]:[--orbit-table-row-tint:color-mix(in_srgb,var(--orbit-primary)_8%,transparent)]",
-          layout === "stack" && [
-            "max-md:relative max-md:flex max-md:flex-col max-md:gap-2 max-md:p-4",
-            "max-md:rounded-[calc(var(--orbit-radius)*1.25)] max-md:border max-md:border-[var(--orbit-border)]",
-            "max-md:bg-[color-mix(in_srgb,var(--orbit-card,var(--orbit-popover))_calc(var(--orbit-surface-opacity,0.92)*100%),transparent)] max-md:backdrop-blur-xl",
-            "max-md:shadow-[0_1px_2px_color-mix(in_srgb,var(--orbit-shadow,#000)_5%,transparent)]",
-            "max-md:[tbody>&]:hover:bg-[color-mix(in_srgb,var(--orbit-card,var(--orbit-popover))_calc(var(--orbit-surface-opacity,0.92)*100%),transparent)]",
-          ],
+          layout === "stack" && ["max-md:relative max-md:flex max-md:min-w-0 max-md:flex-col max-md:gap-2 max-md:p-4", ...CARD],
+          layout === "collapse" &&
+            section === "body" && [
+              // Summary cells on the left, the chevron top right, details full width below.
+              "max-md:relative max-md:grid max-md:min-w-0 max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:px-4 max-md:py-3",
+              hasDetails && "max-md:cursor-[var(--orbit-cursor,pointer)]",
+              ...CARD,
+            ],
+          layout === "collapse" && section !== "body" && "max-md:flex max-md:min-w-0 max-md:flex-col max-md:gap-2 max-md:p-4",
           className
         )}
         {...props}
-      />
+      >
+        {content}
+        {hasDetails && (
+          <td data-slot="table-row-toggle" className="hidden max-md:col-start-2 max-md:row-start-1 max-md:flex max-md:self-start">
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={detailIds.join(" ")}
+              aria-label={open ? detailsLabels.collapse : detailsLabels.expand}
+              onClick={(event) => {
+                event.stopPropagation();
+                setOpen(!open);
+              }}
+              className={cn(
+                "-my-2.5 -mr-2.5 inline-flex size-11 items-center justify-center rounded-[var(--orbit-radius)] outline-none",
+                "text-[var(--orbit-muted-foreground)] focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
+                "cursor-[var(--orbit-cursor,pointer)]"
+              )}
+            >
+              <ChevronDown
+                aria-hidden
+                className={cn(
+                  "size-4 transition-transform duration-[var(--orbit-duration-fast,150ms)] motion-reduce:transition-none",
+                  open && "rotate-180"
+                )}
+              />
+            </button>
+          </td>
+        )}
+      </tr>
     );
   }
 );
@@ -369,7 +524,7 @@ export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElem
  */
 const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
   ({ className, sort, sticky, scope = "col", ...props }, ref) => {
-    const layout = React.useContext(LayoutContext);
+    const layout = useLayout();
     return (
       <th
         ref={ref}
@@ -425,33 +580,66 @@ const TableSortButton = React.forwardRef<HTMLButtonElement, TableSortButtonProps
 TableSortButton.displayName = "TableSortButton";
 
 export interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElement> {
-  /** Column name shown in front of the value when layout="stack" on phones. */
+  /** Column name shown in front of the value when layout="stack" or "collapse" on phones. */
   label?: string;
   /** Pin this column to the left or right edge, like its TableHead. */
   sticky?: Sticky;
+  /**
+   * layout="collapse": keep this cell in the row's summary on phones (true) or
+   * move it into the details (false). Overrides the Table's summaryColumns.
+   */
+  summary?: boolean;
 }
 
 const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
-  ({ className, label, sticky, ...props }, ref) => {
-    const layout = React.useContext(LayoutContext);
+  ({ className, label, sticky, summary: _summary, id, children, ...props }, ref) => {
+    const layout = useLayout();
+    const cell = React.useContext(CellContext);
+    const summary = layout === "collapse" && cell?.summary === true;
+    const detail = layout === "collapse" && cell !== null && !cell.summary;
+    const wrap = layout !== "scroll";
     return (
       <td
         ref={ref}
+        id={detail ? cell?.id : id}
         data-slot="table-cell"
         data-label={label}
         data-sticky={sticky}
+        data-summary={summary ? "" : undefined}
         className={cn(
           "h-14 border-b border-[var(--orbit-border)] px-3 align-middle first:pl-4 last:pr-4",
           "[&:has([role=checkbox])]:w-10",
-          layout === "stack" && [
-            "max-md:flex max-md:h-auto max-md:min-h-6 max-md:items-center max-md:justify-between max-md:gap-4 max-md:border-0 max-md:p-0 max-md:text-right",
+          // Stacked cell and collapsible detail: label on the left, value on the right.
+          (layout === "stack" || detail || (layout === "collapse" && !cell)) && [
+            "max-md:flex max-md:h-auto max-md:min-h-6 max-md:min-w-0 max-md:items-center max-md:justify-between max-md:gap-4 max-md:border-0 max-md:p-0 max-md:first:pl-0 max-md:last:pr-0 max-md:text-right",
             "max-md:before:shrink-0 max-md:before:text-left max-md:before:text-[var(--orbit-muted-foreground)] max-md:before:content-[attr(data-label)]",
           ],
+          detail && [
+            "max-md:col-span-2",
+            !cell?.open && "max-md:hidden",
+          ],
+          // Summary: the value alone, on the left, in front of the details.
+          summary &&
+            "max-md:col-start-1 max-md:-order-1 max-md:block max-md:h-auto max-md:min-w-0 max-md:border-0 max-md:p-0 max-md:first:pl-0 max-md:last:pr-0 max-md:text-left",
           stickyClasses(sticky, layout, false),
           className
         )}
         {...props}
-      />
+      >
+        {wrap ? (
+          <span
+            data-slot="table-cell-value"
+            className={cn(
+              "md:contents max-md:min-w-0 max-md:[overflow-wrap:anywhere]",
+              summary ? "max-md:block" : "max-md:inline-flex max-md:flex-wrap max-md:items-center max-md:justify-end max-md:gap-x-2 max-md:gap-y-1"
+            )}
+          >
+            {children}
+          </span>
+        ) : (
+          children
+        )}
+      </td>
     );
   }
 );
@@ -484,6 +672,8 @@ const TableEmpty = React.forwardRef<
   </tr>
 ));
 TableEmpty.displayName = "TableEmpty";
+
+export type { Layout as TableLayout };
 
 export {
   Table,

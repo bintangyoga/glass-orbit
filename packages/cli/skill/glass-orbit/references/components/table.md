@@ -1,6 +1,6 @@
 # Table
 
-Plain, composable table parts on a glass card. On phones the table scrolls sideways, or each row stacks into a card.
+Plain, composable table parts on a glass card. On phones each row folds into a short item that opens on tap, stacks into a card, or the table scrolls sideways.
 
 Docs: https://orbit.bintangyoga.dev/docs/components/table
 
@@ -12,6 +12,38 @@ Docs: https://orbit.bintangyoga.dev/docs/components/table
 Exports of `table.tsx`:
 
 - Components and helpers: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableSortButton`, `TableCell`, `TableCaption`, `TableEmpty`
+- Types: `TableLayout`
+
+## Collapsible rows on phones
+
+On a screen under 768px wide each row shows only its summary columns and a chevron. Tap the row or the chevron to open the other cells under it, each with its `label`. A long list stays short and nothing scrolls sideways. Pick the summary with `summaryColumns` (0-based, default the first column), or put `summary` on a cell. Buttons and links inside a row keep working and don't open it. From 768px up it is a normal table.
+
+```tsx
+<Table layout="collapse" summaryColumns={[0, 3]}>
+  <TableHeader>
+    <TableRow>
+      <TableHead>Code</TableHead>
+      <TableHead>Email</TableHead>
+      <TableHead>Days</TableHead>
+      <TableHead>Status</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow>
+      <TableCell label="Code">AB12-CD34 <CopyButton /></TableCell>
+      <TableCell label="Email">dina@example.com</TableCell>
+      <TableCell label="Days">30</TableCell>
+      <TableCell label="Status"><Badge>Active</Badge></TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+```
+
+A row can be controlled with `open` and `onOpenChange` on `TableRow`, for example to open every row at once. Name the chevron in your language with `detailsLabels`:
+
+```tsx
+<Table layout="collapse" detailsLabels={{ expand: "Lihat detail", collapse: "Tutup detail" }}>
+```
 
 ## Stacked on phones
 
@@ -97,12 +129,16 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 
 | Prop | Type | Description |
 | --- | --- | --- |
-| `Table layout` | `"scroll" \| "stack"` | phones only: scroll sideways (default) or stack rows into cards |
+| `Table layout` | `"scroll" \| "stack" \| "collapse"` | phones only: scroll sideways (default), stack rows into cards, or fold rows into items that open on tap |
+| `Table summaryColumns` | `number[]` | collapse: 0-based columns that stay visible while a row is closed; default [0] |
+| `Table detailsLabels` | `{ expand?: string; collapse?: string }` | collapse: names of the chevron button; default "Show details" and "Hide details" |
+| `TableRow open / defaultOpen / onOpenChange` | `boolean / boolean / (open) => void` | collapse: control whether a row's details are open on phones |
+| `TableCell summary` | `boolean` | collapse: keep this cell in the summary (true) or move it into the details (false); wins over summaryColumns |
 | `Table variant` | `"glass" \| "solid" \| "plain"` | plain draws no card |
 | `TableHead sort` | `"asc" \| "desc" \| false` | sets aria-sort |
 | `TableSortButton sort` | `"asc" \| "desc" \| false` | label with a sort arrow; toggle in onClick |
 | `TableHead sticky` | `"left" \| "right"` | pins the column to that edge while the table scrolls sideways; give its TableCells the same value |
-| `TableCell label` | `string` | column name shown in front of the value when stacked |
+| `TableCell label` | `string` | column name shown in front of the value when stacked or in a row's details |
 | `TableCell sticky` | `"left" \| "right"` | pins the cell with its column; several pinned columns line up by themselves |
 | `--orbit-table-sticky-bg` | `CSS colour` | opaque background of pinned cells; set it on containerClassName when a plain table sits on another surface |
 | `TableEmpty colSpan` | `number` | a full-width row for empty and loading states |

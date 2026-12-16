@@ -72,7 +72,7 @@ This skill was generated from glass-orbit 0.15.1. Its files are rewritten when t
 | `skeleton` | Loading placeholders with a soft shimmer, still with reduced motion | `Skeleton`, `SkeletonText`, `skeletonVariants` | [skeleton.md](references/components/skeleton.md) |
 | `stat-card` | One number with its change since the period before, two to a row on mobile | `StatCard`, `StatCardGrid`, `percentChange`, `formatPercentChange` | [stat-card.md](references/components/stat-card.md) |
 | `switch` | On/off toggle sized for touch, with a sliding thumb | `Switch`, `switchVariants` | [switch.md](references/components/switch.md) |
-| `table` | Composable table that scrolls or stacks into cards on mobile | `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, … | [table.md](references/components/table.md) |
+| `table` | Composable table that folds rows, stacks into cards or scrolls on mobile | `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, … | [table.md](references/components/table.md) |
 | `tabs` | Swipeable glass segmented tabs | `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`, `tabsListVariants` | [tabs.md](references/components/tabs.md) |
 | `textarea` | Multi-line text field, no zoom on iOS, optional auto-resize | `Textarea`, `textareaVariants` | [textarea.md](references/components/textarea.md) |
 | `timeline` | Step-by-step history of an order or a code, with done, current, upcoming and failed steps | `Timeline`, `TimelineDescription`, `TimelineItem`, `TimelineTime`, `TimelineTitle` | [timeline.md](references/components/timeline.md) |

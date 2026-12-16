@@ -343,3 +343,85 @@ describe("combobox", () => {
     assert.match(out, /aria-label="Colour"/);
   });
 });
+
+describe("table", () => {
+  const codes = [
+    { code: "BTPR-EPPR-FW", email: "a.very.long.address@example.com", status: "Redeemed" },
+    { code: "BTR6-TJWG-4P", email: "b@example.com", status: "Active" },
+  ];
+  const render = async (tableProps = {}, rowProps = {}) => {
+    const m = await ui("table");
+    return html(
+      h(
+        m.Table,
+        { layout: "collapse", ...tableProps },
+        h(m.TableHeader, null, h(m.TableRow, null, h(m.TableHead, null, "Code"), h(m.TableHead, null, "Email"), h(m.TableHead, null, "Status"))),
+        h(
+          m.TableBody,
+          null,
+          codes.map((r) =>
+            h(
+              m.TableRow,
+              { key: r.code, ...rowProps },
+              h(m.TableCell, { label: "Code" }, r.code, h("button", { type: "button" }, "Copy")),
+              h(m.TableCell, { label: "Email" }, r.email),
+              h(m.TableCell, { label: "Status" }, r.status)
+            )
+          )
+        )
+      )
+    );
+  };
+
+  test("collapse keeps the summary columns and hides the rest behind a chevron", async () => {
+    const out = await render({ summaryColumns: [0, 2] });
+    // Two rows, two summary cells each
+    assert.equal((out.match(/data-summary=""/g) ?? []).length, 4);
+    assert.equal((out.match(/data-slot="table-row-toggle"/g) ?? []).length, 2);
+    assert.equal((out.match(/aria-expanded="false"/g) ?? []).length, 2);
+    assert.equal((out.match(/data-open="false"/g) ?? []).length, 2);
+    assert.match(out, /aria-label="Show details"/);
+    // The email cell is a detail: hidden on phones and named by the chevron
+    const emailCell = out.match(/<td id="([^"]+)"[^>]*data-label="Email"[^>]*class="([^"]*)"/);
+    assert.ok(emailCell, "the email cell has an id");
+    assert.match(emailCell[2], /max-md:hidden/);
+    assert.match(out, new RegExp(`aria-controls="${emailCell[1]}"`));
+    // No toggle in the header row
+    assert.doesNotMatch(out.slice(0, out.indexOf("</thead>")), /table-row-toggle/);
+  });
+
+  test("an open row shows its details", async () => {
+    const out = await render({ detailsLabels: { collapse: "Tutup detail" } }, { defaultOpen: true });
+    assert.equal((out.match(/aria-expanded="true"/g) ?? []).length, 2);
+    assert.match(out, /aria-label="Tutup detail"/);
+    assert.doesNotMatch(out, /data-label="Email"[^>]*class="[^"]*max-md:hidden/);
+  });
+
+  test("a cell's summary prop wins over summaryColumns", async () => {
+    const m = await ui("table");
+    const out = html(
+      h(
+        m.Table,
+        { layout: "collapse" },
+        h(m.TableBody, null, h(m.TableRow, null, h(m.TableCell, { summary: false }, "A"), h(m.TableCell, { summary: true }, "B")))
+      )
+    );
+    assert.match(out, /data-summary=""[^>]*><span[^>]*>B</);
+    assert.doesNotMatch(out, /data-summary=""[^>]*><span[^>]*>A</);
+    assert.doesNotMatch(out, / summary=/);
+  });
+
+  test("stacked and collapsed values stay together and wrap", async () => {
+    const out = await render({ layout: "stack" });
+    assert.match(out, /data-slot="table-cell-value"[^>]*>BTPR-EPPR-FW<button/);
+    assert.match(out, /max-md:\[overflow-wrap:anywhere\]/);
+    assert.match(out, /max-md:first:pl-0/);
+    assert.doesNotMatch(out, /table-row-toggle/);
+  });
+
+  test("scroll layout renders cells as before", async () => {
+    const out = await render({ layout: "scroll" });
+    assert.doesNotMatch(out, /table-cell-value|table-row-toggle|data-summary/);
+    assert.match(out, /<td data-slot="table-cell" data-label="Code"[^>]*>BTPR-EPPR-FW<button/);
+  });
+});
