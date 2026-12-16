@@ -4,6 +4,23 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## 0.15.1 (2026-12-16)
+
+Back to the clean look of 0.13.0. (#74)
+
+- Undone: the volume and sheen style from 0.14.0 and 0.14.1 (#67, #69). The
+  gradient rim, inner depth, 3D button volume, sheen bands and content fades
+  are gone from every component, and the back-office components from 0.15.0
+  (combobox, bulk action bar, app shell, stat card) are clean too.
+- Removed: the `depth` registry item (`depth.css`), the Card `tint` prop and
+  the StatCard tint example. A leftover `depth.css` import does nothing, and
+  `<Card tint>` is no longer a prop.
+- Kept: the dark modal glass rim (0.11.0) and the button's bottom sheen
+  (0.12.0).
+- Agent skill regenerated for 0.15.1.
+- To update an app already on 0.14.x or 0.15.0, run
+  `npx glass-orbit add <component> --overwrite` for the components you use.
+
 ## 0.15.0 (2026-12-16)
 
 Glass Orbit is agent ready, and gets back-office components for admin
