@@ -58,7 +58,6 @@ const tabsListVariants = cva(
     variants: {
       variant: {
         // Glass track with a raised glass pill on the active tab
-        // p-1.5 leaves a clear gap between the track's edge and the active pill
         segmented: [
           "border border-[var(--orbit-border)]",
           "bg-[color-mix(in_srgb,var(--orbit-muted)_60%,transparent)] backdrop-blur-xl",
@@ -73,9 +72,10 @@ const tabsListVariants = cva(
       },
     },
     compoundVariants: [
-      { variant: "segmented", size: "md", className: "rounded-[calc(var(--orbit-radius)+0.375rem)] p-1.5" },
-      // sm: a 3px gap around the 24px pill, so the control is 32px tall with its border
-      { variant: "segmented", size: "sm", className: "rounded-[calc(var(--orbit-radius)+0.1875rem)] p-[3px]" },
+      // md: 3px between the track's edge and the active pill
+      { variant: "segmented", size: "md", className: "rounded-[calc(var(--orbit-radius)+0.1875rem)] p-[3px]" },
+      // sm: a 2px gap around the 26px pill, so the control is 32px tall with its border
+      { variant: "segmented", size: "sm", className: "rounded-[calc(var(--orbit-radius)+0.125rem)] p-0.5" },
       { variant: "underline", size: "sm", className: "gap-0" },
     ],
     defaultVariants: {
@@ -195,8 +195,8 @@ const TabsList = React.forwardRef<
           // segmented: a raised glass pill behind the active tab, with a hairline edge so
           // it stands apart from the track in light mode too
           "group-data-[variant=segmented]/tabs-list:rounded-[var(--orbit-radius)]",
-          "group-data-[variant=segmented]/tabs-list:bg-[color-mix(in_srgb,var(--orbit-popover)_92%,transparent)]",
-          "group-data-[variant=segmented]/tabs-list:shadow-[0_0_0_1px_color-mix(in_srgb,var(--orbit-border)_80%,transparent),0_2px_10px_-3px_color-mix(in_srgb,var(--orbit-shadow,#000)_28%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
+          "group-data-[variant=segmented]/tabs-list:bg-[var(--orbit-popover)]",
+          "group-data-[variant=segmented]/tabs-list:shadow-[0_0_0_1px_color-mix(in_srgb,var(--orbit-foreground)_22%,var(--orbit-border)),0_2px_10px_-3px_color-mix(in_srgb,var(--orbit-shadow,#000)_28%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
           // underline: a gradient line along the bottom of the active tab
           "group-data-[variant=underline]/tabs-list:after:absolute group-data-[variant=underline]/tabs-list:after:inset-x-3",
           "group-data-[variant=underline]/tabs-list:after:bottom-0 group-data-[variant=underline]/tabs-list:after:h-0.5",
@@ -245,17 +245,17 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, WithClassName<TabsPrimit
       "disabled:pointer-events-none disabled:opacity-50",
       "md:min-h-9 md:flex-none",
       "[&_svg]:size-4 [&_svg]:shrink-0",
-      // sm: 24px pill (32px with the track) or 32px text tab, smaller text, tighter padding.
+      // sm: 26px pill (32px with the track) or 32px text tab, smaller text, tighter padding.
       // The same height on phones too: it is meant for small secondary switches.
-      "group-data-[size=sm]/tabs-list:min-h-6 group-data-[size=sm]/tabs-list:gap-1.5 group-data-[size=sm]/tabs-list:px-3",
+      "group-data-[size=sm]/tabs-list:min-h-[26px] group-data-[size=sm]/tabs-list:gap-1.5 group-data-[size=sm]/tabs-list:px-3",
       "group-data-[size=sm]/tabs-list:text-xs group-data-[size=sm]/tabs-list:[&_svg]:size-3.5",
       "group-data-[size=sm]/tabs-list:group-data-[variant=underline]/tabs-list:min-h-8",
-      "z-10 data-[active]:text-[var(--orbit-foreground)]",
+      "z-10 data-[active]:font-semibold data-[active]:text-[var(--orbit-foreground)]",
       // segmented
       "group-data-[variant=segmented]/tabs-list:rounded-[var(--orbit-radius)]",
       // Before the sliding indicator is placed, the active tab draws its own pill or line
-      "group-data-[static=segmented]/tabs-list:data-[active]:bg-[color-mix(in_srgb,var(--orbit-popover)_92%,transparent)]",
-      "group-data-[static=segmented]/tabs-list:data-[active]:shadow-[0_0_0_1px_color-mix(in_srgb,var(--orbit-border)_80%,transparent),0_2px_10px_-3px_color-mix(in_srgb,var(--orbit-shadow,#000)_28%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
+      "group-data-[static=segmented]/tabs-list:data-[active]:bg-[var(--orbit-popover)]",
+      "group-data-[static=segmented]/tabs-list:data-[active]:shadow-[0_0_0_1px_color-mix(in_srgb,var(--orbit-foreground)_22%,var(--orbit-border)),0_2px_10px_-3px_color-mix(in_srgb,var(--orbit-shadow,#000)_28%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
       "group-data-[static=underline]/tabs-list:data-[active]:after:absolute group-data-[static=underline]/tabs-list:data-[active]:after:inset-x-3",
       "group-data-[static=underline]/tabs-list:data-[active]:after:bottom-0 group-data-[static=underline]/tabs-list:data-[active]:after:h-0.5",
       "group-data-[static=underline]/tabs-list:data-[active]:after:rounded-full group-data-[static=underline]/tabs-list:data-[active]:after:bg-gradient-to-r",
