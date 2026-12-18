@@ -132,11 +132,12 @@ const buttonVariants = cva(
           "backdrop-blur-md",
           "border-[color-mix(in_srgb,var(--orbit-border)_50%,transparent)]",
           "before:absolute before:inset-0 before:rounded-[inherit]",
-          "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-btn-sheen)*100%),transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-btn-sheen-b)*100%),transparent))]",
+          "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-btn-sheen)*55%),transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-btn-sheen-b)*55%),transparent))]",
           "before:pointer-events-none",
+          // Calmer than Default: fainter sheen and shine lines, so Glass reads as flat frosted glass, not a raised button
           // Shine lines along the top edge and, softer, the bottom edge
           "after:absolute after:inset-x-[12%] after:inset-y-0",
-          "after:bg-[linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_40%,transparent),transparent),linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_calc(40%*var(--orbit-button-sheen-bottom,0.7)),transparent),transparent)]",
+          "after:bg-[linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_22%,transparent),transparent),linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_calc(22%*var(--orbit-button-sheen-bottom,0.7)),transparent),transparent)]",
           "after:bg-[length:100%_1px] after:bg-[position:top,bottom] after:bg-no-repeat",
           "after:pointer-events-none",
           "hover:bg-[color-mix(in_srgb,var(--orbit-background)_60%,transparent)]",
