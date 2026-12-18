@@ -67,6 +67,8 @@ function Demo({ variant }: { variant?: "bar" | "floating" }) {
 export default function BottomNavigationPage() {
   return (
     <DocPage
+      usage={{ use: ["The main places of an app on phones", "Three to five destinations"], avoid: ["Desktop navigation: use the sidebar", "Actions: use Button"] }}
+      accessibility={["It is a nav landmark; the current item has aria-current.", "Items are at least 44px and respect the home indicator.", "Icons come with text labels."]}
       title="Bottom Navigation"
       description="The tab bar at the bottom of a phone screen, for the 3 to 5 places people go most. It pads itself for the home indicator and hides on desktop, where a sidebar takes over."
     >

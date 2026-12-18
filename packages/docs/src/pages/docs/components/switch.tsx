@@ -10,6 +10,8 @@ export default function SwitchPage() {
 
   return (
     <DocPage
+      usage={{ use: ["A setting that takes effect right away", "On or off states such as notifications"], avoid: ["Form fields that are sent later: use Checkbox", "More than two states: use Radio Group or Tabs"] }}
+      accessibility={["It has the switch role; Space toggles it.", "Give it a visible label or an aria-label that names the setting, not the state.", "The control is 44px to tap on phones."]}
       title="Switch"
       description="Turns a setting on or off right away. 48×28px on phones and 40×24px on desktop, with the whole row as the tap target. Built on Base UI Switch."
     >

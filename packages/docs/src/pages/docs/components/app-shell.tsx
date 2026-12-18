@@ -33,6 +33,8 @@ export default function AppShellPage() {
 
   return (
     <DocPage
+      usage={{ use: ["The frame of a dashboard: sidebar, top bar, content", "A drawer on phones, a fixed rail on desktop"], avoid: ["A single page: use plain markup", "A marketing site"] }}
+      accessibility={["The sidebar is a nav landmark; the drawer traps focus while open.", "The menu button has an accessible name.", "The rail collapses without losing labels for screen readers."]}
       title="App Shell"
       description="The frame of a dashboard: a sidebar, a top bar and the page. A drawer from the left on phones, a rail that folds to icons on desktop."
     >

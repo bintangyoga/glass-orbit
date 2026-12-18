@@ -37,6 +37,8 @@ export default function DropdownMenuPage() {
 
   return (
     <DocPage
+      usage={{ use: ["A list of actions behind one button", "An action sheet on phones"], avoid: ["Choosing a value: use Select", "Navigation: use links"] }}
+      accessibility={["Arrow keys move, Enter or Space picks, Escape closes.", "Typing jumps to an item.", "On phones it is an action sheet with 44px rows."]}
       title="Dropdown Menu"
       description="An action sheet that slides up from the bottom on phones, and a menu next to its button from 768px up. You write the items once."
     >

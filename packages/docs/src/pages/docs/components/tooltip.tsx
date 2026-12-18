@@ -7,6 +7,8 @@ import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/
 export default function TooltipPage() {
   return (
     <DocPage
+      usage={{ use: ["A short label for an icon-only control", "Extra detail that is not essential"], avoid: ["Anything people must read: put it on the page", "Touch only flows: tooltips need hover or focus"] }}
+      accessibility={["It opens on hover and on keyboard focus, and Escape closes it.", "The tooltip text is linked to its trigger for screen readers.", "Never put the only copy of important information in a tooltip."]}
       title="Tooltip"
       description="A short glass hint for icon buttons. It opens on hover or keyboard focus, and on phones when you press and hold. Built on Base UI Tooltip."
     >

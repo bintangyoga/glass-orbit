@@ -41,6 +41,8 @@ export default function ComboboxPage() {
 
   return (
     <DocPage
+      usage={{ use: ["Choosing from a long list you can search", "Free text with suggestions"], avoid: ["Short lists: use Select", "Two or three options: use Radio Group"] }}
+      accessibility={["Typing filters the list; arrow keys move, Enter picks, Escape closes.", "The input has the combobox role and announces the number of results.", "The list is a bottom sheet on phones."]}
       title="Combobox"
       description="A select with a search box, for long lists like products, variants and customers. A sheet with big rows on phones, a list under the field on desktop."
     >

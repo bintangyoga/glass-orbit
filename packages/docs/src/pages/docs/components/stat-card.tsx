@@ -12,6 +12,8 @@ export default function StatCardPage() {
 
   return (
     <DocPage
+      usage={{ use: ["A key number with a label and a trend", "Dashboards"], avoid: ["Long explanations: use Card", "A chart: put the chart in a Card"] }}
+      accessibility={["The label and value read together as text.", "A trend is written out, not shown by colour alone."]}
       title="Stat Card"
       description="One number that matters, with how it moved since the period before. Two to a row on phones, four on desktop."
     >

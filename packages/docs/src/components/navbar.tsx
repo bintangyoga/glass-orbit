@@ -1,34 +1,19 @@
-import { useEffect, useState } from "react";
-import { Menu, Moon, Sun } from "lucide-react";
+import { useState } from "react";
+import { Github, Menu, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/button";
 import { SidebarNav } from "@/components/sidebar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@registry/dialog";
 import { VERSION } from "@/lib/version";
 import { OrbitMark } from "@/components/orbit-mark";
-
-/** Where the docs keep the chosen theme. index.html reads the same key before paint. */
-const THEME_KEY = "glass-orbit-docs-theme";
+import { setOrbit, useOrbit } from "@/lib/orbit-settings";
 
 export function Navbar() {
-  // Prerendered HTML is light; the inline script in index.html may already have
-  // put .dark on <html>, so read it after hydration.
-  const [dark, setDark] = useState(false);
+  // The theme lives in the Orbit settings store (lib/orbit-settings.ts), which also keeps it
+  // in localStorage for index.html. Prerendered HTML is light; the saved value arrives after hydration.
+  const { dark } = useOrbit();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-  }, []);
-
-  const toggleTheme = () => {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    try {
-      localStorage.setItem(THEME_KEY, next ? "dark" : "light");
-    } catch {
-      // Storage can be blocked (private mode); the theme still changes for this page.
-    }
-  };
+  const toggleTheme = () => setOrbit({ dark: !dark });
 
   return (
     <header className="fixed top-0 left-0 right-0 z-40 h-16 border-b border-[var(--orbit-border)] bg-[var(--orbit-background)]/80 backdrop-blur-md">
@@ -50,7 +35,7 @@ export function Navbar() {
           {/* The logo leads back to the landing page. */}
           <a href="/" className="flex items-center gap-2">
             <OrbitMark className="h-7 w-7 text-[var(--orbit-primary)]" />
-            <span className="text-lg font-semibold text-[var(--orbit-foreground)]">
+            <span className="whitespace-nowrap text-lg font-semibold text-[var(--orbit-foreground)]">
               Glass Orbit
             </span>
           </a>
@@ -59,26 +44,28 @@ export function Navbar() {
             target="_blank"
             rel="noopener noreferrer"
             title="What's new"
-            className="ml-1 rounded-full border border-[var(--orbit-border)] bg-[var(--orbit-muted)] px-2 py-0.5 font-mono text-[11px] text-[var(--orbit-muted-foreground)] transition-colors hover:text-[var(--orbit-foreground)]"
+            className="ml-1 rounded-full max-[359px]:hidden border border-[var(--orbit-border)] bg-[var(--orbit-muted)] px-2 py-0.5 font-mono text-[11px] text-[var(--orbit-muted-foreground)] transition-colors hover:text-[var(--orbit-foreground)]"
           >
             v{VERSION}
           </a>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 md:gap-2">
           <a
             href="/"
-            className="hidden text-sm text-[var(--orbit-muted-foreground)] transition-colors hover:text-[var(--orbit-foreground)] sm:inline"
+            className="mr-2 hidden text-sm text-[var(--orbit-muted-foreground)] transition-colors hover:text-[var(--orbit-foreground)] sm:inline"
           >
             Home
           </a>
+          {/* An icon, so the logo and the menu button keep one line on phones */}
           <a
             href="https://github.com/bintangyoga/glass-orbit"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-[var(--orbit-muted-foreground)] hover:text-[var(--orbit-foreground)] transition-colors"
+            aria-label="Glass Orbit on GitHub"
+            className="inline-flex size-11 cursor-[var(--orbit-cursor,pointer)] items-center justify-center rounded-[var(--orbit-radius)] text-[var(--orbit-muted-foreground)] transition-colors hover:bg-[var(--orbit-secondary)] hover:text-[var(--orbit-foreground)] md:size-10 [&_svg]:size-5"
           >
-            GitHub
+            <Github aria-hidden />
           </a>
           <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle dark mode">
             {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}

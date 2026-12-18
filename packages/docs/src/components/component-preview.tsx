@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@registry/tabs";
 import { CopyButton } from "@/components/copy-button";
 import { CodeArea, CodeHeader } from "@/components/doc-page";
 import { SectionContext, useFrame } from "@/components/frame";
+import { useOrbit } from "@/lib/orbit-settings";
 
 interface ComponentPreviewProps {
   children: React.ReactNode;
@@ -26,6 +27,14 @@ export function ComponentPreview({ children, code }: ComponentPreviewProps) {
   const [tab, setTab] = useState("preview");
   const section = useContext(SectionContext);
   const frame = useFrame();
+  const { phone } = useOrbit();
+
+  // The Orbit panel's "Phone preview" opens every card on its Phone tab (from 768px up).
+  useEffect(() => {
+    if (!section) return;
+    const wide = window.matchMedia("(min-width: 768px)").matches;
+    setTab((current) => (phone && wide ? (current === "preview" ? "phone" : current) : current === "phone" && !phone ? "preview" : current));
+  }, [phone, section]);
 
   // Back to Preview when the window narrows below 768px, where the Phone tab is hidden.
   useEffect(() => {
@@ -43,10 +52,20 @@ export function ComponentPreview({ children, code }: ComponentPreviewProps) {
     return createPortal(children, frame.target);
   }
 
+  // "button-variants.tsx": the page and the section it sits in
+  const page = useLocation().pathname.split("/").filter(Boolean).pop() ?? "preview";
+  const fileName = `${page}${section && section !== page ? `-${section}` : ""}.tsx`;
+
   const trigger = "min-h-9 flex-none gap-1.5 px-3.5 text-[13px] md:min-h-8 [&_svg]:size-3.5";
 
   return (
+    <>
+      {/* The page as Markdown (Copy page) takes this code in place of the live preview. */}
+      <div hidden data-md-code>
+        {code}
+      </div>
     <Tabs
+      data-md-skip
       value={tab}
       onValueChange={setTab}
       className="rounded-[var(--orbit-radius)] border border-[var(--orbit-border)] overflow-hidden"
@@ -72,7 +91,13 @@ export function ComponentPreview({ children, code }: ComponentPreviewProps) {
           </TabsList>
         }
       >
-        {tab === "code" && <CopyButton text={code} />}
+        {tab === "code" ? (
+          <CopyButton text={code} />
+        ) : (
+          <span className="hidden truncate pr-3 font-mono text-[11px] text-[var(--orbit-muted-foreground)] md:inline">
+            {fileName}
+          </span>
+        )}
       </CodeHeader>
 
       <TabsContent value="preview" className="mt-0 rounded-none">
@@ -89,6 +114,7 @@ export function ComponentPreview({ children, code }: ComponentPreviewProps) {
         <CodeArea className="bg-[var(--orbit-card)]">{code}</CodeArea>
       </TabsContent>
     </Tabs>
+    </>
   );
 }
 

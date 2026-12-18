@@ -59,7 +59,7 @@ const buttonVariants = cva(
           "before:pointer-events-none",
           // Shine lines along the top edge and, softer, the bottom edge (they replace the old
           // mid-button band, which read as a stray block)
-          "after:absolute after:inset-x-[12%] after:inset-y-0",
+          "after:absolute after:inset-x-[var(--orbit-btn-shine-inset,12%)] after:inset-y-0",
           "after:bg-[linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_60%,transparent),transparent),linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_calc(60%*var(--orbit-button-sheen-bottom,0.7)),transparent),transparent)]",
           "after:bg-[length:100%_1px] after:bg-[position:top,bottom] after:bg-no-repeat",
           "after:pointer-events-none",
@@ -136,7 +136,7 @@ const buttonVariants = cva(
           "before:pointer-events-none",
           // Calmer than Default: fainter sheen and shine lines, so Glass reads as flat frosted glass, not a raised button
           // Shine lines along the top edge and, softer, the bottom edge
-          "after:absolute after:inset-x-[12%] after:inset-y-0",
+          "after:absolute after:inset-x-[var(--orbit-btn-shine-inset,12%)] after:inset-y-0",
           "after:bg-[linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_22%,transparent),transparent),linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_calc(22%*var(--orbit-button-sheen-bottom,0.7)),transparent),transparent)]",
           "after:bg-[length:100%_1px] after:bg-[position:top,bottom] after:bg-no-repeat",
           "after:pointer-events-none",
@@ -156,8 +156,10 @@ const buttonVariants = cva(
 
       // Corner shape. Change the default below to switch every button at once.
       shape: {
-        rounded: "rounded-[var(--orbit-radius)]",
-        pill: "rounded-full",
+        // The shine lines (Default, Glass) run along the straight part of the top and bottom
+        // edge only, so they never poke out past a curved corner.
+        rounded: "rounded-[var(--orbit-radius)] [--orbit-btn-shine-inset:max(12%,var(--orbit-radius))]",
+        pill: "rounded-full [--orbit-btn-shine-inset:1.25rem]",
       },
     },
     defaultVariants: {

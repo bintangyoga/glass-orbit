@@ -87,6 +87,8 @@ function Confirm() {
 export default function DatePickerPage() {
   return (
     <DocPage
+      usage={{ use: ["A date in a form", "A calendar that opens as a bottom sheet on phones"], avoid: ["Showing a calendar on a page: use Calendar", "Birth dates far in the past: let people type"] }}
+      accessibility={["The field and the calendar are labelled together; typing works too.", "Focus returns to the field when the calendar closes.", "Days are 44px to tap on phones."]}
       title="Date Picker"
       description="A date field that opens a Calendar: a bottom sheet on phones, a glass panel under the field from 768px up."
     >

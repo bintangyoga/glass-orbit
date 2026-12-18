@@ -6,6 +6,8 @@ import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/
 export default function RadioGroupPage() {
   return (
     <DocPage
+      usage={{ use: ["Choosing exactly one option from two to five", "Options that should all be visible"], avoid: ["Many options: use Select", "Several choices at once: use Checkbox"] }}
+      accessibility={["Arrow keys move between options and pick the one they land on.", "The group needs a label (a legend or aria-label).", "Each option is 44px to tap on phones."]}
       title="Radio Group"
       description="Pick one of a few options that are all on screen. 22px circles in rows at least 44px tall on phones, and arrow keys move between options. Built on Base UI Radio Group."
     >

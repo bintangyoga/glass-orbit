@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { Copy, MoreHorizontal, Share2 } from "lucide-react";
 import { Button } from "@registry/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@registry/card";
@@ -20,23 +19,14 @@ import {
 } from "@registry/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@registry/tabs";
 import { CodeBlock, DocPage, DocSection } from "@/components/doc-page";
+import { setOrbit, useOrbit, type MotionPreset } from "@/lib/orbit-settings";
 
-type Preset = "default" | "bouncy";
-
-/** Sets data-orbit-motion on <html> while this page is open, so portaled sheets and menus get it too. */
-function useMotionPreset(preset: Preset) {
-  useEffect(() => {
-    const root = document.documentElement;
-    if (preset === "default") root.removeAttribute("data-orbit-motion");
-    else root.setAttribute("data-orbit-motion", preset);
-  }, [preset]);
-
-  useEffect(() => () => document.documentElement.removeAttribute("data-orbit-motion"), []);
-}
+type Preset = MotionPreset;
 
 function MotionPlayground() {
-  const [preset, setPreset] = useState<Preset>("default");
-  useMotionPreset(preset);
+  // The preset is the Orbit panel's: changing it here changes it on every page.
+  const { motion: preset } = useOrbit();
+  const setPreset = (value: Preset) => setOrbit({ motion: value });
 
   return (
     <div className="rounded-[var(--orbit-radius)] border border-[var(--orbit-border)] bg-[var(--orbit-card)] p-4 space-y-5">

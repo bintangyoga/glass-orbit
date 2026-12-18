@@ -11,6 +11,8 @@ export default function CheckboxPage() {
 
   return (
     <DocPage
+      usage={{ use: ["Turning one option on or off in a form", "Choosing several options from a list"], avoid: ["Choosing exactly one option: use Radio Group", "An instant setting: use Switch"] }}
+      accessibility={["Space toggles it; the label is part of the click target.", "It is a real checkbox input, so forms and screen readers see it as one.", "The box is 44px to tap on phones."]}
       title="Checkbox"
       description="A box to tick, alone or in a group, with an indeterminate state. 22px on phones and 18px on desktop, in rows at least 44px tall. Built on Base UI Checkbox."
     >

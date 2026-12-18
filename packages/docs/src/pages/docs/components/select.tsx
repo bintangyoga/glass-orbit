@@ -22,6 +22,8 @@ const durations = [
 export default function SelectPage() {
   return (
     <DocPage
+      usage={{ use: ["Picking one value from a short, known list", "A list that becomes a bottom sheet on phones"], avoid: ["Long lists you need to search: use Combobox", "Two or three options: use Radio Group"] }}
+      accessibility={["Arrow keys move through the options, Enter picks, Escape closes; typing jumps to a match.", "The trigger shows the chosen value and is labelled by its Field label.", "The list is a bottom sheet on phones with 44px options."]}
       title="Select"
       description="Pick one option. A sheet with big rows on phones, a glass list under the trigger from 768px up. Built on Base UI Select."
     >

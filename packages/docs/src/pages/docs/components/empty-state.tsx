@@ -8,6 +8,8 @@ import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/
 export default function EmptyStatePage() {
   return (
     <DocPage
+      usage={{ use: ["A list or screen with nothing to show yet", "Pointing people to the next step"], avoid: ["Errors: show an error message", "A short wait: use Skeleton"] }}
+      accessibility={["It uses a heading and plain text, so screen readers read it in order.", "The action is a real button or link.", "Decorative illustrations are hidden from screen readers."]}
       title="Empty State"
       description="What a list, a table or a page shows when there is nothing in it yet, or when a search finds nothing. Uses the glass-orbit illustrations."
     >
