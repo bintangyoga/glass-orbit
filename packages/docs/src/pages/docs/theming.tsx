@@ -92,7 +92,7 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
     "inner-shadow": 0.3,
     "inner-gradient-direction": "to-bottom"
   },
-  "radius": "0.75rem"
+  "radius": "0.5rem"
 }`}</CodeBlock>
           <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4 mb-2">
             Or answer a few prompts and let the CLI write the file, then apply it to your global CSS:

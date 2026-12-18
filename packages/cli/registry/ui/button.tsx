@@ -96,7 +96,7 @@ const buttonVariants = cva(
         outline: [
           "text-[var(--orbit-foreground)]",
           "bg-transparent",
-          "border-[color-mix(in_srgb,var(--orbit-foreground)_28%,transparent)]",
+          "border-[color-mix(in_srgb,var(--orbit-foreground)_16%,transparent)]",
           "before:absolute before:inset-0 before:rounded-[inherit]",
           "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_3%,transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(3%*var(--orbit-button-sheen-bottom,0.7)),transparent))]",
           "before:pointer-events-none",
