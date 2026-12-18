@@ -24,7 +24,14 @@ export function Navbar() {
             <DialogTrigger render={<Button variant="ghost" size="icon" className="md:hidden" aria-label="Open docs menu" />}>
               <Menu aria-hidden />
             </DialogTrigger>
-            <DialogContent layout="sheet" aria-describedby={undefined}>
+            {/* A fixed height, so the sheet does not jump while the list is filtered. Focus stays off the
+                search field on open, so the phone keyboard does not pop up by itself. */}
+            <DialogContent
+              layout="sheet"
+              aria-describedby={undefined}
+              initialFocus={false}
+              className="h-[calc(var(--orbit-viewport-height,100dvh)*0.85)]"
+            >
               <DialogHeader>
                 <DialogTitle>Docs</DialogTitle>
               </DialogHeader>
