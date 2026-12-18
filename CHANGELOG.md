@@ -6,6 +6,13 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- New: the active item slides. In the Sidebar the highlight glides from the
+  old item to the new one when `active` changes, and in BottomNavigation the
+  pill behind the active icon does the same (it used to grow in place). Resizes
+  and the rail folding only follow the item, with no animation, and reduced
+  motion turns the slide off. No new props. A `SidebarItem` outside
+  `SidebarContent` keeps its own active background.
+
 - Fixed: in dark mode the browser's own scrollbars (and date and file inputs)
   stayed light, because the theme never set `color-scheme`. The generated
   theme now sets `color-scheme: light` on `:root` and `color-scheme: dark` on

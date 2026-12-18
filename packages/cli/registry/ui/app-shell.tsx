@@ -82,6 +82,72 @@ const MOTION = [
   "motion-reduce:transition-none",
 ].join(" ");
 
+/**
+ * Keeps a pill under the active item and slides it to the new one.
+ * `target` is a selector for the active element inside the container. Changes of
+ * the active item (a MutationObserver on data-active) animate; resizes (the rail
+ * folding, the window) only follow, without animation.
+ */
+const useIsoLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+
+interface IndicatorBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  animate: boolean;
+}
+
+function useSlidingIndicator<T extends HTMLElement>(target: string, measureOf?: (active: HTMLElement) => HTMLElement | null) {
+  const ref = React.useRef<T | null>(null);
+  const [box, setBox] = React.useState<IndicatorBox | null>(null);
+  useIsoLayoutEffect(() => {
+    const container = ref.current;
+    if (!container) return;
+    const measure = (animate: boolean) => {
+      const active = container.querySelector<HTMLElement>(target);
+      const el = active && (measureOf ? measureOf(active) : active);
+      if (!el) {
+        setBox(null);
+        return;
+      }
+      const c = container.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      const next = {
+        left: r.left - c.left + container.scrollLeft - container.clientLeft,
+        top: r.top - c.top + container.scrollTop - container.clientTop,
+        width: r.width,
+        height: r.height,
+      };
+      setBox((prev) =>
+        prev && prev.left === next.left && prev.top === next.top && prev.width === next.width && prev.height === next.height
+          ? prev
+          : { ...next, animate: animate && prev !== null }
+      );
+    };
+    measure(false);
+    const mutations = new MutationObserver(() => measure(true));
+    mutations.observe(container, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-active"] });
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => measure(false));
+    resize?.observe(container);
+    return () => {
+      mutations.disconnect();
+      resize?.disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target]);
+  return { ref, box };
+}
+
+function mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>) {
+  return (node: T | null) => {
+    for (const r of refs) {
+      if (typeof r === "function") r(node);
+      else if (r) (r as React.MutableRefObject<T | null>).current = node;
+    }
+  };
+}
+
 // ── Context ──
 interface AppShellContextValue {
   collapsed: boolean;
@@ -290,14 +356,38 @@ const SidebarHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTML
 SidebarHeader.displayName = "SidebarHeader";
 
 const SidebarContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div
-      ref={ref}
-      data-slot="sidebar-content"
-      className={cn("flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-3 py-2", className)}
-      {...props}
-    />
-  )
+  ({ className, children, ...props }, forwardedRef) => {
+    const { ref, box } = useSlidingIndicator<HTMLDivElement>('[data-slot="sidebar-item"][data-active="true"]');
+    return (
+      <div
+        ref={mergeRefs(ref, forwardedRef)}
+        data-slot="sidebar-content"
+        className={cn(
+          "relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-3 py-2",
+          // The sliding pill draws the active background, so the active item itself stays clear.
+          "[--orbit-sidebar-active-bg:transparent]",
+          className
+        )}
+        {...props}
+      >
+        {box && (
+          <span
+            aria-hidden
+            data-slot="sidebar-indicator"
+            data-animate={box.animate ? "true" : undefined}
+            className={cn(
+              "pointer-events-none absolute left-0 top-0 rounded-[var(--orbit-radius)]",
+              "bg-[color-mix(in_srgb,var(--orbit-primary)_12%,transparent)]",
+              "data-[animate=true]:transition-[transform,width,height] data-[animate=true]:duration-[var(--orbit-duration-sheet,320ms)]",
+              "data-[animate=true]:ease-[var(--orbit-ease-sheet,cubic-bezier(0.32,0.72,0,1))] motion-reduce:transition-none"
+            )}
+            style={{ width: box.width, height: box.height, transform: `translate(${box.left}px, ${box.top}px)` }}
+          />
+        )}
+        {children}
+      </div>
+    );
+  }
 );
 SidebarContent.displayName = "SidebarContent";
 
@@ -371,7 +461,7 @@ const SidebarItem = React.forwardRef<HTMLButtonElement, SidebarItemProps>(
           "transition-[background-color,color] duration-[var(--orbit-duration-press,200ms)]",
           "hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] hover:text-[var(--orbit-foreground)]",
           "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
-          "data-[active=true]:bg-[color-mix(in_srgb,var(--orbit-primary)_12%,transparent)] data-[active=true]:text-[var(--orbit-primary)]",
+          "data-[active=true]:bg-[var(--orbit-sidebar-active-bg,color-mix(in_srgb,var(--orbit-primary)_12%,transparent))] data-[active=true]:text-[var(--orbit-primary)]",
           "group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0",
           "[&_svg]:size-5 [&_svg]:shrink-0",
           className
