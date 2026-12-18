@@ -161,7 +161,7 @@ export const orbitDark: OrbitTheme = {
     "illustration-line": "#565688",
     "illustration-ink": "#a8a8d0",
   },
-  radius: "0.75rem",
+  radius: "0.5rem",
 };
 
 // ──────────────────────────────────────────────
@@ -207,7 +207,7 @@ export const orbitLight: OrbitTheme = {
     overlay: "rgb(10 10 31 / 0.35)",
     "surface-opacity": 0.94,
   },
-  radius: "0.75rem",
+  radius: "0.5rem",
 };
 
 // ──────────────────────────────────────────────

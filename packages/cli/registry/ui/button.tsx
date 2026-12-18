@@ -80,10 +80,11 @@ const buttonVariants = cva(
           "border-[color-mix(in_srgb,var(--orbit-gradient-shadow)_30%,transparent)]",
         ].join(" "),
 
-        // ── Secondary: subtle glass ──
+        // ── Secondary: filled, with a border in its own colour (so it reads as a fill, not an outline) ──
         secondary: [
           "text-[var(--orbit-secondary-foreground)]",
           "bg-[var(--orbit-secondary)]",
+          "border-[var(--orbit-secondary)]",
           "before:absolute before:inset-0 before:rounded-[inherit]",
           "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_4%,transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(4%*var(--orbit-button-sheen-bottom,0.7)),transparent))]",
           "before:pointer-events-none",
@@ -91,26 +92,25 @@ const buttonVariants = cva(
           "focus-visible:ring-[var(--orbit-ring)]",
         ].join(" "),
 
-        // ── Outline: bordered glass ──
+        // ── Outline: no fill, a clear border; the background blends into the page ──
         outline: [
           "text-[var(--orbit-foreground)]",
           "bg-transparent",
-          "border-[var(--orbit-border)]",
+          "border-[color-mix(in_srgb,var(--orbit-foreground)_16%,transparent)]",
           "before:absolute before:inset-0 before:rounded-[inherit]",
           "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_3%,transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(3%*var(--orbit-button-sheen-bottom,0.7)),transparent))]",
           "before:pointer-events-none",
-          "hover:bg-[color-mix(in_srgb,var(--orbit-accent)_10%,transparent)]",
-          "hover:text-[var(--orbit-accent)]",
-          "hover:border-[color-mix(in_srgb,var(--orbit-accent)_40%,transparent)]",
+          // Hover takes the Secondary fill; the border stays
+          "hover:bg-[var(--orbit-secondary)]",
           "focus-visible:ring-[var(--orbit-ring)]",
         ].join(" "),
 
-        // ── Ghost: invisible until hover ──
+        // ── Ghost: no fill and no border; hover takes the Secondary fill ──
         ghost: [
           "text-[var(--orbit-foreground)]",
           "bg-transparent",
-          "hover:bg-[color-mix(in_srgb,var(--orbit-accent)_10%,transparent)]",
-          "hover:text-[var(--orbit-accent-foreground)]",
+          "border-transparent",
+          "hover:bg-[var(--orbit-secondary)]",
           "focus-visible:ring-[var(--orbit-ring)]",
         ].join(" "),
 
@@ -132,11 +132,12 @@ const buttonVariants = cva(
           "backdrop-blur-md",
           "border-[color-mix(in_srgb,var(--orbit-border)_50%,transparent)]",
           "before:absolute before:inset-0 before:rounded-[inherit]",
-          "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-btn-sheen)*100%),transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-btn-sheen-b)*100%),transparent))]",
+          "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-btn-sheen)*55%),transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-btn-sheen-b)*55%),transparent))]",
           "before:pointer-events-none",
+          // Calmer than Default: fainter sheen and shine lines, so Glass reads as flat frosted glass, not a raised button
           // Shine lines along the top edge and, softer, the bottom edge
           "after:absolute after:inset-x-[12%] after:inset-y-0",
-          "after:bg-[linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_40%,transparent),transparent),linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_calc(40%*var(--orbit-button-sheen-bottom,0.7)),transparent),transparent)]",
+          "after:bg-[linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_22%,transparent),transparent),linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_calc(22%*var(--orbit-button-sheen-bottom,0.7)),transparent),transparent)]",
           "after:bg-[length:100%_1px] after:bg-[position:top,bottom] after:bg-no-repeat",
           "after:pointer-events-none",
           "hover:bg-[color-mix(in_srgb,var(--orbit-background)_60%,transparent)]",

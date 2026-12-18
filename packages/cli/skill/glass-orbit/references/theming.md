@@ -66,7 +66,7 @@ Create a JSON file with your theme definition:
     "inner-shadow": 0.3,
     "inner-gradient-direction": "to-bottom"
   },
-  "radius": "0.75rem"
+  "radius": "0.5rem"
 }
 ```
 
@@ -132,7 +132,7 @@ What `npx glass-orbit init` writes to the global CSS file. Override any of them 
   --orbit-shadow: #0a0a1f;
   --orbit-overlay: rgb(10 10 31 / 0.35);
   --orbit-surface-opacity: 0.94;
-  --orbit-radius: 0.75rem;
+  --orbit-radius: 0.5rem;
 }
 
 .dark {
@@ -174,7 +174,7 @@ What `npx glass-orbit init` writes to the global CSS file. Override any of them 
   --orbit-illustration-muted: #32325a;
   --orbit-illustration-line: #565688;
   --orbit-illustration-ink: #a8a8d0;
-  --orbit-radius: 0.75rem;
+  --orbit-radius: 0.5rem;
 }
 /* glass-orbit theme:end */
 ```
