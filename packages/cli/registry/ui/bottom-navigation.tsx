@@ -41,6 +41,63 @@ import { cn } from "@/lib/utils";
 
 type WithClassName<P> = Omit<P, "className"> & { className?: string };
 
+/**
+ * Keeps a pill under the active item and slides it to the new one.
+ * `target` is a selector for the active element inside the container. Changes of
+ * the active item (a MutationObserver on data-active) animate; resizes (the rail
+ * folding, the window) only follow, without animation.
+ */
+const useIsoLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+
+interface IndicatorBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  animate: boolean;
+}
+
+function useSlidingIndicator<T extends HTMLElement>(target: string, measureOf?: (active: HTMLElement) => HTMLElement | null) {
+  const ref = React.useRef<T | null>(null);
+  const [box, setBox] = React.useState<IndicatorBox | null>(null);
+  useIsoLayoutEffect(() => {
+    const container = ref.current;
+    if (!container) return;
+    const measure = (animate: boolean) => {
+      const active = container.querySelector<HTMLElement>(target);
+      const el = active && (measureOf ? measureOf(active) : active);
+      if (!el) {
+        setBox(null);
+        return;
+      }
+      const c = container.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      const next = {
+        left: r.left - c.left + container.scrollLeft - container.clientLeft,
+        top: r.top - c.top + container.scrollTop - container.clientTop,
+        width: r.width,
+        height: r.height,
+      };
+      setBox((prev) =>
+        prev && prev.left === next.left && prev.top === next.top && prev.width === next.width && prev.height === next.height
+          ? prev
+          : { ...next, animate: animate && prev !== null }
+      );
+    };
+    measure(false);
+    const mutations = new MutationObserver(() => measure(true));
+    mutations.observe(container, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-active"] });
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => measure(false));
+    resize?.observe(container);
+    return () => {
+      mutations.disconnect();
+      resize?.disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target]);
+  return { ref, box };
+}
+
 // Class names are written out in full (no string building), so Tailwind can find them.
 const GLASS_SURFACE = [
   "bg-[color-mix(in_srgb,var(--orbit-card)_72%,transparent)] backdrop-blur-xl backdrop-saturate-150",
@@ -98,20 +155,41 @@ export interface BottomNavigationProps
 }
 
 const BottomNavigation = React.forwardRef<HTMLElement, BottomNavigationProps>(
-  ({ className, listClassName, variant, position, desktop, glass = true, children, ...props }, ref) => (
-    <nav
-      ref={ref}
-      data-slot="bottom-navigation"
-      data-variant={variant ?? "bar"}
-      data-orbit-glass={glass ? undefined : "off"}
-      className={cn(bottomNavigationVariants({ variant, position, desktop }), className)}
-      {...props}
-    >
-      <div data-slot="bottom-navigation-list" className={cn(listVariants({ variant }), listClassName)}>
-        {children}
-      </div>
-    </nav>
-  )
+  ({ className, listClassName, variant, position, desktop, glass = true, children, ...props }, ref) => {
+    // The pill behind the active icon slides from item to item.
+    const { ref: listRef, box } = useSlidingIndicator<HTMLDivElement>(
+      '[data-slot="bottom-navigation-item"][data-active]',
+      (item) => item.querySelector<HTMLElement>('[data-slot="bottom-navigation-icon"]')
+    );
+    return (
+      <nav
+        ref={ref}
+        data-slot="bottom-navigation"
+        data-variant={variant ?? "bar"}
+        data-orbit-glass={glass ? undefined : "off"}
+        className={cn(bottomNavigationVariants({ variant, position, desktop }), className)}
+        {...props}
+      >
+        <div data-slot="bottom-navigation-list" className={cn(listVariants({ variant }), "relative", listClassName)} ref={listRef}>
+          {box && (
+            <span
+              aria-hidden
+              data-slot="bottom-navigation-indicator"
+              data-animate={box.animate ? "true" : undefined}
+              className={cn(
+                "pointer-events-none absolute left-0 top-0 rounded-full",
+                "bg-[color-mix(in_srgb,var(--orbit-primary)_14%,transparent)]",
+                "data-[animate=true]:transition-transform data-[animate=true]:duration-[var(--orbit-duration-press,200ms)]",
+                "data-[animate=true]:ease-[var(--orbit-ease-press,cubic-bezier(0.4,0,0.2,1))] motion-reduce:transition-none"
+              )}
+              style={{ width: box.width, height: box.height, transform: `translate(${box.left}px, ${box.top}px)` }}
+            />
+          )}
+          {children}
+        </div>
+      </nav>
+    );
+  }
 );
 BottomNavigation.displayName = "BottomNavigation";
 
@@ -159,12 +237,6 @@ const BottomNavigationIcon = React.forwardRef<HTMLSpanElement, React.ComponentPr
         "transition-[background-color,color] duration-200",
         "group-active/item:bg-[color-mix(in_srgb,var(--orbit-foreground)_8%,transparent)]",
         "group-data-[active]/item:text-[var(--orbit-primary)]",
-        // The pill: grows out from the middle when the item becomes active
-        "before:absolute before:inset-0 before:rounded-full before:bg-[color-mix(in_srgb,var(--orbit-primary)_14%,transparent)]",
-        "before:scale-x-50 before:opacity-0 before:transition-[transform,opacity]",
-        "before:duration-[var(--orbit-duration-press,200ms)] before:ease-[var(--orbit-ease-press,cubic-bezier(0.4,0,0.2,1))]",
-        "group-data-[active]/item:before:scale-x-100 group-data-[active]/item:before:opacity-100",
-        "motion-reduce:before:transition-none",
         "[&>svg]:relative [&>svg]:size-[22px] [&>svg]:shrink-0",
         className
       )}
