@@ -6,6 +6,10 @@ version can contain breaking changes).
 
 ## Unreleased
 
+## 0.17.0 (2026-12-18)
+
+A sliding active item, and dark scrollbars. (#82, #81)
+
 - New: the active item slides. In the Sidebar the highlight glides from the
   old item to the new one when `active` changes, and in BottomNavigation the
   pill behind the active icon does the same (it used to grow in place). Resizes
