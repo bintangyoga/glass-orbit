@@ -10,6 +10,7 @@
 /* Same theme the CLI generates. Change --orbit-brand to rebrand everything. */
 :root {
   /* ── glass-orbit-light ── */
+  color-scheme: light;
   --orbit-brand: #0090fe;
   --orbit-background: #ffffff;
   --orbit-foreground: #0a0a0f;
@@ -54,6 +55,7 @@
 
 .dark {
   /* ── glass-orbit-dark ── */
+  color-scheme: dark;
   --orbit-background: #0a0a0f;
   --orbit-foreground: #fafafa;
   --orbit-card: #0f0f18;

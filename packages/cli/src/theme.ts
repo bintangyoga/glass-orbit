@@ -245,6 +245,8 @@ export function themeToCSS(
   const derived = theme.brand ? brandDerivedVars(mode) : {};
 
   lines.push(`  /* ── ${theme.name} ── */`);
+  // Native scrollbars, date and file inputs follow this, so dark mode no longer shows light ones.
+  lines.push(`  color-scheme: ${mode};`);
 
   if (theme.brand && theme.brand !== inheritedBrand) {
     lines.push(`  --orbit-brand: ${theme.brand};`);

@@ -4,6 +4,14 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## Unreleased
+
+- Fixed: in dark mode the browser's own scrollbars (and date and file inputs)
+  stayed light, because the theme never set `color-scheme`. The generated
+  theme now sets `color-scheme: light` on `:root` and `color-scheme: dark` on
+  `.dark`, so apps get it from `glass-orbit init` and `theme apply`. An app
+  that already has a theme block can add the same two lines by hand.
+
 ## 0.16.0 (2026-12-17)
 
 Table rows that fold on phones. (#76)
