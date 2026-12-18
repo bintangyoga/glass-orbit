@@ -100,6 +100,7 @@ What `npx glass-orbit init` writes to the global CSS file. Override any of them 
 
 :root {
   /* ── glass-orbit-light ── */
+  color-scheme: light;
   --orbit-brand: #0090fe;
   --orbit-background: #ffffff;
   --orbit-foreground: #0a0a0f;
@@ -137,6 +138,7 @@ What `npx glass-orbit init` writes to the global CSS file. Override any of them 
 
 .dark {
   /* ── glass-orbit-dark ── */
+  color-scheme: dark;
   --orbit-background: #0a0a0f;
   --orbit-foreground: #fafafa;
   --orbit-card: #0f0f18;
