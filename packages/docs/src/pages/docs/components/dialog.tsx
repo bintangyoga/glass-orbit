@@ -84,6 +84,8 @@ const topics = [
 export default function DialogPage() {
   return (
     <DocPage
+      usage={{ use: ["A confirmation or a short form that needs full attention", "Anything that should be a bottom sheet on phones"], avoid: ["Long pages of content: use a real page", "Hints and small menus: use Popover or Dropdown Menu"] }}
+      accessibility={["Focus moves into the dialog when it opens and returns to the trigger when it closes.", "Escape closes it; the sheet also closes with a swipe down.", "DialogTitle names the dialog for screen readers."]}
       title="Dialog"
       description="One component for both screens. Import Dialog once: it is a bottom sheet on phones that you can swipe down to close, and a centered modal from 768px up, with the same parts and the same code."
     >

@@ -17,6 +17,8 @@ import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/
 export default function PopoverPage() {
   return (
     <DocPage
+      usage={{ use: ["A small panel next to a button: filters, details, a picker", "Something that becomes a bottom sheet on phones"], avoid: ["Anything that needs a decision: use Dialog", "A list of actions: use Dropdown Menu"] }}
+      accessibility={["Focus moves into the popover and returns to the trigger on close.", "Escape and a tap outside close it.", "On phones it is a bottom sheet with a swipe down to close."]}
       title="Popover"
       description="A bottom sheet on phones and a glass panel next to its trigger from 768px up. Same parts in both. Built on Base UI Popover."
     >

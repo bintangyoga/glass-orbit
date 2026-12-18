@@ -5,7 +5,9 @@ import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/
 
 export default function BadgePage() {
   return (
-    <DocPage title="Badge" description="A small label for status, counts and tags.">
+    <DocPage
+      usage={{ use: ["A short status or count next to a label", "Tags such as New or Beta"], avoid: ["Actions: use Button", "Long text: use plain text"] }}
+      accessibility={["A badge is text, so screen readers read it in place.", "Do not rely on colour alone: the label says the same thing."]} title="Badge" description="A small label for status, counts and tags.">
       <DocSection title="Variants">
         <ComponentPreview
           code={`<Badge>Default</Badge>

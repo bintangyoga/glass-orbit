@@ -18,6 +18,8 @@ import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/
 export default function FieldPage() {
   return (
     <DocPage
+      usage={{ use: ["A label, a hint and an error around any form control", "Keeping labels and errors linked to their inputs"], avoid: ["Layout only: use plain markup", "A control that already has its own label"] }}
+      accessibility={["The label is linked to the control and errors with aria-describedby.", "Error text is announced when it appears.", "Required fields say so in text, not only with a mark."]}
       title="Field"
       description="Wraps a control with its label, hint and error, and links them for screen readers. Also lays out switches, checkboxes and radio groups. Built on Base UI Field."
     >

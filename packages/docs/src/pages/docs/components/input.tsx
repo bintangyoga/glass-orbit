@@ -5,6 +5,8 @@ import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/
 export default function InputPage() {
   return (
     <DocPage
+      usage={{ use: ["Short single-line text, email, search or a number", "Text that needs a label and an error message (with Field)"], avoid: ["Long text: use Textarea", "Choosing from a list: use Select or Combobox"] }}
+      accessibility={["Pair every input with a visible label (Field does this for you).", "Text is 16px so iOS does not zoom when the field gets focus.", "Errors are linked to the field with aria-describedby when you use Field."]}
       title="Input"
       description="A glass text field. 44px tall with 16px text on phones, so iOS Safari doesn't zoom in when you tap it."
     >

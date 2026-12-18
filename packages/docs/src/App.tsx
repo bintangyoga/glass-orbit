@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router";
 import { Navbar } from "@/components/navbar";
 import { Sidebar } from "@/components/sidebar";
+import { OrbitPanel } from "@/components/orbit-panel";
 import { getPageMeta } from "@/site";
 import Home from "@/pages/home";
 import Introduction from "@/pages/docs/introduction";
@@ -140,6 +141,7 @@ export function App() {
       <WebViewSetup />
       <Navbar />
       <Sidebar />
+      <OrbitPanel />
       <main className="mt-16 min-h-[calc(100vh-4rem)] md:ml-64">
         <DocRoutes />
       </main>

@@ -51,6 +51,8 @@ function Demo() {
 export default function PaginationPage() {
   return (
     <DocPage
+      usage={{ use: ["Paging through long lists", "A compact previous / 2 / 8 / next on phones"], avoid: ["Endless feeds: load more on scroll", "A few items: show them all"] }}
+      accessibility={["It is a nav landmark with a label; the current page has aria-current.", "Previous and next are 44px buttons on phones.", "Disabled buttons are announced as unavailable."]}
       title="Pagination"
       description="Composable page links with 44px tap targets on phones. Buttons by default, or links with the render prop."
     >

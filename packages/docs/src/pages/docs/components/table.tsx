@@ -154,6 +154,8 @@ function StickyTable({ variant }: { variant?: "glass" | "solid" }) {
 export default function TablePage() {
   return (
     <DocPage
+      usage={{ use: ["Rows of data with several columns", "Lists that fold into cards on phones"], avoid: ["A handful of key-value pairs: use a description list", "Layout: use CSS grid or flex"] }}
+      accessibility={["Real table elements: headers use scope and rows keep their reading order.", "On phones each row is a card with labelled cells, so values keep their meaning.", "Sortable headers are buttons that announce the sort direction."]}
       title="Table"
       description="Plain, composable table parts on a glass card. On phones each row folds into a short item that opens on tap, stacks into a card, or the table scrolls sideways."
     >

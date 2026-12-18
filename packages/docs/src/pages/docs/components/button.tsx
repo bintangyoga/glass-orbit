@@ -6,6 +6,8 @@ import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/
 export default function ButtonPage() {
   return (
     <DocPage
+      usage={{ use: ["One main action: save, send, confirm", "A toolbar button, or a link that should look like a button"], avoid: ["Choosing between views: use Tabs", "Every action of a dense form: keep one primary button"] }}
+      accessibility={["A real <button> (or your own element with render): focus, Enter and Space work as usual.", "Icon-only buttons need an aria-label.", "On phones every size is at least 44px tall."]}
       title="Button"
       description="A glass button with a soft shine and a small lift. Rounded or pill, with label and icon-only sizes, 44px tall on phones."
     >
@@ -127,10 +129,11 @@ export default function Page() {
           {
             name: "variant",
             type: '"default" | "secondary" | "outline" | "ghost" | "destructive" | "glass"',
+            default: '"default"',
             description: "How the button looks. Default is the brand color with the glass shine.",
           },
-          { name: "size", type: '"sm" | "default" | "lg" | "icon"', description: "Height and padding. icon is square." },
-          { name: "shape", type: '"rounded" | "pill"', description: "rounded follows --orbit-radius; pill is fully round." },
+          { name: "size", type: '"sm" | "default" | "lg" | "icon"', default: '"default"', description: "Height and padding. icon is square." },
+          { name: "shape", type: '"rounded" | "pill"', default: '"rounded"', description: "rounded follows --orbit-radius; pill is fully round." },
           {
             name: "render",
             type: "ReactElement | function",

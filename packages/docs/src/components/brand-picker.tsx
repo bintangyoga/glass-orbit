@@ -1,24 +1,16 @@
-import { type CSSProperties, useEffect, useState } from "react";
+import { type CSSProperties } from "react";
 import { Badge } from "@registry/badge";
 import { ColorPicker, ColorPickerContent, ColorPickerSwatchTrigger } from "@registry/color-picker";
 import { Button } from "@registry/button";
 import { Tabs, TabsList, TabsTrigger } from "@registry/tabs";
+import { setOrbit, useOrbit } from "@/lib/orbit-settings";
 
 const swatches = ["#0090fe", "#e11d48", "#16a34a", "#f97316", "#7c3aed"];
 
-/** Sets --orbit-brand on the page root so every component re-derives its colors. */
+/** Sets --orbit-brand through the Orbit settings, so the whole docs site follows (and the Orbit panel shows it too). */
 export function BrandPicker() {
-  const [brand, setBrand] = useState<string | null>(null);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (brand) root.style.setProperty("--orbit-brand", brand);
-    else root.style.removeProperty("--orbit-brand");
-  }, [brand]);
-
-  useEffect(() => () => {
-    document.documentElement.style.removeProperty("--orbit-brand");
-  }, []);
+  const { brand } = useOrbit();
+  const setBrand = (value: string | null) => setOrbit({ brand: value });
 
   const custom = brand !== null && !swatches.includes(brand);
 

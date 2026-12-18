@@ -5,6 +5,8 @@ import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/
 export default function TabsPage() {
   return (
     <DocPage
+      usage={{ use: ["Switching between views of the same content", "A small segment switch, for example Total / New on a chart card"], avoid: ["Moving between pages: use links or the sidebar", "Picking one value in a form: use Radio Group or Select"] }}
+      accessibility={["Arrow keys move between tabs and pick the one they land on; Home and End jump to the first and last.", "Each tab and panel is linked with the right ARIA roles by Base UI.", "Tabs are 44px tall on phones and scroll sideways when there are too many to fit."]}
       title="Tabs"
       description="Glass segmented tabs. On phones the bar fills the width and scrolls sideways when the tabs don't fit, with 44px tap targets."
     >

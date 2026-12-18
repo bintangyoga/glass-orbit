@@ -7,6 +7,8 @@ import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/
 export default function CardPage() {
   return (
     <DocPage
+      usage={{ use: ["Grouping related content on a surface", "A clickable summary with a title and a few lines"], avoid: ["Page layout: use plain containers", "Data in rows: use Table"] }}
+      accessibility={["Use a heading for the card title so screen readers can jump to it.", "A clickable card should be one link or button, not a whole card full of them."]}
       title="Card"
       description="A glass surface for grouping content, built from parts you combine: header, title, description, action, content and footer. Tighter padding on phones."
     >

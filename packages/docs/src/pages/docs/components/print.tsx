@@ -15,6 +15,8 @@ const ITEMS = [
 export default function PrintDocPage() {
   return (
     <DocPage
+      usage={{ use: ["Pages people print or save as PDF", "Receipts and reports"], avoid: ["Everyday screens", "Anything that depends on interaction"] }}
+      accessibility={["Print styles hide controls and keep headings and reading order.", "Colours stay readable in black and white."]}
       title="Print"
       description="Layouts for paper: code cards, packing slips and shipping labels. Each one shows a preview on screen and prints alone, at its real size."
     >

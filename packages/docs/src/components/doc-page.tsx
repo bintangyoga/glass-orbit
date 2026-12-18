@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router";
-import { ChevronDown, ChevronLeft, ChevronRight, List, Pencil } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Code2, Copy, FileText, List, Pencil } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { SectionContext } from "@/components/frame";
+import { latestChange } from "@/lib/changelog";
 import { findNav, normalizePath } from "@/lib/nav";
+import { articleToMarkdown } from "@/lib/page-markdown";
 import {
   convertCommands,
   isPackageCommand,
@@ -38,10 +40,16 @@ function sourcePath(pathname: string) {
 export function DocPage({
   title,
   description,
+  usage,
+  accessibility,
   children,
 }: {
   title: string;
   description: ReactNode;
+  /** "Use it for" and "Not for" cards, shown under the first preview. */
+  usage?: { use: string[]; avoid: string[] };
+  /** The Accessibility section's bullet points, shown before the previous/next links. */
+  accessibility?: string[];
   children: ReactNode;
 }) {
   const { pathname } = useLocation();
@@ -62,10 +70,16 @@ export function DocPage({
           )}
           <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
           <p className="text-base text-[var(--orbit-muted-foreground)] md:text-lg">{description}</p>
+          <PageActions articleRef={articleRef} source={`${REPO}/blob/main/${sourcePath(pathname)}`} />
+          {nav?.group === "Components" || nav?.group === "Forms" || nav?.group === "Overlays" ? (
+            <LatestChangeBanner title={nav.item.title} />
+          ) : null}
           <TocFold items={toc.items} active={toc.active} />
         </header>
 
-        {children}
+        {usage ? withUsage(children, usage) : children}
+
+        {accessibility && accessibility.length > 0 && <AccessibilitySection items={accessibility} />}
 
         <Pager prev={nav?.prev} next={nav?.next} />
       </article>
@@ -85,6 +99,125 @@ export function DocPage({
         </div>
       </aside>
     </div>
+  );
+}
+
+/** Puts the Use it for / Not for cards after the first section (the first preview). */
+function withUsage(children: ReactNode, usage: { use: string[]; avoid: string[] }) {
+  const list = Children.toArray(children);
+  return [...list.slice(0, 1), <UseItFor key="use-it-for" {...usage} />, ...list.slice(1)];
+}
+
+const chipClass =
+  "inline-flex min-h-11 cursor-[var(--orbit-cursor,pointer)] items-center gap-1.5 rounded-[var(--orbit-radius)] border border-[var(--orbit-border)] px-3 text-xs font-medium text-[var(--orbit-foreground)] transition-colors hover:bg-[var(--orbit-secondary)] md:min-h-8 [&_svg]:size-3.5";
+
+/** Copy page, Markdown and Source: the page as Markdown for people and for agents, and its file on GitHub. */
+function PageActions({ articleRef, source }: { articleRef: React.RefObject<HTMLElement | null>; source: string }) {
+  const [copied, setCopied] = useState(false);
+  const markdown = () => (articleRef.current ? articleToMarkdown(articleRef.current) : "");
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(markdown());
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard blocked: the Markdown chip still opens the text.
+    }
+  };
+  const open = () => {
+    const url = URL.createObjectURL(new Blob([markdown()], { type: "text/markdown;charset=utf-8" }));
+    window.open(url, "_blank", "noopener");
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  };
+
+  return (
+    <div className="flex flex-wrap gap-2 pt-1" data-md-skip>
+      <button type="button" onClick={copy} className={chipClass}>
+        {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+        {copied ? "Copied" : "Copy page"}
+      </button>
+      <button type="button" onClick={open} className={chipClass}>
+        <FileText aria-hidden />
+        Markdown
+      </button>
+      <a href={source} target="_blank" rel="noopener noreferrer" className={chipClass}>
+        <Code2 aria-hidden />
+        Source
+      </a>
+    </div>
+  );
+}
+
+/** One line with the newest changelog entry that names this component. Hidden when none does. */
+function LatestChangeBanner({ title }: { title: string }) {
+  const change = latestChange(title);
+  if (!change) return null;
+  return (
+    <div
+      data-md-skip
+      className="flex min-h-11 items-center gap-2.5 rounded-[var(--orbit-radius)] border border-[var(--orbit-border)] bg-[var(--orbit-card)] px-3.5 py-2 text-xs md:text-[13px]"
+    >
+      <span className="shrink-0 font-semibold">Latest change</span>
+      <span className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--orbit-primary)_14%,transparent)] px-2 py-0.5 text-[10px] font-semibold text-[var(--orbit-primary)]">
+        {change.kind}
+      </span>
+      <a
+        href="https://github.com/bintangyoga/glass-orbit/blob/main/CHANGELOG.md"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="min-w-0 truncate text-[var(--orbit-muted-foreground)] hover:text-[var(--orbit-foreground)]"
+      >
+        v{change.version} {change.text}
+      </a>
+    </div>
+  );
+}
+
+/** Two cards: when to use the component, and when to pick something else. One column on phones. */
+function UseItFor({ use, avoid }: { use: string[]; avoid: string[] }) {
+  const card = "space-y-2 rounded-[var(--orbit-radius)] border border-[var(--orbit-border)] bg-[var(--orbit-card)] p-4";
+  const head = "text-xs font-semibold uppercase tracking-[0.08em] text-[var(--orbit-muted-foreground)]";
+  return (
+    <section aria-label="When to use it" className="grid gap-3 md:grid-cols-2">
+      <div className={card}>
+        <h3 className={head}>Use it for</h3>
+        <ul className="space-y-1.5 text-sm">
+          {use.map((item) => (
+            <li key={item} className="flex gap-2">
+              <Check className="mt-0.5 size-4 shrink-0 text-[var(--orbit-primary)]" aria-hidden />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className={card}>
+        <h3 className={head}>Not for</h3>
+        <ul className="space-y-1.5 text-sm">
+          {avoid.map((item) => (
+            <li key={item} className="flex gap-2">
+              <span data-md-skip className="w-4 shrink-0 text-center text-[var(--orbit-muted-foreground)]" aria-hidden>
+                –
+              </span>
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/** The Accessibility section: what the keyboard and a screen reader get. */
+export function AccessibilitySection({ items }: { items: string[] }) {
+  return (
+    <DocSection title="Accessibility">
+      <ul className="list-disc space-y-2 pl-5 text-sm">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </DocSection>
   );
 }
 
@@ -424,20 +557,26 @@ export function InstallSection({ name }: { name: string }) {
   );
 }
 
-/** Props as a table: Prop, Type, Description. Scrolls sideways on narrow screens. */
+/**
+ * Props as a table: Prop, Type, Default, Description (the Default column shows when a prop has one).
+ * From 768px up it is a table. On phones each prop is a card with labelled values, so nothing scrolls sideways.
+ */
 export function ApiReference({
   props,
 }: {
-  props: { name: string; type: string; description?: string }[];
+  props: { name: string; type: string; default?: string; description?: string }[];
 }) {
+  const hasDefault = props.some((prop) => prop.default);
+  const code = "rounded bg-[var(--orbit-muted)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--orbit-foreground)]";
   return (
     <DocSection title="API Reference">
-      <div className="overflow-x-auto rounded-[var(--orbit-radius)] border border-[var(--orbit-border)]">
+      <div className="hidden overflow-x-auto rounded-[var(--orbit-radius)] border border-[var(--orbit-border)] md:block">
         <table className="w-full min-w-[560px] border-collapse text-left text-sm">
           <thead className="bg-[var(--orbit-muted)] text-xs text-[var(--orbit-muted-foreground)]">
             <tr>
               <th scope="col" className="px-4 py-2.5 font-medium">Prop</th>
               <th scope="col" className="px-4 py-2.5 font-medium">Type</th>
+              {hasDefault && <th scope="col" className="px-4 py-2.5 font-medium">Default</th>}
               <th scope="col" className="px-4 py-2.5 font-medium">Description</th>
             </tr>
           </thead>
@@ -446,16 +585,49 @@ export function ApiReference({
               <tr key={prop.name} className="border-t border-[var(--orbit-border)] align-top">
                 <td className="whitespace-nowrap px-4 py-3 font-mono text-[13px] font-medium">{prop.name}</td>
                 <td className="px-4 py-3">
-                  <code className="rounded bg-[var(--orbit-muted)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--orbit-foreground)]">
-                    {prop.type}
-                  </code>
+                  <code className={code}>{prop.type}</code>
                 </td>
+                {hasDefault && (
+                  <td className="px-4 py-3">
+                    {prop.default ? (
+                      <code className={code}>{prop.default}</code>
+                    ) : (
+                      <span className="text-[var(--orbit-muted-foreground)]">—</span>
+                    )}
+                  </td>
+                )}
                 <td className="px-4 py-3 text-[var(--orbit-muted-foreground)]">{prop.description}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      <ul className="space-y-3 md:hidden">
+        {props.map((prop) => (
+          <li
+            key={prop.name}
+            className="space-y-2 rounded-[var(--orbit-radius)] border border-[var(--orbit-border)] bg-[var(--orbit-card)] p-4"
+          >
+            <p className="font-mono text-[13px] font-semibold">{prop.name}</p>
+            <dl className="grid grid-cols-[4.5rem_1fr] items-baseline gap-x-3 gap-y-1.5 text-xs">
+              <dt className="font-semibold text-[var(--orbit-muted-foreground)]">Type</dt>
+              <dd className="min-w-0 break-words">
+                <code className={code}>{prop.type}</code>
+              </dd>
+              {prop.default && (
+                <>
+                  <dt className="font-semibold text-[var(--orbit-muted-foreground)]">Default</dt>
+                  <dd>
+                    <code className={code}>{prop.default}</code>
+                  </dd>
+                </>
+              )}
+            </dl>
+            {prop.description && <p className="text-sm text-[var(--orbit-muted-foreground)]">{prop.description}</p>}
+          </li>
+        ))}
+      </ul>
     </DocSection>
   );
 }

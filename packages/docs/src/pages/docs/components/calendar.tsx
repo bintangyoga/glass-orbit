@@ -17,6 +17,8 @@ function Demo({ locale }: { locale?: string }) {
 export default function CalendarPage() {
   return (
     <DocPage
+      usage={{ use: ["Picking a date or a range on a page", "The base for Date Picker"], avoid: ["A date in a form field: use Date Picker", "Free text dates: use Input"] }}
+      accessibility={["Arrow keys move by day and week; Page Up and Down change the month.", "Each day is a button with a full date label.", "Days are 44px to tap on phones."]}
       title="Calendar"
       description="A month grid for picking one day, with full keyboard support and month names from the browser. No date library."
     >

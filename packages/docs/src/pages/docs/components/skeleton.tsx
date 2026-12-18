@@ -29,6 +29,8 @@ export default function SkeletonPage() {
 
   return (
     <DocPage
+      usage={{ use: ["Showing the shape of content while it loads", "Avoiding layout jumps"], avoid: ["Waits of a second or less: show nothing", "Progress you can measure: use a progress bar"] }}
+      accessibility={["Skeletons are hidden from screen readers; announce loading with a live region or aria-busy on the container.", "The shimmer stops when the user prefers reduced motion."]}
       title="Skeleton"
       description="Placeholders in the shape of content that is still loading, with a soft shine that sweeps across. Still when the device asks for reduced motion."
     >

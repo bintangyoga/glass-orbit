@@ -21,6 +21,7 @@ export default function BulkActionBarPage() {
 
   return (
     <DocPage
+      usage={{ use: ["Actions on the rows a person selected", "A bar that appears above the home indicator"], avoid: ["Actions for one row: use Dropdown Menu", "Page level actions: use the header"] }}
       title="Bulk Action Bar"
       description="The bar that comes up when rows are selected, with what can be done to all of them at once. A bar across the bottom on phones, a floating pill on desktop."
     >

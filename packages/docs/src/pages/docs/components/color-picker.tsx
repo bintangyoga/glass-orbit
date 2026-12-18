@@ -66,6 +66,8 @@ function Inline() {
 export default function ColorPickerPage() {
   return (
     <DocPage
+      usage={{ use: ["Letting people choose a brand or accent colour", "A colour with a saturation field, hue slider and hex input"], avoid: ["A fixed list of colours: use swatches or Radio Group", "Text input"] }}
+      accessibility={["The field and sliders respond to arrow keys.", "The hex input accepts typing and paste.", "Swatches are 44px buttons with colour names as labels."]}
       title="Color Picker"
       description="Pick a colour in glass: a saturation and brightness area, a hue slider, hex or RGB fields, the browser's eyedropper and preset swatches. A bottom sheet on phones, a glass panel by its trigger from 768px up."
     >

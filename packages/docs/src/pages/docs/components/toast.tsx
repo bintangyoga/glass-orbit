@@ -8,6 +8,8 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export default function ToastPage() {
   return (
     <DocPage
+      usage={{ use: ["A short result: saved, copied, deleted", "Messages that can disappear on their own"], avoid: ["Errors the user must fix: show them next to the field", "Anything that needs a decision: use Dialog"] }}
+      accessibility={["Toasts are announced politely by screen readers and do not steal focus.", "They pause while hovered or focused, so there is time to read them.", "On phones a toast is full width above the home indicator."]}
       title="Toast"
       description="Call toast() from anywhere. Full width at the bottom on phones, a glass stack in the corner from 640px up. Built on Base UI Toast."
     >

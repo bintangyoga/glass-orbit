@@ -10,6 +10,8 @@ export default function CurrencyInputPage() {
 
   return (
     <DocPage
+      usage={{ use: ["Money amounts that need grouping and a symbol", "Amounts typed on a phone number pad"], avoid: ["Plain numbers: use Input", "Very large or exact values you must validate on the server"] }}
+      accessibility={["It is a text input with inputmode set, so phones show a number pad.", "The value is announced as typed; use Field for the label.", "Text is 16px so iOS does not zoom."]}
       title="Currency Input"
       description="A money field that groups thousands as you type (Rp 1.250.000) and keeps the value as a whole number, ready to save. The numeric keypad opens on phones."
     >

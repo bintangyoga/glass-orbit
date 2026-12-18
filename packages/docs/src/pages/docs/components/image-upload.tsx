@@ -27,6 +27,8 @@ export default function ImageUploadPage() {
 
   return (
     <DocPage
+      usage={{ use: ["One or several images chosen from the device", "A preview before the user submits"], avoid: ["Other file types: use a plain file input", "Image editing"] }}
+      accessibility={["The drop zone is a real button, so the keyboard can open the picker.", "Each preview has a button to remove it, with a label.", "Errors such as a file that is too large are announced."]}
       title="Image Upload"
       description="Photos for a product: pick or drop them, see them right away, remove one and put them in order. The first photo is the cover."
     >

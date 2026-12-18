@@ -17,6 +17,16 @@
           document.documentElement.classList.add("dark");
         }
       } catch (e) {}
+      // The Orbit panel's saved choices (motion, brand colour, radius, glass), applied the same
+      // way. Kept in sync with src/lib/orbit-settings.ts.
+      try {
+        var o = JSON.parse(localStorage.getItem("glass-orbit-docs-orbit") || "{}");
+        var r = document.documentElement;
+        if (o.motion === "bouncy") r.setAttribute("data-orbit-motion", "bouncy");
+        if (typeof o.brand === "string" && /^#[0-9a-fA-F]{6}$/.test(o.brand)) r.style.setProperty("--orbit-brand", o.brand);
+        if ([4, 12, 16].indexOf(o.radius) > -1) r.style.setProperty("--orbit-radius", o.radius / 16 + "rem");
+        if (o.glass === false) r.setAttribute("data-orbit-glass", "off");
+      } catch (e) {}
     </script>
   </head>
   <body class="antialiased">
