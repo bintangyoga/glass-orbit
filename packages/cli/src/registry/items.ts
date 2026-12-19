@@ -153,6 +153,22 @@ export const registryEntries: RegistryEntry[] = [
     files: [{ source: "ui/radio-group.tsx", path: "radio-group.tsx", type: "registry:component" }],
   },
   {
+    name: "choice-grid",
+    type: "registry:ui",
+    description: "Pick one option from cards with an icon, a title and a short example, two columns on phones",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ source: "ui/choice-grid.tsx", path: "choice-grid.tsx", type: "registry:component" }],
+  },
+  {
+    name: "comparison-list",
+    type: "registry:ui",
+    description: "Ranked rows with a bar and the earlier period's value, each row tappable",
+    dependencies: [],
+    registryDependencies: ["utils", "chart"],
+    files: [{ source: "ui/comparison-list.tsx", path: "comparison-list.tsx", type: "registry:component" }],
+  },
+  {
     name: "textarea",
     type: "registry:ui",
     description: "Multi-line text field, no zoom on iOS, optional auto-resize",

@@ -40,6 +40,8 @@ import EmptyStatePage from "@/pages/docs/components/empty-state";
 import ImageUploadPage from "@/pages/docs/components/image-upload";
 import ComboboxPage from "@/pages/docs/components/combobox";
 import AlertPage from "@/pages/docs/components/alert";
+import ChoiceGridPage from "@/pages/docs/components/choice-grid";
+import ComparisonListPage from "@/pages/docs/components/comparison-list";
 import OTPFieldPage from "@/pages/docs/components/otp-field";
 import ChartPage from "@/pages/docs/components/chart";
 import TimelinePage from "@/pages/docs/components/timeline";
@@ -105,6 +107,8 @@ function DocRoutes() {
       <Route path="/docs/components/image-upload" element={<ImageUploadPage />} />
       <Route path="/docs/components/combobox" element={<ComboboxPage />} />
       <Route path="/docs/components/alert" element={<AlertPage />} />
+      <Route path="/docs/components/choice-grid" element={<ChoiceGridPage />} />
+      <Route path="/docs/components/comparison-list" element={<ComparisonListPage />} />
       <Route path="/docs/components/otp-field" element={<OTPFieldPage />} />
       <Route path="/docs/components/chart" element={<ChartPage />} />
       <Route path="/docs/components/timeline" element={<TimelinePage />} />
