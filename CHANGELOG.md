@@ -6,6 +6,13 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- New: `alert` (Alert, AlertTitle, AlertDescription, AlertAction): info, success,
+  warning and destructive messages with an optional action, under the text on
+  phones and on the right from 768px. Destructive is announced at once
+  (`role="alert"`), the others politely. `glass={false}` gives an opaque
+  surface. Success and warning read `--orbit-success` and `--orbit-warning`,
+  with green and amber when the theme has none.
+
 - New: `otp-field`, one box per character for sign-in and two-step verification
   codes, built on Base UI OTP Field. A code from SMS autofill, a password manager or
   the clipboard fills every box (`autocomplete="one-time-code"` on the first box),
