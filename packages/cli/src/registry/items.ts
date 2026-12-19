@@ -55,6 +55,14 @@ export const registryEntries: RegistryEntry[] = [
     files: [{ source: "ui/button.tsx", path: "button.tsx", type: "registry:component" }],
   },
   {
+    name: "alert",
+    type: "registry:ui",
+    description: "A message in the page: info, success, warning or error, with an optional action",
+    dependencies: ["class-variance-authority",  "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ source: "ui/alert.tsx", path: "alert.tsx", type: "registry:component" }],
+  },
+  {
     name: "badge",
     type: "registry:ui",
     description: "Small glass status label",
@@ -77,6 +85,14 @@ export const registryEntries: RegistryEntry[] = [
     dependencies: ["@base-ui/react", "class-variance-authority"],
     registryDependencies: ["utils"],
     files: [{ source: "ui/input.tsx", path: "input.tsx", type: "registry:component" }],
+  },
+  {
+    name: "otp-field",
+    type: "registry:ui",
+    description: "One box per digit for sign-in and 2FA codes, paste and autofill",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ source: "ui/otp-field.tsx", path: "otp-field.tsx", type: "registry:component" }],
   },
   {
     name: "dialog",

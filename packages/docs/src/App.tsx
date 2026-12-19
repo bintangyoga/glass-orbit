@@ -39,6 +39,8 @@ import CurrencyInputPage from "@/pages/docs/components/currency-input";
 import EmptyStatePage from "@/pages/docs/components/empty-state";
 import ImageUploadPage from "@/pages/docs/components/image-upload";
 import ComboboxPage from "@/pages/docs/components/combobox";
+import AlertPage from "@/pages/docs/components/alert";
+import OTPFieldPage from "@/pages/docs/components/otp-field";
 import ChartPage from "@/pages/docs/components/chart";
 import TimelinePage from "@/pages/docs/components/timeline";
 import BulkActionBarPage from "@/pages/docs/components/bulk-action-bar";
@@ -102,6 +104,8 @@ function DocRoutes() {
       <Route path="/docs/components/empty-state" element={<EmptyStatePage />} />
       <Route path="/docs/components/image-upload" element={<ImageUploadPage />} />
       <Route path="/docs/components/combobox" element={<ComboboxPage />} />
+      <Route path="/docs/components/alert" element={<AlertPage />} />
+      <Route path="/docs/components/otp-field" element={<OTPFieldPage />} />
       <Route path="/docs/components/chart" element={<ChartPage />} />
       <Route path="/docs/components/timeline" element={<TimelinePage />} />
       <Route path="/docs/components/bulk-action-bar" element={<BulkActionBarPage />} />

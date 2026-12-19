@@ -210,6 +210,16 @@ export const pages: PageMeta[] = [
     description: "A glass React combobox: a select with a search box for long lists, a bottom sheet on phones and a list on desktop. Built on Base UI Combobox.",
   },
   {
+    path: "/docs/components/alert",
+    title: "Alert — Glass Orbit",
+    description: "A glass React alert for info, success, warning and error messages, with an action that goes under the text on phones. Errors are announced to screen readers at once.",
+  },
+  {
+    path: "/docs/components/otp-field",
+    title: "OTP Field — Glass Orbit",
+    description: "One box per digit for sign-in and two-step verification codes. Paste and SMS autofill fill every box; 52px boxes on phones, 40 x 44px on desktop.",
+  },
+  {
     path: "/docs/components/chart",
     title: "Chart — Glass Orbit",
     description: "SVG charts without a chart library: area, line and bar charts, a bar list, a sparkline and a gauge. Tap for values on phones, hidden data table for screen readers.",

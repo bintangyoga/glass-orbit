@@ -34,6 +34,7 @@ after(async () => {
 
 describe("registry", () => {
   const names = [
+    "alert",
     "app-shell",
     "stat-card",
     "currency-input",
@@ -43,6 +44,7 @@ describe("registry", () => {
     "timeline",
     "bulk-action-bar",
     "print",
+    "otp-field",
     "chart",
   ];
 
@@ -454,6 +456,97 @@ describe("table", () => {
     const out = await render({ layout: "scroll" });
     assert.doesNotMatch(out, /table-cell-value|table-row-toggle|data-summary/);
     assert.match(out, /<td data-slot="table-cell" data-label="Code"[^>]*>BTPR-EPPR-FW<button/);
+  });
+});
+
+describe("alert", () => {
+  test("destructive is announced at once, the others politely", async () => {
+    const { Alert, AlertTitle } = await ui("alert");
+    const bad = html(h(Alert, { variant: "destructive" }, h(AlertTitle, null, "Sign-in failed")));
+    assert.match(bad, /role="alert"/);
+    assert.match(bad, /data-variant="destructive"/);
+    const ok = html(h(Alert, { variant: "success" }, h(AlertTitle, null, "Saved")));
+    assert.match(ok, /role="status"/);
+    const quiet = html(h(Alert, { role: undefined }, "Note"));
+    assert.doesNotMatch(quiet, /role=/);
+  });
+
+  test("shows an icon for the variant, your own, or none", async () => {
+    const { Alert } = await ui("alert");
+    assert.match(html(h(Alert, { variant: "warning" }, "x")), /data-slot="alert-icon"[^>]*><svg/);
+    assert.match(html(h(Alert, { icon: h("b", null, "!") }, "x")), /<b>!<\/b>/);
+    assert.doesNotMatch(html(h(Alert, { icon: false }, "x")), /alert-icon/);
+  });
+
+  test("glass={false} marks the alert so its surface is opaque", async () => {
+    const { Alert } = await ui("alert");
+    assert.match(html(h(Alert, { glass: false }, "x")), /data-orbit-glass="off"/);
+    assert.doesNotMatch(html(h(Alert, null, "x")), / data-orbit-glass=/);
+  });
+
+  test("renders no <style> element, so it works under a strict CSP", async () => {
+    const { Alert, AlertTitle, AlertDescription, AlertAction } = await ui("alert");
+    const out = html(
+      h(Alert, { variant: "destructive" }, h(AlertTitle, null, "t"), h(AlertDescription, null, "d"), h(AlertAction, null, h("button", null, "b")))
+    );
+    assert.doesNotMatch(out, /<style/);
+  });
+});
+
+describe("otp-field", () => {
+  test("one box per character, with autofill on the first box only", async () => {
+    const { OTPField } = await ui("otp-field");
+    const out = html(h(OTPField, { length: 6 }));
+    const boxes = out.match(/data-slot="otp-field-slot"/g) ?? [];
+    assert.equal(boxes.length, 6);
+    const first = out.match(/<input[^>]*data-slot="otp-field-slot"[^>]*>/)[0];
+    assert.match(first, /autoComplete="one-time-code"|autocomplete="one-time-code"/i);
+    assert.match(first, /inputMode="numeric"|inputmode="numeric"/i);
+    assert.doesNotMatch(first, /aria-label=/);
+    assert.match(out, /aria-label="Character 2 of 6"/);
+    assert.match(out, /aria-label="Character 6 of 6"/);
+  });
+
+  test("length and groupSize set the boxes and the dashes between groups", async () => {
+    const { OTPField } = await ui("otp-field");
+    assert.equal((html(h(OTPField, { length: 4 })).match(/otp-field-slot/g) ?? []).length, 4);
+    const grouped = html(h(OTPField, { groupSize: 3 }));
+    assert.equal((grouped.match(/data-slot="otp-field-separator"/g) ?? []).length, 1);
+    assert.doesNotMatch(html(h(OTPField, null)), /otp-field-separator/);
+  });
+
+  test("boxes are 52px tall with 20px text on phones and 40 x 44px from md up", async () => {
+    const { OTPField } = await ui("otp-field");
+    const out = html(h(OTPField, null));
+    assert.match(out, /h-\[52px\] /);
+    assert.match(out, /text-xl/);
+    assert.match(out, /md:h-11 md:w-10/);
+  });
+
+  test("a value fills the boxes, and invalid and disabled reach every box", async () => {
+    const { OTPField } = await ui("otp-field");
+    const filled = html(h(OTPField, { defaultValue: "482917" }));
+    assert.match(filled, /value="4"/);
+    assert.match(filled, /value="7"/);
+    const { Field } = await ui("field");
+    const bad = html(h(Field, { invalid: true }, h(OTPField, { length: 4 })));
+    const badBoxes = bad.match(/<input[^>]*data-slot="otp-field-slot"[^>]*>/g) ?? [];
+    assert.equal(badBoxes.length, 4);
+    assert.ok(badBoxes.every((box) => /aria-invalid="true"/.test(box)));
+    const off = html(h(OTPField, { length: 4, disabled: true }));
+    const offBoxes = off.match(/<input[^>]*data-slot="otp-field-slot"[^>]*>/g) ?? [];
+    assert.ok(offBoxes.length === 4 && offBoxes.every((box) => /disabled=""/.test(box)));
+  });
+
+  test("glass={false} marks the field so its boxes are opaque", async () => {
+    const { OTPField } = await ui("otp-field");
+    assert.match(html(h(OTPField, { glass: false })), /data-orbit-glass="off"/);
+    assert.doesNotMatch(html(h(OTPField, null)), / data-orbit-glass=/);
+  });
+
+  test("renders no <style> element, so it works under a strict CSP", async () => {
+    const { OTPField } = await ui("otp-field");
+    assert.doesNotMatch(html(h(OTPField, { groupSize: 3, name: "code" })), /<style/);
   });
 });
 

@@ -6,6 +6,18 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- New: `alert` (Alert, AlertTitle, AlertDescription, AlertAction): info, success,
+  warning and destructive messages with an optional action, under the text on
+  phones and on the right from 768px. Destructive is announced at once
+  (`role="alert"`), the others politely. `glass={false}` gives an opaque
+  surface. Success and warning read `--orbit-success` and `--orbit-warning`,
+  with green and amber when the theme has none.
+- New: `otp-field`, one box per character for sign-in and two-step verification
+  codes, built on Base UI OTP Field. A code from SMS autofill, a password manager or
+  the clipboard fills every box (`autocomplete="one-time-code"` on the first box),
+  and phones get a number pad. Boxes share the width and are 52px tall on phones,
+  40 x 44px from 768px. `groupSize` adds a dash between groups, Field gives the label
+  and the error state, and `glass={false}` makes the boxes opaque.
 - New: `chart`, SVG charts without a chart library: `AreaChart`, `LineChart`, `BarChart`,
   `BarList`, `Sparkline` and `Gauge`. Colours come from `--orbit-chart-1` to
   `--orbit-chart-5` (with fallbacks). Charts draw at the width of their container,
@@ -13,7 +25,6 @@ version can contain breaking changes).
   a point for its value on phones (it stays until you tap elsewhere); the tooltip
   follows the mouse on desktop and the arrow keys move it. Every chart is a figure
   with a hidden data table for screen readers, and nothing needs a style element.
-
 - New: Tabs `active` ("primary" by default, or "surface" for the previous raised
   neutral pill). The active tab of segmented Tabs is now filled with the primary
   colour. This changes the default look; pass `active="surface"` to keep the old one.

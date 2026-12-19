@@ -48,6 +48,7 @@ export const navGroups: NavGroup[] = [
       component("Field", "field"),
       component("Image Upload", "image-upload"),
       component("Input", "input"),
+      component("OTP Field", "otp-field"),
       component("Radio Group", "radio-group"),
       component("Select", "select"),
       component("Switch", "switch"),
@@ -57,6 +58,7 @@ export const navGroups: NavGroup[] = [
   {
     title: "Components",
     items: [
+      component("Alert", "alert"),
       component("App Shell", "app-shell"),
       component("Badge", "badge"),
       component("Bottom Navigation", "bottom-navigation"),
