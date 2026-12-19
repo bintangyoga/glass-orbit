@@ -2,7 +2,7 @@
 name: glass-orbit
 description: Build and change UI with glass-orbit, the glass-style, mobile-first React component library (Base UI, CVA and Tailwind CSS) that the glass-orbit CLI copies into this project. Use it when adding, composing, theming or fixing glass-orbit components (Button, Card, Dialog, Select, Table, Toast, DatePicker, illustrations and the rest), when the project has a glass-orbit.json file or a components/glass-orbit folder, or when asked to build screens, forms, sheets or empty states in an app that uses glass-orbit.
 metadata:
-  version: "0.17.0"
+  version: "0.18.0"
   generated-by: glass-orbit
 ---
 
@@ -10,7 +10,7 @@ metadata:
 
 glass-orbit is a set of React components with a glass look, built mobile first: overlays are bottom sheets on phones and modals or menus from 768px up, with the same code. The CLI copies each component's source into this project, so the code is the project's own and can be edited. Components are built on Base UI, CVA and Tailwind CSS, and every colour comes from `--orbit-*` CSS variables.
 
-This skill was generated from glass-orbit 0.17.0. Its files are rewritten when the skill is updated, so keep project notes elsewhere.
+This skill was generated from glass-orbit 0.18.0. Its files are rewritten when the skill is updated, so keep project notes elsewhere.
 
 ## Before you write UI
 

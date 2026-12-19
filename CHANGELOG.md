@@ -6,6 +6,16 @@ version can contain breaking changes).
 
 ## Unreleased
 
+## 0.18.0 (2026-12-19)
+
+A loading state for Button.
+
+- New: `loading` and `loadingText` on Button. `loading` shows a spinner before
+  the label and ignores clicks, while the button keeps its colour and focus
+  (it sets `aria-busy` and `aria-disabled`). `loadingText` swaps the label
+  while loading. On an icon button the spinner replaces the icon. Reduced
+  motion pulses the spinner instead of turning it.
+
 ## 0.17.0 (2026-12-18)
 
 A sliding active item, and dark scrollbars. (#82, #81)

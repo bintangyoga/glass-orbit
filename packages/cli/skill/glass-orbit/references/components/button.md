@@ -40,6 +40,16 @@ Exports of `button.tsx`:
 <Button variant="glass">Glass</Button>
 ```
 
+## Loading
+
+`loading` shows a spinner before the label and ignores clicks, while the button keeps its colour and focus. `loadingText` swaps the label.
+
+```tsx
+<Button loading>Save changes</Button>
+<Button loading loadingText="Saving…" variant="secondary">Save changes</Button>
+<Button loading size="icon" aria-label="Saving" />
+```
+
 ## Sizes
 
 ```tsx
@@ -108,4 +118,6 @@ export default function Page() {
 | `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "glass"` | How the button looks. Default is the brand color with the glass shine. |
 | `size` | `"sm" \| "default" \| "lg" \| "icon"` | Height and padding. icon is square. |
 | `shape` | `"rounded" \| "pill"` | rounded follows --orbit-radius; pill is fully round. |
+| `loading` | `boolean` | Shows a spinner and ignores clicks. Sets aria-busy and aria-disabled; focus stays on the button. |
+| `loadingText` | `ReactNode` | Label shown while loading, for example "Saving…". Defaults to the normal label. |
 | `render` | `ReactElement \| function` | Render as your own element, for example render={<a href="/x" />} (Base UI render prop). asChild still works as a deprecated alias. |
