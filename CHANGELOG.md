@@ -6,6 +6,10 @@ version can contain breaking changes).
 
 ## Unreleased
 
+## 0.21.1 (2026-12-19)
+
+Fixes to the shape option.
+
 - Fixed: `<CurrencyInput shape="pill">` lined its unit up as if the field were rounded.
 - Changed: `shape` works by setting `--orbit-control-radius` on the component, and
   controls read it from their ancestors. So a Button inside something that sets
