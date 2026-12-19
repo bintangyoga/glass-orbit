@@ -242,8 +242,28 @@ const TabsList = React.forwardRef<
 });
 TabsList.displayName = "TabsList";
 
+/**
+ * The active tab is semibold, which is wider than the regular weight. A text label is
+ * drawn twice in one grid cell: the label, and an invisible semibold copy that reserves
+ * the wider size, so the tab (and its neighbours) never change width when it becomes active.
+ */
+function ReserveBoldWidth({ children }: { children?: React.ReactNode }) {
+  return React.Children.map(children, (child) =>
+    typeof child === "string" || typeof child === "number" ? (
+      <span className="inline-grid">
+        <span className="col-start-1 row-start-1">{child}</span>
+        <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">
+          {child}
+        </span>
+      </span>
+    ) : (
+      child
+    )
+  );
+}
+
 const TabsTrigger = React.forwardRef<HTMLButtonElement, WithClassName<TabsPrimitive.Tab.Props>>(
-  ({ className, onFocus, onBlur, onPointerDown, onKeyDown, ...props }, ref) => (
+  ({ className, onFocus, onBlur, onPointerDown, onKeyDown, children, ...props }, ref) => (
   <TabsPrimitive.Tab
     ref={ref}
     data-slot="tabs-trigger"
@@ -299,7 +319,9 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, WithClassName<TabsPrimit
       className
     )}
     {...props}
-  />
+  >
+    <ReserveBoldWidth>{children}</ReserveBoldWidth>
+  </TabsPrimitive.Tab>
   )
 );
 TabsTrigger.displayName = "TabsTrigger";
