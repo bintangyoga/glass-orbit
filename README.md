@@ -149,6 +149,7 @@ Mobile first, one import per component: you write the same code for every screen
 | `empty-state` | illustration, title and full-width actions | actions in a row |
 | `image-upload` | 3 photos to a row, first one is the cover, move buttons | drag to reorder, up to 5 to a row |
 | `combobox` | searchable list in a bottom sheet above the keyboard | searchable list under the field |
+| `otp-field` | one box per digit, 52px tall, boxes share the width | 40 x 44px boxes |
 | `timeline` | steps with done, current, upcoming and failed | same |
 | `bulk-action-bar` | bar above the bottom edge when rows are picked | floating pill |
 | `print` | A4, A5, A6 and 100×150 label pages, preview scaled to fit | same |

@@ -6,6 +6,12 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- New: `otp-field`, one box per character for sign-in and two-step verification
+  codes, built on Base UI OTP Field. A code from SMS autofill, a password manager or
+  the clipboard fills every box (`autocomplete="one-time-code"` on the first box),
+  and phones get a number pad. Boxes share the width and are 52px tall on phones,
+  40 x 44px from 768px. `groupSize` adds a dash between groups, Field gives the label
+  and the error state, and `glass={false}` makes the boxes opaque.
 - New: Tabs `active` ("primary" by default, or "surface" for the previous raised
   neutral pill). The active tab of segmented Tabs is now filled with the primary
   colour. This changes the default look; pass `active="surface"` to keep the old one.

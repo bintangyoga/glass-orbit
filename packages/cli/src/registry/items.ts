@@ -79,6 +79,14 @@ export const registryEntries: RegistryEntry[] = [
     files: [{ source: "ui/input.tsx", path: "input.tsx", type: "registry:component" }],
   },
   {
+    name: "otp-field",
+    type: "registry:ui",
+    description: "One box per digit for sign-in and 2FA codes, paste and autofill",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ source: "ui/otp-field.tsx", path: "otp-field.tsx", type: "registry:component" }],
+  },
+  {
     name: "dialog",
     type: "registry:ui",
     description: "Bottom sheet on mobile, modal on desktop, swipe down to close",
