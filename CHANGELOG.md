@@ -6,6 +6,13 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- Changed: Input stands out from the page (a lighter fill in dark mode, a
+  darker one in light mode, and a clearer border), with text one size larger
+  and centred in the field.
+- Changed: Button Secondary is nearly flat. Outline is flat with a softer
+  border. Ghost has no background (it showed the sheen before). Destructive has
+  the same shine lines and lift as Default.
+
 ## 0.18.0 (2026-12-19)
 
 A loading state for Button.

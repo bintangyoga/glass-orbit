@@ -87,9 +87,8 @@ const buttonVariants = cva(
           "text-[var(--orbit-secondary-foreground)]",
           "bg-[var(--orbit-secondary)]",
           "border-[var(--orbit-secondary)]",
-          "before:absolute before:inset-0 before:rounded-[inherit]",
-          "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_4%,transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(4%*var(--orbit-button-sheen-bottom,0.7)),transparent))]",
-          "before:pointer-events-none",
+          // Nearly flat: only a faint sheen, so it reads as a fill and not a raised button
+          "[--orbit-btn-sheen:0.025]",
           "hover:bg-[color-mix(in_srgb,var(--orbit-secondary)_80%,transparent)]",
           "focus-visible:ring-[var(--orbit-ring)]",
         ].join(" "),
@@ -97,11 +96,9 @@ const buttonVariants = cva(
         // ── Outline: no fill, a clear border; the background blends into the page ──
         outline: [
           "text-[var(--orbit-foreground)]",
-          "bg-transparent",
-          "border-[color-mix(in_srgb,var(--orbit-foreground)_16%,transparent)]",
-          "before:absolute before:inset-0 before:rounded-[inherit]",
-          "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_3%,transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(3%*var(--orbit-button-sheen-bottom,0.7)),transparent))]",
-          "before:pointer-events-none",
+          // Flat: no gradient at all (!bg-none beats the sheen every button gets), softer border
+          "bg-transparent !bg-none",
+          "border-[color-mix(in_srgb,var(--orbit-foreground)_11%,transparent)]",
           // Hover takes the Secondary fill; the border stays
           "hover:bg-[var(--orbit-secondary)]",
           "focus-visible:ring-[var(--orbit-ring)]",
@@ -110,7 +107,7 @@ const buttonVariants = cva(
         // ── Ghost: no fill and no border; hover takes the Secondary fill ──
         ghost: [
           "text-[var(--orbit-foreground)]",
-          "bg-transparent",
+          "bg-transparent !bg-none",
           "border-transparent",
           "hover:bg-[var(--orbit-secondary)]",
           "focus-visible:ring-[var(--orbit-ring)]",
@@ -123,6 +120,13 @@ const buttonVariants = cva(
           "before:absolute before:inset-0 before:rounded-[inherit]",
           "before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_10%,transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_calc(10%*var(--orbit-button-sheen-bottom,0.7)),transparent))]",
           "before:pointer-events-none",
+          // Same shine lines and lift as Default
+          "after:absolute after:inset-x-[var(--orbit-btn-shine-inset,12%)] after:inset-y-0",
+          "after:bg-[linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_60%,transparent),transparent),linear-gradient(to_right,transparent,color-mix(in_srgb,var(--orbit-highlight)_calc(60%*var(--orbit-button-sheen-bottom,0.7)),transparent),transparent)]",
+          "after:bg-[length:100%_1px] after:bg-[position:top,bottom] after:bg-no-repeat",
+          "after:pointer-events-none",
+          "border-[color-mix(in_srgb,var(--orbit-destructive)_70%,black)]",
+          "shadow-[0_1px_2px_color-mix(in_srgb,var(--orbit-destructive)_30%,transparent),0_calc(var(--orbit-glow-intensity)*8px)_calc(var(--orbit-glow-intensity)*20px)_calc(var(--orbit-glow-intensity)*-6px)_color-mix(in_srgb,var(--orbit-destructive)_30%,transparent)]",
           "hover:bg-[color-mix(in_srgb,var(--orbit-destructive)_90%,transparent)]",
           "focus-visible:ring-[var(--orbit-destructive)]",
         ].join(" "),
