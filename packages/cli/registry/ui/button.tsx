@@ -30,6 +30,8 @@ const buttonVariants = cva(
     // Press feedback on every variant (it was on the default variant only)
     "active:scale-[0.98] motion-reduce:active:scale-100",
     "disabled:pointer-events-none disabled:opacity-50",
+    // Loading: keeps its colour and width (not the faded disabled look), ignores presses
+    "data-[loading]:cursor-progress data-[loading]:active:scale-100",
     "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
     // Border (shape comes from the `shape` variant below)
     "border border-[var(--orbit-border)]",
@@ -178,6 +180,30 @@ export interface ButtonProps
    * Still works; new code uses `render`: <Button render={<a href="/x" />}>Docs</Button>.
    */
   asChild?: boolean;
+  /**
+   * Shows a spinner before the label and ignores clicks. The button keeps its colour and
+   * focus, and gets aria-busy / aria-disabled. On an icon button the spinner replaces the icon.
+   */
+  loading?: boolean;
+  /** Label shown while `loading`, e.g. "Saving…". Defaults to the normal children. */
+  loadingText?: React.ReactNode;
+}
+
+/** 16px ring: a faint full circle plus a bright quarter arc, turning once per ~0.8s.
+ * With reduced motion it pulses slowly instead of turning. */
+function ButtonSpinner() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      data-slot="button-spinner"
+      className="animate-spin [animation-duration:var(--orbit-duration-spin,0.8s)] motion-reduce:animate-pulse"
+    >
+      <circle cx="8" cy="8" r="7" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2" />
+      <path d="M8 1a7 7 0 0 1 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
 }
 
 /**
@@ -185,8 +211,16 @@ export interface ButtonProps
  * element with the button's styles instead, e.g. a link: render={<a href="/x" />}.
  */
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, shape, asChild = false, render, children, ...props }, ref) => {
+  ({ className, variant, size, shape, asChild = false, loading = false, loadingText, render, children, onClick, ...props }, ref) => {
     const slotted = asChild && React.isValidElement(children);
+    const content = loading ? (
+      <>
+        <ButtonSpinner />
+        {size === "icon" ? null : (loadingText ?? children)}
+      </>
+    ) : (
+      children
+    );
     return useRender({
       defaultTagName: "button",
       render: slotted ? children : render,
@@ -196,8 +230,16 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         "data-variant": variant ?? "default",
         "data-size": size ?? "default",
         className: cn(buttonVariants({ variant, size, shape, className })),
-        ...(slotted ? {} : { children }),
+        ...(slotted ? {} : { children: content }),
         ...props,
+        ...(loading
+          ? {
+              "data-loading": "",
+              "aria-busy": true,
+              "aria-disabled": true,
+              onClick: (e: React.MouseEvent<HTMLButtonElement>) => e.preventDefault(),
+            }
+          : { onClick }),
       },
     });
   }

@@ -1,13 +1,30 @@
+import { useState } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@registry/button";
 import { ComponentPreview } from "@/components/component-preview";
 import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/components/doc-page";
 
+function LoadingDemo() {
+  const [loading, setLoading] = useState(false);
+  return (
+    <Button
+      loading={loading}
+      loadingText="Saving…"
+      onClick={() => {
+        setLoading(true);
+        setTimeout(() => setLoading(false), 2000);
+      }}
+    >
+      Save changes
+    </Button>
+  );
+}
+
 export default function ButtonPage() {
   return (
     <DocPage
       usage={{ use: ["One main action: save, send, confirm", "A toolbar button, or a link that should look like a button"], avoid: ["Choosing between views: use Tabs", "Every action of a dense form: keep one primary button"] }}
-      accessibility={["A real <button> (or your own element with render): focus, Enter and Space work as usual.", "Icon-only buttons need an aria-label.", "On phones every size is at least 44px tall."]}
+      accessibility={["A real <button> (or your own element with render): focus, Enter and Space work as usual.", "Icon-only buttons need an aria-label.", "While loading the button announces aria-busy and stays focusable; pass loadingText so the new state is also in words.", "On phones every size is at least 44px tall."]}
       title="Button"
       description="A glass button with a soft shine and a small lift. Rounded or pill, with label and icon-only sizes, 44px tall on phones."
     >
@@ -51,6 +68,24 @@ export default function ButtonPage() {
           <Button variant="ghost">Ghost</Button>
           <Button variant="destructive">Destructive</Button>
           <Button variant="glass">Glass</Button>
+        </ComponentPreview>
+      </DocSection>
+
+      <DocSection
+        title="Loading"
+        description={
+          <><code>loading</code> shows a spinner before the label and ignores clicks, while the button keeps its colour and focus. <code>loadingText</code> swaps the label.</>
+        }
+      >
+        <ComponentPreview
+          code={`<Button loading>Save changes</Button>
+<Button loading loadingText="Saving…" variant="secondary">Save changes</Button>
+<Button loading size="icon" aria-label="Saving" />`}
+        >
+          <Button loading>Save changes</Button>
+          <Button loading loadingText="Saving…" variant="secondary">Save changes</Button>
+          <Button loading size="icon" aria-label="Saving" />
+          <LoadingDemo />
         </ComponentPreview>
       </DocSection>
 
@@ -134,6 +169,8 @@ export default function Page() {
           },
           { name: "size", type: '"sm" | "default" | "lg" | "icon"', default: '"default"', description: "Height and padding. icon is square." },
           { name: "shape", type: '"rounded" | "pill"', default: '"rounded"', description: "rounded follows --orbit-radius; pill is fully round." },
+          { name: "loading", type: "boolean", default: "false", description: "Shows a spinner and ignores clicks. Sets aria-busy and aria-disabled; focus stays on the button." },
+          { name: "loadingText", type: "ReactNode", description: "Label shown while loading, for example \"Saving…\". Defaults to the normal label." },
           {
             name: "render",
             type: "ReactElement | function",
