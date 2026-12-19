@@ -210,6 +210,11 @@ export const pages: PageMeta[] = [
     description: "A glass React combobox: a select with a search box for long lists, a bottom sheet on phones and a list on desktop. Built on Base UI Combobox.",
   },
   {
+    path: "/docs/components/alert",
+    title: "Alert — Glass Orbit",
+    description: "A glass React alert for info, success, warning and error messages, with an action that goes under the text on phones. Errors are announced to screen readers at once.",
+  },
+  {
     path: "/docs/components/timeline",
     title: "Timeline — Glass Orbit",
     description: "A React timeline for order and status history: done, current, upcoming and failed steps, told in words for screen readers as well as colour.",

@@ -55,6 +55,14 @@ export const registryEntries: RegistryEntry[] = [
     files: [{ source: "ui/button.tsx", path: "button.tsx", type: "registry:component" }],
   },
   {
+    name: "alert",
+    type: "registry:ui",
+    description: "A message in the page: info, success, warning or error, with an optional action",
+    dependencies: ["class-variance-authority",  "lucide-react"],
+    registryDependencies: ["utils"],
+    files: [{ source: "ui/alert.tsx", path: "alert.tsx", type: "registry:component" }],
+  },
+  {
     name: "badge",
     type: "registry:ui",
     description: "Small glass status label",

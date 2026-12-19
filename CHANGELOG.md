@@ -6,6 +6,13 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- New: `alert` (Alert, AlertTitle, AlertDescription, AlertAction): info, success,
+  warning and destructive messages with an optional action, under the text on
+  phones and on the right from 768px. Destructive is announced at once
+  (`role="alert"`), the others politely. `glass={false}` gives an opaque
+  surface. Success and warning read `--orbit-success` and `--orbit-warning`,
+  with green and amber when the theme has none.
+
 - New: Tabs `active` ("primary" by default, or "surface" for the previous raised
   neutral pill). The active tab of segmented Tabs is now filled with the primary
   colour. This changes the default look; pass `active="surface"` to keep the old one.
