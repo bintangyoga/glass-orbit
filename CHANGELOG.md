@@ -6,6 +6,10 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- Changed: the Input style (a fill that stands out from the page, a clearer
+  border, text one size larger) now also applies to Textarea, Select,
+  Combobox, DatePicker and ColorPicker, so form fields look alike.
+
 ## 0.19.0 (2026-12-19)
 
 Input and Button polish.

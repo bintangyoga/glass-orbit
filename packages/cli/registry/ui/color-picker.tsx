@@ -206,7 +206,7 @@ function ColorPicker({
 // ── Triggers ──
 const triggerVariants = cva(
   [
-    "flex w-full min-w-0 items-center gap-2.5 rounded-[var(--orbit-radius)] border border-[var(--orbit-input)] text-left",
+    "flex w-full min-w-0 items-center gap-2.5 rounded-[var(--orbit-radius)] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))] text-left",
     "text-[var(--orbit-foreground)] outline-none transition-[border-color,box-shadow] duration-150",
     "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
     "data-[popup-open]:border-[var(--orbit-ring)]",
@@ -216,14 +216,14 @@ const triggerVariants = cva(
   {
     variants: {
       variant: {
-        glass: "bg-[color-mix(in_srgb,var(--orbit-background)_45%,transparent)] backdrop-blur-md",
+        glass: "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] backdrop-blur-md",
         solid: "bg-[var(--orbit-background)]",
       },
       // Same heights as Input, Select and DatePicker.
       size: {
-        sm: "h-9 px-2.5 text-base md:h-8 md:px-2 md:text-xs",
-        default: "h-11 px-3 text-base md:h-10 md:text-sm",
-        lg: "h-14 px-4 text-lg md:h-12 md:text-base",
+        sm: "h-9 px-2.5 text-base md:h-8 md:px-2 md:text-[13px]",
+        default: "h-11 px-3 text-[17px] md:h-10 md:text-[15px]",
+        lg: "h-14 px-4 text-xl md:h-12 md:text-[17px]",
       },
     },
     defaultVariants: { variant: "glass", size: "default" },
@@ -553,8 +553,8 @@ ColorPickerHue.displayName = "ColorPickerHue";
 
 // ── Fields ──
 const BOX = [
-  "flex h-11 min-w-0 items-center gap-2 rounded-[var(--orbit-radius)] border border-[var(--orbit-input)] px-3 md:h-9 md:px-2.5",
-  "bg-[color-mix(in_srgb,var(--orbit-background)_45%,transparent)] backdrop-blur-md transition-[border-color,box-shadow] duration-150",
+  "flex h-11 min-w-0 items-center gap-2 rounded-[var(--orbit-radius)] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))] px-3 md:h-9 md:px-2.5",
+  "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] backdrop-blur-md transition-[border-color,box-shadow] duration-150",
   "focus-within:border-[var(--orbit-ring)] focus-within:ring-[3px] focus-within:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
 ].join(" ");
 
@@ -759,8 +759,8 @@ const ColorPickerEyeDropper = React.forwardRef<HTMLButtonElement, ColorPickerEye
           }
         }}
         className={cn(
-          "inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--orbit-radius)] border border-[var(--orbit-input)] md:size-9 cursor-[var(--orbit-cursor,pointer)]",
-          "bg-[color-mix(in_srgb,var(--orbit-background)_45%,transparent)] text-[var(--orbit-foreground)] outline-none backdrop-blur-md",
+          "inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--orbit-radius)] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))] md:size-9 cursor-[var(--orbit-cursor,pointer)]",
+          "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] text-[var(--orbit-foreground)] outline-none backdrop-blur-md",
           "hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50",
           "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
           className

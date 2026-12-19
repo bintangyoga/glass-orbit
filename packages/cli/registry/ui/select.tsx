@@ -71,7 +71,7 @@ SelectValue.displayName = "SelectValue";
 // ── Trigger ──
 const selectTriggerVariants = cva(
   [
-    "group/select-trigger cursor-[var(--orbit-cursor,pointer)] flex w-full min-w-0 items-center justify-between gap-2 rounded-[var(--orbit-radius)] border border-[var(--orbit-input)]",
+    "group/select-trigger cursor-[var(--orbit-cursor,pointer)] flex w-full min-w-0 items-center justify-between gap-2 rounded-[var(--orbit-radius)] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))]",
     "text-left text-[var(--orbit-foreground)] whitespace-nowrap select-none",
     "transition-[border-color,box-shadow] duration-150 outline-none",
     "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
@@ -82,14 +82,14 @@ const selectTriggerVariants = cva(
   {
     variants: {
       variant: {
-        glass: "bg-[color-mix(in_srgb,var(--orbit-background)_45%,transparent)] backdrop-blur-md",
+        glass: "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] backdrop-blur-md",
         solid: "bg-[var(--orbit-background)]",
       },
       // Same heights as Input: 36 / 44 / 56px on phones, 32 / 40 / 48px from md up.
       size: {
-        sm: "h-9 px-3 text-base md:h-8 md:px-2.5 md:text-xs",
-        default: "h-11 px-3.5 text-base md:h-10 md:text-sm",
-        lg: "h-14 px-5 text-lg md:h-12 md:px-4 md:text-base",
+        sm: "h-9 px-3 text-base md:h-8 md:px-2.5 md:text-[13px]",
+        default: "h-11 px-3.5 text-[17px] md:h-10 md:text-[15px]",
+        lg: "h-14 px-5 text-xl md:h-12 md:px-4 md:text-[17px]",
       },
     },
     defaultVariants: { variant: "glass", size: "default" },
