@@ -6,6 +6,10 @@ version can contain breaking changes).
 
 ## Unreleased
 
+## 0.20.0 (2026-12-19)
+
+The same field style across form components.
+
 - Changed: the Input style (a fill that stands out from the page, a clearer
   border, text one size larger) now also applies to Textarea, Select,
   Combobox, DatePicker and ColorPicker, so form fields look alike.
