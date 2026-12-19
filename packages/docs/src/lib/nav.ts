@@ -64,6 +64,7 @@ export const navGroups: NavGroup[] = [
       component("Button", "button"),
       component("Calendar", "calendar"),
       component("Card", "card"),
+      component("Chart", "chart"),
       component("Empty State", "empty-state"),
       component("Pagination", "pagination"),
       component("Print", "print"),

@@ -6,6 +6,14 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- New: `chart`, SVG charts without a chart library: `AreaChart`, `LineChart`, `BarChart`,
+  `BarList`, `Sparkline` and `Gauge`. Colours come from `--orbit-chart-1` to
+  `--orbit-chart-5` (with fallbacks). Charts draw at the width of their container,
+  thin out their axis labels and show the value axis from 480px of chart width. Tap
+  a point for its value on phones (it stays until you tap elsewhere); the tooltip
+  follows the mouse on desktop and the arrow keys move it. Every chart is a figure
+  with a hidden data table for screen readers, and nothing needs a style element.
+
 - New: Tabs `active` ("primary" by default, or "surface" for the previous raised
   neutral pill). The active tab of segmented Tabs is now filled with the primary
   colour. This changes the default look; pass `active="surface"` to keep the old one.

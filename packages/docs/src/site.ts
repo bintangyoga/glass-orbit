@@ -210,6 +210,11 @@ export const pages: PageMeta[] = [
     description: "A glass React combobox: a select with a search box for long lists, a bottom sheet on phones and a list on desktop. Built on Base UI Combobox.",
   },
   {
+    path: "/docs/components/chart",
+    title: "Chart — Glass Orbit",
+    description: "SVG charts without a chart library: area, line and bar charts, a bar list, a sparkline and a gauge. Tap for values on phones, hidden data table for screen readers.",
+  },
+  {
     path: "/docs/components/timeline",
     title: "Timeline — Glass Orbit",
     description: "A React timeline for order and status history: done, current, upcoming and failed steps, told in words for screen readers as well as colour.",
