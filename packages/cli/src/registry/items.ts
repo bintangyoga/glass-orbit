@@ -271,6 +271,14 @@ export const registryEntries: RegistryEntry[] = [
     files: [{ source: "ui/app-shell.tsx", path: "app-shell.tsx", type: "registry:component" }],
   },
   {
+    name: "chart",
+    type: "registry:ui",
+    description: "SVG area, line and bar charts, bar list, sparkline and gauge, no chart library",
+    dependencies: [],
+    registryDependencies: ["utils"],
+    files: [{ source: "ui/chart.tsx", path: "chart.tsx", type: "registry:component" }],
+  },
+  {
     name: "stat-card",
     type: "registry:ui",
     description: "One number with its change since the period before, two to a row on mobile",

@@ -45,6 +45,7 @@ describe("registry", () => {
     "bulk-action-bar",
     "print",
     "otp-field",
+    "chart",
   ];
 
   test("every new component is listed, with files that exist", async () => {
@@ -546,5 +547,135 @@ describe("otp-field", () => {
   test("renders no <style> element, so it works under a strict CSP", async () => {
     const { OTPField } = await ui("otp-field");
     assert.doesNotMatch(html(h(OTPField, { groupSize: 3, name: "code" })), /<style/);
+  });
+});
+
+describe("chart", () => {
+  const days = Array.from({ length: 30 }, (_, i) => ({ day: `${i + 1} Dec`, revenue: 1e7 + i * 2e5 }));
+
+  test("niceTicks gives round steps that cover the values", async () => {
+    const { niceTicks } = await ui("chart");
+    assert.deepEqual(niceTicks(0, 16.5e6, 4), [0, 5e6, 10e6, 15e6, 20e6]);
+    assert.deepEqual(niceTicks(0, 86, 4), [0, 25, 50, 75, 100]);
+    assert.deepEqual(niceTicks(0, 0, 4), [0, 0.25, 0.5, 0.75, 1]);
+  });
+
+  test("thinLabels keeps the first and last and fits the width", async () => {
+    const { thinLabels } = await ui("chart");
+    const wide = thinLabels(30, 640);
+    assert.equal(wide[0], 0);
+    assert.equal(wide.at(-1), 29);
+    assert.ok(wide.length <= 11);
+    const narrow = thinLabels(30, 300);
+    assert.ok(narrow.length <= 5 && narrow.length >= 2);
+    assert.deepEqual(thinLabels(3, 640), [0, 1, 2]);
+    assert.deepEqual(thinLabels(13, 520), [0, 2, 4, 6, 8, 10, 12]);
+    // 30 days at 640px: steps of 3, and 27 makes way for 29
+    assert.deepEqual(thinLabels(30, 640).slice(-2), [24, 29]);
+  });
+
+  test("area chart is a named figure with a hidden data table", async () => {
+    const { AreaChart } = await ui("chart");
+    const out = html(
+      h(AreaChart, {
+        title: "Revenue, last 30 days",
+        summary: "Revenue rose.",
+        data: days,
+        index: "day",
+        series: [{ key: "revenue", label: "Revenue" }],
+        valueFormatter: (v) => `Rp ${v}`,
+      })
+    );
+    assert.match(out, /<figure[^>]*aria-label="Revenue, last 30 days"/);
+    assert.match(out, /<figcaption class="sr-only">/);
+    assert.match(out, /<caption>Revenue, last 30 days<\/caption>/);
+    assert.equal((out.match(/<tr>/g) ?? []).length, 31);
+    assert.match(out, /<th scope="row">19 Dec<\/th><td>Rp 13600000<\/td>/);
+    assert.match(out, /<svg[^>]*aria-hidden="true"/);
+    assert.match(out, /Revenue rose\./);
+    // The plot can take focus for the arrow keys
+    assert.match(out, /data-slot="chart-plot" tabindex="0" role="group"/);
+  });
+
+  test("the value axis shows from 480px of chart width", async () => {
+    const { AreaChart } = await ui("chart");
+    const props = { title: "t", data: days, index: "day", series: [{ key: "revenue", label: "Revenue" }], locale: "en-US" };
+    assert.match(html(h(AreaChart, { ...props, initialWidth: 640 })), />20M<\/text>/);
+    assert.doesNotMatch(html(h(AreaChart, { ...props, initialWidth: 360 })), />20M<\/text>/);
+  });
+
+  test("line chart: legend for several series, dashed line, tones", async () => {
+    const { LineChart } = await ui("chart");
+    const out = html(
+      h(LineChart, {
+        title: "Orders by hour",
+        data: [{ h: "08", a: 1, b: 2 }, { h: "09", a: 3, b: 1 }],
+        index: "h",
+        series: [{ key: "a", label: "Today" }, { key: "b", label: "Yesterday", tone: 3, dashed: true }],
+      })
+    );
+    assert.match(out, /data-slot="chart-legend"/);
+    assert.match(out, /stroke-dasharray="5 4"/);
+    assert.match(out, /--orbit-chart-3/);
+  });
+
+  test("bar chart highlights bars and lightens the rest", async () => {
+    const { BarChart } = await ui("chart");
+    const out = html(
+      h(BarChart, {
+        title: "Orders per hour",
+        data: [{ h: "00", n: 4 }, { h: "01", n: 6 }, { h: "02", n: 2 }],
+        index: "h",
+        series: { key: "n", label: "Orders" },
+        highlight: 1,
+      })
+    );
+    assert.equal((out.match(/data-slot="chart-bar"/g) ?? []).length, 3);
+    assert.equal((out.match(/data-highlighted=""/g) ?? []).length, 1);
+    assert.equal((out.match(/fill-opacity="0.35"/g) ?? []).length, 2);
+  });
+
+  test("bar list scales bars to the largest value", async () => {
+    const { BarList } = await ui("chart");
+    const out = html(h(BarList, { title: "Revenue by brand", items: [{ label: "A", value: 200 }, { label: "B", value: 50 }] }));
+    assert.match(out, /width="100%" height="8" rx="4" class="fill-\[color:var\(--orbit-chart-1/);
+    assert.match(out, /width="25%"/);
+    assert.match(out, /<th scope="row">B<\/th><td>50<\/td>/);
+  });
+
+  test("sparkline is decoration unless it has a label", async () => {
+    const { Sparkline } = await ui("chart");
+    assert.match(html(h(Sparkline, { data: [1, 3, 2] })), /aria-hidden="true"/);
+    const named = html(h(Sparkline, { data: [1, null, 2], label: "Orders, rising" }));
+    assert.match(named, /role="img"[^>]*aria-label="Orders, rising"/);
+    assert.match(named, /vector-effect="non-scaling-stroke"/);
+  });
+
+  test("gauge is a meter that stops at full", async () => {
+    const { Gauge } = await ui("chart");
+    const out = html(h(Gauge, { label: "Revenue vs target", value: 13.6, max: 20, locale: "en-US" }));
+    assert.match(out, /role="meter"/);
+    assert.match(out, /aria-valuetext="68%"/);
+    assert.match(out, /stroke-dasharray="68.00 100"/);
+    const over = html(h(Gauge, { label: "x", value: 150, max: 100, locale: "en-US" }));
+    assert.match(over, /stroke-dasharray="100.00 100"/);
+    assert.match(over, />150%</);
+  });
+
+  test("renders no <style> element and no style attribute", async () => {
+    const { AreaChart, BarChart, BarList, Sparkline, Gauge } = await ui("chart");
+    const out = html(
+      h(
+        "div",
+        null,
+        h(AreaChart, { title: "t", data: days, index: "day", series: [{ key: "revenue", label: "R" }] }),
+        h(BarChart, { title: "t", data: days, index: "day", series: { key: "revenue", label: "R" } }),
+        h(BarList, { title: "t", items: [{ label: "A", value: 1 }] }),
+        h(Sparkline, { data: [1, 2] }),
+        h(Gauge, { label: "g", value: 1 })
+      )
+    );
+    assert.doesNotMatch(out, /<style/);
+    assert.doesNotMatch(out, / style="/);
   });
 });

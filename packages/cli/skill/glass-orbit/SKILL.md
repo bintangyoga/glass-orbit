@@ -40,7 +40,7 @@ This skill was generated from glass-orbit 0.20.0. Its files are rewritten when t
 
 ## Components
 
-37 items. Add any of them with `npx glass-orbit add <name>`.
+38 items. Add any of them with `npx glass-orbit add <name>`.
 
 | Add | What it is | Main exports | Reference |
 | --- | --- | --- | --- |
@@ -52,6 +52,7 @@ This skill was generated from glass-orbit 0.20.0. Its files are rewritten when t
 | `button` | Glass gradient button with a render prop | `Button`, `buttonVariants` | [button.md](references/components/button.md) |
 | `calendar` | Month grid with keyboard support and Intl names, no date library | `Calendar`, `startOfDay`, `addDays`, `addMonths`, `isSameDay` | [calendar.md](references/components/calendar.md) |
 | `card` | Glass surface with header, content and footer parts | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, … | [card.md](references/components/card.md) |
+| `chart` | SVG area, line and bar charts, bar list, sparkline and gauge, no chart library | `AreaChart`, `LineChart`, `BarChart`, `BarList`, `Sparkline`, `Gauge`, … | [chart.md](references/components/chart.md) |
 | `checkbox` | Checkbox and checkbox group, with an indeterminate state | `Checkbox`, `CheckboxGroup`, `checkboxVariants` | [checkbox.md](references/components/checkbox.md) |
 | `color-picker` | Glass colour picker: area, hue, hex/RGB, eyedropper, swatches; sheet on mobile | `ColorPicker`, `ColorPickerTrigger`, `ColorPickerSwatchTrigger`, `ColorPickerContent`, `ColorPickerArea`, `ColorPickerHue`, … | [color-picker.md](references/components/color-picker.md) |
 | `combobox` | Select with a search box for long lists: sheet on mobile, list on desktop | `Combobox`, `ComboboxContent`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxGroupLabel`, `ComboboxItem`, … | [combobox.md](references/components/combobox.md) |

@@ -220,6 +220,11 @@ export const pages: PageMeta[] = [
     description: "One box per digit for sign-in and two-step verification codes. Paste and SMS autofill fill every box; 52px boxes on phones, 40 x 44px on desktop.",
   },
   {
+    path: "/docs/components/chart",
+    title: "Chart — Glass Orbit",
+    description: "SVG charts without a chart library: area, line and bar charts, a bar list, a sparkline and a gauge. Tap for values on phones, hidden data table for screen readers.",
+  },
+  {
     path: "/docs/components/timeline",
     title: "Timeline — Glass Orbit",
     description: "A React timeline for order and status history: done, current, upcoming and failed steps, told in words for screen readers as well as colour.",
