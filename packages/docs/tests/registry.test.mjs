@@ -34,6 +34,7 @@ after(async () => {
 
 describe("registry", () => {
   const names = [
+    "alert",
     "app-shell",
     "stat-card",
     "currency-input",
@@ -453,5 +454,39 @@ describe("table", () => {
     const out = await render({ layout: "scroll" });
     assert.doesNotMatch(out, /table-cell-value|table-row-toggle|data-summary/);
     assert.match(out, /<td data-slot="table-cell" data-label="Code"[^>]*>BTPR-EPPR-FW<button/);
+  });
+});
+
+describe("alert", () => {
+  test("destructive is announced at once, the others politely", async () => {
+    const { Alert, AlertTitle } = await ui("alert");
+    const bad = html(h(Alert, { variant: "destructive" }, h(AlertTitle, null, "Sign-in failed")));
+    assert.match(bad, /role="alert"/);
+    assert.match(bad, /data-variant="destructive"/);
+    const ok = html(h(Alert, { variant: "success" }, h(AlertTitle, null, "Saved")));
+    assert.match(ok, /role="status"/);
+    const quiet = html(h(Alert, { role: undefined }, "Note"));
+    assert.doesNotMatch(quiet, /role=/);
+  });
+
+  test("shows an icon for the variant, your own, or none", async () => {
+    const { Alert } = await ui("alert");
+    assert.match(html(h(Alert, { variant: "warning" }, "x")), /data-slot="alert-icon"[^>]*><svg/);
+    assert.match(html(h(Alert, { icon: h("b", null, "!") }, "x")), /<b>!<\/b>/);
+    assert.doesNotMatch(html(h(Alert, { icon: false }, "x")), /alert-icon/);
+  });
+
+  test("glass={false} marks the alert so its surface is opaque", async () => {
+    const { Alert } = await ui("alert");
+    assert.match(html(h(Alert, { glass: false }, "x")), /data-orbit-glass="off"/);
+    assert.doesNotMatch(html(h(Alert, null, "x")), / data-orbit-glass=/);
+  });
+
+  test("renders no <style> element, so it works under a strict CSP", async () => {
+    const { Alert, AlertTitle, AlertDescription, AlertAction } = await ui("alert");
+    const out = html(
+      h(Alert, { variant: "destructive" }, h(AlertTitle, null, "t"), h(AlertDescription, null, "d"), h(AlertAction, null, h("button", null, "b")))
+    );
+    assert.doesNotMatch(out, /<style/);
   });
 });

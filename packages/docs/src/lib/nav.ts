@@ -57,6 +57,7 @@ export const navGroups: NavGroup[] = [
   {
     title: "Components",
     items: [
+      component("Alert", "alert"),
       component("App Shell", "app-shell"),
       component("Badge", "badge"),
       component("Bottom Navigation", "bottom-navigation"),
