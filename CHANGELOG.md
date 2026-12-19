@@ -6,6 +6,13 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- Fixed: `<CurrencyInput shape="pill">` lined its unit up as if the field were rounded.
+- Changed: `shape` works by setting `--orbit-control-radius` on the component, and
+  controls read it from their ancestors. So a Button inside something that sets
+  `shape="pill"` (a Tabs list, Pagination, a Select list) or inside
+  `data-orbit-shape="pill"` becomes a pill too; give it `shape="rounded"` to opt out.
+  Badge and Checkbox use their own variables, so a shape set around them does not change them.
+
 ## 0.21.0 (2026-12-19)
 
 Alert, OTP field and charts, and a primary active tab.

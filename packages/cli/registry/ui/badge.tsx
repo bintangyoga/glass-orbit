@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 const badgeVariants = cva(
   [
     "relative inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap",
-    "rounded-[var(--orbit-control-radius,9999px)] border px-2.5 py-0.5 text-xs font-medium",
+    "rounded-[var(--orbit-badge-radius,9999px)] border px-2.5 py-0.5 text-xs font-medium",
     "transition-colors [&>svg]:pointer-events-none [&>svg]:size-3",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
   ].join(" "),
@@ -32,8 +32,8 @@ const badgeVariants = cva(
     variants: {
       // "pill" is the default. "rounded" gives the corners --orbit-radius (a little smaller).
       shape: {
-        pill: "[--orbit-control-radius:9999px]",
-        rounded: "[--orbit-control-radius:calc(var(--orbit-radius)*0.75)]",
+        pill: "[--orbit-badge-radius:9999px]",
+        rounded: "[--orbit-badge-radius:calc(var(--orbit-radius)*0.75)]",
       },
       variant: {
         default: [

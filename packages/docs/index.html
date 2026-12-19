@@ -24,6 +24,7 @@
         var r = document.documentElement;
         if (o.motion === "bouncy") r.setAttribute("data-orbit-motion", "bouncy");
         if (typeof o.brand === "string" && /^#[0-9a-fA-F]{6}$/.test(o.brand)) r.style.setProperty("--orbit-brand", o.brand);
+        // The radius choices (RADII in src/lib/orbit-settings.ts) except the default, 8, which sets nothing
         if ([4, 12, 16].indexOf(o.radius) > -1) r.style.setProperty("--orbit-radius", o.radius / 16 + "rem");
         if (o.shape === "pill") r.setAttribute("data-orbit-shape", "pill");
         if (o.glass === false) r.setAttribute("data-orbit-glass", "off");
