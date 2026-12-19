@@ -6,6 +6,11 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- Fixed: a tab no longer changes width when it becomes active. The active tab is
+  semibold, which is wider, so its neighbours used to shift a few pixels and the
+  sliding indicator was sized for the old width. A text label now reserves the
+  semibold width.
+
 ## 0.21.1 (2026-12-19)
 
 Fixes to the shape option.
