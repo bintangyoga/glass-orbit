@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 const inputVariants = cva(
   [
-    "flex w-full min-w-0 rounded-[var(--orbit-radius)] border border-[var(--orbit-input)]",
+    "flex w-full items-center py-0 leading-normal min-w-0 rounded-[var(--orbit-radius)] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))]",
     "text-[var(--orbit-foreground)] placeholder:text-[var(--orbit-muted-foreground)]",
     "transition-[border-color,box-shadow] duration-150 outline-none",
     "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
@@ -37,16 +37,17 @@ const inputVariants = cva(
       variant: {
         // No inset shadow: one offset 1px down made the top edge look thicker and
         // darker than the sides.
-        glass: "bg-[color-mix(in_srgb,var(--orbit-background)_45%,transparent)] backdrop-blur-md",
+        // A little lighter (dark) or darker (light) than the page, so the field stands out from it
+        glass: "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] backdrop-blur-md",
         solid: "bg-[var(--orbit-background)]",
       },
       // Each size steps about 8px in height on phones (36 / 44 / 56px) and desktop
       // (32 / 40 / 48px), so the sizes read as different. Phone text stays 16px or
       // more, so iOS Safari does not zoom in on focus.
       size: {
-        sm: "h-9 px-3 text-base md:h-8 md:px-2.5 md:text-xs",
-        default: "h-11 px-3.5 text-base md:h-10 md:text-sm",
-        lg: "h-14 px-5 text-lg md:h-12 md:px-4 md:text-base",
+        sm: "h-9 px-3 text-base md:h-8 md:px-2.5 md:text-[13px]",
+        default: "h-11 px-3.5 text-[17px] md:h-10 md:text-[15px]",
+        lg: "h-14 px-5 text-xl md:h-12 md:px-4 md:text-[17px]",
       },
     },
     defaultVariants: {

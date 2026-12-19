@@ -170,7 +170,16 @@ export function SidebarNav({ onNavigate, shortcut }: { onNavigate?: () => void; 
 
   return (
     <nav aria-label="Docs" className="space-y-3">
-      <div className="sticky top-0 z-10 -mx-3 bg-[var(--orbit-card)] px-3 pb-2 pt-1">
+      <div
+        className={[
+          // Opaque (the card colour laid over the page colour, so nothing shows through),
+          // with a short fade below it into the list
+          "sticky top-0 z-10 -mx-3 px-3 pb-2 pt-1",
+          "bg-[linear-gradient(var(--orbit-card),var(--orbit-card)),linear-gradient(var(--orbit-background),var(--orbit-background))]",
+          "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-5",
+          "after:bg-[linear-gradient(to_bottom,var(--orbit-card),transparent),linear-gradient(to_bottom,var(--orbit-background),transparent)]",
+        ].join(" ")}
+      >
         <div className="relative">
           <Search
             aria-hidden
