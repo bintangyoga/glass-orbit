@@ -6,6 +6,10 @@ version can contain breaking changes).
 
 ## Unreleased
 
+## 0.22.0 (2026-12-19)
+
+Choice Grid and Comparison List.
+
 - New: `choice-grid` (ChoiceGrid, ChoiceGridItem): pick one option from cards with an
   icon, a title and a short example, two columns on phones and `columns` (default 3)
   from 768px. A radio group built on Base UI, so arrow keys move the choice. The
