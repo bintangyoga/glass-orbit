@@ -6,6 +6,10 @@ version can contain breaking changes).
 
 ## Unreleased
 
+## 0.19.0 (2026-12-19)
+
+Input and Button polish.
+
 - Changed: Input stands out from the page (a lighter fill in dark mode, a
   darker one in light mode, and a clearer border), with text one size larger
   and centred in the field.
