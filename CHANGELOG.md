@@ -6,6 +6,10 @@ version can contain breaking changes).
 
 ## Unreleased
 
+## 0.21.0 (2026-12-19)
+
+Alert, OTP field and charts, and a primary active tab.
+
 - New: `alert` (Alert, AlertTitle, AlertDescription, AlertAction): info, success,
   warning and destructive messages with an optional action, under the text on
   phones and on the right from 768px. Destructive is announced at once
