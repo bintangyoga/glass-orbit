@@ -86,6 +86,12 @@ function clamp(value: number | null, min?: number, max?: number) {
   return value;
 }
 
+/** The shape sets the radius and the side inset on the wrapper, so the unit and the field both see them */
+const SHAPE_CLASS = {
+  rounded: "[--orbit-control-radius:var(--orbit-radius)] [--orbit-control-inset:0rem]",
+  pill: "[--orbit-control-radius:9999px] [--orbit-control-inset:0.375rem]",
+} as const;
+
 export interface CurrencyInputProps
   extends Omit<InputProps, "value" | "defaultValue" | "onValueChange" | "onChange" | "type" | "prefix" | "name"> {
   /** The amount as a whole number, or null for empty. Use with onValueChange. */
@@ -131,6 +137,7 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
       currency,
       currencyPlacement = "prefix",
       currencyDisplay = "symbol",
+      shape,
       max,
       min,
       name,
@@ -237,7 +244,7 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
       <div
         data-slot="currency-input"
         data-disabled={disabled ? "" : undefined}
-        className={cn("relative flex w-full items-center", pad, wrapperClassName)}
+        className={cn("relative flex w-full items-center", pad, shape && SHAPE_CLASS[shape], wrapperClassName)}
       >
         {hasPrefix && (
           <span
