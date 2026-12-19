@@ -149,6 +149,7 @@ export default function CheckboxPage() {
 
       <ApiReference
         props={[
+          { name: "shape", type: '"rounded" | "round"', description: "small rounded corners (default) or a circle. --orbit-shape=\"pill\" makes every checkbox round" },
           { name: "checked / defaultChecked", type: "boolean", description: "controlled or starting state" },
           { name: "onCheckedChange", type: "(checked: boolean) => void" },
           { name: "indeterminate", type: "boolean", description: "shows a dash, for a parent with only some children on" },

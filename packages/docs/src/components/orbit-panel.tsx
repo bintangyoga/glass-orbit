@@ -87,6 +87,19 @@ function Control({ id, settings, compact }: { id: ControlId; settings: OrbitSett
           </TabsList>
         </Tabs>
       );
+    case "shape":
+      return (
+        <Tabs size="sm" value={settings.shape} onValueChange={(value) => setOrbit({ shape: value === "pill" ? "pill" : "rounded" })}>
+          <TabsList aria-label="Shape" className="w-fit">
+            <TabsTrigger value="rounded" className="px-2.5">
+              Rounded
+            </TabsTrigger>
+            <TabsTrigger value="pill" className="px-2.5">
+              Pill
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      );
     case "glass":
       return <Switch aria-label={label} checked={settings.glass} onCheckedChange={(glass) => setOrbit({ glass })} />;
     case "dark":
@@ -100,6 +113,7 @@ const HINTS: Record<ControlId, string> = {
   motion: "How sheets, menus and tabs move",
   brand: "Sets --orbit-brand",
   radius: `Corner size in px (theme default ${DEFAULT_RADIUS})`,
+  shape: "Sets data-orbit-shape: a shape prop on a component still wins",
   glass: "Only on components that support it so far",
   dark: "Light or dark theme",
   phone: "Preview cards open on the Phone tab",

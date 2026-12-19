@@ -58,7 +58,7 @@ const LayoutContext = React.createContext<Layout>("responsive");
 
 const comboboxTriggerVariants = cva(
   [
-    "group/combobox-trigger cursor-[var(--orbit-cursor,pointer)] flex w-full min-w-0 items-center justify-between gap-2 rounded-[var(--orbit-radius)] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))]",
+    "group/combobox-trigger cursor-[var(--orbit-cursor,pointer)] flex w-full min-w-0 items-center justify-between gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))]",
     "text-left text-[var(--orbit-foreground)] whitespace-nowrap select-none",
     "transition-[border-color,box-shadow] duration-150 outline-none",
     "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
@@ -72,10 +72,15 @@ const comboboxTriggerVariants = cva(
         glass: "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] backdrop-blur-md",
         solid: "bg-[var(--orbit-background)]",
       },
+      // Corner shape. Without it, --orbit-shape (on <html> or a parent) decides: rounded by default.
+      shape: {
+        rounded: "[--orbit-control-radius:var(--orbit-radius)] [--orbit-control-inset:0rem]",
+        pill: "[--orbit-control-radius:9999px] [--orbit-control-inset:0.375rem]",
+      },
       size: {
-        sm: "h-9 px-3 text-base md:h-8 md:px-2.5 md:text-[13px]",
-        default: "h-11 px-3.5 text-[17px] md:h-10 md:text-[15px]",
-        lg: "h-14 px-5 text-xl md:h-12 md:px-4 md:text-[17px]",
+        sm: "h-9 px-[calc(0.75rem+var(--orbit-control-inset,0rem))] text-base md:h-8 md:px-[calc(0.625rem+var(--orbit-control-inset,0rem))] md:text-[13px]",
+        default: "h-11 px-[calc(0.875rem+var(--orbit-control-inset,0rem))] text-[17px] md:h-10 md:text-[15px]",
+        lg: "h-14 px-[calc(1.25rem+var(--orbit-control-inset,0rem))] text-xl md:h-12 md:px-[calc(1rem+var(--orbit-control-inset,0rem))] md:text-[17px]",
       },
     },
     defaultVariants: { variant: "glass", size: "default" },
@@ -91,11 +96,11 @@ export interface ComboboxTriggerProps
 
 /** A button that looks like Input and shows the picked item. Works inside a Field. */
 const ComboboxTrigger = React.forwardRef<HTMLButtonElement, ComboboxTriggerProps>(
-  ({ className, variant, size, icon, children, ...props }, ref) => (
+  ({ className, variant, size, shape, icon, children, ...props }, ref) => (
     <ComboboxPrimitive.Trigger
       ref={ref}
       data-slot="combobox-trigger"
-      className={cn(comboboxTriggerVariants({ variant, size }), className)}
+      className={cn(comboboxTriggerVariants({ variant, size, shape }), className)}
       {...props}
     >
       {children}
@@ -191,12 +196,20 @@ type PositionerProps = Pick<
   "side" | "sideOffset" | "align" | "alignOffset" | "collisionPadding"
 >;
 
+/** Row shape for this list only (global: [data-orbit-shape="pill"]). The list itself stays rounded. */
+const ROW_SHAPE = {
+  rounded: "[--orbit-control-radius:var(--orbit-radius)]",
+  pill: "[--orbit-control-radius:9999px]",
+} as const;
+
 export interface ComboboxContentProps
   extends Omit<WithClassName<ComboboxPrimitive.Popup.Props>, "title">,
     PositionerProps,
     VariantProps<typeof comboboxContentVariants> {
   /** Heading of the sheet on phones, e.g. the field's label. Hidden where it is a list. */
   title?: React.ReactNode;
+  /** Shape of the rows in the list: "rounded" (default) or "pill". The list itself stays rounded. */
+  shape?: "rounded" | "pill";
   /** Placeholder of the search box. Default "Search". */
   searchPlaceholder?: string;
   /** Accessible name of the search box. Defaults to the placeholder. */
@@ -212,6 +225,7 @@ const ComboboxContent = React.forwardRef<HTMLDivElement, ComboboxContentProps>(
       children,
       layout,
       variant,
+      shape,
       title,
       searchPlaceholder = "Search",
       searchLabel,
@@ -251,7 +265,7 @@ const ComboboxContent = React.forwardRef<HTMLDivElement, ComboboxContentProps>(
               ref={ref}
               data-slot="combobox-content"
               data-layout={resolved}
-              className={cn(comboboxContentVariants({ layout: resolved, variant }), className)}
+              className={cn(comboboxContentVariants({ layout: resolved, variant }), shape && ROW_SHAPE[shape], className)}
               {...props}
             >
               {resolved !== "popover" && (
@@ -345,7 +359,7 @@ const ComboboxItem = React.forwardRef<HTMLDivElement, ComboboxItemProps>(
       ref={ref}
       data-slot="combobox-item"
       className={cn(
-        "relative flex min-h-[52px] cursor-[var(--orbit-cursor,pointer)] select-none items-center gap-3 rounded-[calc(var(--orbit-radius)*0.8)] px-3 py-2 text-base outline-none",
+        "relative flex min-h-[52px] cursor-[var(--orbit-cursor,pointer)] select-none items-center gap-3 rounded-[calc(var(--orbit-control-radius,var(--orbit-radius))*0.8)] px-3 py-2 text-base outline-none",
         "md:min-h-9 md:gap-2 md:px-2.5 md:py-1.5 md:text-sm",
         "data-[highlighted]:bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,transparent)]",
         "data-[selected]:font-medium",

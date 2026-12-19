@@ -8,14 +8,16 @@ import { useSyncExternalStore } from "react";
  */
 
 export type MotionPreset = "default" | "bouncy";
-export type ControlId = "motion" | "brand" | "radius" | "glass" | "dark" | "phone";
+export type ControlId = "motion" | "brand" | "radius" | "shape" | "glass" | "dark" | "phone";
+export type OrbitShape = "rounded" | "pill";
 
-export const CONTROL_IDS: ControlId[] = ["motion", "brand", "radius", "glass", "dark", "phone"];
+export const CONTROL_IDS: ControlId[] = ["motion", "brand", "radius", "shape", "glass", "dark", "phone"];
 
 export const CONTROL_LABELS: Record<ControlId, string> = {
   motion: "Motion",
   brand: "Brand",
   radius: "Radius",
+  shape: "Shape",
   glass: "Glass",
   dark: "Dark mode",
   phone: "Phone preview",
@@ -30,6 +32,8 @@ export interface OrbitSettings {
   /** A hex colour, or null for the theme's own brand colour. */
   brand: string | null;
   radius: number;
+  /** "pill" sets data-orbit-shape="pill" on <html>: buttons, fields, tabs and more turn fully round. */
+  shape: OrbitShape;
   glass: boolean;
   dark: boolean;
   /** Preview cards open on their Phone tab. */
@@ -48,6 +52,7 @@ export const DEFAULTS: OrbitSettings = {
   motion: "default",
   brand: null,
   radius: DEFAULT_RADIUS,
+  shape: "rounded",
   glass: true,
   dark: false,
   phone: false,
@@ -66,6 +71,7 @@ function read(): OrbitSettings {
     if (saved.motion === "bouncy") settings.motion = "bouncy";
     if (typeof saved.brand === "string" && HEX.test(saved.brand)) settings.brand = saved.brand;
     if (RADII.includes(saved.radius)) settings.radius = saved.radius;
+    if (saved.shape === "pill") settings.shape = "pill";
     if (saved.glass === false) settings.glass = false;
     if (saved.phone === true) settings.phone = true;
     const known = (list: unknown): ControlId[] =>
@@ -89,6 +95,8 @@ function apply(settings: OrbitSettings) {
   else root.style.removeProperty("--orbit-brand");
   if (settings.radius !== DEFAULT_RADIUS) root.style.setProperty("--orbit-radius", `${settings.radius / 16}rem`);
   else root.style.removeProperty("--orbit-radius");
+  if (settings.shape === "pill") root.setAttribute("data-orbit-shape", "pill");
+  else root.removeAttribute("data-orbit-shape");
   if (settings.glass) root.removeAttribute("data-orbit-glass");
   else root.setAttribute("data-orbit-glass", "off");
   root.classList.toggle("dark", settings.dark);

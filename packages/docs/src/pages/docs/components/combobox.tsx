@@ -173,6 +173,7 @@ const { data: customers = [], isFetching } = useCustomers(query);
 
       <ApiReference
         props={[
+          { name: "ComboboxTrigger shape / ComboboxContent shape", type: '"rounded" | "pill"', description: "field and list rows; the list itself stays rounded" },
           { name: "Combobox", type: "Base UI Combobox.Root", description: "items, value, onValueChange, multiple, filter, name..." },
           { name: "itemToStringLabel", type: "(item) => string", description: "the label shown and searched, for objects" },
           { name: "isItemEqualToValue", type: "(a, b) => boolean", description: "when objects are rebuilt between renders" },

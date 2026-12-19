@@ -35,6 +35,10 @@ const buttonVariants = cva(
     "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
     // Border (shape comes from the `shape` variant below)
     "border border-[var(--orbit-border)]",
+    // Corner radius: the shared control radius (set by `shape` or --orbit-shape), else --orbit-radius.
+    // The shine lines stop short of the curve.
+    "rounded-[var(--orbit-control-radius,var(--orbit-radius))]",
+    "[--orbit-btn-shine-inset:max(12%,min(var(--orbit-control-radius,var(--orbit-radius)),1.25rem))]",
     // Sheen strengths. Top: --orbit-button-highlight-opacity when set, otherwise the theme's
     // --orbit-highlight-opacity capped at 0.18 (the light theme's 0.7, meant for the thin
     // edge lines on cards and sheets, washed the top of every button out to white).
@@ -164,14 +168,14 @@ const buttonVariants = cva(
       shape: {
         // The shine lines (Default, Glass) run along the straight part of the top and bottom
         // edge only, so they never poke out past a curved corner.
-        rounded: "rounded-[var(--orbit-radius)] [--orbit-btn-shine-inset:max(12%,var(--orbit-radius))]",
-        pill: "rounded-full [--orbit-btn-shine-inset:1.25rem]",
+        // Without `shape`, --orbit-shape (on <html> or a parent) decides, rounded by default.
+        rounded: "[--orbit-control-radius:var(--orbit-radius)]",
+        pill: "[--orbit-control-radius:9999px]",
       },
     },
     defaultVariants: {
       variant: "default",
       size: "default",
-      shape: "rounded",
     },
   }
 );

@@ -13,6 +13,11 @@ import { Input, type InputProps } from "./input";
  *
  * <CurrencyInput value={price} onValueChange={setPrice} />          // Rp, id-ID
  * <CurrencyInput locale="en-US" prefix="$" value={v} onValueChange={setV} />
+ * <CurrencyInput locale="en-US" currency="USD" value={v} onValueChange={setV} />   // $ from the code
+ * <CurrencyInput currency="EUR" currencyPlacement="suffix" currencyDisplay="code" />   // 100 EUR
+ *
+ * The unit can be anything: prefix="Rp", suffix="/bulan", prefix="US$". The field makes room
+ * for it by measuring it, so a long label never runs into the number.
  *
  * Mobile first: the number keypad opens on phones (inputMode="numeric"), the field is
  * 44px tall with 16px text like Input. Pasting "Rp 1.250.000,-" keeps the digits.
@@ -60,6 +65,20 @@ export function caretAfterDigits(formatted: string, digitsBefore: number) {
   return formatted.length;
 }
 
+/** "USD" → "$", "IDR" → "Rp", "EUR" → "€" (or the code itself with display "code"). */
+export function currencyLabel(currency: string, locale = "id-ID", display: "symbol" | "code" = "symbol") {
+  const code = currency.toUpperCase();
+  if (display === "code") return code;
+  try {
+    const part = new Intl.NumberFormat(locale, { style: "currency", currency: code, currencyDisplay: "narrowSymbol" })
+      .formatToParts(0)
+      .find((p) => p.type === "currency");
+    return part?.value ?? code;
+  } catch {
+    return code;
+  }
+}
+
 function clamp(value: number | null, min?: number, max?: number) {
   if (value == null) return value;
   if (max != null && value > max) return max;
@@ -77,10 +96,19 @@ export interface CurrencyInputProps
   onValueChange?: (value: number | null) => void;
   /** How the digits are grouped. Default "id-ID" (1.250.000). */
   locale?: string;
-  /** Text before the number, inside the field. Default "Rp". Pass null for none. */
+  /** Text before the number, inside the field, for the unit: "Rp", "$", "US$". Default "Rp". Pass null for none. */
   prefix?: React.ReactNode;
-  /** Text after the number, e.g. "/bulan". */
+  /** Text after the number, e.g. "/bulan", "IDR" or "€". */
   suffix?: React.ReactNode;
+  /**
+   * A currency code ("IDR", "USD", "EUR"): shows its symbol as the unit, so you do not type "$" yourself.
+   * `prefix` and `suffix`, when given, win over it.
+   */
+  currency?: string;
+  /** Where the `currency` unit goes: before the number (default) or after it. */
+  currencyPlacement?: "prefix" | "suffix";
+  /** "symbol" (Rp, $, €) or "code" (IDR, USD, EUR) for the `currency` unit. Default "symbol". */
+  currencyDisplay?: "symbol" | "code";
   /** Largest amount people can type. Default Number.MAX_SAFE_INTEGER. */
   max?: number;
   /** Smallest amount, applied when the field loses focus. */
@@ -98,8 +126,11 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
       defaultValue = null,
       onValueChange,
       locale = "id-ID",
-      prefix = "Rp",
-      suffix,
+      prefix: prefixProp,
+      suffix: suffixProp,
+      currency,
+      currencyPlacement = "prefix",
+      currencyDisplay = "symbol",
       max,
       min,
       name,
@@ -108,6 +139,7 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
       onBlur,
       size,
       disabled,
+      style,
       ...props
     },
     forwardedRef
@@ -166,22 +198,54 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
       onBlur?.(event);
     };
 
+    // The unit: `prefix` / `suffix` win, then `currency` (placed before or after), then "Rp".
+    const unit = currency ? currencyLabel(currency, locale, currencyDisplay) : undefined;
+    const prefix = prefixProp !== undefined ? prefixProp : unit != null ? (currencyPlacement === "prefix" ? unit : null) : "Rp";
+    const suffix = suffixProp !== undefined ? suffixProp : unit != null && currencyPlacement === "suffix" ? unit : undefined;
     const hasPrefix = prefix != null && prefix !== false;
     const hasSuffix = suffix != null && suffix !== false;
     const affix =
-      "pointer-events-none absolute inset-y-0 flex items-center text-[var(--orbit-muted-foreground)] select-none";
+      "pointer-events-none absolute inset-y-0 z-10 flex items-center text-[var(--orbit-muted-foreground)] select-none";
+
+    // Measure the unit so the number never runs into it, whatever its length
+    const prefixRef = React.useRef<HTMLSpanElement | null>(null);
+    const suffixRef = React.useRef<HTMLSpanElement | null>(null);
+    const [widths, setWidths] = React.useState({ prefix: 0, suffix: 0 });
+    React.useLayoutEffect(() => {
+      const measure = () =>
+        setWidths((w) => {
+          const next = { prefix: prefixRef.current?.offsetWidth ?? 0, suffix: suffixRef.current?.offsetWidth ?? 0 };
+          return next.prefix === w.prefix && next.suffix === w.suffix ? w : next;
+        });
+      measure();
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(measure);
+      if (prefixRef.current) observer.observe(prefixRef.current);
+      if (suffixRef.current) observer.observe(suffixRef.current);
+      return () => observer.disconnect();
+    }, [hasPrefix, hasSuffix, prefix, suffix]);
+    // Side padding of the field for its size (pill fields add --orbit-control-inset)
+    const pad =
+      size === "lg"
+        ? "[--orbit-cp:1.25rem] md:[--orbit-cp:1rem]"
+        : size === "sm"
+          ? "[--orbit-cp:0.75rem] md:[--orbit-cp:0.625rem]"
+          : "[--orbit-cp:0.875rem]";
+    const edge = "calc(var(--orbit-cp) + var(--orbit-control-inset,0rem))";
 
     return (
       <div
         data-slot="currency-input"
         data-disabled={disabled ? "" : undefined}
-        className={cn("relative flex w-full items-center", wrapperClassName)}
+        className={cn("relative flex w-full items-center", pad, wrapperClassName)}
       >
         {hasPrefix && (
           <span
+            ref={prefixRef}
             aria-hidden
             data-slot="currency-input-prefix"
-            className={cn(affix, "left-0 pl-3.5 text-base md:pl-3 md:text-sm", size === "lg" && "pl-5 text-lg md:pl-4 md:text-base")}
+            style={{ left: edge }}
+            className={cn(affix, "text-[17px] md:text-[15px]", size === "lg" && "text-xl md:text-[17px]", size === "sm" && "text-base md:text-[13px]")}
           >
             {prefix}
           </span>
@@ -199,17 +263,22 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
           onBlur={handleBlur}
           className={cn(
             "tabular-nums",
-            hasPrefix && (size === "lg" ? "pl-14 md:pl-12" : size === "sm" ? "pl-10 md:pl-8" : "pl-11 md:pl-10"),
-            hasSuffix && "pr-16",
             className
           )}
+          style={{
+            ...(hasPrefix ? { paddingLeft: `calc(${edge} + ${widths.prefix}px + 0.5rem)` } : null),
+            ...(hasSuffix ? { paddingRight: `calc(${edge} + ${widths.suffix}px + 0.5rem)` } : null),
+            ...style,
+          }}
           {...props}
         />
         {hasSuffix && (
           <span
+            ref={suffixRef}
             aria-hidden
             data-slot="currency-input-suffix"
-            className={cn(affix, "right-0 pr-3.5 text-sm md:pr-3")}
+            style={{ right: edge }}
+            className={cn(affix, "text-base md:text-sm")}
           >
             {suffix}
           </span>

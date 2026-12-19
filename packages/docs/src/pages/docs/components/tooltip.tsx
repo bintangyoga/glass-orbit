@@ -12,7 +12,10 @@ export default function TooltipPage() {
       title="Tooltip"
       description="A short glass hint for icon buttons. It opens on hover or keyboard focus, and on phones when you press and hold. Built on Base UI Tooltip."
     >
-      <DocSection title="Default">
+      <DocSection
+        title="Default"
+        description="Hover the button, focus it with the keyboard, or on a phone press and hold it for half a second."
+      >
         <ComponentPreview
           code={`<Tooltip>
   <TooltipTrigger render={<Button size="icon" variant="outline" aria-label="Copy code" />}>

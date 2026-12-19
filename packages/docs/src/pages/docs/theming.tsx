@@ -111,6 +111,20 @@ npx glass-orbit theme apply glass-orbit-theme-my-theme.json`}</CodeBlock>
           </div>
         </DocSection>
 
+        <DocSection title="Shape">
+          <div className="text-sm text-[var(--orbit-muted-foreground)] space-y-2">
+            <p>
+              Set <code>data-orbit-shape="pill"</code> on <code>&lt;html&gt;</code> (or any parent) and buttons, fields,
+              tabs, pagination, list rows, checkboxes and badges turn fully round. Without it they follow{" "}
+              <code>--orbit-radius</code>. Cards, dialogs, popovers, toasts and tables keep their corners.
+            </p>
+            <p>
+              A component's own <code>shape</code> prop wins: <code>&lt;Button shape="rounded" /&gt;</code> stays
+              rounded inside a pill app. The Orbit panel has a Shape control to try it.
+            </p>
+          </div>
+        </DocSection>
+
         <DocSection title="Included Presets">
           <div className="grid grid-cols-2 gap-3">
             {[

@@ -186,7 +186,7 @@ function DatePicker({
 // ── Trigger ──
 const triggerVariants = cva(
   [
-    "flex w-full min-w-0 items-center gap-2 rounded-[var(--orbit-radius)] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))] text-left cursor-[var(--orbit-cursor,pointer)]",
+    "flex w-full min-w-0 items-center gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))] text-left cursor-[var(--orbit-cursor,pointer)]",
     "text-[var(--orbit-foreground)] outline-none transition-[border-color,box-shadow] duration-150",
     "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
     "data-[popup-open]:border-[var(--orbit-ring)]",
@@ -200,10 +200,15 @@ const triggerVariants = cva(
         solid: "bg-[var(--orbit-background)]",
       },
       // Same heights as Input and SelectTrigger.
+      // Corner shape. Without it, --orbit-shape (on <html> or a parent) decides: rounded by default.
+      shape: {
+        rounded: "[--orbit-control-radius:var(--orbit-radius)] [--orbit-control-inset:0rem]",
+        pill: "[--orbit-control-radius:9999px] [--orbit-control-inset:0.375rem]",
+      },
       size: {
-        sm: "h-9 px-3 text-base md:h-8 md:px-2.5 md:text-[13px]",
-        default: "h-11 px-3.5 text-[17px] md:h-10 md:text-[15px]",
-        lg: "h-14 px-5 text-xl md:h-12 md:px-4 md:text-[17px]",
+        sm: "h-9 px-[calc(0.75rem+var(--orbit-control-inset,0rem))] text-base md:h-8 md:px-[calc(0.625rem+var(--orbit-control-inset,0rem))] md:text-[13px]",
+        default: "h-11 px-[calc(0.875rem+var(--orbit-control-inset,0rem))] text-[17px] md:h-10 md:text-[15px]",
+        lg: "h-14 px-[calc(1.25rem+var(--orbit-control-inset,0rem))] text-xl md:h-12 md:px-[calc(1rem+var(--orbit-control-inset,0rem))] md:text-[17px]",
       },
     },
     defaultVariants: { variant: "glass", size: "default" },
@@ -222,13 +227,13 @@ export interface DatePickerTriggerProps
 }
 
 const DatePickerTrigger = React.forwardRef<HTMLButtonElement, DatePickerTriggerProps>(
-  ({ className, variant, size, placeholder = "Pick a date", children, icon, ...props }, ref) => {
+  ({ className, variant, size, shape, placeholder = "Pick a date", children, icon, ...props }, ref) => {
     const { value, format } = useDatePicker();
     return (
       <PopoverTrigger
         ref={ref}
         data-slot="date-picker-trigger"
-        className={cn(triggerVariants({ variant, size }), className)}
+        className={cn(triggerVariants({ variant, size, shape }), className)}
         {...props}
       >
         {icon !== null && (

@@ -94,6 +94,7 @@ export default function PaginationPage() {
 
       <ApiReference
         props={[
+          { name: "Pagination shape", type: '"rounded" | "pill"', description: "corner shape of the page buttons" },
           { name: "PaginationLink isActive / disabled", type: "boolean", description: "current page (aria-current) / turned off (aria-disabled)" },
           { name: "PaginationLink render", type: "ReactElement", description: "render as a link or your router's Link" },
           { name: "PaginationPrevious / Next label", type: "string", description: "text beside the arrow from 640px up, default Previous / Next" },

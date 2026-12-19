@@ -104,6 +104,7 @@ import {
 
 | Prop | Type | Description |
 | --- | --- | --- |
+| `DropdownMenuContent shape` | `"rounded" \| "pill"` | shape of the rows; the menu itself stays rounded |
 | `layout` | `"responsive" \| "menu" \| "sheet"` | on DropdownMenu (default responsive) |
 | `checkIcon` | `ReactNode` | on DropdownMenu: icon of every checked checkbox item (default a check mark) |
 | `uncheckedIcon` | `ReactNode` | on DropdownMenu: icon of every unchecked checkbox item (default none) |

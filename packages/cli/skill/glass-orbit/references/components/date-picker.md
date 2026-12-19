@@ -93,6 +93,7 @@ import { DatePicker, DatePickerTrigger, DatePickerContent, DatePickerCalendar } 
 
 | Prop | Type | Description |
 | --- | --- | --- |
+| `DatePickerTrigger shape` | `"rounded" \| "pill"` | corner shape of the field |
 | `DatePicker value / defaultValue / onValueChange` | `Date \| null` | the saved day |
 | `DatePicker confirm` | `boolean` | picking only marks the day; DatePickerFooter's Apply saves it |
 | `DatePicker locale / formatOptions` | `string / Intl.DateTimeFormatOptions` | how names and the trigger text read |

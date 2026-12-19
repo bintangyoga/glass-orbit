@@ -56,6 +56,7 @@ export default function BadgePage() {
 
       <ApiReference
         props={[
+          { name: "shape", type: '"pill" | "rounded"', description: "default pill; rounded gives the corners --orbit-radius" },
           { name: "variant", type: '"default" | "secondary" | "outline" | "destructive" | "glass" | "success" | "warning" | "info" | "danger" | "neutral"', description: "status colors use --orbit-success, --orbit-warning and --orbit-info when set" },
           { name: "dot", type: "boolean", description: "a small dot before the label, for statuses" },
           { name: "render", type: "ReactElement | function", description: "render as your own element, e.g. a link (Base UI render prop)" },

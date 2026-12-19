@@ -95,6 +95,7 @@ import { Checkbox, CheckboxGroup } from "@/components/glass-orbit/checkbox"
 
 | Prop | Type | Description |
 | --- | --- | --- |
+| `shape` | `"rounded" \| "round"` | small rounded corners (default) or a circle. --orbit-shape="pill" makes every checkbox round |
 | `checked / defaultChecked` | `boolean` | controlled or starting state |
 | `onCheckedChange` | `(checked: boolean) => void` |  |
 | `indeterminate` | `boolean` | shows a dash, for a parent with only some children on |

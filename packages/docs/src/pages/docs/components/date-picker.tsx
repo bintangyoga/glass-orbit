@@ -171,6 +171,7 @@ export default function DatePickerPage() {
 
       <ApiReference
         props={[
+          { name: "DatePickerTrigger shape", type: '"rounded" | "pill"', description: "corner shape of the field" },
           { name: "DatePicker value / defaultValue / onValueChange", type: "Date | null", description: "the saved day" },
           { name: "DatePicker confirm", type: "boolean", description: "picking only marks the day; DatePickerFooter's Apply saves it" },
           { name: "DatePicker locale / formatOptions", type: "string / Intl.DateTimeFormatOptions", description: "how names and the trigger text read" },

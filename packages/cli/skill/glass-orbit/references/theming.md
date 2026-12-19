@@ -89,6 +89,12 @@ npx glass-orbit theme apply glass-orbit-theme-my-theme.json
 
 **glow-intensity** — how far the primary button lifts off the page (0-1). 0 gives a flat button with only a 1px contact shadow
 
+## Shape
+
+Set `data-orbit-shape="pill"` on `<html>` (or any parent) and buttons, fields, tabs, pagination, list rows, checkboxes and badges turn fully round. Without it they follow `--orbit-radius`. Cards, dialogs, popovers, toasts and tables keep their corners.
+
+A component's own `shape` prop wins: `<Button shape="rounded" />` stays rounded inside a pill app. The Orbit panel has a Shape control to try it.
+
 ## Default theme variables
 
 What `npx glass-orbit init` writes to the global CSS file. Override any of them after this block.

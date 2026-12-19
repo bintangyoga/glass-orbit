@@ -186,6 +186,12 @@ type PositionerProps = Pick<
   "side" | "sideOffset" | "align" | "alignOffset" | "collisionPadding" | "sticky"
 >;
 
+/** Row shape for this list only (global: [data-orbit-shape="pill"]). The list itself stays rounded. */
+const ROW_SHAPE = {
+  rounded: "[--orbit-control-radius:var(--orbit-radius)]",
+  pill: "[--orbit-control-radius:9999px]",
+} as const;
+
 export interface DropdownMenuContentProps
   extends WithClassName<MenuPrimitive.Popup.Props>,
     PositionerProps {
@@ -193,6 +199,8 @@ export interface DropdownMenuContentProps
   title?: string;
   /** Text of the separate cancel button under the action sheet. Set to null to hide it. */
   cancelLabel?: string | null;
+  /** Shape of the rows in the list: "rounded" (default) or "pill". The list itself stays rounded. */
+  shape?: "rounded" | "pill";
 }
 
 const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContentProps>(
@@ -208,6 +216,7 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
       sticky,
       title = "Menu",
       cancelLabel = "Cancel",
+      shape,
       ...props
     },
     ref
@@ -230,6 +239,7 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
               className={cn(
                 GLASS,
                 "max-h-[calc(var(--orbit-viewport-height,100dvh)*0.7)] overflow-y-auto overscroll-contain rounded-[calc(var(--orbit-radius)*1.5)] p-1.5",
+                shape && ROW_SHAPE[shape],
                 className
               )}
             >
@@ -273,6 +283,7 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
               GLASS,
               "orbit-popover min-w-[12rem] overflow-hidden rounded-[var(--orbit-radius)] p-1 outline-none",
               "max-h-[var(--available-height)] overflow-y-auto",
+              shape && ROW_SHAPE[shape],
               className
             )}
             {...props}
@@ -293,8 +304,8 @@ const itemClasses = (asSheet: boolean, inset?: boolean, destructive?: boolean) =
     "disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
     asSheet
-      ? "min-h-12 rounded-[var(--orbit-radius)] px-4 text-base active:bg-[var(--orbit-muted)] focus-visible:bg-[var(--orbit-muted)] [&_svg]:size-5"
-      : "min-h-9 rounded-[calc(var(--orbit-radius)*0.6)] px-2.5 py-1.5 text-sm data-[highlighted]:bg-[color-mix(in_srgb,var(--orbit-accent)_15%,transparent)] [&_svg]:size-4",
+      ? "min-h-12 rounded-[var(--orbit-control-radius,var(--orbit-radius))] px-4 text-base active:bg-[var(--orbit-muted)] focus-visible:bg-[var(--orbit-muted)] [&_svg]:size-5"
+      : "min-h-9 rounded-[calc(var(--orbit-control-radius,var(--orbit-radius))*0.6)] px-2.5 py-1.5 text-sm data-[highlighted]:bg-[color-mix(in_srgb,var(--orbit-accent)_15%,transparent)] [&_svg]:size-4",
     inset && (asSheet ? "pl-12" : "pl-8"),
     destructive && "text-[var(--orbit-destructive)]"
   );

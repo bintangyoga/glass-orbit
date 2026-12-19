@@ -55,6 +55,7 @@ import { Badge } from "@/components/glass-orbit/badge"
 
 | Prop | Type | Description |
 | --- | --- | --- |
+| `shape` | `"pill" \| "rounded"` | default pill; rounded gives the corners --orbit-radius |
 | `variant` | `"default" \| "secondary" \| "outline" \| "destructive" \| "glass" \| "success" \| "warning" \| "info" \| "danger" \| "neutral"` | status colors use --orbit-success, --orbit-warning and --orbit-info when set |
 | `dot` | `boolean` | a small dot before the label, for statuses |
 | `render` | `ReactElement \| function` | render as your own element, e.g. a link (Base UI render prop) |

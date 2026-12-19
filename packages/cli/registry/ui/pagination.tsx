@@ -41,16 +41,23 @@ import { cn } from "@/lib/utils";
  * @see https://orbit.bintangyoga.dev/docs/components/pagination
  */
 
+const PAGINATION_SHAPE = {
+  rounded: "[--orbit-control-radius:var(--orbit-radius)]",
+  pill: "[--orbit-control-radius:9999px]",
+} as const;
+
 export interface PaginationProps extends React.HTMLAttributes<HTMLElement> {
+  /** "rounded" (default, follows --orbit-radius) or "pill". Without it, --orbit-shape decides. */
+  shape?: "rounded" | "pill";
   /** Name for screen readers. Default: "Pagination" */
   "aria-label"?: string;
 }
 
-const Pagination = ({ className, "aria-label": label = "Pagination", ...props }: PaginationProps) => (
+const Pagination = ({ className, shape, "aria-label": label = "Pagination", ...props }: PaginationProps) => (
   <nav
     aria-label={label}
     data-slot="pagination"
-    className={cn("flex w-full justify-center", className)}
+    className={cn("flex w-full justify-center", shape && PAGINATION_SHAPE[shape], className)}
     {...props}
   />
 );
@@ -76,7 +83,7 @@ const PaginationItem = React.forwardRef<HTMLLIElement, React.LiHTMLAttributes<HT
 PaginationItem.displayName = "PaginationItem";
 
 const LINK_BASE = [
-  "inline-flex h-11 min-w-11 select-none items-center justify-center gap-1 rounded-[var(--orbit-radius)] px-3 text-sm font-medium tabular-nums cursor-[var(--orbit-cursor,pointer)]",
+  "inline-flex h-11 min-w-11 select-none items-center justify-center gap-1 rounded-[var(--orbit-control-radius,var(--orbit-radius))] px-3 text-sm font-medium tabular-nums cursor-[var(--orbit-cursor,pointer)]",
   "md:h-9 md:min-w-9 md:px-2.5",
   "text-[var(--orbit-foreground)] outline-none transition-[background-color,color,transform] duration-150 active:scale-[0.97]",
   "hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)]",
