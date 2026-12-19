@@ -215,6 +215,11 @@ export const pages: PageMeta[] = [
     description: "A glass React alert for info, success, warning and error messages, with an action that goes under the text on phones. Errors are announced to screen readers at once.",
   },
   {
+    path: "/docs/components/otp-field",
+    title: "OTP Field — Glass Orbit",
+    description: "One box per digit for sign-in and two-step verification codes. Paste and SMS autofill fill every box; 52px boxes on phones, 40 x 44px on desktop.",
+  },
+  {
     path: "/docs/components/timeline",
     title: "Timeline — Glass Orbit",
     description: "A React timeline for order and status history: done, current, upcoming and failed steps, told in words for screen readers as well as colour.",

@@ -40,7 +40,7 @@ This skill was generated from glass-orbit 0.20.0. Its files are rewritten when t
 
 ## Components
 
-36 items. Add any of them with `npx glass-orbit add <name>`.
+37 items. Add any of them with `npx glass-orbit add <name>`.
 
 | Add | What it is | Main exports | Reference |
 | --- | --- | --- | --- |
@@ -64,6 +64,7 @@ This skill was generated from glass-orbit 0.20.0. Its files are rewritten when t
 | `illustration` | 32 recolourable spot illustrations with mini spots, 5 more scenes each, keywords and search, for empty states, dialogs and status | `Illustration`, `illustrationAccents`, `illustrationScenes`, `illustrations`, `searchIllustrations`, `illustrationToSvg`, … | [illustrations.md](references/illustrations.md) |
 | `image-upload` | Photos with preview, remove and reorder: tap to pick on mobile, drop and drag on desktop | `ImageUpload`, `acceptsFile`, `validateImageFiles`, `moveItem`, `createImageItems` | [image-upload.md](references/components/image-upload.md) |
 | `input` | Text field sized for touch, no zoom on iOS | `Input`, `inputVariants` | [input.md](references/components/input.md) |
+| `otp-field` | One box per digit for sign-in and 2FA codes, paste and autofill | `OTPField` | [otp-field.md](references/components/otp-field.md) |
 | `pagination` | Page links with touch-sized buttons and a page range helper | `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext`, … | [pagination.md](references/components/pagination.md) |
 | `popover` | Bottom sheet on mobile, glass panel by its trigger on desktop | `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription`, … | [popover.md](references/components/popover.md) |
 | `print` | Print layouts at real size: code cards, packing slips and shipping labels, with a preview | `MM_TO_PX`, `PrintArea`, `PrintAvoidBreak`, `PrintGrid`, `PrintPage`, `resolvePageSize`, … | [print.md](references/components/print.md) |
