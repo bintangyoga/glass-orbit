@@ -29,8 +29,8 @@ import { cn } from "@/lib/utils";
 
 const textareaVariants = cva(
   [
-    "flex w-full min-w-0 rounded-[var(--orbit-radius)] border border-[var(--orbit-input)]",
-    "min-h-24 px-3.5 py-2.5 text-base leading-6 md:min-h-20 md:px-3 md:py-2 md:text-sm md:leading-5",
+    "flex w-full min-w-0 rounded-[var(--orbit-radius)] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))]",
+    "min-h-24 px-3.5 py-2.5 text-[17px] leading-6 md:min-h-20 md:px-3 md:py-2 md:text-[15px] md:leading-[22px]",
     "text-[var(--orbit-foreground)] placeholder:text-[var(--orbit-muted-foreground)]",
     "transition-[border-color,box-shadow] duration-150 outline-none",
     "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
@@ -41,7 +41,7 @@ const textareaVariants = cva(
   {
     variants: {
       variant: {
-        glass: "bg-[color-mix(in_srgb,var(--orbit-background)_45%,transparent)] backdrop-blur-md",
+        glass: "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] backdrop-blur-md",
         solid: "bg-[var(--orbit-background)]",
       },
     },
