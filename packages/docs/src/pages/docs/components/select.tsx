@@ -109,6 +109,7 @@ export default function SelectPage() {
 
       <ApiReference
         props={[
+          { name: "SelectTrigger shape", type: '"rounded" | "pill"', description: "round or fully round field; SelectContent shape does the same for the rows (the list stays rounded)" },
           { name: "Select", type: "Base UI Select.Root", description: "items, value, onValueChange, name, required, multiple…; pass items so the trigger shows labels" },
           { name: "SelectTrigger variant / size", type: '"glass" | "solid" / "sm" | "default" | "lg"', description: "same heights as Input" },
           { name: "SelectValue placeholder", type: "ReactNode", description: "shown while nothing is picked" },

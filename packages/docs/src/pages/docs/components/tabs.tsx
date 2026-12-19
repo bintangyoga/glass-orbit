@@ -40,6 +40,38 @@ export default function TabsPage() {
         </ComponentPreview>
       </DocSection>
 
+      <DocSection
+        title="Active tab and shape"
+        description={
+          <>
+            The active pill takes the primary colour by default. <code>active="surface"</code> keeps the raised neutral
+            pill. <code>shape="pill"</code> makes the track and pill fully round.
+          </>
+        }
+      >
+        <ComponentPreview
+          code={`<Tabs defaultValue="photos" active="surface">…</Tabs>
+<Tabs defaultValue="photos" shape="pill">…</Tabs>
+<Tabs defaultValue="photos" shape="pill" active="surface">…</Tabs>`}
+        >
+          <div className="flex w-full max-w-md flex-col gap-3">
+            {[
+              { active: "surface", shape: undefined },
+              { active: undefined, shape: "pill" },
+              { active: "surface", shape: "pill" },
+            ].map((o, i) => (
+              <Tabs key={i} defaultValue="albums" active={o.active as "surface" | undefined} shape={o.shape as "pill" | undefined}>
+                <TabsList>
+                  <TabsTrigger value="photos">Photos</TabsTrigger>
+                  <TabsTrigger value="albums">Albums</TabsTrigger>
+                  <TabsTrigger value="shared">Shared</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            ))}
+          </div>
+        </ComponentPreview>
+      </DocSection>
+
       <DocSection title="Underline" description="Plain text tabs with a gradient line under the active one.">
         <ComponentPreview code={`<TabsList variant="underline">…</TabsList>`}>
           <Tabs defaultValue="overview" className="w-full max-w-md">
@@ -125,6 +157,8 @@ export default function TabsPage() {
 
       <ApiReference
         props={[
+          { name: "active", type: '"primary" | "surface"', description: "segmented: the active pill takes the primary colour (default) or stays a raised neutral surface. On Tabs or TabsList" },
+          { name: "shape", type: '"rounded" | "pill"', description: "track and active pill: rounded follows --orbit-radius, pill is fully round. On Tabs or TabsList" },
           { name: "variant", type: '"segmented" | "underline"', description: "on TabsList (default segmented)" },
           {
             name: "size",

@@ -15,6 +15,8 @@ Exports of `tooltip.tsx`:
 
 ## Default
 
+Hover the button, focus it with the keyboard, or on a phone press and hold it for half a second.
+
 ```tsx
 <Tooltip>
   <TooltipTrigger render={<Button size="icon" variant="outline" aria-label="Copy code" />}>

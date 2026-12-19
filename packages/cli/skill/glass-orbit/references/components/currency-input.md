@@ -10,7 +10,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/currency-input
 
 Exports of `currency-input.tsx`:
 
-- Components and helpers: `CurrencyInput`, `groupSeparator`, `formatCurrencyNumber`, `parseCurrencyInput`, `caretAfterDigits`
+- Components and helpers: `CurrencyInput`, `groupSeparator`, `formatCurrencyNumber`, `parseCurrencyInput`, `caretAfterDigits`, `currencyLabel`
 
 ## Rupiah
 
@@ -30,6 +30,17 @@ Only digits count: a pasted "Rp 1.250.000" or "1,250,000" both become 1250000. T
 
 ```tsx
 <CurrencyInput locale="en-US" prefix="$" value={usd} onValueChange={setUsd} />
+```
+
+## Unit: currency, prefix and suffix
+
+Pass a `currency` code and the symbol is added for you, before the number or after it. Or write the unit yourself with `prefix` and `suffix`: any text works, and the field makes room for it.
+
+```tsx
+<CurrencyInput locale="en-US" currency="USD" />                         // $ 1,999
+<CurrencyInput locale="en-US" currency="EUR" currencyPlacement="suffix" />   // 1,999 €
+<CurrencyInput currency="IDR" currencyDisplay="code" />                      // IDR 125.000
+<CurrencyInput prefix="US$" suffix="/month" locale="en-US" />
 ```
 
 ## Limits and forms
@@ -64,6 +75,10 @@ import { CurrencyInput } from "@/components/glass-orbit/currency-input"
 
 | Prop | Type | Description |
 | --- | --- | --- |
+| `currency` | `string` | a code such as "IDR", "USD" or "EUR": shows its symbol as the unit; prefix and suffix win over it |
+| `currencyPlacement` | `"prefix" \| "suffix"` | where the currency unit goes, default prefix |
+| `currencyDisplay` | `"symbol" \| "code"` | Rp / $ / € or IDR / USD / EUR, default symbol |
+| `shape` | `"rounded" \| "pill"` | corner shape; rounded follows --orbit-radius, pill is fully round. Without it, --orbit-shape (data-orbit-shape="pill") decides |
 | `value / defaultValue` | `number \| null` | whole number; null is empty |
 | `onValueChange` | `(value: number \| null) => void` | called with the plain number |
 | `locale` | `string` | default "id-ID" (dot for thousands) |

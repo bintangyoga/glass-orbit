@@ -24,12 +24,17 @@ import { cn } from "@/lib/utils";
 const badgeVariants = cva(
   [
     "relative inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap",
-    "rounded-full border px-2.5 py-0.5 text-xs font-medium",
+    "rounded-[var(--orbit-control-radius,9999px)] border px-2.5 py-0.5 text-xs font-medium",
     "transition-colors [&>svg]:pointer-events-none [&>svg]:size-3",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
   ].join(" "),
   {
     variants: {
+      // "pill" is the default. "rounded" gives the corners --orbit-radius (a little smaller).
+      shape: {
+        pill: "[--orbit-control-radius:9999px]",
+        rounded: "[--orbit-control-radius:calc(var(--orbit-radius)*0.75)]",
+      },
       variant: {
         default: [
           "border-transparent bg-[var(--orbit-primary)] text-[var(--orbit-primary-foreground)]",
@@ -89,7 +94,7 @@ export interface BadgeProps
 }
 
 const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ className, variant, asChild = false, dot = false, render, children, ...props }, ref) => {
+  ({ className, variant, shape, asChild = false, dot = false, render, children, ...props }, ref) => {
     const slotted = asChild && React.isValidElement(children);
     const content = dot ? (
       <>
@@ -106,7 +111,7 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
       props: {
         "data-slot": "badge",
         "data-variant": variant ?? "default",
-        className: cn(badgeVariants({ variant }), className),
+        className: cn(badgeVariants({ variant, shape }), className),
         ...(slotted ? {} : { children: content }),
         ...props,
       },

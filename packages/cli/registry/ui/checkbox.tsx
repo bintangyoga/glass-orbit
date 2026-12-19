@@ -44,7 +44,7 @@ import { cn } from "@/lib/utils";
 const checkboxVariants = cva(
   [
     "group/checkbox relative inline-flex shrink-0 cursor-[var(--orbit-cursor,pointer)] items-center justify-center",
-    "size-[22px] rounded-[6px] md:size-[18px] md:rounded-[5px]",
+    "size-[22px] rounded-[var(--orbit-control-radius,6px)] md:size-[18px] md:rounded-[var(--orbit-control-radius,5px)]",
     "border-[1.5px] border-[color-mix(in_srgb,var(--orbit-foreground)_38%,transparent)]",
     "text-[var(--orbit-primary-foreground)] outline-none",
     "transition-[background-color,border-color,box-shadow] duration-150",
@@ -59,6 +59,12 @@ const checkboxVariants = cva(
   ].join(" "),
   {
     variants: {
+      // "rounded": small rounded corners (the default). "round": a circle. Without it,
+      // --orbit-shape="pill" (on <html> or a parent) makes every checkbox round.
+      shape: {
+        rounded: "[--orbit-control-radius:6px] md:[--orbit-control-radius:5px]",
+        round: "[--orbit-control-radius:9999px]",
+      },
       variant: {
         glass: "bg-[color-mix(in_srgb,var(--orbit-background)_45%,transparent)] backdrop-blur-md",
         solid: "bg-[var(--orbit-background)]",
@@ -77,11 +83,11 @@ export interface CheckboxProps
 }
 
 const Checkbox = React.forwardRef<HTMLElement, CheckboxProps>(
-  ({ className, variant, ...props }, ref) => (
+  ({ className, variant, shape, ...props }, ref) => (
     <CheckboxPrimitive.Root
       ref={ref}
       data-slot="checkbox"
-      className={cn(checkboxVariants({ variant }), className)}
+      className={cn(checkboxVariants({ variant, shape }), className)}
       {...props}
     >
       <CheckboxPrimitive.Indicator

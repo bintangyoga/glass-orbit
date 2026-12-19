@@ -59,6 +59,7 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink, getPageR
 
 | Prop | Type | Description |
 | --- | --- | --- |
+| `Pagination shape` | `"rounded" \| "pill"` | corner shape of the page buttons |
 | `PaginationLink isActive / disabled` | `boolean` | current page (aria-current) / turned off (aria-disabled) |
 | `PaginationLink render` | `ReactElement` | render as a link or your router's Link |
 | `PaginationPrevious / Next label` | `string` | text beside the arrow from 640px up, default Previous / Next |

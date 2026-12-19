@@ -68,6 +68,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@
 
 | Prop | Type | Description |
 | --- | --- | --- |
+| `SelectTrigger shape` | `"rounded" \| "pill"` | round or fully round field; SelectContent shape does the same for the rows (the list stays rounded) |
 | `Select` | `Base UI Select.Root` | items, value, onValueChange, name, required, multiple…; pass items so the trigger shows labels |
 | `SelectTrigger variant / size` | `"glass" \| "solid" / "sm" \| "default" \| "lg"` | same heights as Input |
 | `SelectValue placeholder` | `ReactNode` | shown while nothing is picked |

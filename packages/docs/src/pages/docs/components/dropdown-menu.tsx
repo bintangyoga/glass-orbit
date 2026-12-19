@@ -199,6 +199,7 @@ export default function DropdownMenuPage() {
 
       <ApiReference
         props={[
+          { name: "DropdownMenuContent shape", type: '"rounded" | "pill"', description: "shape of the rows; the menu itself stays rounded" },
           { name: "layout", type: '"responsive" | "menu" | "sheet"', description: "on DropdownMenu (default responsive)" },
           { name: "checkIcon", type: "ReactNode", description: "on DropdownMenu: icon of every checked checkbox item (default a check mark)" },
           { name: "uncheckedIcon", type: "ReactNode", description: "on DropdownMenu: icon of every unchecked checkbox item (default none)" },

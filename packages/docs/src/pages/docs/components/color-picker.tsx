@@ -139,6 +139,7 @@ export default function ColorPickerPage() {
 
       <ApiReference
         props={[
+          { name: "ColorPickerTrigger shape", type: '"rounded" | "pill"', description: "corner shape of the trigger field" },
           { name: "ColorPicker value / defaultValue", type: "string", description: 'a 6-digit hex, e.g. "#3087ed"' },
           { name: "ColorPicker onValueChange", type: "(hex: string) => void", description: "every change, also while dragging" },
           { name: "ColorPicker onValueCommit", type: "(hex: string) => void", description: "when a drag, key press, swatch or field edit is finished" },

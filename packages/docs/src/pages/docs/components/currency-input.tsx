@@ -47,6 +47,31 @@ export default function CurrencyInputPage() {
         </ComponentPreview>
       </DocSection>
 
+      <DocSection
+        title="Unit: currency, prefix and suffix"
+        description={
+          <>
+            Pass a <code>currency</code> code and the symbol is added for you, before the number or after it. Or write
+            the unit yourself with <code>prefix</code> and <code>suffix</code>: any text works, and the field makes room
+            for it.
+          </>
+        }
+      >
+        <ComponentPreview
+          code={`<CurrencyInput locale="en-US" currency="USD" />                         // $ 1,999
+<CurrencyInput locale="en-US" currency="EUR" currencyPlacement="suffix" />   // 1,999 €
+<CurrencyInput currency="IDR" currencyDisplay="code" />                      // IDR 125.000
+<CurrencyInput prefix="US$" suffix="/month" locale="en-US" />`}
+        >
+          <div className="flex w-full max-w-xs flex-col gap-3">
+            <CurrencyInput locale="en-US" currency="USD" aria-label="Dollars" defaultValue={1999} />
+            <CurrencyInput locale="en-US" currency="EUR" currencyPlacement="suffix" aria-label="Euro" defaultValue={1999} />
+            <CurrencyInput currency="IDR" currencyDisplay="code" aria-label="Rupiah code" defaultValue={125000} />
+            <CurrencyInput locale="en-US" prefix="US$" suffix="/month" aria-label="Per month" defaultValue={49} />
+          </div>
+        </ComponentPreview>
+      </DocSection>
+
       <DocSection title="Limits and forms">
         <ComponentPreview
           code={`<CurrencyInput name="price" min={1000} max={50000000} placeholder="0" />
@@ -73,6 +98,10 @@ parseCurrencyInput("Rp 1.250.000")       // 1250000`}</CodeBlock>
 
       <ApiReference
         props={[
+          { name: "currency", type: "string", description: 'a code such as "IDR", "USD" or "EUR": shows its symbol as the unit; prefix and suffix win over it' },
+          { name: "currencyPlacement", type: '"prefix" | "suffix"', description: "where the currency unit goes, default prefix" },
+          { name: "currencyDisplay", type: '"symbol" | "code"', description: "Rp / $ / € or IDR / USD / EUR, default symbol" },
+          { name: "shape", type: '"rounded" | "pill"', description: "corner shape; rounded follows --orbit-radius, pill is fully round. Without it, --orbit-shape (data-orbit-shape=\"pill\") decides" },
           { name: "value / defaultValue", type: "number | null", description: "whole number; null is empty" },
           { name: "onValueChange", type: "(value: number | null) => void", description: "called with the plain number" },
           { name: "locale", type: "string", description: 'default "id-ID" (dot for thousands)' },

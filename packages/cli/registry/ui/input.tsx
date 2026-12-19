@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 const inputVariants = cva(
   [
-    "flex w-full items-center py-0 leading-normal min-w-0 rounded-[var(--orbit-radius)] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))]",
+    "flex w-full items-center py-0 leading-normal min-w-0 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))]",
     "text-[var(--orbit-foreground)] placeholder:text-[var(--orbit-muted-foreground)]",
     "transition-[border-color,box-shadow] duration-150 outline-none",
     "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
@@ -44,10 +44,15 @@ const inputVariants = cva(
       // Each size steps about 8px in height on phones (36 / 44 / 56px) and desktop
       // (32 / 40 / 48px), so the sizes read as different. Phone text stays 16px or
       // more, so iOS Safari does not zoom in on focus.
+      // Corner shape. Without it, --orbit-shape (on <html> or a parent) decides: rounded by default.
+      shape: {
+        rounded: "[--orbit-control-radius:var(--orbit-radius)] [--orbit-control-inset:0rem]",
+        pill: "[--orbit-control-radius:9999px] [--orbit-control-inset:0.375rem]",
+      },
       size: {
-        sm: "h-9 px-3 text-base md:h-8 md:px-2.5 md:text-[13px]",
-        default: "h-11 px-3.5 text-[17px] md:h-10 md:text-[15px]",
-        lg: "h-14 px-5 text-xl md:h-12 md:px-4 md:text-[17px]",
+        sm: "h-9 px-[calc(0.75rem+var(--orbit-control-inset,0rem))] text-base md:h-8 md:px-[calc(0.625rem+var(--orbit-control-inset,0rem))] md:text-[13px]",
+        default: "h-11 px-[calc(0.875rem+var(--orbit-control-inset,0rem))] text-[17px] md:h-10 md:text-[15px]",
+        lg: "h-14 px-[calc(1.25rem+var(--orbit-control-inset,0rem))] text-xl md:h-12 md:px-[calc(1rem+var(--orbit-control-inset,0rem))] md:text-[17px]",
       },
     },
     defaultVariants: {
@@ -64,12 +69,12 @@ export interface InputProps
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, variant, size, type = "text", ...props }, ref) => (
+  ({ className, variant, size, shape, type = "text", ...props }, ref) => (
     <InputPrimitive
       ref={ref as React.Ref<HTMLElement>}
       type={type}
       data-slot="input"
-      className={cn(inputVariants({ variant, size }), className)}
+      className={cn(inputVariants({ variant, size, shape }), className)}
       {...props}
     />
   )

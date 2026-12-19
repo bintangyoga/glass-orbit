@@ -100,6 +100,7 @@ import {
 
 | Prop | Type | Description |
 | --- | --- | --- |
+| `ComboboxTrigger shape / ComboboxContent shape` | `"rounded" \| "pill"` | field and list rows; the list itself stays rounded |
 | `Combobox` | `Base UI Combobox.Root` | items, value, onValueChange, multiple, filter, name... |
 | `itemToStringLabel` | `(item) => string` | the label shown and searched, for objects |
 | `isItemEqualToValue` | `(a, b) => boolean` | when objects are rebuilt between renders |

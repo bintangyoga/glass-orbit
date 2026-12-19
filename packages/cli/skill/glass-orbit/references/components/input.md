@@ -36,6 +36,14 @@ Exports of `input.tsx`:
 <Input variant="solid" placeholder="Solid" />
 ```
 
+## Shape
+
+`pill` makes the field fully round. The default follows `--orbit-radius`.
+
+```tsx
+<Input shape="pill" placeholder="you@example.com" />
+```
+
 ## Sizes
 
 ```tsx
@@ -58,6 +66,7 @@ import { Input } from "@/components/glass-orbit/input"
 
 | Prop | Type | Description |
 | --- | --- | --- |
+| `shape` | `"rounded" \| "pill"` | corner shape; rounded follows --orbit-radius, pill is fully round. Without it, --orbit-shape (data-orbit-shape="pill") decides |
 | `variant` | `"glass" \| "solid"` | default glass |
 | `size` | `"sm" \| "default" \| "lg"` | 36 / 44 / 56px tall on phones, 32 / 40 / 48px from 768px up. Phone text stays 16px or more to avoid zoom |
 | `aria-invalid` | `boolean` | shows the error style |

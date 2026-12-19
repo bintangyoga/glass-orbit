@@ -6,6 +6,22 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- New: Tabs `active` ("primary" by default, or "surface" for the previous raised
+  neutral pill). The active tab of segmented Tabs is now filled with the primary
+  colour. This changes the default look; pass `active="surface"` to keep the old one.
+- New: `shape` ("rounded" or "pill") on Input, CurrencyInput, Select, Combobox,
+  DatePicker, ColorPicker, Tabs, Pagination and Button (which already had it), on
+  the list of Select, Combobox and DropdownMenu (their rows), and on Checkbox
+  ("rounded" or "round") and Badge ("pill" or "rounded"). Set
+  `data-orbit-shape="pill"` on `<html>` or a parent to change them all at once;
+  a component's own `shape` wins. The Orbit panel in the docs has a Shape control.
+  Without any of it nothing changes, except that Button no longer forces
+  `shape="rounded"` by default, so it follows `--orbit-shape` too.
+- New: CurrencyInput `currency` ("IDR", "USD", "EUR"...), `currencyPlacement`
+  and `currencyDisplay`. The unit can also be any text with `prefix` and
+  `suffix`, and the field now measures it, so a long unit never runs into the number.
+- Fixed: the CurrencyInput prefix was hidden behind the field's new fill.
+
 ## 0.20.0 (2026-12-19)
 
 The same field style across form components.

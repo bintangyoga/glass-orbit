@@ -80,6 +80,7 @@ import {
 
 | Prop | Type | Description |
 | --- | --- | --- |
+| `ColorPickerTrigger shape` | `"rounded" \| "pill"` | corner shape of the trigger field |
 | `ColorPicker value / defaultValue` | `string` | a 6-digit hex, e.g. "#3087ed" |
 | `ColorPicker onValueChange` | `(hex: string) => void` | every change, also while dragging |
 | `ColorPicker onValueCommit` | `(hex: string) => void` | when a drag, key press, swatch or field edit is finished |

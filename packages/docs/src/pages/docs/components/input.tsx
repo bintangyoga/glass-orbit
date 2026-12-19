@@ -44,6 +44,15 @@ export default function InputPage() {
         </ComponentPreview>
       </DocSection>
 
+      <DocSection title="Shape" description={<><code>pill</code> makes the field fully round. The default follows <code>--orbit-radius</code>.</>}>
+        <ComponentPreview code={`<Input shape="pill" placeholder="you@example.com" />`}>
+          <div className="grid w-full max-w-sm gap-3">
+            <Input placeholder="Rounded" aria-label="Rounded" />
+            <Input shape="pill" placeholder="Pill" aria-label="Pill" />
+          </div>
+        </ComponentPreview>
+      </DocSection>
+
       <DocSection title="Sizes">
         <ComponentPreview code={`<Input size="sm" />  <Input />  <Input size="lg" />`}>
           <div className="grid w-full max-w-sm gap-3">
@@ -62,6 +71,7 @@ export default function InputPage() {
 
       <ApiReference
         props={[
+          { name: "shape", type: '"rounded" | "pill"', description: "corner shape; rounded follows --orbit-radius, pill is fully round. Without it, --orbit-shape (data-orbit-shape=\"pill\") decides" },
           { name: "variant", type: '"glass" | "solid"', description: "default glass" },
           { name: "size", type: '"sm" | "default" | "lg"', description: "36 / 44 / 56px tall on phones, 32 / 40 / 48px from 768px up. Phone text stays 16px or more to avoid zoom" },
           { name: "aria-invalid", type: "boolean", description: "shows the error style" },

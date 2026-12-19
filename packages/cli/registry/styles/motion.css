@@ -149,3 +149,13 @@
     animation-duration: 1ms !important;
   }
 }
+
+/*
+ * Shape: --orbit-shape. data-orbit-shape="pill" on <html> (or any parent) makes buttons,
+ * fields, tabs, pagination, list rows, checkboxes and badges fully round. Without it
+ * everything follows --orbit-radius. A component's own `shape` prop wins over this.
+ */
+[data-orbit-shape="pill"] {
+  --orbit-control-radius: 9999px;
+  --orbit-control-inset: 0.375rem;
+}

@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
  * size="sm" makes a compact control, about 32px tall, for small segment switches
  * such as a chart card's Total / New toggle. Set it on Tabs or on TabsList.
  * The active pill (segmented) or line (underline) slides to the tab you pick.
+ * active="primary" (default) fills the active pill with the primary colour;
+ * active="surface" keeps the raised neutral pill. shape="pill" makes the track and pill fully round.
  * Built on Base UI Tabs.
  *
  * <Tabs defaultValue="account">
@@ -31,19 +33,34 @@ import { cn } from "@/lib/utils";
 type WithClassName<P> = Omit<P, "className"> & { className?: string };
 
 type TabsSize = "md" | "sm";
+type TabsActive = "primary" | "surface";
+type TabsShape = "rounded" | "pill";
+
+/** Sets the shared control radius for this component only (global: [data-orbit-shape="pill"]) */
+const SHAPE_CLASS: Record<TabsShape, string> = {
+  rounded: "[--orbit-control-radius:var(--orbit-radius)]",
+  pill: "[--orbit-control-radius:9999px]",
+};
 
 /** The size set on Tabs, read by TabsList when it has no size of its own */
 const TabsSizeContext = React.createContext<TabsSize | undefined>(undefined);
+const TabsOptionsContext = React.createContext<{ active?: TabsActive; shape?: TabsShape }>({});
 
 const Tabs = React.forwardRef<
   HTMLDivElement,
   WithClassName<TabsPrimitive.Root.Props> & {
     /** "md" (default): 44px tabs on phones, 36px from md up. "sm": a compact 32px control. */
     size?: TabsSize;
+    /** Segmented only. "primary" (default): the active pill takes the primary colour. "surface": the raised neutral pill. */
+    active?: TabsActive;
+    /** "rounded" (default, follows --orbit-radius) or "pill" (fully round). Without it, --orbit-shape decides. */
+    shape?: TabsShape;
   }
->(({ className, size, ...props }, ref) => (
+>(({ className, size, active, shape, ...props }, ref) => (
   <TabsSizeContext.Provider value={size}>
-    <TabsPrimitive.Root ref={ref} data-slot="tabs" data-size={size} className={className} {...props} />
+    <TabsOptionsContext.Provider value={{ active, shape }}>
+      <TabsPrimitive.Root ref={ref} data-slot="tabs" data-size={size} className={className} {...props} />
+    </TabsOptionsContext.Provider>
   </TabsSizeContext.Provider>
 ));
 Tabs.displayName = "Tabs";
@@ -73,9 +90,9 @@ const tabsListVariants = cva(
     },
     compoundVariants: [
       // md: 3px between the track's edge and the active pill
-      { variant: "segmented", size: "md", className: "rounded-[calc(var(--orbit-radius)+0.1875rem)] p-[3px]" },
+      { variant: "segmented", size: "md", className: "rounded-[calc(var(--orbit-control-radius,var(--orbit-radius))+0.1875rem)] p-[3px]" },
       // sm: a 2px gap around the 26px pill, so the control is 32px tall with its border
-      { variant: "segmented", size: "sm", className: "rounded-[calc(var(--orbit-radius)+0.125rem)] p-0.5" },
+      { variant: "segmented", size: "sm", className: "rounded-[calc(var(--orbit-control-radius,var(--orbit-radius))+0.125rem)] p-0.5" },
       { variant: "underline", size: "sm", className: "gap-0" },
     ],
     defaultVariants: {
@@ -150,9 +167,18 @@ function useTabsIndicator(
 
 const TabsList = React.forwardRef<
   HTMLDivElement,
-  WithClassName<TabsPrimitive.List.Props> & VariantProps<typeof tabsListVariants>
->(({ className, variant = "segmented", size: sizeProp, activateOnFocus = true, children, ...props }, forwardedRef) => {
+  WithClassName<TabsPrimitive.List.Props> &
+    VariantProps<typeof tabsListVariants> & {
+      /** Segmented only: "primary" (default) or "surface". Set it on Tabs or here. */
+      active?: TabsActive;
+      /** "rounded" or "pill". Set it on Tabs or here. */
+      shape?: TabsShape;
+    }
+>(({ className, variant = "segmented", size: sizeProp, active: activeProp, shape: shapeProp, activateOnFocus = true, children, ...props }, forwardedRef) => {
   const sizeFromTabs = React.useContext(TabsSizeContext);
+  const options = React.useContext(TabsOptionsContext);
+  const active = activeProp ?? options.active ?? "primary";
+  const shape = shapeProp ?? options.shape;
   const size = sizeProp ?? sizeFromTabs ?? "md";
   const listRef = React.useRef<HTMLDivElement | null>(null);
   const indicatorRef = React.useRef<HTMLSpanElement | null>(null);
@@ -174,11 +200,12 @@ const TabsList = React.forwardRef<
       data-slot="tabs-list"
       data-variant={variant}
       data-size={size}
+      data-accent={active}
       // Until the indicator is placed (server render, first paint), the active tab
       // paints its own pill or line, so nothing jumps.
       data-indicator={ready ? "ready" : undefined}
       data-static={ready ? undefined : variant}
-      className={cn(tabsListVariants({ variant, size }), className)}
+      className={cn(tabsListVariants({ variant, size }), shape && SHAPE_CLASS[shape], className)}
       {...props}
     >
       <span
@@ -194,9 +221,13 @@ const TabsList = React.forwardRef<
           "data-[animate]:ease-[var(--orbit-ease-tabs,cubic-bezier(0.32,0.72,0,1))] motion-reduce:data-[animate]:transition-none",
           // segmented: a raised glass pill behind the active tab, with a hairline edge so
           // it stands apart from the track in light mode too
-          "group-data-[variant=segmented]/tabs-list:rounded-[var(--orbit-radius)]",
-          "group-data-[variant=segmented]/tabs-list:bg-[var(--orbit-popover)]",
-          "group-data-[variant=segmented]/tabs-list:shadow-[0_0_0_1px_color-mix(in_srgb,var(--orbit-foreground)_22%,var(--orbit-border)),0_2px_10px_-3px_color-mix(in_srgb,var(--orbit-shadow,#000)_28%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
+          "group-data-[variant=segmented]/tabs-list:rounded-[var(--orbit-control-radius,var(--orbit-radius))]",
+          "group-data-[variant=segmented]/tabs-list:group-data-[accent=surface]/tabs-list:bg-[var(--orbit-popover)]",
+          "group-data-[variant=segmented]/tabs-list:group-data-[accent=surface]/tabs-list:shadow-[0_0_0_1px_color-mix(in_srgb,var(--orbit-foreground)_22%,var(--orbit-border)),0_2px_10px_-3px_color-mix(in_srgb,var(--orbit-shadow,#000)_28%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
+          // primary: filled with the primary colour, the Default Button's sheen and a soft lift
+          "group-data-[variant=segmented]/tabs-list:group-data-[accent=primary]/tabs-list:bg-[var(--orbit-primary)]",
+          "group-data-[variant=segmented]/tabs-list:group-data-[accent=primary]/tabs-list:[background-image:linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_22%,transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_14%,transparent))]",
+          "group-data-[variant=segmented]/tabs-list:group-data-[accent=primary]/tabs-list:shadow-[0_0_0_1px_color-mix(in_srgb,var(--orbit-gradient-shadow)_30%,var(--orbit-primary)),0_2px_8px_-2px_color-mix(in_srgb,var(--orbit-primary)_45%,transparent)]",
           // underline: a gradient line along the bottom of the active tab
           "group-data-[variant=underline]/tabs-list:after:absolute group-data-[variant=underline]/tabs-list:after:inset-x-3",
           "group-data-[variant=underline]/tabs-list:after:bottom-0 group-data-[variant=underline]/tabs-list:after:h-0.5",
@@ -251,11 +282,15 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, WithClassName<TabsPrimit
       "group-data-[size=sm]/tabs-list:text-xs group-data-[size=sm]/tabs-list:[&_svg]:size-3.5",
       "group-data-[size=sm]/tabs-list:group-data-[variant=underline]/tabs-list:min-h-8",
       "z-10 data-[active]:font-semibold data-[active]:text-[var(--orbit-foreground)]",
+      "group-data-[variant=segmented]/tabs-list:group-data-[accent=primary]/tabs-list:data-[active]:text-[var(--orbit-primary-foreground)]",
       // segmented
-      "group-data-[variant=segmented]/tabs-list:rounded-[var(--orbit-radius)]",
+      "group-data-[variant=segmented]/tabs-list:rounded-[var(--orbit-control-radius,var(--orbit-radius))]",
       // Before the sliding indicator is placed, the active tab draws its own pill or line
-      "group-data-[static=segmented]/tabs-list:data-[active]:bg-[var(--orbit-popover)]",
-      "group-data-[static=segmented]/tabs-list:data-[active]:shadow-[0_0_0_1px_color-mix(in_srgb,var(--orbit-foreground)_22%,var(--orbit-border)),0_2px_10px_-3px_color-mix(in_srgb,var(--orbit-shadow,#000)_28%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
+      "group-data-[static=segmented]/tabs-list:group-data-[accent=primary]/tabs-list:data-[active]:bg-[var(--orbit-primary)]",
+      "group-data-[static=segmented]/tabs-list:group-data-[accent=primary]/tabs-list:data-[active]:[background-image:linear-gradient(to_bottom,color-mix(in_srgb,var(--orbit-highlight)_22%,transparent),transparent_50%,color-mix(in_srgb,var(--orbit-highlight)_14%,transparent))]",
+      "group-data-[static=segmented]/tabs-list:group-data-[accent=primary]/tabs-list:data-[active]:shadow-[0_0_0_1px_color-mix(in_srgb,var(--orbit-gradient-shadow)_30%,var(--orbit-primary)),0_2px_8px_-2px_color-mix(in_srgb,var(--orbit-primary)_45%,transparent)]",
+      "group-data-[static=segmented]/tabs-list:group-data-[accent=surface]/tabs-list:data-[active]:bg-[var(--orbit-popover)]",
+      "group-data-[static=segmented]/tabs-list:group-data-[accent=surface]/tabs-list:data-[active]:shadow-[0_0_0_1px_color-mix(in_srgb,var(--orbit-foreground)_22%,var(--orbit-border)),0_2px_10px_-3px_color-mix(in_srgb,var(--orbit-shadow,#000)_28%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
       "group-data-[static=underline]/tabs-list:data-[active]:after:absolute group-data-[static=underline]/tabs-list:data-[active]:after:inset-x-3",
       "group-data-[static=underline]/tabs-list:data-[active]:after:bottom-0 group-data-[static=underline]/tabs-list:data-[active]:after:h-0.5",
       "group-data-[static=underline]/tabs-list:data-[active]:after:rounded-full group-data-[static=underline]/tabs-list:data-[active]:after:bg-gradient-to-r",

@@ -26,6 +26,16 @@ Exports of `tabs.tsx`:
 </Tabs>
 ```
 
+## Active tab and shape
+
+The active pill takes the primary colour by default. `active="surface"` keeps the raised neutral pill. `shape="pill"` makes the track and pill fully round.
+
+```tsx
+<Tabs defaultValue="photos" active="surface">…</Tabs>
+<Tabs defaultValue="photos" shape="pill">…</Tabs>
+<Tabs defaultValue="photos" shape="pill" active="surface">…</Tabs>
+```
+
 ## Underline
 
 Plain text tabs with a gradient line under the active one.
@@ -79,6 +89,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/glass-orb
 
 | Prop | Type | Description |
 | --- | --- | --- |
+| `active` | `"primary" \| "surface"` | segmented: the active pill takes the primary colour (default) or stays a raised neutral surface. On Tabs or TabsList |
+| `shape` | `"rounded" \| "pill"` | track and active pill: rounded follows --orbit-radius, pill is fully round. On Tabs or TabsList |
 | `variant` | `"segmented" \| "underline"` | on TabsList (default segmented) |
 | `size` | `"md" \| "sm"` | on Tabs or TabsList (default md). sm is about 32px tall; a size on TabsList wins over the one on Tabs |
 | `defaultValue / value` | `string` | on Tabs, as in Base UI Tabs |
