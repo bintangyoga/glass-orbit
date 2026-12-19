@@ -6,6 +6,17 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- New: `choice-grid` (ChoiceGrid, ChoiceGridItem): pick one option from cards with an
+  icon, a title and a short example, two columns on phones and `columns` (default 3)
+  from 768px. A radio group built on Base UI, so arrow keys move the choice. The
+  chosen card has a brand border, a tint and a check mark; `invalid` gives a red border
+  and `glass={false}` makes the cards opaque.
+- New: `comparison-list` (ComparisonList): a ranked list for one period against the
+  one before, with a value, a bar and the earlier value in words ("Previous Rp520 · up
+  Rp130"; set the words with `comparison`). With `onSelect` each row is a button
+  (`aria-pressed`, `selectedId`), so the list can filter something beside it. BarList
+  in Chart is unchanged.
+
 ## 0.21.2 (2026-12-19)
 
 Tabs keep their width.

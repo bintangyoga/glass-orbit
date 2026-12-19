@@ -679,3 +679,85 @@ describe("chart", () => {
     assert.doesNotMatch(out, / style="/);
   });
 });
+
+describe("choice grid and comparison list", () => {
+  test("both are in the registry, with files that exist", async () => {
+    const { registryEntries: registry } = await load(path.join(root, "../cli/src/registry/items.ts"));
+    for (const name of ["choice-grid", "comparison-list"]) {
+      const item = registry.find((entry) => entry.name === name);
+      assert.ok(item, `${name} is in the registry`);
+      for (const file of item.files) assert.ok(fs.existsSync(path.join(root, "../cli/registry", file.source)), `${file.source} exists`);
+      for (const dep of item.registryDependencies) assert.ok(registry.some((entry) => entry.name === dep), `${name} depends on ${dep}, which exists`);
+    }
+  });
+
+  test("choice grid is a radio group of cards with the chosen one marked", async () => {
+    const { ChoiceGrid, ChoiceGridItem } = await ui("choice-grid");
+    const out = html(
+      h(
+        ChoiceGrid,
+        { label: "What is it for?", defaultValue: "ads", invalid: true },
+        h(ChoiceGridItem, { value: "software", description: "e.g. Canva" }, "Software"),
+        h(ChoiceGridItem, { value: "ads" }, "Ads")
+      )
+    );
+    assert.match(out, /role="radiogroup"/);
+    assert.match(out, /aria-label="What is it for\?"/);
+    assert.match(out, /aria-invalid="true"/);
+    assert.equal((out.match(/role="radio"/g) ?? []).length, 2);
+    assert.equal((out.match(/aria-checked="true"/g) ?? []).length, 1);
+    assert.match(out, /grid-cols-2/);
+    assert.match(out, /md:grid-cols-3/);
+    assert.match(out, /e\.g\. Canva/);
+  });
+
+  test("choice grid takes columns and turns glass off", async () => {
+    const { ChoiceGrid, ChoiceGridItem } = await ui("choice-grid");
+    const out = html(h(ChoiceGrid, { columns: 2, glass: false, disabled: true }, h(ChoiceGridItem, { value: "a" }, "A")));
+    assert.match(out, /md:grid-cols-2/);
+    assert.match(out, /data-orbit-glass="off"/);
+    assert.match(out, /data-disabled/);
+  });
+
+  const items = [
+    { id: "a", label: "Software", value: 650, previous: 520 },
+    { id: "b", label: "Ads", value: 400, previous: 400 },
+    { id: "c", label: "Transport", value: 120, previous: 310 },
+    { id: "d", label: "Meals", value: 50 },
+  ];
+
+  test("comparison list says whether each row went up, down or stayed", async () => {
+    const { ComparisonList } = await ui("comparison-list");
+    const out = html(h(ComparisonList, { title: "Spending", items, valueFormatter: (n) => `Rp${n}` }));
+    assert.match(out, /Previous Rp520 · up Rp130/);
+    assert.match(out, /Previous Rp400 · same/);
+    assert.match(out, /Previous Rp310 · down Rp190/);
+    assert.equal((out.match(/Previous /g) ?? []).length, 3);
+    assert.match(out, /aria-label="Spending"/);
+  });
+
+  test("comparison list uses your words and scales bars to the largest value", async () => {
+    const { ComparisonList } = await ui("comparison-list");
+    const out = html(h(ComparisonList, { title: "t", items, comparison: { previous: "Bulan lalu", up: "naik", down: "turun", same: "sama" } }));
+    assert.match(out, /Bulan lalu 520 · naik 130/);
+    assert.match(out, /width="100%" height="8" rx="4"/);
+    assert.match(out, /width="61.53\d*%"/);
+  });
+
+  test("comparison list rows are buttons only with onSelect", async () => {
+    const { ComparisonList } = await ui("comparison-list");
+    const plain = html(h(ComparisonList, { title: "t", items }));
+    assert.doesNotMatch(plain, /<button/);
+    const live = html(h(ComparisonList, { title: "t", items, onSelect: () => {}, selectedId: "b" }));
+    assert.equal((live.match(/<button/g) ?? []).length, 4);
+    assert.equal((live.match(/aria-pressed="true"/g) ?? []).length, 1);
+    assert.equal((live.match(/aria-pressed="false"/g) ?? []).length, 3);
+  });
+
+  test("comparison list renders no <style> element and no style attribute", async () => {
+    const { ComparisonList } = await ui("comparison-list");
+    const out = html(h(ComparisonList, { title: "t", items, onSelect: () => {} }));
+    assert.doesNotMatch(out, /<style/);
+    assert.doesNotMatch(out, / style="/);
+  });
+});

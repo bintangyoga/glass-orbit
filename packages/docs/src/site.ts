@@ -210,6 +210,16 @@ export const pages: PageMeta[] = [
     description: "A glass React combobox: a select with a search box for long lists, a bottom sheet on phones and a list on desktop. Built on Base UI Combobox.",
   },
   {
+    path: "/docs/components/choice-grid",
+    title: "Choice Grid — Glass Orbit",
+    description: "A glass React choice grid: pick one option from cards with an icon, a title and a short example, two columns on phones. A radio group with arrow-key navigation.",
+  },
+  {
+    path: "/docs/components/comparison-list",
+    title: "Comparison List — Glass Orbit",
+    description: "A glass React ranked list that compares a period with the one before: a value, a bar, and the earlier value in words. Rows can be tapped to filter something.",
+  },
+  {
     path: "/docs/components/alert",
     title: "Alert — Glass Orbit",
     description: "A glass React alert for info, success, warning and error messages, with an action that goes under the text on phones. Errors are announced to screen readers at once.",

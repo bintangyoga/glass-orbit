@@ -40,7 +40,7 @@ This skill was generated from glass-orbit 0.21.2. Its files are rewritten when t
 
 ## Components
 
-38 items. Add any of them with `npx glass-orbit add <name>`.
+40 items. Add any of them with `npx glass-orbit add <name>`.
 
 | Add | What it is | Main exports | Reference |
 | --- | --- | --- | --- |
@@ -54,8 +54,10 @@ This skill was generated from glass-orbit 0.21.2. Its files are rewritten when t
 | `card` | Glass surface with header, content and footer parts | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, … | [card.md](references/components/card.md) |
 | `chart` | SVG area, line and bar charts, bar list, sparkline and gauge, no chart library | `AreaChart`, `LineChart`, `BarChart`, `BarList`, `Sparkline`, `Gauge`, … | [chart.md](references/components/chart.md) |
 | `checkbox` | Checkbox and checkbox group, with an indeterminate state | `Checkbox`, `CheckboxGroup`, `checkboxVariants` | [checkbox.md](references/components/checkbox.md) |
+| `choice-grid` | Pick one option from cards with an icon, a title and a short example, two columns on phones | `ChoiceGrid`, `ChoiceGridItem` | [choice-grid.md](references/components/choice-grid.md) |
 | `color-picker` | Glass colour picker: area, hue, hex/RGB, eyedropper, swatches; sheet on mobile | `ColorPicker`, `ColorPickerTrigger`, `ColorPickerSwatchTrigger`, `ColorPickerContent`, `ColorPickerArea`, `ColorPickerHue`, … | [color-picker.md](references/components/color-picker.md) |
 | `combobox` | Select with a search box for long lists: sheet on mobile, list on desktop | `Combobox`, `ComboboxContent`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxGroupLabel`, `ComboboxItem`, … | [combobox.md](references/components/combobox.md) |
+| `comparison-list` | Ranked rows with a bar and the earlier period's value, each row tappable | `ComparisonList` | [comparison-list.md](references/components/comparison-list.md) |
 | `currency-input` | Money field: thousands grouped as you type (Rp 1.250.000), value kept as a whole number | `CurrencyInput`, `groupSeparator`, `formatCurrencyNumber`, `parseCurrencyInput`, `caretAfterDigits`, `currencyLabel` | [currency-input.md](references/components/currency-input.md) |
 | `date-picker` | Date field with a calendar sheet on mobile, panel on desktop | `DatePicker`, `DatePickerTrigger`, `DatePickerContent`, `DatePickerCalendar`, `DatePickerPresets`, `DatePickerPreset`, … | [date-picker.md](references/components/date-picker.md) |
 | `dialog` | Bottom sheet on mobile, modal on desktop, swipe down to close | `Dialog`, `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent`, `DialogHeader`, … | [dialog.md](references/components/dialog.md) |
