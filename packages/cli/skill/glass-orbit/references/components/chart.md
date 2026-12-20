@@ -122,6 +122,7 @@ import { AreaChart, LineChart, BarChart, BarList, Sparkline, Gauge } from "@/com
 | `data / index` | `object[] / string` | rows, and the key of each row's label (x axis) |
 | `series` | `{ key, label, tone?, dashed?, area? }[]` | lines to draw; BarChart takes one |
 | `valueFormatter` | `(v) => string` | values in the tooltip and table |
+| `haptic` | `boolean` | short vibration each time a finger drag moves to another point (Android only; default false) |
 | `axisFormatter` | `(v) => string` | value axis labels; default compact (20 jt) |
 | `valueAxis` | `boolean \| "auto"` | "auto" shows it from 480px of chart width |
 | `height` | `number` | drawing height in px; default 220 |

@@ -252,6 +252,8 @@ interface CartesianProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"
   locale?: string;
   /** Width used before the chart is measured (server render). Default 640. */
   initialWidth?: number;
+  /** Short vibration each time a finger drag moves to another point (Android; iOS has none). Default false. */
+  haptic?: boolean;
 }
 
 export interface LineChartProps extends CartesianProps {
@@ -445,6 +447,7 @@ function Cartesian(props: (LineChartProps | BarChartProps) & { kind: Kind; defau
     legend,
     locale,
     initialWidth = 640,
+    haptic = false,
     valueFormatter,
     indexFormatter,
     className,
@@ -471,6 +474,10 @@ function Cartesian(props: (LineChartProps | BarChartProps) & { kind: Kind; defau
 
   const isHighlighted = (i: number) =>
     highlight == null ? true : typeof highlight === "number" ? highlight === i : highlight(data[i], i);
+
+  const buzz = (next: number | null) => {
+    if (haptic && next != null && next !== active && typeof navigator !== "undefined") navigator.vibrate?.(8);
+  };
 
   const indexAt = (clientX: number) => {
     const box = measureRef.current?.getBoundingClientRect();
@@ -508,7 +515,9 @@ function Cartesian(props: (LineChartProps | BarChartProps) & { kind: Kind; defau
         onPointerMove={(event) => {
           // Mouse follows on hover; touch and pen follow while pressed (hold and drag).
           if (event.pointerType === "mouse" || event.currentTarget.hasPointerCapture(event.pointerId)) {
-            setActive(indexAt(event.clientX));
+            const next = indexAt(event.clientX);
+            if (event.pointerType !== "mouse") buzz(next);
+            setActive(next);
           }
         }}
         onPointerLeave={(event) => {
@@ -518,7 +527,9 @@ function Cartesian(props: (LineChartProps | BarChartProps) & { kind: Kind; defau
           if (event.pointerType !== "mouse") {
             event.currentTarget.setPointerCapture(event.pointerId);
             sticky.current = true;
-            setActive(indexAt(event.clientX));
+            const next = indexAt(event.clientX);
+            buzz(next);
+            setActive(next);
           }
         }}
         className="relative w-full touch-pan-y select-none rounded-[calc(var(--orbit-radius)*0.5)] outline-none focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]"

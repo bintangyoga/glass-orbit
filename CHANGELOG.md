@@ -7,6 +7,7 @@ version can contain breaking changes).
 ## Unreleased
 
 - Fix (GORB-11): Chart (Line, Area, Bar) tooltip now follows a finger or pen on hold and drag, not only a tap. Vertical page scroll still works; a tap still keeps the tooltip.
+- New: `haptic` on LineChart, AreaChart and BarChart vibrates the phone briefly each time a finger drag moves to another point (Android; off by default).
 
 ## 0.22.0 (2026-12-19)
 

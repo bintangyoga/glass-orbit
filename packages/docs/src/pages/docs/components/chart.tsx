@@ -239,6 +239,7 @@ export default function ChartPage() {
           { name: "data / index", type: "object[] / string", description: "rows, and the key of each row's label (x axis)" },
           { name: "series", type: "{ key, label, tone?, dashed?, area? }[]", description: "lines to draw; BarChart takes one" },
           { name: "valueFormatter", type: "(v) => string", description: "values in the tooltip and table" },
+          { name: "haptic", type: "boolean", description: "short vibration each time a finger drag moves to another point (Android only; default false)" },
           { name: "axisFormatter", type: "(v) => string", description: "value axis labels; default compact (20 jt)" },
           { name: "valueAxis", type: 'boolean | "auto"', description: '"auto" shows it from 480px of chart width' },
           { name: "height", type: "number", description: "drawing height in px; default 220" },
