@@ -6,6 +6,8 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- Fixed (GORB-16): an `Illustration` whose `animate` changes from `true` to `"hover"` or `"in-view"` no longer keeps moving while idle.
+
 ## 0.23.1 (2026-12-20)
 
 Illustration cleanup.
