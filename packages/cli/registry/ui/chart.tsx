@@ -277,7 +277,7 @@ function useCartesian(
   props: CartesianProps & { kind: Kind; series: ChartSeries[]; startAtZero?: boolean },
   width: number
 ) {
-  const { data, index, series, height = 220, kind, valueAxis = "auto", locale, startAtZero = true } = props;
+  const { data, series, height = 220, kind, valueAxis = "auto", locale, startAtZero = true } = props;
   const showAxis = valueAxis === "auto" ? width >= 480 : valueAxis;
   const axisFormat = props.axisFormatter ?? defaultCompact(locale);
 
