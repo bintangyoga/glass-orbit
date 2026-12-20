@@ -1151,6 +1151,8 @@ function useTrigger(ref: React.RefObject<SVGSVGElement | null>, mode: Illustrati
     const svg = ref.current;
     if (!svg || !mode) return;
     if (mode === true) return setOn(true);
+    // Switching from "always" must not leave it playing while idle
+    setOn(false);
     if (mode === "in-view") {
       const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { threshold: 0.35 });
       io.observe(svg);
