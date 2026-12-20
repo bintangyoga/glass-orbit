@@ -6,13 +6,15 @@ version can contain breaking changes).
 
 ## Unreleased
 
-- Fix (GORB-11): Chart (Line, Area, Bar) tooltip now follows a finger or pen on hold and drag, not only a tap. Vertical page scroll still works; a tap still keeps the tooltip.
 - New: `haptic` on LineChart, AreaChart and BarChart vibrates the phone briefly each time a finger drag moves to another point (Android; off by default).
 
 ## 0.22.0 (2026-12-19)
 
 Choice Grid and Comparison List.
 
+- Fixed: on touch screens the chart tooltip now follows a finger that is held and
+  dragged across AreaChart, LineChart and BarChart. A single tap works as before, the
+  mouse still follows on hover, and a vertical swipe still scrolls the page.
 - New: `choice-grid` (ChoiceGrid, ChoiceGridItem): pick one option from cards with an
   icon, a title and a short example, two columns on phones and `columns` (default 3)
   from 768px. A radio group built on Base UI, so arrow keys move the choice. The

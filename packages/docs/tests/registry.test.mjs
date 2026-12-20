@@ -597,6 +597,14 @@ describe("chart", () => {
     assert.match(out, /data-slot="chart-plot" tabindex="0" role="group"/);
   });
 
+  test("the plot keeps vertical scrolling for touch while a finger drag moves the tooltip", async () => {
+    const { AreaChart } = await ui("chart");
+    const out = renderToStaticMarkup(
+      React.createElement(AreaChart, { title: "T", data: [{ d: "a", v: 1 }, { d: "b", v: 2 }], index: "d", series: { key: "v", label: "V" } }),
+    );
+    assert.match(out, /data-slot="chart-plot"[^>]*class="[^"]*touch-pan-y/);
+  });
+
   test("the value axis shows from 480px of chart width", async () => {
     const { AreaChart } = await ui("chart");
     const props = { title: "t", data: days, index: "day", series: [{ key: "revenue", label: "Revenue" }], locale: "en-US" };

@@ -470,6 +470,7 @@ function Cartesian(props: (LineChartProps | BarChartProps) & { kind: Kind; defau
   const fmt = valueFormatter ?? defaultNumber(locale);
   const label = (i: number) => (indexFormatter ? indexFormatter(data[i]?.[index], i) : String(data[i]?.[index] ?? ""));
   const { active, setActive, rootRef, sticky, onKeyDown, onBlur } = useActiveIndex(data.length);
+  const pressed = React.useRef(false);
   const gradientId = React.useId().replace(/:/g, "");
 
   const isHighlighted = (i: number) =>
@@ -513,8 +514,8 @@ function Cartesian(props: (LineChartProps | BarChartProps) & { kind: Kind; defau
         onKeyDown={onKeyDown}
         onBlur={onBlur}
         onPointerMove={(event) => {
-          // Mouse follows on hover; touch and pen follow while pressed (hold and drag).
-          if (event.pointerType === "mouse" || event.currentTarget.hasPointerCapture(event.pointerId)) {
+          // Touch and pen follow the finger only while pressed; the mouse follows on hover.
+          if (event.pointerType === "mouse" || pressed.current) {
             const next = indexAt(event.clientX);
             if (event.pointerType !== "mouse") buzz(next);
             setActive(next);
@@ -527,11 +528,14 @@ function Cartesian(props: (LineChartProps | BarChartProps) & { kind: Kind; defau
           if (event.pointerType !== "mouse") {
             event.currentTarget.setPointerCapture(event.pointerId);
             sticky.current = true;
+            pressed.current = true;
             const next = indexAt(event.clientX);
             buzz(next);
             setActive(next);
           }
         }}
+        onPointerUp={() => (pressed.current = false)}
+        onPointerCancel={() => (pressed.current = false)}
         className="relative w-full touch-pan-y select-none rounded-[calc(var(--orbit-radius)*0.5)] outline-none focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]"
         {...(domProps as React.HTMLAttributes<HTMLDivElement>)}
       >
