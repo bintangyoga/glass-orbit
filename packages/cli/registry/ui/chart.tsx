@@ -252,6 +252,8 @@ interface CartesianProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"
   locale?: string;
   /** Width used before the chart is measured (server render). Default 640. */
   initialWidth?: number;
+  /** Short vibration each time a finger drag moves to another point (Android; iOS has none). Default false. */
+  haptic?: boolean;
 }
 
 export interface LineChartProps extends CartesianProps {
@@ -445,6 +447,7 @@ function Cartesian(props: (LineChartProps | BarChartProps) & { kind: Kind; defau
     legend,
     locale,
     initialWidth = 640,
+    haptic = false,
     valueFormatter,
     indexFormatter,
     className,
@@ -472,6 +475,10 @@ function Cartesian(props: (LineChartProps | BarChartProps) & { kind: Kind; defau
 
   const isHighlighted = (i: number) =>
     highlight == null ? true : typeof highlight === "number" ? highlight === i : highlight(data[i], i);
+
+  const buzz = (next: number | null) => {
+    if (haptic && next != null && next !== active && typeof navigator !== "undefined") navigator.vibrate?.(8);
+  };
 
   const indexAt = (clientX: number) => {
     const box = measureRef.current?.getBoundingClientRect();
@@ -508,16 +515,23 @@ function Cartesian(props: (LineChartProps | BarChartProps) & { kind: Kind; defau
         onBlur={onBlur}
         onPointerMove={(event) => {
           // Touch and pen follow the finger only while pressed; the mouse follows on hover.
-          if (event.pointerType === "mouse" || pressed.current) setActive(indexAt(event.clientX));
+          if (event.pointerType === "mouse" || pressed.current) {
+            const next = indexAt(event.clientX);
+            if (event.pointerType !== "mouse") buzz(next);
+            setActive(next);
+          }
         }}
         onPointerLeave={(event) => {
           if (event.pointerType === "mouse" && !sticky.current) setActive(null);
         }}
         onPointerDown={(event) => {
           if (event.pointerType !== "mouse") {
+            event.currentTarget.setPointerCapture(event.pointerId);
             sticky.current = true;
             pressed.current = true;
-            setActive(indexAt(event.clientX));
+            const next = indexAt(event.clientX);
+            buzz(next);
+            setActive(next);
           }
         }}
         onPointerUp={() => (pressed.current = false)}
