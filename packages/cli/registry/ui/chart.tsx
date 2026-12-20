@@ -506,13 +506,17 @@ function Cartesian(props: (LineChartProps | BarChartProps) & { kind: Kind; defau
         onKeyDown={onKeyDown}
         onBlur={onBlur}
         onPointerMove={(event) => {
-          if (event.pointerType === "mouse") setActive(indexAt(event.clientX));
+          // Mouse follows on hover; touch and pen follow while pressed (hold and drag).
+          if (event.pointerType === "mouse" || event.currentTarget.hasPointerCapture(event.pointerId)) {
+            setActive(indexAt(event.clientX));
+          }
         }}
         onPointerLeave={(event) => {
           if (event.pointerType === "mouse" && !sticky.current) setActive(null);
         }}
         onPointerDown={(event) => {
           if (event.pointerType !== "mouse") {
+            event.currentTarget.setPointerCapture(event.pointerId);
             sticky.current = true;
             setActive(indexAt(event.clientX));
           }

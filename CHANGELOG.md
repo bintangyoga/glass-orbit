@@ -6,6 +6,8 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- Fix (GORB-11): Chart (Line, Area, Bar) tooltip now follows a finger or pen on hold and drag, not only a tap. Vertical page scroll still works; a tap still keeps the tooltip.
+
 ## 0.22.0 (2026-12-19)
 
 Choice Grid and Comparison List.
