@@ -64,11 +64,6 @@ const NOTFOUND_sparks = (x: number, y: number, a: number, r0: number, r1: number
 /* no-connection */
 const NOCONN_CLOUD = "M86 122a22 22 0 0 1 2-44 30 30 0 0 1 56-6 24 24 0 0 1 10 50Z";
 const NOCONN_M_CLOUD = "M30 70a14 14 0 0 1 1-28 19 19 0 0 1 35-4 15 15 0 0 1 5 32Z";
-/** An upward arc of radius r around x, y, as in a wifi mark. */
-const NOCONN_arc = (x: number, y: number, r: number) => {
-  const k = r * 0.7071;
-  return `M${(x - k).toFixed(1)} ${(y - k).toFixed(1)}A${r} ${r} 0 0 1 ${(x + k).toFixed(1)} ${(y - k).toFixed(1)}`;
-};
 
 /* upload */
 const UPLOAD_CLOUD = "M86 124a22 22 0 0 1 2-44 30 30 0 0 1 56-6 24 24 0 0 1 10 50Z";
