@@ -23,6 +23,7 @@ Exports of `chart.tsx`:
   series={[{ key: "revenue", label: "Revenue" }]}
   valueFormatter={rupiah}
   locale="id-ID"
+  haptic                      // Android: a short buzz as a finger drag moves to the next point
 />
 ```
 

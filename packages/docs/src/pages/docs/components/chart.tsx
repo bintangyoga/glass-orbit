@@ -59,6 +59,7 @@ export default function ChartPage() {
   series={[{ key: "revenue", label: "Revenue" }]}
   valueFormatter={rupiah}
   locale="id-ID"
+  haptic                      // Android: a short buzz as a finger drag moves to the next point
 />`}
         >
           <Card className="w-full">
@@ -77,6 +78,7 @@ export default function ChartPage() {
                 series={[{ key: "revenue", label: "Revenue" }]}
                 valueFormatter={rupiah}
                 locale="id-ID"
+                haptic
               />
             </CardContent>
           </Card>
