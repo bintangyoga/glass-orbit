@@ -6,6 +6,8 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- Fixed: `illustration.tsx` and `illustration-scenes.tsx` no longer carry an unused import and an unused helper, so a project with `noUnusedLocals` can copy them and still compile. No visual change.
+
 ## 0.23.0 (2026-12-20)
 
 Chart haptics.

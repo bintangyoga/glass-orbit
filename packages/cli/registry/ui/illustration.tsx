@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { Backdrop, Gear, glass, ILLUSTRATION_MOTION_CSS, lineProps, MiniBackdrop, ml, Move, P, round, sparkle, star, type Draw } from "./illustration-parts";
+import { Backdrop, Gear, glass, ILLUSTRATION_MOTION_CSS, lineProps, MiniBackdrop, ml, Move, P, round, star, type Draw } from "./illustration-parts";
 import { scenes } from "./illustration-scenes";
 
 /**
