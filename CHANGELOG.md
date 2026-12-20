@@ -6,6 +6,10 @@ version can contain breaking changes).
 
 ## Unreleased
 
+## 0.23.0 (2026-12-20)
+
+Chart haptics.
+
 - New: `haptic` on LineChart, AreaChart and BarChart vibrates the phone briefly each time a finger drag moves to another point (Android; off by default).
 
 ## 0.22.0 (2026-12-19)
