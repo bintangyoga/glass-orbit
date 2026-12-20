@@ -6,6 +6,8 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- Docs (GORB-18): the Area chart demo on the Chart page uses `haptic`, so a phone can try it.
+
 ## 0.23.2 (2026-12-20)
 
 Illustration motion fix.
