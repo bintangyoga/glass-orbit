@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-**Glass-style React UI components, built mobile first.**
+**Mobile-first glassmorphic React component library.**
 
 Every component is designed for the phone first and adapts on desktop by itself: a Dialog is a bottom sheet you swipe away on a phone and a centered modal on a laptop, a Select opens a big-row sheet on mobile and a menu on desktop. One import, the same code for every screen. Glass surfaces with depth and a soft shine, and a solid look whenever you want it.
 
