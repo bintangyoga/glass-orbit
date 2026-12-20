@@ -11,6 +11,7 @@ version can contain breaking changes).
 Chart haptics.
 
 - New: `haptic` on LineChart, AreaChart and BarChart vibrates the phone briefly each time a finger drag moves to another point (Android; off by default).
+- Fixed: `chart.tsx` no longer declares an unused `index` in its cartesian hook, so a project with `noUnusedLocals` can copy the file and still compile.
 
 ## 0.22.0 (2026-12-19)
 
