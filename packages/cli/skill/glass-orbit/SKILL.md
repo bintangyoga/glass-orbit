@@ -40,7 +40,7 @@ This skill was generated from glass-orbit 0.23.2. Its files are rewritten when t
 
 ## Components
 
-40 items. Add any of them with `npx glass-orbit add <name>`.
+42 items. Add any of them with `npx glass-orbit add <name>`.
 
 | Add | What it is | Main exports | Reference |
 | --- | --- | --- | --- |
@@ -64,6 +64,7 @@ This skill was generated from glass-orbit 0.23.2. Its files are rewritten when t
 | `dropdown-menu` | Action sheet on mobile, anchored menu on desktop | `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, … | [dropdown-menu.md](references/components/dropdown-menu.md) |
 | `empty-state` | What an empty list or a search with no results shows, with an illustration and actions | `EmptyState` | [empty-state.md](references/components/empty-state.md) |
 | `field` | Label, hint and error linked to a control for screen readers | `Field`, `FieldContent`, `FieldItem`, `FieldSet`, `FieldLegend`, `FieldLabel`, … | [field.md](references/components/field.md) |
+| `file-upload` | Upload files of any type with progress, cancel and retry, built from parts and a headless hook | `FileUpload`, `FileUploadDropzone`, `FileUploadTrigger`, `FileUploadList`, `FileUploadError`, `FileUploadItem`, … | [file-upload.md](references/components/file-upload.md) |
 | `illustration` | 32 recolourable spot illustrations with mini spots, 5 more scenes each, keywords and search, for empty states, dialogs and status | `Illustration`, `illustrationAccents`, `illustrationScenes`, `illustrations`, `searchIllustrations`, `illustrationToSvg`, … | [illustrations.md](references/illustrations.md) |
 | `image-upload` | Photos with preview, remove and reorder: tap to pick on mobile, drop and drag on desktop | `ImageUpload`, `acceptsFile`, `validateImageFiles`, `moveItem`, `createImageItems` | [image-upload.md](references/components/image-upload.md) |
 | `input` | Text field sized for touch, no zoom on iOS | `Input`, `inputVariants` | [input.md](references/components/input.md) |
@@ -71,6 +72,7 @@ This skill was generated from glass-orbit 0.23.2. Its files are rewritten when t
 | `pagination` | Page links with touch-sized buttons and a page range helper | `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext`, … | [pagination.md](references/components/pagination.md) |
 | `popover` | Bottom sheet on mobile, glass panel by its trigger on desktop | `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription`, … | [popover.md](references/components/popover.md) |
 | `print` | Print layouts at real size: code cards, packing slips and shipping labels, with a preview | `MM_TO_PX`, `PrintArea`, `PrintAvoidBreak`, `PrintGrid`, `PrintPage`, `resolvePageSize`, … | [print.md](references/components/print.md) |
+| `progress` | Progress bar and ring built from parts, with an indeterminate state and size and tone options | `Progress`, `ProgressTrack`, `ProgressIndicator`, `ProgressLabel`, `ProgressValue`, `ProgressCircle` | [progress.md](references/components/progress.md) |
 | `radio-group` | Pick one option, with arrow-key navigation | `RadioGroup`, `RadioGroupItem`, `radioVariants` | [radio-group.md](references/components/radio-group.md) |
 | `responsive-sheet` | Old name for dialog, kept so existing imports work | `ResponsiveSheet`, `ResponsiveSheetTrigger`, `ResponsiveSheetContent`, `ResponsiveSheetHeader`, `ResponsiveSheetFooter`, `ResponsiveSheetTitle`, … | [responsive-sheet.md](references/components/responsive-sheet.md) |
 | `select` | Pick one option: sheet with big rows on mobile, list on desktop | `Select`, `SelectGroup`, `SelectValue`, `SelectTrigger`, `SelectContent`, `SelectItem`, … | [select.md](references/components/select.md) |

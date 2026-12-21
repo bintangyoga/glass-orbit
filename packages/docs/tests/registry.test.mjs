@@ -769,3 +769,46 @@ describe("choice grid and comparison list", () => {
     assert.doesNotMatch(out, / style="/);
   });
 });
+
+describe("file upload and progress (GORB-20)", () => {
+  test("acceptsFile and formatFileSize", async () => {
+    const { acceptsFile, formatFileSize } = await ui("file-upload");
+    assert.equal(acceptsFile({ name: "a.PDF", type: "" }, ".pdf,.docx"), true);
+    assert.equal(acceptsFile({ name: "a.png", type: "image/png" }, "image/*"), true);
+    assert.equal(acceptsFile({ name: "a.txt", type: "text/plain" }, "image/*,.pdf"), false);
+    assert.equal(acceptsFile({ name: "a.txt", type: "" }, undefined), true);
+    assert.equal(formatFileSize(340 * 1024), "340 KB");
+    assert.match(formatFileSize(1.1 * 1024 * 1024), /1\.1 MB/);
+  });
+
+  test("renders the default layout with a file input", async () => {
+    const { FileUpload } = await ui("file-upload");
+    const out = html(h(FileUpload, { accept: ".pdf", description: "PDF only" }));
+    assert.match(out, /type="file"/);
+    assert.match(out, /PDF only/);
+    assert.match(out, /accept="\.pdf"/);
+  });
+
+  test("glass={false} sets data-orbit-glass off", async () => {
+    const { FileUpload } = await ui("file-upload");
+    assert.match(html(h(FileUpload, { glass: false })), /data-orbit-glass="off"/);
+  });
+
+  test("progress renders a progressbar, indeterminate without value", async () => {
+    const { Progress, ProgressCircle } = await ui("progress");
+    const bar = html(h(Progress, { value: 40, "aria-label": "x" }));
+    assert.match(bar, /role="progressbar"/);
+    assert.match(bar, /aria-valuenow="40"/);
+    assert.doesNotMatch(html(h(Progress, { value: null, "aria-label": "x" })), /aria-valuenow/);
+    assert.match(html(h(ProgressCircle, { value: 50, "aria-label": "x" })), /role="progressbar"/);
+  });
+
+  test("both are registered with their files", async () => {
+    const { registryEntries: registry } = await load(path.join(root, "../cli/src/registry/items.ts"));
+    for (const name of ["progress", "file-upload"]) {
+      const entry = registry.find((e) => e.name === name);
+      assert.ok(entry, name);
+      assert.ok(entry.files.length > 0);
+    }
+  });
+});

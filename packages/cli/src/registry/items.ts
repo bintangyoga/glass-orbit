@@ -327,6 +327,22 @@ export const registryEntries: RegistryEntry[] = [
     files: [{ source: "ui/image-upload.tsx", path: "image-upload.tsx", type: "registry:component" }],
   },
   {
+    name: "progress",
+    type: "registry:ui",
+    description: "Progress bar and ring built from parts, with an indeterminate state and size and tone options",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["utils"],
+    files: [{ source: "ui/progress.tsx", path: "progress.tsx", type: "registry:component" }],
+  },
+  {
+    name: "file-upload",
+    type: "registry:ui",
+    description: "Upload files of any type with progress, cancel and retry, built from parts and a headless hook",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["utils", "button", "progress"],
+    files: [{ source: "ui/file-upload.tsx", path: "file-upload.tsx", type: "registry:component" }],
+  },
+  {
     name: "combobox",
     type: "registry:ui",
     description: "Select with a search box for long lists: sheet on mobile, list on desktop",

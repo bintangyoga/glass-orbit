@@ -37,7 +37,9 @@ import AppShellPage from "@/pages/docs/components/app-shell";
 import StatCardPage from "@/pages/docs/components/stat-card";
 import CurrencyInputPage from "@/pages/docs/components/currency-input";
 import EmptyStatePage from "@/pages/docs/components/empty-state";
+import FileUploadPage from "@/pages/docs/components/file-upload";
 import ImageUploadPage from "@/pages/docs/components/image-upload";
+import ProgressPage from "@/pages/docs/components/progress";
 import ComboboxPage from "@/pages/docs/components/combobox";
 import AlertPage from "@/pages/docs/components/alert";
 import ChoiceGridPage from "@/pages/docs/components/choice-grid";
@@ -104,6 +106,8 @@ function DocRoutes() {
       <Route path="/docs/components/stat-card" element={<StatCardPage />} />
       <Route path="/docs/components/currency-input" element={<CurrencyInputPage />} />
       <Route path="/docs/components/empty-state" element={<EmptyStatePage />} />
+      <Route path="/docs/components/file-upload" element={<FileUploadPage />} />
+      <Route path="/docs/components/progress" element={<ProgressPage />} />
       <Route path="/docs/components/image-upload" element={<ImageUploadPage />} />
       <Route path="/docs/components/combobox" element={<ComboboxPage />} />
       <Route path="/docs/components/alert" element={<AlertPage />} />

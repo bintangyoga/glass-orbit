@@ -200,6 +200,16 @@ export const pages: PageMeta[] = [
     description: "A React empty state with glass-orbit illustrations, a title, a description and actions that stack on phones. For empty lists and searches with no results.",
   },
   {
+    path: "/docs/components/file-upload",
+    title: "File Upload — Glass Orbit",
+    description: "A composable React file upload: dropzone, list, progress, cancel and retry, built from parts and a headless hook. Any file type, a full-width button on phones and a dropzone on desktop.",
+  },
+  {
+    path: "/docs/components/progress",
+    title: "Progress — Glass Orbit",
+    description: "A composable React progress bar and ring on Base UI Progress: a value or indeterminate, three sizes, success and danger tones, with label and value parts.",
+  },
+  {
     path: "/docs/components/image-upload",
     title: "Image Upload — Glass Orbit",
     description: "A React image upload for product photos: instant previews, remove and reorder with buttons on phones or drag and drop on desktop, the first photo as cover.",
