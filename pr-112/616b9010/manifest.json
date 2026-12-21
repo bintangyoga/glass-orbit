@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "pr": 112,
+  "head": "616b9010ec1b61a15fb38890f6fc72db09a0273c",
+  "files": [
+    {
+      "path": "design/tabs-primary-active.figcraft",
+      "frames": [
+        {
+          "page": "Tabs primary active tab",
+          "frame": "Tabs / Primary active tab / Desktop / Dark",
+          "changedRatio": 0,
+          "before": "pr-112/616b9010/f0-0-before.png",
+          "after": "pr-112/616b9010/f0-0-after.png",
+          "diff": "pr-112/616b9010/f0-0-diff.png"
+        },
+        {
+          "page": "Tabs primary active tab",
+          "frame": "Tabs / Primary active tab / Desktop / Light",
+          "changedRatio": 0,
+          "before": "pr-112/616b9010/f0-1-before.png",
+          "after": "pr-112/616b9010/f0-1-after.png",
+          "diff": "pr-112/616b9010/f0-1-diff.png"
+        },
+        {
+          "page": "Tabs primary active tab",
+          "frame": "Tabs / Primary active tab / Phone / Dark",
+          "changedRatio": 0,
+          "before": "pr-112/616b9010/f0-2-before.png",
+          "after": "pr-112/616b9010/f0-2-after.png",
+          "diff": "pr-112/616b9010/f0-2-diff.png"
+        },
+        {
+          "page": "Tabs primary active tab",
+          "frame": "Tabs / Primary active tab / Phone / Light",
+          "changedRatio": 0,
+          "before": "pr-112/616b9010/f0-3-before.png",
+          "after": "pr-112/616b9010/f0-3-after.png",
+          "diff": "pr-112/616b9010/f0-3-diff.png"
+        }
+      ]
+    }
+  ]
+}
