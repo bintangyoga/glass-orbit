@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 /**
  * glass-orbit Textarea
  *
- * Several lines of text, styled like Input. Mobile first: 16px text on phones (so
- * iOS Safari does not zoom in on focus) and 14px from the md breakpoint (768px) up.
+ * Several lines of text, styled like Input. Mobile first: 17px text on phones (so
+ * iOS Safari does not zoom in on focus) and 15px from the md breakpoint (768px) up.
  * Put it in a <Field> (glass-orbit add field) and the label, hint and error are
  * linked to it; mark errors with Field invalid or aria-invalid.
  *

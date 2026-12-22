@@ -7,9 +7,9 @@ export default function TextareaPage() {
   return (
     <DocPage
       usage={{ use: ["Longer text such as a note or a message", "Text that grows with its content"], avoid: ["One line of text: use Input", "Rich text: use an editor"] }}
-      accessibility={["Pair it with a visible label (Field does this).", "Text is 16px so iOS does not zoom on focus.", "A character count should be read aloud with aria-describedby."]}
+      accessibility={["Pair it with a visible label (Field does this).", "Text is 17px on phones, so iOS does not zoom on focus.", "The hint and error are linked to it when you use Field."]}
       title="Textarea"
-      description="Several lines of text, styled like Input. 16px text on phones so iOS does not zoom in, with error states and an optional auto-resize."
+      description="Several lines of text, styled like Input. 17px text on phones so iOS does not zoom in, with error states and an optional auto-resize."
     >
       <DocSection title="Default">
         <ComponentPreview code={`<Textarea placeholder="A note for the buyer" />`}>
