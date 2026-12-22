@@ -141,3 +141,62 @@ describe("stat-card change", () => {
     }
   });
 });
+
+describe("table on phones", () => {
+  test("sorting and select-all have a bar of their own below 768px", async () => {
+    const m = await ui("table");
+    const out = html(
+      h(
+        m.TableMobileToolbar,
+        null,
+        h(m.TableSelectAll, null, h("input", { type: "checkbox" }), "Select all"),
+        h(m.TableSortMenu, null, h(m.TableSortItem, { sort: false }, "Code"), h(m.TableSortItem, { sort: "desc" }, "Days"))
+      )
+    );
+    assert.ok(classOf(out, "table-mobile-toolbar").includes("md:hidden"));
+    assert.ok(classOf(out, "table-select-all").includes("min-h-11"));
+    assert.ok(classOf(out, "table-sort-menu").includes("h-11"));
+    // The button names the sorted column and its direction
+    const button = out.match(/<button[^>]*data-slot="table-sort-menu".*?<\/button>/)[0].replace(/<[^>]+>/g, "");
+    assert.equal(button, "Sort: Days, descending");
+    const none = html(h(m.TableSortMenu, { label: "Urutkan" }, h(m.TableSortItem, null, "Code")));
+    assert.equal(none.replace(/<[^>]+>/g, ""), "Urutkan");
+  });
+
+  test("a sort item says its direction and is 48px tall in the sheet", async () => {
+    const { TableSortItem } = await ui("table");
+    const { DropdownMenu } = await ui("dropdown-menu");
+    const item = (props) => html(h(DropdownMenu, { layout: "sheet" }, h(TableSortItem, props, "Days")));
+    const asc = item({ sort: "asc" });
+    assert.match(asc, /role="menuitem"/);
+    assert.match(asc, /min-h-12/);
+    assert.equal(asc.replace(/<[^>]+>/g, ""), "Days, ascending");
+    assert.equal(item({ sort: false }).replace(/<[^>]+>/g, ""), "Days");
+  });
+
+  test("TableSortButton is 44px tall on phones, 32px from 768px", async () => {
+    const { TableSortButton } = await ui("table");
+    const cls = classOf(html(h(TableSortButton, null, "Days")), "table-sort-button");
+    assert.ok(cls.includes("h-11") && cls.includes("md:h-8") && !cls.includes("h-8"));
+  });
+
+  test("a checkbox cell is a full-width line on stacked rows", async () => {
+    const m = await ui("table");
+    const cell = (layout) =>
+      classOf(html(h(m.Table, { layout }, h(m.TableBody, null, h(m.TableRow, null, h(m.TableCell, null, "x"))))), "table-cell");
+    assert.ok(!cell("stack").includes("[&:has([role=checkbox])]:w-10"));
+    assert.ok(cell("stack").includes("md:[&:has([role=checkbox])]:w-10"));
+    assert.ok(cell("scroll").includes("[&:has([role=checkbox])]:w-10"));
+  });
+
+  test("the card takes focus only while it scrolls", async () => {
+    const m = await ui("table");
+    assert.equal(m.scrollsSideways({ scrollWidth: 880, clientWidth: 326 }, "auto"), true);
+    assert.equal(m.scrollsSideways({ scrollWidth: 326, clientWidth: 326 }, "auto"), false);
+    // Rounding, and stacked rows that spill out of a card that doesn't scroll
+    assert.equal(m.scrollsSideways({ scrollWidth: 327, clientWidth: 326 }, "auto"), false);
+    assert.equal(m.scrollsSideways({ scrollWidth: 400, clientWidth: 326 }, "visible"), false);
+    const out = html(h(m.Table, { scrollLabel: "Codes" }));
+    assert.doesNotMatch(out, /tabindex|role="region"|scrollLabel/i);
+  });
+});
