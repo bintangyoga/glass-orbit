@@ -1,6 +1,6 @@
 # Stat Card
 
-One number that matters, with how it moved since the period before. Two to a row on phones, four on desktop.
+One number that matters, with how it moved since the period before. Two to a row on phones, up to four on desktop.
 
 Docs: https://orbit.bintangyoga.dev/docs/components/stat-card
 
@@ -11,7 +11,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/stat-card
 
 Exports of `stat-card.tsx`:
 
-- Components and helpers: `StatCard`, `StatCardGrid`, `percentChange`, `formatPercentChange`
+- Components and helpers: `StatCard`, `StatCardGrid`, `percentChange`, `formatPercentChange`, `estimateValueWidth`
 
 ## Default
 
@@ -31,6 +31,8 @@ Exports of `stat-card.tsx`:
 ```
 
 Up is green and down is red; `invert` flips that for numbers where down is good, like returns. The direction is also spelled out for screen readers, so it never rests on colour alone.
+
+A long number gets smaller to stay on one line in a narrow card, and never breaks inside. The grid goes by its own width as well as the screen: beside a sidebar or in a panel it keeps fewer cards to a row.
 
 ## The change
 
@@ -74,4 +76,4 @@ import { StatCard, StatCardGrid, percentChange } from "@/components/glass-orbit/
 | `loading` | `boolean` | skeletons in place of the number and change |
 | `locale / fractionDigits` | `string / number` | how the percent is written; default 1 digit |
 | `glass` | `boolean` | false gives a solid card |
-| `StatCardGrid columns` | `2 \| 3 \| 4` | cards per row from 1024px; default 4 |
+| `StatCardGrid columns` | `2 \| 3 \| 4` | most cards per row from 1024px, fewer when the grid itself is narrow; default 4 |

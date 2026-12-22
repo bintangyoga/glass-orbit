@@ -61,12 +61,13 @@ export default function AppShellPage() {
       <h1 className="font-semibold">Overview</h1>
     </AppShellHeader>
     <AppShellMain>...</AppShellMain>
-    {/* Phones: the 3 to 5 places people go most */}
+    {/* Phones: the 3 to 5 places people go most, and room to scroll clear of the bar */}
+    <BottomNavigationSpacer />
     <BottomNavigation>...</BottomNavigation>
   </AppShellBody>
 </AppShell>`}
         >
-          <AppShell className="h-[520px] min-h-0 w-full overflow-hidden rounded-[var(--orbit-radius)] border border-[var(--orbit-border)]">
+          <AppShell className="h-[520px] min-h-0 w-full overflow-hidden rounded-[var(--orbit-radius)] [clip-path:inset(0_round_var(--orbit-radius))] border border-[var(--orbit-border)]">
             <Sidebar className="h-full">
               <SidebarHeader>
                 <span className="flex size-8 items-center justify-center rounded-lg bg-[var(--orbit-primary)] text-sm font-bold text-[var(--orbit-primary-foreground)]">
@@ -151,8 +152,9 @@ export default function AppShellPage() {
           { name: "AppShell defaultCollapsed / collapsed", type: "boolean", description: "the desktop rail folded to 76px" },
           { name: "AppShell onCollapsedChange", type: "(collapsed: boolean) => void", description: "to keep it yourself" },
           { name: "AppShell open / onOpenChange", type: "boolean", description: "the phone drawer" },
-          { name: "AppShell glass", type: "boolean", description: "default true; false gives solid surfaces" },
+          { name: "AppShell glass", type: "boolean", description: "default true; false gives solid surfaces, the phone drawer included" },
           { name: "Sidebar aria-label", type: "string", description: 'name of the navigation; default "Main"' },
+          { name: "SidebarGroup", type: "part", description: "a group of items, named for screen readers by the SidebarGroupLabel inside it" },
           { name: "SidebarItem active", type: "boolean", description: 'the current page (aria-current="page")' },
           { name: "SidebarItem icon / badge", type: "ReactNode", description: "icon before, count after" },
           { name: "SidebarItem render", type: "ReactElement", description: "a link or your router's Link" },

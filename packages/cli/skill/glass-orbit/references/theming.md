@@ -26,7 +26,7 @@ Or put it in a theme file and apply it. The file can be this small:
 npx glass-orbit theme apply brand.json
 ```
 
-Any single color can still be set on its own, for example `--orbit-primary-foreground` for text on the brand color, `--orbit-overlay` for the backdrop behind sheets, `--orbit-surface-opacity` for how solid sheets and menus are (0 to 1), or `--orbit-shadow` for shadow color. Components use no fixed colors of their own.
+Any single color can still be set on its own, for example `--orbit-primary-foreground` for text on the brand color, `--orbit-overlay` for the backdrop behind sheets (half as strong behind a side drawer, or set `--orbit-drawer-overlay`), `--orbit-surface-opacity` for how solid sheets and menus are (0 to 1), or `--orbit-shadow` for shadow color. Components use no fixed colors of their own.
 
 Dialogs and sheets have their own edge, so they stand out from the page in dark mode: `--orbit-dialog-border` for the border and `--orbit-dialog-highlight-opacity` for the light line along the top (0 to 1). The dark theme sets them to `#3a3a66` and `0.18`. Left unset, as in light mode, they use `--orbit-border` and `--orbit-highlight-opacity`.
 
@@ -35,6 +35,32 @@ Illustrations have four dark mode colors of their own: `--orbit-illustration-sur
 Every control that can be pressed (buttons, tabs, switches, checkboxes, menu items, select and date triggers, calendar days) shows the pointer cursor on hover, and no pointer when disabled. For the operating system's arrow everywhere instead, set `--orbit-cursor: default` in `:root`. One control can still take a `cursor-*` class of its own.
 
 Animations are customizable the same way. See [Motion](motion.md) for the bouncy preset and the timing variables.
+
+## Fields
+
+Every text field, picker and select, from Input and Date Picker to Number Field and Tag Input, shares one look: near white with a clear border in light mode, a little lighter than the page in dark mode. A grey field with muted text is disabled. Four optional variables change it for every field at once. The theme does not set them; left unset, fields mix their colors from the theme.
+
+`--orbit-field`: the fill. Default 1% of the foreground on the background, 7% in dark mode. `variant="solid"` does not use it and stays the page color
+
+`--orbit-field-border`: the border. Default 36% of the foreground on `--orbit-input`, 18% in dark mode. Focus and errors keep their own colors
+
+`--orbit-field-disabled`: the fill of a disabled field. Default 7% of the foreground on the background, 2.5% in dark mode
+
+`--orbit-field-disabled-border`: its border. Default `--orbit-border`
+
+A value in `:root` holds in dark mode too, so set it in `.dark` as well when the two differ. To get the earlier grey fill and softer border back in light mode, add this after the theme block:
+
+`globals.css`:
+
+```css
+:root,
+.dark {
+  --orbit-field: color-mix(in srgb, var(--orbit-foreground) 7%, var(--orbit-background));
+  --orbit-field-border: color-mix(in srgb, var(--orbit-foreground) 18%, var(--orbit-input));
+}
+```
+
+In light mode a ready and a disabled field then have the same fill again. For one field, set the variable on it: `<Input className="[--orbit-field:transparent]" />` works in both modes, while a `bg-*` or `border-*` color class does not reach dark mode.
 
 ## Custom Themes
 

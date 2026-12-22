@@ -1,13 +1,16 @@
 "use client";
 
 import * as React from "react";
+import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { cva, type VariantProps } from "class-variance-authority";
 import { CalendarDays } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Calendar, isSameDay, startOfDay, type CalendarProps } from "./calendar";
+import { Calendar, dateFormat, isSameDay, startOfDay, type CalendarProps } from "./calendar";
 import {
   Popover,
   PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
   PopoverTrigger,
   type PopoverContentProps,
 } from "./popover";
@@ -55,11 +58,21 @@ import {
  *   </DatePickerContent>
  * </DatePicker>
  *
- * Works inside a Field: give DatePickerTrigger an id and the FieldLabel htmlFor,
- * and `name` on DatePicker adds a hidden input (YYYY-MM-DD) for plain forms.
+ * Inside a Field it takes the label, hint, error, invalid and disabled state. `name`
+ * adds a hidden input (YYYY-MM-DD) for plain forms, and `required` stops a form from
+ * being sent without a date.
+ *
+ * The calendar's words come from `locale`, except the month buttons:
+ * <DatePickerCalendar labels={{ previousMonth: "...", nextMonth: "..." }} />
  *
  * @see https://orbit.bintangyoga.dev/docs/components/date-picker
  */
+
+/** What the surrounding Field gives its control. Empty outside a Field, apart from the id. */
+type TriggerFieldProps = Pick<
+  React.HTMLAttributes<HTMLButtonElement>,
+  "id" | "aria-labelledby" | "aria-describedby" | "aria-invalid" | "onBlur"
+>;
 
 interface DatePickerContextValue {
   value: Date | null;
@@ -73,6 +86,14 @@ interface DatePickerContextValue {
   locale?: string;
   confirm: boolean;
   format: (date: Date) => string;
+  open: boolean;
+  /** Off through DatePicker, the Field or the trigger. */
+  disabled: boolean;
+  field: TriggerFieldProps;
+  /** The id on the trigger; it names the panel when there is no title. */
+  triggerId?: string;
+  setTriggerId: (id: string | undefined) => void;
+  setTriggerDisabled: (disabled: boolean) => void;
 }
 
 const DatePickerContext = React.createContext<DatePickerContextValue | null>(null);
@@ -89,6 +110,29 @@ function toIso(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+const subscribeNever = () => () => {};
+/** False on the server and while hydrating, so both render the same; true right after. */
+function useHydrated() {
+  return React.useSyncExternalStore(subscribeNever, () => true, () => false);
+}
+
+/**
+ * aria-labelledby for a trigger that shows a value: its label and then the value,
+ * because a label on its own hides the button's text from screen readers.
+ */
+function useLabelWithValue(triggerId: string | undefined, valueId: string, label?: string, labelledBy?: string) {
+  // A plain <label htmlFor>, outside a Field.
+  const [nativeLabelId, setNativeLabelId] = React.useState<string>();
+  React.useEffect(() => {
+    const trigger = triggerId ? (document.getElementById(triggerId) as HTMLButtonElement | null) : null;
+    const native = trigger?.labels?.[0];
+    if (native && !native.id) native.id = `${triggerId}-label`;
+    setNativeLabelId(native?.id);
+  }, [triggerId]);
+  const name = labelledBy ?? (label ? triggerId : nativeLabelId);
+  return name ? `${name} ${valueId}` : undefined;
+}
+
 export interface DatePickerProps {
   value?: Date | null;
   defaultValue?: Date | null;
@@ -102,8 +146,12 @@ export interface DatePickerProps {
   formatOptions?: Intl.DateTimeFormatOptions;
   /** Picking a day only marks it; Apply in DatePickerFooter saves it. Default false. */
   confirm?: boolean;
-  /** Adds a hidden input with YYYY-MM-DD, for forms that post. */
+  /** Adds a hidden input with YYYY-MM-DD, for forms that post. Not sent while disabled. */
   name?: string;
+  /** Turns the trigger and quick picks off. A disabled Field does the same. */
+  disabled?: boolean;
+  /** A form can't be sent until a date is picked. */
+  required?: boolean;
   children?: React.ReactNode;
 }
 
@@ -118,6 +166,8 @@ function DatePicker({
   formatOptions,
   confirm = false,
   name,
+  disabled: disabledProp = false,
+  required = false,
   children,
 }: DatePickerProps) {
   const [valueState, setValueState] = React.useState<Date | null>(defaultValue);
@@ -125,6 +175,8 @@ function DatePicker({
   const [openState, setOpenState] = React.useState(defaultOpen);
   const open = openProp !== undefined ? openProp : openState;
   const [draft, setDraft] = React.useState<Date | null>(value);
+  const [triggerId, setTriggerId] = React.useState<string>();
+  const [triggerDisabled, setTriggerDisabled] = React.useState(false);
 
   const setOpen = (next: boolean) => {
     if (next) setDraft(value);
@@ -138,18 +190,24 @@ function DatePicker({
     if (!isSameDay(next, value) || (next === null) !== (value === null)) onValueChange?.(next);
   };
 
+  // Without `locale` the date is in the browser's language, which the server doesn't know.
+  const hydrated = useHydrated();
+  const formatLocale = locale ?? (hydrated ? undefined : "en-US");
   const formatter = React.useMemo(
-    () => new Intl.DateTimeFormat(locale, formatOptions ?? { day: "numeric", month: "short", year: "numeric" }),
-    [locale, formatOptions]
+    () => dateFormat(formatLocale, formatOptions ?? { day: "numeric", month: "short", year: "numeric" }),
+    [formatLocale, formatOptions]
   );
 
-  const ctx: DatePickerContextValue = {
+  const ctx: Omit<DatePickerContextValue, "disabled" | "field" | "triggerId"> = {
     value,
     draft,
     setDraft,
     locale,
     confirm,
     format: (d) => formatter.format(d),
+    open,
+    setTriggerId,
+    setTriggerDisabled,
     pick: (date) => {
       if (confirm) {
         setDraft(date);
@@ -173,30 +231,63 @@ function DatePicker({
     },
   };
 
+  const iso = value ? toIso(value) : "";
+
+  // Field.Control makes this the Field's control: the trigger gets its id, label, hint and
+  // state through the context, and the hidden input is what forms and the Field check.
   return (
-    <DatePickerContext.Provider value={ctx}>
-      <Popover open={open} onOpenChange={(next) => setOpen(next)}>
-        {children}
-      </Popover>
-      {name && <input type="hidden" name={name} value={value ? toIso(value) : ""} />}
-    </DatePickerContext.Provider>
+    <FieldPrimitive.Control
+      id={triggerId}
+      name={name}
+      value={iso}
+      disabled={disabledProp || triggerDisabled}
+      render={(control, state) => (
+        <DatePickerContext.Provider
+          value={{ ...ctx, disabled: state.disabled, field: control, triggerId: triggerId ?? control.id }}
+        >
+          <Popover open={open} onOpenChange={(next) => setOpen(next)}>
+            {children}
+          </Popover>
+          {required ? (
+            // A real text input, only out of sight: browsers skip `required` on hidden ones.
+            <input
+              ref={control.ref}
+              type="text"
+              name={name}
+              value={iso}
+              required
+              disabled={state.disabled}
+              tabIndex={-1}
+              aria-hidden
+              className="sr-only"
+              onChange={() => {}}
+              onFocus={() => document.getElementById(triggerId ?? control.id ?? "")?.focus()}
+            />
+          ) : (
+            name && <input ref={control.ref} type="hidden" name={name} value={iso} disabled={state.disabled} />
+          )}
+        </DatePickerContext.Provider>
+      )}
+    />
   );
 }
 
 // ── Trigger ──
 const triggerVariants = cva(
   [
-    "flex w-full min-w-0 items-center gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))] text-left cursor-[var(--orbit-cursor,pointer)]",
+    "flex w-full min-w-0 items-center gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))] text-left cursor-[var(--orbit-cursor,pointer)]",
     "text-[var(--orbit-foreground)] outline-none transition-[border-color,box-shadow] duration-150",
-    "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
-    "data-[popup-open]:border-[var(--orbit-ring)]",
-    "aria-[invalid=true]:border-[var(--orbit-destructive)]",
-    "disabled:cursor-not-allowed disabled:opacity-50",
+    "focus-visible:border-[var(--orbit-ring)] [.dark_&]:focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
+    "data-[popup-open]:border-[var(--orbit-ring)] [.dark_&]:data-[popup-open]:border-[var(--orbit-ring)]",
+    "aria-[invalid=true]:border-[var(--orbit-destructive)] [.dark_&]:aria-[invalid=true]:border-[var(--orbit-destructive)] aria-[invalid=true]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)]",
+    // Grey and muted, not faded
+    "disabled:cursor-not-allowed disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))] disabled:text-[var(--orbit-muted-foreground)]",
+    "[.dark_&]:disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
   ].join(" "),
   {
     variants: {
       variant: {
-        glass: "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] backdrop-blur-md",
+        glass: "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] backdrop-blur-md",
         solid: "bg-[var(--orbit-background)]",
       },
       // Same heights as Input and SelectTrigger.
@@ -227,12 +318,56 @@ export interface DatePickerTriggerProps
 }
 
 const DatePickerTrigger = React.forwardRef<HTMLButtonElement, DatePickerTriggerProps>(
-  ({ className, variant, size, shape, placeholder = "Pick a date", children, icon, ...props }, ref) => {
-    const { value, format } = useDatePicker();
+  (
+    {
+      className,
+      variant,
+      size,
+      shape,
+      placeholder = "Pick a date",
+      children,
+      icon,
+      id: idProp,
+      disabled: disabledProp = false,
+      onBlur,
+      "aria-label": ariaLabel,
+      "aria-labelledby": ariaLabelledBy,
+      "aria-describedby": ariaDescribedBy,
+      "aria-invalid": ariaInvalid,
+      ...props
+    },
+    ref
+  ) => {
+    const { value, format, open, disabled, field, setTriggerId, setTriggerDisabled } = useDatePicker();
+    const id = idProp ?? field.id;
+    const valueId = `${id}-value`;
+    const labelledBy = useLabelWithValue(id, valueId, ariaLabel, ariaLabelledBy ?? (ariaLabel ? undefined : field["aria-labelledby"]));
+
+    React.useEffect(() => {
+      setTriggerId(idProp);
+      return () => setTriggerId(undefined);
+    }, [idProp, setTriggerId]);
+    React.useEffect(() => {
+      setTriggerDisabled(disabledProp);
+      return () => setTriggerDisabled(false);
+    }, [disabledProp, setTriggerDisabled]);
+
     return (
       <PopoverTrigger
         ref={ref}
+        id={id}
         data-slot="date-picker-trigger"
+        disabled={disabledProp || disabled}
+        aria-label={ariaLabel}
+        aria-labelledby={labelledBy}
+        aria-describedby={[ariaDescribedBy, field["aria-describedby"]].filter(Boolean).join(" ") || undefined}
+        aria-invalid={ariaInvalid ?? field["aria-invalid"]}
+        onBlur={(event) => {
+          onBlur?.(event);
+          // Not when focus only moves into the calendar.
+          if (!open) field.onBlur?.(event);
+        }}
+        value={value ? toIso(value) : ""}
         className={cn(triggerVariants({ variant, size, shape }), className)}
         {...props}
       >
@@ -242,6 +377,7 @@ const DatePickerTrigger = React.forwardRef<HTMLButtonElement, DatePickerTriggerP
           </span>
         )}
         <span
+          id={valueId}
           data-placeholder={value ? undefined : ""}
           className="min-w-0 flex-1 truncate data-[placeholder]:text-[var(--orbit-muted-foreground)]"
         >
@@ -255,34 +391,43 @@ DatePickerTrigger.displayName = "DatePickerTrigger";
 
 // ── Content ──
 export interface DatePickerContentProps extends Omit<PopoverContentProps, "title"> {
-  /** Heading of the sheet on phones. Hidden on the desktop panel. */
+  /**
+   * Heading of the sheet on phones. Hidden on the desktop panel, but still its name for
+   * screen readers. Without it the trigger's label names the panel.
+   */
   title?: React.ReactNode;
 }
 
 const DatePickerContent = React.forwardRef<HTMLDivElement, DatePickerContentProps>(
-  ({ className, title, children, align = "start", layout, ...props }, ref) => (
-    <PopoverContent
-      ref={ref}
-      align={align}
-      layout={layout}
-      data-slot="date-picker-content"
-      className={cn("md:w-auto", className)}
-      {...props}
-    >
-      {title != null && (layout ?? "responsive") !== "popover" && (
-        <div
-          data-slot="date-picker-title"
-          className={cn(
-            "min-h-11 content-center pr-12 text-lg font-semibold tracking-tight",
-            (layout ?? "responsive") === "responsive" && "grid md:hidden"
-          )}
-        >
-          {title}
-        </div>
-      )}
-      <InPanelContext.Provider value={true}>{children}</InPanelContext.Provider>
-    </PopoverContent>
-  )
+  ({ className, title, children, align = "start", layout, ...props }, ref) => {
+    const { triggerId } = useDatePicker();
+    const resolved = layout ?? "responsive";
+    return (
+      <PopoverContent
+        ref={ref}
+        align={align}
+        layout={layout}
+        data-slot="date-picker-content"
+        className={cn("md:w-auto", className)}
+        {...props}
+      >
+        {title != null ? (
+          <PopoverHeader
+            data-slot="date-picker-title"
+            className={cn(resolved === "responsive" && "md:hidden", resolved === "popover" && "hidden")}
+          >
+            <PopoverTitle render={<div />} className="text-lg leading-7 md:text-lg">
+              {title}
+            </PopoverTitle>
+          </PopoverHeader>
+        ) : (
+          // Draws nothing: it only points the panel's aria-labelledby at the trigger.
+          !props["aria-label"] && <PopoverTitle id={triggerId} render={() => <></>} />
+        )}
+        <InPanelContext.Provider value={true}>{children}</InPanelContext.Provider>
+      </PopoverContent>
+    );
+  }
 );
 DatePickerContent.displayName = "DatePickerContent";
 
@@ -304,8 +449,8 @@ function DatePickerCalendar(
 }
 
 /**
- * A row of quick picks, e.g. "30 days". Scrolls sideways on phones. Optional:
- * use it inside DatePickerContent or under the trigger, not both.
+ * Quick picks, e.g. "30 days", on as many lines as they need. Optional: use it
+ * inside DatePickerContent or under the trigger, not both.
  */
 const DatePickerPresets = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
@@ -313,10 +458,7 @@ const DatePickerPresets = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
       ref={ref}
       role="group"
       data-slot="date-picker-presets"
-      className={cn(
-        "-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] md:flex-wrap md:overflow-visible",
-        className
-      )}
+      className={cn("-mx-1 flex flex-wrap gap-2 px-1 pb-1", className)}
       {...props}
     />
   )
@@ -329,8 +471,8 @@ export interface DatePickerPresetProps extends React.ButtonHTMLAttributes<HTMLBu
 }
 
 const DatePickerPreset = React.forwardRef<HTMLButtonElement, DatePickerPresetProps>(
-  ({ className, date, onClick, type = "button", ...props }, ref) => {
-    const { draft, value, confirm, pick, select } = useDatePicker();
+  ({ className, date, onClick, disabled = false, type = "button", ...props }, ref) => {
+    const { draft, value, confirm, pick, select, disabled: pickerDisabled } = useDatePicker();
     const inPanel = React.useContext(InPanelContext);
     // In the panel a preset acts like a day in the calendar (with `confirm` it
     // only marks it). Under the trigger it saves at once.
@@ -343,6 +485,7 @@ const DatePickerPreset = React.forwardRef<HTMLButtonElement, DatePickerPresetPro
         data-slot="date-picker-preset"
         data-active={active ? "" : undefined}
         aria-pressed={active}
+        disabled={disabled || pickerDisabled}
         onClick={(e) => {
           onClick?.(e);
           if (e.defaultPrevented) return;
@@ -351,9 +494,9 @@ const DatePickerPreset = React.forwardRef<HTMLButtonElement, DatePickerPresetPro
           else select(next);
         }}
         className={cn(
-          "cursor-[var(--orbit-cursor,pointer)] inline-flex h-9 shrink-0 items-center rounded-full border border-[var(--orbit-border)] px-3.5 text-sm font-medium whitespace-nowrap outline-none md:h-8 md:px-3 md:text-xs",
+          "cursor-[var(--orbit-cursor,pointer)] inline-flex h-11 shrink-0 items-center rounded-full border border-[var(--orbit-border)] px-3.5 text-sm font-medium whitespace-nowrap outline-none md:h-8 md:px-3 md:text-xs",
           "bg-[color-mix(in_srgb,var(--orbit-background)_50%,transparent)] hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)]",
-          "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] active:scale-[0.97]",
+          "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50",
           "data-[active]:border-transparent data-[active]:bg-[color-mix(in_srgb,var(--orbit-primary)_14%,transparent)] data-[active]:text-[var(--orbit-primary)]",
           className
         )}

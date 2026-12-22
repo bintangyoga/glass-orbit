@@ -38,7 +38,7 @@ export default function DropdownMenuPage() {
   return (
     <DocPage
       usage={{ use: ["A list of actions behind one button", "An action sheet on phones"], avoid: ["Choosing a value: use Select", "Navigation: use links"] }}
-      accessibility={["Arrow keys move, Enter or Space picks, Escape closes.", "Typing jumps to an item.", "On phones it is an action sheet with 44px rows."]}
+      accessibility={["Arrow keys, Home and End move, Enter or Space picks, Escape closes. The same keys work in the phone sheet.", "Typing jumps to an item.", "In the sheet the keys skip disabled items. A disabled link can't be followed.", "On phones it is an action sheet with rows at least 44px tall."]}
       title="Dropdown Menu"
       description="An action sheet that slides up from the bottom on phones, and a menu next to its button from 768px up. You write the items once."
     >
@@ -205,6 +205,8 @@ export default function DropdownMenuPage() {
           { name: "uncheckedIcon", type: "ReactNode", description: "on DropdownMenu: icon of every unchecked checkbox item (default none)" },
           { name: "icon", type: "ReactNode", description: "on DropdownMenuCheckboxItem: this item's checked icon, wins over checkIcon" },
           { name: "uncheckedIcon (item)", type: "ReactNode", description: "on DropdownMenuCheckboxItem: this item's unchecked icon" },
+          { name: "disabled", type: "boolean", description: "on any item, or on DropdownMenuRadioGroup for all its items" },
+          { name: "textValue", type: "string", description: "on items: the text typing matches, when it differs from the item's own text" },
           { name: "title", type: "string", description: "on DropdownMenuContent: the sheet heading, and the menu's label for screen readers" },
           { name: "cancelLabel", type: "string | null", description: "on DropdownMenuContent: text of the sheet's Cancel button, null hides it" },
           { name: "variant", type: '"default" | "destructive"', description: "on DropdownMenuItem" },

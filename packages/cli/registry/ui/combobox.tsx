@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
  *   { id: "p2", name: "Bib Muslin", sku: "BB-MSL" },
  * ];
  *
- * <Combobox items={products} itemToStringLabel={(p) => p.name}>
+ * <Combobox items={products} itemToStringLabel={(p) => p.name} itemToKeywords={(p) => p.sku}>
  *   <ComboboxTrigger>
  *     <ComboboxValue placeholder="Pilih produk" />
  *   </ComboboxTrigger>
@@ -35,13 +35,17 @@ import { cn } from "@/lib/utils";
  * Mobile first: on phones the list opens as a bottom sheet with the search box at
  * the top, big rows (52px) and room for the keyboard (--orbit-keyboard-inset); from
  * the md breakpoint (768px) up it is a glass list under the trigger. The search box
- * takes focus when it opens and filters as people type (by the item's label, any
- * accents ignored). For a search on your server, pass filter={null}, listen to
+ * takes focus when it opens and filters as people type, accents ignored: by the
+ * item's label and by its keywords (itemToKeywords, or a `keywords` field on the
+ * item). For a search on your server, pass filter={null}, listen to
  * onInputValueChange and swap `items`; ComboboxStatus says "Loading…" to screen
  * readers. Items can be any object: pass itemToStringLabel and, when objects are
  * rebuilt between renders, isItemEqualToValue. `multiple` picks several.
  * Groups: items as [{ value: "Tops", items: [...] }] with ComboboxGroup and
- * ComboboxGroupLabel. Keyboard: arrows move, Enter picks, Escape closes.
+ * ComboboxGroupLabel. Keyboard: typing highlights the first match, arrows move,
+ * Enter picks, Escape closes.
+ *
+ * In a <form>, `name` posts the item's `value` or `id` (itemToStringValue changes it).
  *
  * Built on Base UI Combobox. The animations use the `motion` styles.
  *
@@ -51,25 +55,98 @@ import { cn } from "@/lib/utils";
 type WithClassName<P> = Omit<P, "className"> & { className?: string };
 type Layout = "responsive" | "popover" | "sheet";
 
-/** Same props as Base UI Combobox.Root (items, value, onValueChange, itemToStringLabel, filter, multiple...). */
-const Combobox = ComboboxPrimitive.Root;
+type Keywords = string | readonly string[] | null | undefined;
+
+/** True when `contains` finds the query in one of the keywords. */
+export function matchesKeywords(
+  keywords: Keywords,
+  query: string,
+  contains: (text: string, query: string) => boolean
+) {
+  if (!keywords) return false;
+  return (typeof keywords === "string" ? [keywords] : keywords).some((word) => contains(word, query));
+}
+
+/** What a form posts for an item: its `value`, else its `id`, else the item itself (objects as JSON). */
+export function comboboxFormValue(item: unknown): string {
+  let value = item;
+  if (item && typeof item === "object") {
+    const { value: own, id } = item as { value?: unknown; id?: unknown };
+    value = own ?? id ?? item;
+  }
+  if (value == null) return "";
+  return typeof value === "string" ? value : (JSON.stringify(value) ?? String(value));
+}
+
+const CloseContext = React.createContext<() => void>(() => {});
+
+export type ComboboxProps<
+  Value,
+  Multiple extends boolean | undefined = false,
+  Item = Value,
+> = ComboboxPrimitive.Root.Props<Value, Multiple, Item> & {
+  /**
+   * More text the search looks in besides the label, e.g. (p) => p.sku or (p) => [p.sku, p.barcode].
+   * Default: the item's own `keywords` field, if it has one. Not used when you pass `filter`.
+   */
+  itemToKeywords?: (item: Item) => Keywords;
+};
+
+/** Same props as Base UI Combobox.Root (items, value, onValueChange, itemToStringLabel, filter, multiple...), plus itemToKeywords. */
+function Combobox<Value, Multiple extends boolean | undefined = false, Item = Value>({
+  itemToKeywords,
+  itemToStringValue = comboboxFormValue,
+  filter,
+  // Off for a server search: Enter could pick from the results of the previous query
+  autoHighlight = filter !== null,
+  actionsRef: actionsRefProp,
+  ...props
+}: ComboboxProps<Value, Multiple, Item>) {
+  const ownActionsRef = React.useRef<ComboboxPrimitive.Root.Actions | null>(null);
+  const actionsRef = actionsRefProp ?? ownActionsRef;
+  const close = React.useCallback(() => actionsRef.current?.close(), [actionsRef]);
+
+  const { contains } = ComboboxPrimitive.useFilter({ locale: props.locale });
+  const search = (item: Item, query: string, itemToString?: (item: Item) => string) =>
+    contains(item, query, itemToString) ||
+    matchesKeywords(
+      itemToKeywords ? itemToKeywords(item) : (item as { keywords?: Keywords } | null)?.keywords,
+      query,
+      contains
+    );
+
+  return (
+    <CloseContext.Provider value={close}>
+      <ComboboxPrimitive.Root<Value, Multiple, Item>
+        {...props}
+        filter={filter === undefined ? search : filter}
+        autoHighlight={autoHighlight}
+        itemToStringValue={itemToStringValue}
+        actionsRef={actionsRef}
+      />
+    </CloseContext.Provider>
+  );
+}
+Combobox.displayName = "Combobox";
 
 const LayoutContext = React.createContext<Layout>("responsive");
 
 const comboboxTriggerVariants = cva(
   [
-    "group/combobox-trigger cursor-[var(--orbit-cursor,pointer)] flex w-full min-w-0 items-center justify-between gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))]",
+    "group/combobox-trigger cursor-[var(--orbit-cursor,pointer)] flex w-full min-w-0 items-center justify-between gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))]",
     "text-left text-[var(--orbit-foreground)] whitespace-nowrap select-none",
     "transition-[border-color,box-shadow] duration-150 outline-none",
-    "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
-    "data-[popup-open]:border-[var(--orbit-ring)]",
-    "aria-[invalid=true]:border-[var(--orbit-destructive)] data-[invalid]:border-[var(--orbit-destructive)]",
-    "disabled:cursor-not-allowed disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
+    "focus-visible:border-[var(--orbit-ring)] [.dark_&]:focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
+    "data-[popup-open]:border-[var(--orbit-ring)] [.dark_&]:data-[popup-open]:border-[var(--orbit-ring)]",
+    "aria-[invalid=true]:border-[var(--orbit-destructive)] [.dark_&]:aria-[invalid=true]:border-[var(--orbit-destructive)] aria-[invalid=true]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)] data-[invalid]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)] data-[invalid]:border-[var(--orbit-destructive)] [.dark_&]:data-[invalid]:border-[var(--orbit-destructive)]",
+    // Grey and muted, not faded
+    "data-[disabled]:cursor-not-allowed data-[disabled]:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] data-[disabled]:border-[var(--orbit-field-disabled-border,var(--orbit-border))] data-[disabled]:text-[var(--orbit-muted-foreground)]",
+    "[.dark_&]:data-[disabled]:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:data-[disabled]:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
   ].join(" "),
   {
     variants: {
       variant: {
-        glass: "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] backdrop-blur-md",
+        glass: "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] backdrop-blur-md",
         solid: "bg-[var(--orbit-background)]",
       },
       // Corner shape. Without it, --orbit-shape (on <html> or a parent) decides: rounded by default.
@@ -151,7 +228,7 @@ const positionerVariants = cva("z-50 outline-none", {
 
 // A fixed height on phones, so the sheet does not jump as the list gets shorter
 const SHEET_LOOK =
-  "rounded-t-[calc(var(--orbit-radius)*2)] rounded-b-none border-b-0 pt-2 pb-[max(0.75rem,var(--orbit-safe-bottom,env(safe-area-inset-bottom)))] h-[min(calc((var(--orbit-viewport-height,100dvh)-var(--orbit-keyboard-inset,0px))*0.85),36rem)]";
+  "rounded-t-[calc(var(--orbit-radius)*2)] rounded-b-none border-b-0 pt-2 pb-[max(0.75rem,var(--orbit-safe-bottom,env(safe-area-inset-bottom)))] h-[min(calc((var(--orbit-viewport-height,100dvh)-var(--orbit-keyboard-inset,0px))*0.85),43rem)]";
 
 const comboboxContentVariants = cva(
   [
@@ -214,8 +291,22 @@ export interface ComboboxContentProps
   searchPlaceholder?: string;
   /** Accessible name of the search box. Defaults to the placeholder. */
   searchLabel?: string;
-  /** Label of the button that clears the search. Default "Clear search". */
+  /** Label of the X that empties the search box while someone types. Default "Clear search". */
   clearLabel?: string;
+  /** Text of the button under the list that removes the choice, shown once something is picked. Default "Clear selection". Pass null for none. */
+  clearSelectionLabel?: React.ReactNode;
+  /** The X in the corner of the sheet on phones. Default true. */
+  showCloseButton?: boolean;
+  /** Label of that X, for screen readers. Default "Close". */
+  closeLabel?: string;
+}
+
+/** Empties the search box the way a person would, so Base UI filters again and keeps the choice. */
+function clearSearch(input: HTMLInputElement | null) {
+  if (!input) return;
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "");
+  input.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "deleteContentBackward" }));
+  input.focus();
 }
 
 const ComboboxContent = React.forwardRef<HTMLDivElement, ComboboxContentProps>(
@@ -230,6 +321,9 @@ const ComboboxContent = React.forwardRef<HTMLDivElement, ComboboxContentProps>(
       searchPlaceholder = "Search",
       searchLabel,
       clearLabel = "Clear search",
+      clearSelectionLabel = "Clear selection",
+      showCloseButton = true,
+      closeLabel = "Close",
       side = "bottom",
       sideOffset = 6,
       align = "start",
@@ -241,6 +335,14 @@ const ComboboxContent = React.forwardRef<HTMLDivElement, ComboboxContentProps>(
   ) => {
     const resolved: Layout = layout ?? "responsive";
     const sheetOnly = resolved === "responsive" ? "md:hidden" : undefined;
+    const close = React.useContext(CloseContext);
+    const inputRef = React.useRef<HTMLInputElement | null>(null);
+    const titleId = React.useId();
+    const hasTitle = title != null && resolved !== "popover";
+    // The popup is a dialog, so it needs a name: the title, or what the search box says
+    const name = hasTitle
+      ? { "aria-labelledby": titleId }
+      : { "aria-label": typeof title === "string" ? title : (searchLabel ?? searchPlaceholder) };
     return (
       <LayoutContext.Provider value={resolved}>
         <ComboboxPrimitive.Portal>
@@ -266,6 +368,7 @@ const ComboboxContent = React.forwardRef<HTMLDivElement, ComboboxContentProps>(
               data-slot="combobox-content"
               data-layout={resolved}
               className={cn(comboboxContentVariants({ layout: resolved, variant }), shape && ROW_SHAPE[shape], className)}
+              {...(props["aria-label"] || props["aria-labelledby"] ? null : name)}
               {...props}
             >
               {resolved !== "popover" && (
@@ -273,10 +376,15 @@ const ComboboxContent = React.forwardRef<HTMLDivElement, ComboboxContentProps>(
                   <div className="h-1.5 w-12 rounded-full bg-[color-mix(in_srgb,var(--orbit-foreground)_25%,transparent)]" />
                 </div>
               )}
-              {title != null && resolved !== "popover" && (
+              {(hasTitle || (showCloseButton && resolved !== "popover")) && (
                 <div
+                  id={hasTitle ? titleId : undefined}
                   data-slot="combobox-sheet-title"
-                  className={cn("shrink-0 px-5 pb-2 pt-1 text-lg font-semibold tracking-tight", sheetOnly)}
+                  className={cn(
+                    "min-h-10 shrink-0 px-5 pb-2 pt-1 text-lg font-semibold tracking-tight",
+                    showCloseButton && "pr-16",
+                    sheetOnly
+                  )}
                 >
                   {title}
                 </div>
@@ -289,31 +397,71 @@ const ComboboxContent = React.forwardRef<HTMLDivElement, ComboboxContentProps>(
                   resolved === "responsive" && "md:p-1.5"
                 )}
               >
-                <Search
-                  aria-hidden
-                  className="pointer-events-none absolute left-6 top-1/2 size-4 -translate-y-1/2 text-[var(--orbit-muted-foreground)] md:left-4"
-                />
-                <ComboboxPrimitive.Input
-                  data-slot="combobox-input"
-                  placeholder={searchPlaceholder}
-                  aria-label={searchLabel ?? searchPlaceholder}
-                  className={cn(
-                    "h-11 w-full rounded-[calc(var(--orbit-radius)*0.8)] border-0 bg-[color-mix(in_srgb,var(--orbit-foreground)_5%,transparent)] pl-10 pr-11 text-base outline-none",
-                    "placeholder:text-[var(--orbit-muted-foreground)] focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
-                    "md:h-9 md:pl-9 md:pr-9 md:text-sm"
-                  )}
-                />
-                <ComboboxPrimitive.Clear
-                  aria-label={clearLabel}
-                  className={cn(
-                    "absolute right-4 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-[var(--orbit-muted-foreground)] md:right-2 md:size-7",
-                    "hover:text-[var(--orbit-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]"
-                  )}
-                >
-                  <X aria-hidden className="size-4" />
-                </ComboboxPrimitive.Clear>
+                <div className="relative">
+                  <Search
+                    aria-hidden
+                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--orbit-muted-foreground)] md:left-2.5"
+                  />
+                  <ComboboxPrimitive.Input
+                    ref={inputRef}
+                    data-slot="combobox-input"
+                    // Never empty: the X shows when the placeholder does not
+                    placeholder={searchPlaceholder || " "}
+                    aria-label={searchLabel ?? searchPlaceholder}
+                    className={cn(
+                      "peer/search h-11 w-full rounded-[calc(var(--orbit-radius)*0.8)] border-0 bg-[color-mix(in_srgb,var(--orbit-foreground)_5%,transparent)] pl-10 pr-11 text-base outline-none",
+                      "placeholder:text-[var(--orbit-muted-foreground)] focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
+                      "md:h-9 md:pl-9 md:pr-9 md:text-sm"
+                    )}
+                  />
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-label={clearLabel}
+                    data-slot="combobox-clear-search"
+                    // Keep the focus (and the phone keyboard) on the search box
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => clearSearch(inputRef.current)}
+                    className={cn(
+                      "absolute right-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-[var(--orbit-muted-foreground)] md:right-0.5 md:size-7",
+                      "peer-placeholder-shown/search:hidden",
+                      "hover:text-[var(--orbit-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]"
+                    )}
+                  >
+                    <X aria-hidden className="size-4" />
+                  </button>
+                </div>
               </div>
               {children}
+              {clearSelectionLabel != null && (
+                <ComboboxPrimitive.Clear
+                  tabIndex={0}
+                  data-slot="combobox-clear"
+                  className={cn(
+                    "mt-auto flex min-h-11 shrink-0 cursor-[var(--orbit-cursor,pointer)] items-center border-t border-[var(--orbit-border)] px-5 text-left text-sm text-[var(--orbit-muted-foreground)] md:min-h-9 md:px-3.5",
+                    "hover:text-[var(--orbit-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--orbit-ring)]"
+                  )}
+                >
+                  {clearSelectionLabel}
+                </ComboboxPrimitive.Clear>
+              )}
+              {showCloseButton && resolved !== "popover" && (
+                <button
+                  type="button"
+                  aria-label={closeLabel}
+                  data-slot="combobox-close-button"
+                  onClick={close}
+                  className={cn(
+                    "absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full cursor-[var(--orbit-cursor,pointer)]",
+                    "text-[var(--orbit-muted-foreground)] hover:text-[var(--orbit-foreground)]",
+                    "bg-[color-mix(in_srgb,var(--orbit-muted)_70%,transparent)] transition-[background-color,transform] active:scale-95",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
+                    sheetOnly
+                  )}
+                >
+                  <X className="size-5" aria-hidden />
+                </button>
+              )}
             </ComboboxPrimitive.Popup>
           </ComboboxPrimitive.Positioner>
         </ComboboxPrimitive.Portal>

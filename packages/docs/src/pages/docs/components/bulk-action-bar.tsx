@@ -30,13 +30,13 @@ export default function BulkActionBarPage() {
           code={`<BulkActionBar
   count={selected.length}
   onClear={() => setSelected([])}
-  label={(n) => \`\${n} orders selected\`}
+  label={(n) => \`\${n} \${n === 1 ? "order" : "orders"} selected\`}
 >
   <Button size="sm" variant="outline"><Printer /> Print slips</Button>
   <Button size="sm"><Truck /> Mark shipped</Button>
 </BulkActionBar>`}
         >
-          <Card className="relative w-full max-w-xl gap-0 py-0">
+          <Card className="relative w-full max-w-xl gap-0 py-0 sm:gap-0 sm:py-0">
             <ul className="divide-y divide-[var(--orbit-border)]">
               {ORDERS.map((o) => (
                 <li key={o.id}>
@@ -57,7 +57,7 @@ export default function BulkActionBarPage() {
                 position="inline"
                 count={selected.length}
                 onClear={() => setSelected([])}
-                label={(n) => `${n} orders selected`}
+                label={(n) => `${n} ${n === 1 ? "order" : "orders"} selected`}
               >
                 <Button size="sm" variant="outline">
                   <Printer /> Print slips
@@ -75,14 +75,16 @@ export default function BulkActionBarPage() {
         <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
           This preview uses <code>position="inline"</code> to stay in the box. In an app the default,{" "}
           <code>"fixed"</code>, puts it across the bottom of a phone screen (pass <code>aboveBottomNavigation</code> when
-          there is a BottomNavigation) and floats it as a pill from 768px.
+          there is a BottomNavigation) and floats it as a pill from 768px. On phones, actions that don't fit beside the
+          count go on rows below it, so none is out of view; leave room for them at the end of the page.
         </p>
       </DocSection>
 
       <DocSection title="Accessibility">
         <p className="text-sm text-[var(--orbit-muted-foreground)]">
           The count is read out as it changes, the bar is a region named "Bulk actions", Escape inside it clears the
-          selection and the clear button has a label. While no rows are selected it is hidden and out of the tab order.
+          selection and the clear button has a label. While no rows are selected it is hidden and out of the tab order. If
+          focus was in the bar when it closed, it goes back to the element it came from, when that is still on the page.
           Change the words with <code>label</code>, <code>announcement</code>, <code>clearLabel</code> and{" "}
           <code>aria-label</code>.
         </p>

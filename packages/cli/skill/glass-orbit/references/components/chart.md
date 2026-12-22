@@ -20,6 +20,7 @@ Exports of `chart.tsx`:
   summary="Revenue rose 12.4% over the month."
   data={days}                 // [{ day: "1 Dec", revenue: 13600000 }, …]
   index="day"
+  indexLabel="Day"
   series={[{ key: "revenue", label: "Revenue" }]}
   valueFormatter={rupiah}
   locale="id-ID"
@@ -36,6 +37,7 @@ Move the mouse over the chart, or tap it on a phone. Narrower than 480px of char
   title="Orders by hour"
   data={hours}
   index="hour"
+  indexLabel="Hour"
   series={[
     { key: "today", label: "Today" },
     { key: "yesterday", label: "Yesterday", tone: 3, dashed: true },
@@ -51,6 +53,7 @@ Move the mouse over the chart, or tap it on a phone. Narrower than 480px of char
   title="Orders per hour, today"
   data={perHour}
   index="hour"
+  indexLabel="Hour"
   series={{ key: "orders", label: "Orders" }}
   highlight={14}               // the current hour in full colour
   valueAxis={false}
@@ -121,6 +124,7 @@ import { AreaChart, LineChart, BarChart, BarList, Sparkline, Gauge } from "@/com
 | `title` | `string` | names the chart for screen readers; required |
 | `summary` | `ReactNode` | one sentence for screen readers, such as the trend |
 | `data / index` | `object[] / string` | rows, and the key of each row's label (x axis) |
+| `indexLabel` | `string` | heading of the label column in the hidden data table, such as Day; default the index key |
 | `series` | `{ key, label, tone?, dashed?, area? }[]` | lines to draw; BarChart takes one |
 | `valueFormatter` | `(v) => string` | values in the tooltip and table |
 | `haptic` | `boolean` | short vibration each time a finger drag moves to another point (Android only; default false) |

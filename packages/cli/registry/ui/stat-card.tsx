@@ -21,8 +21,10 @@ import { Skeleton } from "./skeleton";
  *   />
  * </StatCardGrid>
  *
- * Mobile first: two cards to a row on phones with the number at 24px, four to a row
- * from the lg breakpoint (1024px) up (StatCardGrid). The change is green when it
+ * Mobile first: two cards to a row on phones, up to four from the lg breakpoint
+ * (1024px) up. StatCardGrid goes by its own width too, so inside a narrow panel it
+ * keeps fewer cards to a row. The number is 24px on phones and 28px from 640px, and
+ * gets smaller to stay on one line in a narrow card. The change is green when it
  * goes up and red when it goes down; pass `invert` for numbers where down is good
  * (returns, cancelled orders). It is spelled out for screen readers ("up 23.3%"),
  * not only shown with colour and an arrow. `loading` shows skeleton bars.
@@ -62,6 +64,43 @@ function directionOf(change: number, fractionDigits: number): Direction {
   if (rounded < 0) return "down";
   return "flat";
 }
+
+/** The words of a value, or undefined when a part of it can't be read (a component without children). */
+function textOf(node: React.ReactNode): string | undefined {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number" || typeof node === "bigint") return String(node);
+  if (Array.isArray(node)) {
+    const parts = node.map(textOf);
+    return parts.includes(undefined) ? undefined : parts.join("");
+  }
+  if (React.isValidElement<{ children?: React.ReactNode }>(node) && node.props.children != null) {
+    return textOf(node.props.children);
+  }
+  return undefined;
+}
+
+/**
+ * About how wide a text is, in em, a little on the wide side: "128" → 1.86.
+ * The card divides its width by this to find the largest size that fits on one line.
+ */
+export function estimateValueWidth(text: string) {
+  let width = 0;
+  for (const char of text) {
+    if (/[\s.,:;'|!ilj()]/.test(char)) width += 0.3;
+    else if (/[mwMW%@]/.test(char)) width += 0.92;
+    else if (/[A-Z]/.test(char)) width += 0.7;
+    else if (/[a-z]/.test(char)) width += 0.58;
+    else width += 0.62;
+  }
+  return Math.max(1, Math.round(width * 100) / 100);
+}
+
+// Darker than the tint in the light theme, for 4.5:1 on it; the dark theme keeps the plain colour.
+const CHANGE_TONES = {
+  good: "bg-[color-mix(in_srgb,var(--orbit-success,#169a4f)_14%,transparent)] text-[color-mix(in_srgb,var(--orbit-success,#169a4f)_70%,var(--orbit-foreground))] [.dark_&]:text-[var(--orbit-success,#169a4f)]",
+  bad: "bg-[color-mix(in_srgb,var(--orbit-destructive)_14%,transparent)] text-[color-mix(in_srgb,var(--orbit-destructive)_70%,var(--orbit-foreground))] [.dark_&]:text-[var(--orbit-destructive)]",
+  flat: "bg-[color-mix(in_srgb,var(--orbit-foreground)_8%,transparent)] text-[color-mix(in_srgb,var(--orbit-muted-foreground)_88%,var(--orbit-foreground))] [.dark_&]:text-[var(--orbit-muted-foreground)]",
+};
 
 export interface StatCardProps extends Omit<CardProps, "children" | "variant"> {
   /** What the number is, e.g. "Penjualan". */
@@ -118,6 +157,9 @@ const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
     const hasChange = change != null && Number.isFinite(change);
     const direction = hasChange ? directionOf(change, fractionDigits) : "flat";
     const good = direction === "flat" ? undefined : (direction === "up") !== invert;
+    const text = textOf(value);
+    // 7em is about "Rp 12.450.000"
+    const valueWidth = text === undefined ? 7 : estimateValueWidth(text);
     const Arrow = direction === "up" ? ArrowUpRight : direction === "down" ? ArrowDownRight : Minus;
 
     return (
@@ -154,12 +196,23 @@ const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
               <Skeleton glass={glass} className="h-7 w-28 rounded-full sm:h-8" />
             </>
           ) : (
-            <p
-              data-slot="stat-card-value"
-              className="text-2xl font-semibold leading-tight tracking-tight tabular-nums [overflow-wrap:anywhere] sm:text-[1.75rem]"
+            // A size container, so the number can shrink to the card's width. The intrinsic
+            // size keeps room for it at 16px where the card is as wide as its content.
+            <div
+              style={{ "--orbit-stat-value-em": valueWidth } as React.CSSProperties}
+              className="[contain-intrinsic-inline-size:calc(min(var(--orbit-stat-value-em),8)*1rem)] [container-type:inline-size]"
             >
-              {value}
-            </p>
+              <p
+                data-slot="stat-card-value"
+                className={cn(
+                  "font-semibold leading-tight tracking-tight tabular-nums [overflow-wrap:normal]",
+                  "[font-size:clamp(0.75rem,calc(100cqi/var(--orbit-stat-value-em)),1.5rem)]",
+                  "sm:[font-size:clamp(0.75rem,calc(100cqi/var(--orbit-stat-value-em)),1.75rem)]"
+                )}
+              >
+                {value}
+              </p>
+            </div>
           )}
           {loading ? (
             <Skeleton glass={glass} className="h-4 w-36 rounded-full" />
@@ -170,9 +223,7 @@ const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
                 data-good={good === undefined ? undefined : String(good)}
                 className={cn(
                   "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold tabular-nums",
-                  good === true && "bg-[color-mix(in_srgb,var(--orbit-success,#169a4f)_14%,transparent)] text-[var(--orbit-success,#169a4f)]",
-                  good === false && "bg-[color-mix(in_srgb,var(--orbit-destructive)_14%,transparent)] text-[var(--orbit-destructive)]",
-                  good === undefined && "bg-[color-mix(in_srgb,var(--orbit-foreground)_8%,transparent)] text-[var(--orbit-muted-foreground)]"
+                  good === undefined ? CHANGE_TONES.flat : good ? CHANGE_TONES.good : CHANGE_TONES.bad
                 )}
               >
                 <Arrow aria-hidden className="size-3.5" />
@@ -190,7 +241,19 @@ const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
 );
 StatCard.displayName = "StatCard";
 
-/** Two cards to a row on phones, four from 1024px up. `columns` changes the desktop count. */
+// Cards to a row by the grid's own width, with no container query: a term like
+// (20rem - 100%) * 999 is huge while the grid is narrower than 20rem and drops out of max()
+// from there. A minimum just over 1/(n+1) of the width gives n columns, whatever the gap.
+const GRID_COLUMNS = {
+  phone: "grid-cols-[repeat(auto-fill,minmax(max(33.4%,min(100%,(20rem_-_100%)*999)),1fr))]",
+  3: "lg:grid-cols-[repeat(auto-fill,minmax(max(25.1%,min(33.4%,(33rem_-_100%)*999),min(100%,(20rem_-_100%)*999)),1fr))]",
+  4: "lg:grid-cols-[repeat(auto-fill,minmax(max(20.1%,min(33.4%,(44rem_-_100%)*999),min(100%,(20rem_-_100%)*999)),1fr))]",
+};
+
+/**
+ * Two cards to a row on phones, four from 1024px up; `columns` changes the desktop count.
+ * A grid under 44rem (33rem for three) keeps two to a row, and one under 20rem keeps one.
+ */
 const StatCardGrid = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & { columns?: 2 | 3 | 4 }
@@ -199,9 +262,10 @@ const StatCardGrid = React.forwardRef<
     ref={ref}
     data-slot="stat-card-grid"
     className={cn(
-      "grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4",
-      columns === 3 && "lg:grid-cols-3",
-      columns === 4 && "lg:grid-cols-4",
+      "grid gap-3 sm:gap-4",
+      GRID_COLUMNS.phone,
+      columns === 3 && GRID_COLUMNS[3],
+      columns === 4 && GRID_COLUMNS[4],
       className
     )}
     {...props}

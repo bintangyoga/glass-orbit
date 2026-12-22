@@ -1,6 +1,6 @@
 # Input
 
-A glass text field. 44px tall with 16px text on phones, so iOS Safari doesn't zoom in when you tap it.
+A glass text field. 44px tall with 17px text on phones, so iOS Safari doesn't zoom in when you tap it.
 
 Docs: https://orbit.bintangyoga.dev/docs/components/input
 
@@ -29,6 +29,8 @@ Exports of `input.tsx`:
 ```
 
 ## States
+
+A grey field with muted text is disabled; a field you can type in is near white, or a little lighter than the page in dark mode. The colors are [optional theme variables](../theming.md#fields).
 
 ```tsx
 <Input aria-invalid="true" defaultValue="not-an-email" />
@@ -67,6 +69,6 @@ import { Input } from "@/components/glass-orbit/input"
 | Prop | Type | Description |
 | --- | --- | --- |
 | `shape` | `"rounded" \| "pill"` | corner shape; rounded follows --orbit-radius, pill is fully round. Without it, --orbit-shape (data-orbit-shape="pill") decides |
-| `variant` | `"glass" \| "solid"` | default glass |
+| `variant` | `"glass" \| "solid"` | default glass; solid takes the page color |
 | `size` | `"sm" \| "default" \| "lg"` | 36 / 44 / 56px tall on phones, 32 / 40 / 48px from 768px up. Phone text stays 16px or more to avoid zoom |
 | `aria-invalid` | `boolean` | shows the error style |

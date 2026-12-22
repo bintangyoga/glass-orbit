@@ -32,6 +32,10 @@ import { cn } from "@/lib/utils";
  * layout="popover" keeps it a panel on phones too (for small things like a hint),
  * layout="sheet" makes it a sheet everywhere. variant="solid" turns the glass off.
  *
+ * The sheet closes when you pull it down by the grab bar or the PopoverHeader
+ * (swipeToClose={false} turns that off), and rides on top of the on-screen keyboard
+ * with <WebViewSetup /> (glass-orbit add webview).
+ *
  * Built on Base UI Popover. The animations use the keyframes from the `motion`
  * styles (added by `glass-orbit add popover`).
  *
@@ -58,18 +62,33 @@ function useIsDesktop() {
 type WithClassName<P> = Omit<P, "className"> & { className?: string };
 type Layout = "responsive" | "popover" | "sheet";
 
-const LayoutContext = React.createContext<Layout>("responsive");
+/** Shared by PopoverContent and the parts inside it (the grab bar and header move the sheet). */
+const ContentContext = React.createContext<{
+  contentRef: React.RefObject<HTMLDivElement | null>;
+  layout: Layout;
+  swipeToClose: boolean;
+}>({ contentRef: { current: null }, layout: "responsive", swipeToClose: false });
 
-// ── Root ──
+// ── Root: also gives the content a way to close itself after a swipe ──
+const PopoverCloseContext = React.createContext<() => void>(() => {});
+
 export type PopoverProps = PopoverPrimitive.Root.Props;
 
 /**
  * On phones the sheet is modal (page scroll locked, focus kept inside) unless you
  * pass `modal` yourself; next to its trigger it is not.
  */
-function Popover({ modal, ...props }: PopoverProps) {
+function Popover({ modal, actionsRef: actionsRefProp, ...props }: PopoverProps) {
   const isDesktop = useIsDesktop();
-  return <PopoverPrimitive.Root modal={modal ?? (isDesktop ? false : true)} {...props} />;
+  const ownActionsRef = React.useRef<PopoverPrimitive.Root.Actions | null>(null);
+  const actionsRef = actionsRefProp ?? ownActionsRef;
+  // Closes through Base UI, so onOpenChange fires in both controlled and uncontrolled use.
+  const close = React.useCallback(() => actionsRef.current?.close(), [actionsRef]);
+  return (
+    <PopoverCloseContext.Provider value={close}>
+      <PopoverPrimitive.Root actionsRef={actionsRef} modal={modal ?? (isDesktop ? false : true)} {...props} />
+    </PopoverCloseContext.Provider>
+  );
 }
 Popover.displayName = "Popover";
 
@@ -81,14 +100,15 @@ PopoverTrigger.displayName = "PopoverTrigger";
 
 // ── Content ──
 // Base UI places the panel with inline styles. On phones the !important classes
-// below override them, so the same element sits at the bottom as a sheet.
+// below override them, so the same element sits at the bottom as a sheet, on top
+// of the on-screen keyboard (--orbit-keyboard-inset comes from <WebViewSetup />).
 const positionerVariants = cva("z-50 outline-none", {
   variants: {
     layout: {
       responsive:
-        "max-md:!fixed max-md:!inset-x-0 max-md:!bottom-0 max-md:!top-auto max-md:!left-0 max-md:!right-0 max-md:!transform-none max-md:!w-auto",
+        "max-md:!fixed max-md:!inset-x-0 max-md:!bottom-[var(--orbit-keyboard-inset,0px)] max-md:!top-auto max-md:!left-0 max-md:!right-0 max-md:!transform-none max-md:!w-auto",
       popover: "",
-      sheet: "!fixed !inset-x-0 !bottom-0 !top-auto !left-0 !right-0 !transform-none !w-auto",
+      sheet: "!fixed !inset-x-0 !bottom-[var(--orbit-keyboard-inset,0px)] !top-auto !left-0 !right-0 !transform-none !w-auto",
     },
   },
   defaultVariants: { layout: "responsive" },
@@ -170,6 +190,8 @@ export interface PopoverContentProps
   showCloseButton?: boolean;
   /** Label of the X button, for screen readers. Default: "Close" */
   closeLabel?: string;
+  /** Let people pull the sheet down by its grab bar or header to close it. Default: true */
+  swipeToClose?: boolean;
 }
 
 const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
@@ -189,11 +211,25 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
       anchor,
       showCloseButton = true,
       closeLabel = "Close",
+      swipeToClose = true,
       ...props
     },
-    ref
+    forwardedRef
   ) => {
     const resolved: Layout = layout ?? "responsive";
+    const contentRef = React.useRef<HTMLDivElement | null>(null);
+    const ref = React.useCallback(
+      (node: HTMLDivElement | null) => {
+        contentRef.current = node;
+        if (typeof forwardedRef === "function") forwardedRef(node);
+        else if (forwardedRef) forwardedRef.current = node;
+      },
+      [forwardedRef]
+    );
+    const context = React.useMemo(
+      () => ({ contentRef, layout: resolved, swipeToClose }),
+      [resolved, swipeToClose]
+    );
     return (
       <PopoverPrimitive.Portal>
         {resolved !== "popover" && (
@@ -223,13 +259,13 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
             className={cn(popupVariants({ layout: resolved, variant }), className)}
             {...props}
           >
-            <LayoutContext.Provider value={resolved}>
-              {resolved !== "popover" && <SheetHandle layout={resolved} />}
+            <ContentContext.Provider value={context}>
+              {resolved !== "popover" && <SheetHandle />}
               {children}
               {showCloseButton && resolved !== "popover" && (
                 <PopoverCloseButton layout={resolved} label={closeLabel} />
               )}
-            </LayoutContext.Provider>
+            </ContentContext.Provider>
           </PopoverPrimitive.Popup>
         </PopoverPrimitive.Positioner>
       </PopoverPrimitive.Portal>
@@ -238,14 +274,20 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
 );
 PopoverContent.displayName = "PopoverContent";
 
-/** The grab bar on top of the sheet. Only a visual cue: close with the X, a tap outside or Escape. */
-function SheetHandle({ layout }: { layout: Layout }) {
+/** The grab bar on top of the sheet: pull it down to close. */
+function SheetHandle() {
+  const { contentRef, layout, swipeToClose } = React.useContext(ContentContext);
+  const swipe = useSwipeToClose(contentRef, swipeToClose);
   return (
     <div
       aria-hidden
       data-slot="popover-handle"
+      {...swipe}
       className={cn(
         "-mt-0.5 mb-1 flex shrink-0 justify-center",
+        // The grab area: full width, from the top edge down to where the content starts.
+        swipeToClose &&
+          "relative cursor-grab touch-none active:cursor-grabbing after:absolute after:inset-x-0 after:-top-1.5 after:h-7 after:content-['']",
         layout === "responsive" && "md:hidden"
       )}
     >
@@ -254,13 +296,82 @@ function SheetHandle({ layout }: { layout: Layout }) {
   );
 }
 
+/**
+ * Pointer handlers for the grab bar and header, the same as in Dialog: the sheet follows
+ * the finger and closes when pulled down far or fast enough, otherwise it springs back.
+ */
+function useSwipeToClose(contentRef: React.RefObject<HTMLDivElement | null>, enabled: boolean) {
+  const close = React.useContext(PopoverCloseContext);
+  const drag = React.useRef<{ startY: number; startTime: number; dy: number } | null>(null);
+
+  if (!enabled) return {};
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    const node = contentRef.current;
+    if (!node || event.button !== 0) return;
+    // The header is there on the desktop panel too: only the sheet can be pulled down.
+    if (node.dataset.layout !== "sheet" && window.matchMedia(DESKTOP_QUERY).matches) return;
+    if ((event.target as HTMLElement).closest("button, a, input, select, textarea, [contenteditable]")) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = { startY: event.clientY, startTime: event.timeStamp, dy: 0 };
+    node.style.transition = "none";
+  };
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const node = contentRef.current;
+    if (!node || !drag.current) return;
+    // Pulling up gives a little resistance, pulling down follows the finger.
+    const raw = event.clientY - drag.current.startY;
+    const dy = raw < 0 ? raw / 6 : raw;
+    drag.current.dy = dy;
+    node.style.transform = `translate3d(0, ${dy}px, 0)`;
+  };
+
+  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const node = contentRef.current;
+    const state = drag.current;
+    drag.current = null;
+    if (!node || !state) return;
+    const velocity = state.dy / Math.max(1, event.timeStamp - state.startTime);
+    const shouldClose = state.dy > Math.min(140, node.offsetHeight * 0.3) || (state.dy > 20 && velocity > 0.5);
+
+    if (shouldClose) {
+      // The close animation starts from where the finger let go.
+      node.style.setProperty("--orbit-sheet-drag", `${state.dy}px`);
+      node.style.transform = "";
+      node.style.transition = "";
+      close();
+    } else {
+      // Springs back with --orbit-ease-snap / --orbit-duration-snap (see the motion styles).
+      node.style.transition =
+        "transform var(--orbit-duration-snap, 240ms) var(--orbit-ease-snap, cubic-bezier(0.32, 0.72, 0, 1))";
+      node.style.transform = "translate3d(0, 0, 0)";
+      const snapMs = cssTimeToMs(getComputedStyle(node).getPropertyValue("--orbit-duration-snap"), 240);
+      window.setTimeout(() => {
+        node.style.transform = "";
+        node.style.transition = "";
+      }, snapMs + 20);
+    }
+  };
+
+  return { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp };
+}
+
+/** "380ms" or "0.38s" in milliseconds; the fallback when unset or not a time. */
+function cssTimeToMs(value: string, fallback: number) {
+  const match = value.trim().match(/^([\d.]+)(ms|s)$/);
+  if (!match) return fallback;
+  return parseFloat(match[1]) * (match[2] === "s" ? 1000 : 1);
+}
+
 function PopoverCloseButton({ layout, label }: { layout: Layout; label: string }) {
   return (
     <PopoverPrimitive.Close
       aria-label={label}
       data-slot="popover-close-button"
       className={cn(
-        "absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full cursor-[var(--orbit-cursor,pointer)]",
+        // Level with the title: the grab bar is above both
+        "absolute right-5 top-7 inline-flex size-11 items-center justify-center rounded-full cursor-[var(--orbit-cursor,pointer)]",
         "text-[var(--orbit-muted-foreground)] hover:text-[var(--orbit-foreground)]",
         "bg-[color-mix(in_srgb,var(--orbit-muted)_70%,transparent)] transition-[background-color,transform] active:scale-95",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
@@ -275,16 +386,20 @@ function PopoverCloseButton({ layout, label }: { layout: Layout; label: string }
 // ── Header, title, description, footer ──
 const PopoverHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => {
-    const layout = React.useContext(LayoutContext);
+    const { contentRef, layout, swipeToClose } = React.useContext(ContentContext);
+    const canSwipe = swipeToClose && layout !== "popover";
+    const swipe = useSwipeToClose(contentRef, canSwipe);
     return (
       <div
         ref={ref}
         data-slot="popover-header"
+        {...swipe}
         className={cn(
           "grid gap-1",
           // Room for the X button on the sheet
           layout === "sheet" && "min-h-11 content-center pr-12",
           layout === "responsive" && "max-md:min-h-11 max-md:content-center max-md:pr-12",
+          canSwipe && (layout === "sheet" ? "touch-none" : "max-md:touch-none"),
           className
         )}
         {...props}
@@ -325,7 +440,7 @@ PopoverDescription.displayName = "PopoverDescription";
 /** Buttons at the bottom: stacked full width on the sheet, in a row on the panel. */
 const PopoverFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => {
-    const layout = React.useContext(LayoutContext);
+    const { layout } = React.useContext(ContentContext);
     return (
       <div
         ref={ref}

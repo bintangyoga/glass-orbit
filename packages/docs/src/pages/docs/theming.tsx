@@ -28,7 +28,8 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
           <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4">
             Any single color can still be set on its own, for example{" "}
             <code>--orbit-primary-foreground</code> for text on the brand color,{" "}
-            <code>--orbit-overlay</code> for the backdrop behind sheets,{" "}
+            <code>--orbit-overlay</code> for the backdrop behind sheets (half as strong behind a side drawer, or set{" "}
+            <code>--orbit-drawer-overlay</code>),{" "}
             <code>--orbit-surface-opacity</code> for how solid sheets and menus are (0 to 1), or{" "}
             <code>--orbit-shadow</code> for shadow color. Components use no fixed colors of their own.
           </p>
@@ -62,6 +63,35 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
               Motion
             </a>{" "}
             for the bouncy preset and the timing variables.
+          </p>
+        </DocSection>
+
+        <DocSection id="fields" title="Fields">
+          <p className="text-sm text-[var(--orbit-muted-foreground)] mb-4">
+            Every text field, picker and select, from Input and Date Picker to Number Field and Tag Input, shares one
+            look: near white with a clear border in light mode, a little lighter than the page in dark mode.
+            A grey field with muted text is disabled. Four optional variables change it for every field at once. The
+            theme does not set them; left unset, fields mix their colors from the theme.
+          </p>
+          <div className="text-sm text-[var(--orbit-muted-foreground)] space-y-2">
+            <p><code>--orbit-field</code>: the fill. Default 1% of the foreground on the background, 7% in dark mode. <code>variant="solid"</code> does not use it and stays the page color</p>
+            <p><code>--orbit-field-border</code>: the border. Default 36% of the foreground on <code>--orbit-input</code>, 18% in dark mode. Focus and errors keep their own colors</p>
+            <p><code>--orbit-field-disabled</code>: the fill of a disabled field. Default 7% of the foreground on the background, 2.5% in dark mode</p>
+            <p><code>--orbit-field-disabled-border</code>: its border. Default <code>--orbit-border</code></p>
+          </div>
+          <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4 mb-2">
+            A value in <code>:root</code> holds in dark mode too, so set it in <code>.dark</code> as well when the two
+            differ. To get the earlier grey fill and softer border back in light mode, add this after the theme block:
+          </p>
+          <CodeBlock title="globals.css">{`:root,
+.dark {
+  --orbit-field: color-mix(in srgb, var(--orbit-foreground) 7%, var(--orbit-background));
+  --orbit-field-border: color-mix(in srgb, var(--orbit-foreground) 18%, var(--orbit-input));
+}`}</CodeBlock>
+          <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4">
+            In light mode a ready and a disabled field then have the same fill again. For one field, set the variable
+            on it: <code>{`<Input className="[--orbit-field:transparent]" />`}</code> works in both modes, while a{" "}
+            <code>bg-*</code> or <code>border-*</code> color class does not reach dark mode.
           </p>
         </DocSection>
 

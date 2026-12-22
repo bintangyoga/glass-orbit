@@ -1,12 +1,15 @@
 "use client";
 
 import * as React from "react";
+import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { cva, type VariantProps } from "class-variance-authority";
 import { ChevronsUpDown, Pipette } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   Popover,
   PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
   PopoverTrigger,
   type PopoverContentProps,
 } from "./popover";
@@ -43,6 +46,16 @@ import {
  *
  * Everything works from the keyboard: arrows move the area thumb (saturation
  * left and right, brightness up and down) and the hue thumb; Shift moves 10x.
+ *
+ * Name your swatches for screen readers with { color, label }, and change every built-in
+ * word with `labels` on ColorPicker:
+ *
+ * <ColorPicker labels={{ hue: "Rona", swatches: "Pilihan" }}>
+ *   <ColorPickerTrigger />
+ *   <ColorPickerContent title="Warna merek" swatches={[{ color: "#3087ed", label: "Biru" }]} />
+ * </ColorPicker>
+ *
+ * Inside a Field it takes the label, hint, error, invalid and disabled state.
  *
  * Built on the glass-orbit Popover (Base UI Popover).
  *
@@ -99,7 +112,47 @@ function hsvToRgb({ h, s, v }: Hsv): Rgb {
 const hsvToHex = (hsv: Hsv) => rgbToHex(hsvToRgb(hsv));
 const hexToHsv = (hex: string) => rgbToHsv(hexToRgb(hex));
 
+// ── Labels ──
+export interface ColorPickerLabels {
+  /** ColorPickerSwatchTrigger, followed by the colour, and a panel with no title. */
+  trigger: string;
+  area: string;
+  areaRole: string;
+  areaValue: (saturation: number, brightness: number) => string;
+  hue: string;
+  hueValue: (degrees: number) => string;
+  hex: string;
+  red: string;
+  green: string;
+  blue: string;
+  switchFormat: (format: "HEX" | "RGB") => string;
+  eyeDropper: string;
+  swatches: string;
+}
+
+const DEFAULT_LABELS: ColorPickerLabels = {
+  trigger: "Pick a colour",
+  area: "Saturation and brightness",
+  areaRole: "2D slider",
+  areaValue: (saturation, brightness) => `Saturation ${saturation}%, brightness ${brightness}%`,
+  hue: "Hue",
+  hueValue: (degrees) => `${degrees} degrees`,
+  hex: "Hex colour",
+  red: "Red",
+  green: "Green",
+  blue: "Blue",
+  switchFormat: (format) => `Show ${format}`,
+  eyeDropper: "Pick a colour from the screen",
+  swatches: "Presets",
+};
+
 // ── Context ──
+/** What the surrounding Field gives its control. Empty outside a Field, apart from the id. */
+type TriggerFieldProps = Pick<
+  React.HTMLAttributes<HTMLButtonElement>,
+  "id" | "aria-labelledby" | "aria-describedby" | "aria-invalid"
+>;
+
 interface ColorPickerContextValue {
   hsv: Hsv;
   hex: string;
@@ -107,8 +160,13 @@ interface ColorPickerContextValue {
   setHsv: (next: Hsv, commit?: boolean) => void;
   setHex: (hex: string, commit?: boolean) => void;
   commit: () => void;
+  /** Off through ColorPicker, the Field or the trigger. */
   disabled: boolean;
   inline: boolean;
+  labels: ColorPickerLabels;
+  field: TriggerFieldProps;
+  setTriggerId: (id: string | undefined) => void;
+  setTriggerDisabled: (disabled: boolean) => void;
 }
 
 const ColorPickerContext = React.createContext<ColorPickerContextValue | null>(null);
@@ -117,6 +175,36 @@ function useColorPicker() {
   const ctx = React.useContext(ColorPickerContext);
   if (!ctx) throw new Error("ColorPicker parts must be inside <ColorPicker>.");
   return ctx;
+}
+
+/**
+ * aria-labelledby for a trigger that shows a value: its label and then the value,
+ * because a label on its own hides the button's text from screen readers.
+ */
+function useLabelWithValue(triggerId: string | undefined, valueId: string, label?: string, labelledBy?: string) {
+  // A plain <label htmlFor>, outside a Field.
+  const [nativeLabelId, setNativeLabelId] = React.useState<string>();
+  React.useEffect(() => {
+    const trigger = triggerId ? (document.getElementById(triggerId) as HTMLButtonElement | null) : null;
+    const native = trigger?.labels?.[0];
+    if (native && !native.id) native.id = `${triggerId}-label`;
+    setNativeLabelId(native?.id);
+  }, [triggerId]);
+  const name = labelledBy ?? (label ? triggerId : nativeLabelId);
+  return name ? `${name} ${valueId}` : undefined;
+}
+
+/** Tells ColorPicker the trigger's own id and disabled state. */
+function useRegisterTrigger(id: string | undefined, disabled: boolean) {
+  const { setTriggerId, setTriggerDisabled } = useColorPicker();
+  React.useEffect(() => {
+    setTriggerId(id);
+    return () => setTriggerId(undefined);
+  }, [id, setTriggerId]);
+  React.useEffect(() => {
+    setTriggerDisabled(disabled);
+    return () => setTriggerDisabled(false);
+  }, [disabled, setTriggerDisabled]);
 }
 
 export interface ColorPickerProps {
@@ -132,9 +220,12 @@ export interface ColorPickerProps {
   onOpenChange?: (open: boolean) => void;
   /** No popover: render the parts straight in the page. */
   inline?: boolean;
+  /** Turns every part off. A disabled Field does the same. */
   disabled?: boolean;
-  /** Adds a hidden input with the hex value, for forms that post. */
+  /** Adds a hidden input with the hex value, for forms that post. Not sent while disabled. */
   name?: string;
+  /** Your words for the built-in labels, e.g. { hue: "Rona" }. The rest stay in English. */
+  labels?: Partial<ColorPickerLabels>;
   children?: React.ReactNode;
 }
 
@@ -147,12 +238,15 @@ function ColorPicker({
   defaultOpen,
   onOpenChange,
   inline = false,
-  disabled = false,
+  disabled: disabledProp = false,
   name,
+  labels: labelsProp,
   children,
 }: ColorPickerProps) {
   const [hsv, setHsvState] = React.useState<Hsv>(() => hexToHsv(valueProp ?? defaultValue));
   const hsvRef = React.useRef(hsv);
+  const [triggerId, setTriggerId] = React.useState<string>();
+  const [triggerDisabled, setTriggerDisabled] = React.useState(false);
   const hex = hsvToHex(hsv);
 
   // Follow a controlled value. HSV is kept as the state so the hue survives
@@ -170,7 +264,6 @@ function ColorPicker({
   const commit = React.useCallback(() => onValueCommit?.(hsvToHex(hsvRef.current)), [onValueCommit]);
 
   const setHsv = (next: Hsv, doCommit = false) => {
-    if (disabled) return;
     const clean = { h: clamp(next.h, 0, 360), s: clamp(next.s), v: clamp(next.v) };
     const before = hsvToHex(hsvRef.current);
     hsvRef.current = clean;
@@ -187,36 +280,62 @@ function ColorPicker({
     setHsv(parsed.s === 0 || parsed.v === 0 ? { ...parsed, h: hsvRef.current.h } : parsed, doCommit);
   };
 
-  const ctx: ColorPickerContextValue = { hsv, hex, setHsv, setHex, commit, disabled, inline };
+  const labels = { ...DEFAULT_LABELS, ...labelsProp };
 
+  // Field.Control makes this the Field's control, so the label, hint, invalid and disabled
+  // state reach the parts through the context.
   return (
-    <ColorPickerContext.Provider value={ctx}>
-      {inline ? (
-        children
-      ) : (
-        <Popover open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
-          {children}
-        </Popover>
+    <FieldPrimitive.Control
+      id={triggerId}
+      name={name}
+      value={hex}
+      disabled={disabledProp || triggerDisabled}
+      render={(control, { disabled }) => (
+        <ColorPickerContext.Provider
+          value={{
+            hsv,
+            hex,
+            setHsv: (next, doCommit) => !disabled && setHsv(next, doCommit),
+            setHex: (next, doCommit) => !disabled && setHex(next, doCommit),
+            commit,
+            disabled,
+            inline,
+            labels,
+            field: control,
+            setTriggerId,
+            setTriggerDisabled,
+          }}
+        >
+          {inline ? (
+            children
+          ) : (
+            <Popover open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
+              {children}
+            </Popover>
+          )}
+          {name && <input ref={control.ref} type="hidden" name={name} value={hex} disabled={disabled} />}
+        </ColorPickerContext.Provider>
       )}
-      {name && <input type="hidden" name={name} value={hex} />}
-    </ColorPickerContext.Provider>
+    />
   );
 }
 
 // ── Triggers ──
 const triggerVariants = cva(
   [
-    "flex w-full min-w-0 items-center gap-2.5 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))] text-left",
+    "flex w-full min-w-0 items-center gap-2.5 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))] text-left",
     "text-[var(--orbit-foreground)] outline-none transition-[border-color,box-shadow] duration-150",
-    "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
-    "data-[popup-open]:border-[var(--orbit-ring)]",
-    "aria-[invalid=true]:border-[var(--orbit-destructive)]",
-    "disabled:cursor-not-allowed disabled:opacity-50",
+    "focus-visible:border-[var(--orbit-ring)] [.dark_&]:focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
+    "data-[popup-open]:border-[var(--orbit-ring)] [.dark_&]:data-[popup-open]:border-[var(--orbit-ring)]",
+    "aria-[invalid=true]:border-[var(--orbit-destructive)] [.dark_&]:aria-[invalid=true]:border-[var(--orbit-destructive)] aria-[invalid=true]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)]",
+    // Grey and muted, not faded
+    "disabled:cursor-not-allowed disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))] disabled:text-[var(--orbit-muted-foreground)]",
+    "[.dark_&]:disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
   ].join(" "),
   {
     variants: {
       variant: {
-        glass: "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] backdrop-blur-md",
+        glass: "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] backdrop-blur-md",
         solid: "bg-[var(--orbit-background)]",
       },
       // Same heights as Input, Select and DatePicker.
@@ -259,18 +378,43 @@ export interface ColorPickerTriggerProps
 
 /** A field-like button: a dot of the colour and its hex. */
 const ColorPickerTrigger = React.forwardRef<HTMLButtonElement, ColorPickerTriggerProps>(
-  ({ className, variant, size, shape, children, disabled, ...props }, ref) => {
-    const { hex, disabled: pickerDisabled } = useColorPicker();
+  (
+    {
+      className,
+      variant,
+      size,
+      shape,
+      children,
+      id: idProp,
+      disabled = false,
+      "aria-label": ariaLabel,
+      "aria-labelledby": ariaLabelledBy,
+      "aria-describedby": ariaDescribedBy,
+      "aria-invalid": ariaInvalid,
+      ...props
+    },
+    ref
+  ) => {
+    const { hex, disabled: pickerDisabled, field } = useColorPicker();
+    useRegisterTrigger(idProp, disabled);
+    const id = idProp ?? field.id;
+    const valueId = `${id}-value`;
+    const labelledBy = useLabelWithValue(id, valueId, ariaLabel, ariaLabelledBy ?? (ariaLabel ? undefined : field["aria-labelledby"]));
     return (
       <PopoverTrigger
         ref={ref}
+        id={id}
         data-slot="color-picker-trigger"
-        disabled={disabled ?? pickerDisabled}
+        disabled={disabled || pickerDisabled}
+        aria-label={ariaLabel}
+        aria-labelledby={labelledBy}
+        aria-describedby={[ariaDescribedBy, field["aria-describedby"]].filter(Boolean).join(" ") || undefined}
+        aria-invalid={ariaInvalid ?? field["aria-invalid"]}
         className={cn(triggerVariants({ variant, size, shape }), className)}
         {...props}
       >
         <ColorDot color={hex} />
-        <span className="min-w-0 flex-1 truncate font-mono tabular-nums">
+        <span id={valueId} className="min-w-0 flex-1 truncate font-mono tabular-nums">
           {children ? children(hex) : hex.toUpperCase()}
         </span>
       </PopoverTrigger>
@@ -284,22 +428,45 @@ export interface ColorPickerSwatchTriggerProps extends React.ButtonHTMLAttribute
   rainbow?: boolean;
 }
 
-/** A round swatch button showing the colour. Size it with className (default 44px, 36px from md). */
+/**
+ * A round swatch button showing the colour. Size it with className (default 44px, 36px from md).
+ * Screen readers hear its aria-label and then the colour. In a Field, give it an id.
+ */
 const ColorPickerSwatchTrigger = React.forwardRef<HTMLButtonElement, ColorPickerSwatchTriggerProps>(
-  ({ className, rainbow = false, style, disabled, "aria-label": ariaLabel = "Pick a colour", ...props }, ref) => {
-    const { hex, disabled: pickerDisabled } = useColorPicker();
+  (
+    {
+      className,
+      rainbow = false,
+      style,
+      id,
+      disabled = false,
+      "aria-label": ariaLabel,
+      "aria-describedby": ariaDescribedBy,
+      "aria-invalid": ariaInvalid,
+      ...props
+    },
+    ref
+  ) => {
+    const { hex, disabled: pickerDisabled, labels, field } = useColorPicker();
+    useRegisterTrigger(id, disabled);
+    const name = ariaLabel ?? labels.trigger;
     return (
       <PopoverTrigger
         ref={ref}
         data-slot="color-picker-swatch-trigger"
         data-rainbow={rainbow ? "" : undefined}
-        aria-label={ariaLabel}
-        disabled={disabled ?? pickerDisabled}
+        id={id}
+        // With the rainbow the colour in use is a preset, so its hex would mislead.
+        aria-label={rainbow ? name : `${name}, ${hex.toUpperCase()}`}
+        aria-describedby={[ariaDescribedBy, field["aria-describedby"]].filter(Boolean).join(" ") || undefined}
+        aria-invalid={ariaInvalid ?? field["aria-invalid"]}
+        disabled={disabled || pickerDisabled}
         className={cn(
           "relative inline-flex size-11 shrink-0 cursor-[var(--orbit-cursor,pointer)] rounded-full border-0 p-0 outline-none md:size-9",
           "shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--orbit-foreground)_18%,transparent),inset_0_1px_0_0_color-mix(in_srgb,#fff_45%,transparent)]",
           "transition-transform duration-150 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50",
           "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--orbit-background)]",
+          "aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-[var(--orbit-destructive)] aria-[invalid=true]:ring-offset-2 aria-[invalid=true]:ring-offset-[var(--orbit-background)]",
           "data-[popup-open]:ring-2 data-[popup-open]:ring-[var(--orbit-ring)] data-[popup-open]:ring-offset-2 data-[popup-open]:ring-offset-[var(--orbit-background)]",
           className
         )}
@@ -318,14 +485,17 @@ ColorPickerSwatchTrigger.displayName = "ColorPickerSwatchTrigger";
 
 // ── Content ──
 export interface ColorPickerContentProps extends Omit<PopoverContentProps, "title"> {
-  /** Heading of the sheet on phones. Hidden on the desktop panel. */
+  /**
+   * Heading of the sheet on phones. Hidden on the desktop panel, but still its name for
+   * screen readers. Without it `labels.trigger` names the panel.
+   */
   title?: React.ReactNode;
   /** Preset colours, shown under the controls when ColorPickerContent has no children. */
-  swatches?: string[];
+  swatches?: ColorPickerPreset[];
 }
 
 /** The parts every picker has, in order. Used when ColorPickerContent has no children. */
-function DefaultParts({ swatches }: { swatches?: string[] }) {
+function DefaultParts({ swatches }: { swatches?: ColorPickerPreset[] }) {
   return (
     <>
       <ColorPickerArea />
@@ -340,29 +510,33 @@ function DefaultParts({ swatches }: { swatches?: string[] }) {
 }
 
 const ColorPickerContent = React.forwardRef<HTMLDivElement, ColorPickerContentProps>(
-  ({ className, title, swatches, children, align = "start", layout, ...props }, ref) => (
-    <PopoverContent
-      ref={ref}
-      align={align}
-      layout={layout}
-      data-slot="color-picker-content"
-      className={cn("gap-3.5 md:w-72", className)}
-      {...props}
-    >
-      {title != null && (layout ?? "responsive") !== "popover" && (
-        <div
-          data-slot="color-picker-title"
-          className={cn(
-            "min-h-11 content-center pr-12 text-lg font-semibold tracking-tight",
-            (layout ?? "responsive") === "responsive" && "grid md:hidden"
-          )}
-        >
-          {title}
-        </div>
-      )}
-      {children ?? <DefaultParts swatches={swatches} />}
-    </PopoverContent>
-  )
+  ({ className, title, swatches, children, align = "start", layout, ...props }, ref) => {
+    const { labels } = useColorPicker();
+    const resolved = layout ?? "responsive";
+    return (
+      <PopoverContent
+        ref={ref}
+        align={align}
+        layout={layout}
+        data-slot="color-picker-content"
+        aria-label={title == null ? labels.trigger : undefined}
+        className={cn("gap-3.5 md:w-72", className)}
+        {...props}
+      >
+        {title != null && (
+          <PopoverHeader
+            data-slot="color-picker-title"
+            className={cn(resolved === "responsive" && "md:hidden", resolved === "popover" && "hidden")}
+          >
+            <PopoverTitle render={<div />} className="text-lg leading-7 md:text-lg">
+              {title}
+            </PopoverTitle>
+          </PopoverHeader>
+        )}
+        {children ?? <DefaultParts swatches={swatches} />}
+      </PopoverContent>
+    );
+  }
 );
 ColorPickerContent.displayName = "ColorPickerContent";
 
@@ -412,14 +586,14 @@ function usePointerDrag(onMove: (x: number, y: number) => void, onEnd: () => voi
 const NUDGE_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"]);
 
 export interface ColorPickerAreaProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Screen reader name of the thumb. Default: "Saturation and brightness" */
+  /** Screen reader name of the thumb. Default: `labels.area` on ColorPicker. */
   label?: string;
 }
 
 /** Saturation left to right, brightness bottom to top. */
 const ColorPickerArea = React.forwardRef<HTMLDivElement, ColorPickerAreaProps>(
-  ({ className, label = "Saturation and brightness", style, ...props }, ref) => {
-    const { hsv, hex, setHsv, commit, disabled } = useColorPicker();
+  ({ className, label, style, ...props }, ref) => {
+    const { hsv, hex, setHsv, commit, disabled, labels } = useColorPicker();
     const thumbRef = React.useRef<HTMLDivElement>(null);
     const [elRef, handlers] = usePointerDrag(
       (x, y) => setHsv({ h: hsv.h, s: x, v: 1 - y }),
@@ -468,12 +642,12 @@ const ColorPickerArea = React.forwardRef<HTMLDivElement, ColorPickerAreaProps>(
           ref={thumbRef}
           role="slider"
           tabIndex={disabled ? -1 : 0}
-          aria-label={label}
-          aria-roledescription="2D slider"
+          aria-label={label ?? labels.area}
+          aria-roledescription={labels.areaRole}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(hsv.s * 100)}
-          aria-valuetext={`Saturation ${Math.round(hsv.s * 100)}%, brightness ${Math.round(hsv.v * 100)}%`}
+          aria-valuetext={labels.areaValue(Math.round(hsv.s * 100), Math.round(hsv.v * 100))}
           aria-disabled={disabled || undefined}
           data-slot="color-picker-area-thumb"
           className={cn(THUMB, FOCUSABLE_THUMB)}
@@ -488,14 +662,14 @@ const ColorPickerArea = React.forwardRef<HTMLDivElement, ColorPickerAreaProps>(
 ColorPickerArea.displayName = "ColorPickerArea";
 
 export interface ColorPickerHueProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Screen reader name of the thumb. Default: "Hue" */
+  /** Screen reader name of the thumb. Default: `labels.hue` on ColorPicker. */
   label?: string;
 }
 
 /** The hue slider. */
 const ColorPickerHue = React.forwardRef<HTMLDivElement, ColorPickerHueProps>(
-  ({ className, label = "Hue", ...props }, ref) => {
-    const { hsv, setHsv, commit, disabled } = useColorPicker();
+  ({ className, label, ...props }, ref) => {
+    const { hsv, setHsv, commit, disabled, labels } = useColorPicker();
     const thumbRef = React.useRef<HTMLDivElement>(null);
     const [elRef, handlers] = usePointerDrag(
       (x) => setHsv({ ...hsv, h: x * 360 }),
@@ -536,12 +710,12 @@ const ColorPickerHue = React.forwardRef<HTMLDivElement, ColorPickerHueProps>(
             ref={thumbRef}
             role="slider"
             tabIndex={disabled ? -1 : 0}
-            aria-label={label}
+            aria-label={label ?? labels.hue}
             aria-orientation="horizontal"
             aria-valuemin={0}
             aria-valuemax={360}
             aria-valuenow={Math.round(hsv.h)}
-            aria-valuetext={`${Math.round(hsv.h)} degrees`}
+            aria-valuetext={labels.hueValue(Math.round(hsv.h))}
             aria-disabled={disabled || undefined}
             data-slot="color-picker-hue-thumb"
             className={cn(THUMB, FOCUSABLE_THUMB, "top-1/2")}
@@ -558,44 +732,46 @@ ColorPickerHue.displayName = "ColorPickerHue";
 
 // ── Fields ──
 const BOX = [
-  "flex h-11 min-w-0 items-center gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))] px-3 md:h-9 md:px-2.5",
-  "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] backdrop-blur-md transition-[border-color,box-shadow] duration-150",
-  "focus-within:border-[var(--orbit-ring)] focus-within:ring-[3px] focus-within:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
+  "flex h-11 min-w-0 items-center gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))] px-3 md:h-9 md:px-2.5",
+  "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] backdrop-blur-md transition-[border-color,box-shadow] duration-150",
+  "focus-within:border-[var(--orbit-ring)] [.dark_&]:focus-within:border-[var(--orbit-ring)] focus-within:ring-[3px] focus-within:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
+  "has-[:disabled]:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] has-[:disabled]:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
+  "[.dark_&]:has-[:disabled]:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:has-[:disabled]:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
 ].join(" ");
 
 // 16px on phones so iOS Safari does not zoom in on focus.
 const FIELD =
-  "w-full min-w-0 bg-transparent font-mono text-base tabular-nums text-[var(--orbit-foreground)] outline-none md:text-sm disabled:cursor-not-allowed";
+  "w-full min-w-0 bg-transparent font-mono text-base tabular-nums text-[var(--orbit-foreground)] outline-none md:text-sm disabled:cursor-not-allowed disabled:text-[var(--orbit-muted-foreground)] disabled:opacity-100";
 
 type Format = "hex" | "rgb";
 
 export interface ColorPickerInputProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   /** Which formats to offer. With more than one, a button switches between them. Default ["hex", "rgb"] */
   formats?: Format[];
-  /** Screen reader labels. */
+  /** Screen reader labels. Default: the ones from `labels` on ColorPicker. */
   labels?: { hex?: string; red?: string; green?: string; blue?: string; switchFormat?: string };
 }
 
 /** A hex field, or R, G and B fields, with a button to switch between them. */
 const ColorPickerInput = React.forwardRef<HTMLDivElement, ColorPickerInputProps>(
-  ({ className, formats = ["hex", "rgb"], labels, ...props }, ref) => {
-    const { hex, setHex, commit, disabled } = useColorPicker();
+  ({ className, formats = ["hex", "rgb"], labels: labelsProp, ...props }, ref) => {
+    const { hex, setHex, commit, disabled, labels } = useColorPicker();
     const [format, setFormat] = React.useState<Format>(formats[0] ?? "hex");
     const next = formats[(formats.indexOf(format) + 1) % formats.length];
 
     return (
       <div ref={ref} data-slot="color-picker-input" className={cn("flex min-w-0 flex-1 items-center gap-2", className)} {...props}>
         {format === "hex" ? (
-          <HexField hex={hex} setHex={setHex} commit={commit} disabled={disabled} label={labels?.hex ?? "Hex colour"} />
+          <HexField hex={hex} setHex={setHex} commit={commit} disabled={disabled} label={labelsProp?.hex ?? labels.hex} />
         ) : (
-          <RgbFields hex={hex} setHex={setHex} commit={commit} disabled={disabled} labels={labels} />
+          <RgbFields hex={hex} setHex={setHex} commit={commit} disabled={disabled} labels={{ ...labels, ...labelsProp }} />
         )}
         {formats.length > 1 && (
           <button
             type="button"
             data-slot="color-picker-format"
             disabled={disabled}
-            aria-label={labels?.switchFormat ?? `Show ${next.toUpperCase()}`}
+            aria-label={labelsProp?.switchFormat ?? labels.switchFormat(next === "hex" ? "HEX" : "RGB")}
             onClick={() => setFormat(next)}
             className={cn(
               "cursor-[var(--orbit-cursor,pointer)] inline-flex h-11 shrink-0 items-center gap-0.5 rounded-[var(--orbit-radius)] px-2 text-xs font-semibold tracking-wide md:h-9 md:px-1.5",
@@ -682,12 +858,12 @@ function RgbFields({
   commit,
   disabled,
   labels,
-}: FieldProps & { labels?: ColorPickerInputProps["labels"] }) {
+}: FieldProps & { labels: Pick<ColorPickerLabels, "red" | "green" | "blue"> }) {
   const rgb = hexToRgb(hex);
   const channels = [
-    { key: "r" as const, short: "R", label: labels?.red ?? "Red" },
-    { key: "g" as const, short: "G", label: labels?.green ?? "Green" },
-    { key: "b" as const, short: "B", label: labels?.blue ?? "Blue" },
+    { key: "r" as const, short: "R", label: labels.red },
+    { key: "g" as const, short: "G", label: labels.green },
+    { key: "b" as const, short: "B", label: labels.blue },
   ];
   const set = (key: keyof Rgb, n: number, doCommit = false) =>
     setHex(rgbToHex({ ...rgb, [key]: clamp(Math.round(n), 0, 255) }), doCommit);
@@ -695,7 +871,7 @@ function RgbFields({
   return (
     <div className="grid min-w-0 flex-1 grid-cols-3 gap-1.5">
       {channels.map((c) => (
-        <label key={c.key} className={cn(BOX, "gap-1 px-2 md:px-2")}>
+        <label key={c.key} className={cn(BOX, "gap-0.5 px-1 md:gap-1 md:px-2")}>
           <span aria-hidden className="text-xs font-semibold text-[var(--orbit-muted-foreground)]">
             {c.short}
           </span>
@@ -731,14 +907,15 @@ function RgbFields({
 type EyeDropperCtor = new () => { open: (options?: { signal?: AbortSignal }) => Promise<{ sRGBHex: string }> };
 
 export interface ColorPickerEyeDropperProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Screen reader label. Default: "Pick a colour from the screen" */
+  /** Screen reader label. Default: `labels.eyeDropper` on ColorPicker. */
   label?: string;
 }
 
 /** Picks a colour from anywhere on screen. Renders nothing where the browser has no eyedropper. */
 const ColorPickerEyeDropper = React.forwardRef<HTMLButtonElement, ColorPickerEyeDropperProps>(
-  ({ className, label = "Pick a colour from the screen", onClick, ...props }, ref) => {
-    const { setHex, disabled } = useColorPicker();
+  ({ className, label: labelProp, onClick, ...props }, ref) => {
+    const { setHex, disabled, labels } = useColorPicker();
+    const label = labelProp ?? labels.eyeDropper;
     // Checked after mount, so the server render and the first paint match.
     const [supported, setSupported] = React.useState(false);
     React.useEffect(() => setSupported(typeof window !== "undefined" && "EyeDropper" in window), []);
@@ -764,9 +941,11 @@ const ColorPickerEyeDropper = React.forwardRef<HTMLButtonElement, ColorPickerEye
           }
         }}
         className={cn(
-          "inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))] md:size-9 cursor-[var(--orbit-cursor,pointer)]",
-          "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] text-[var(--orbit-foreground)] outline-none backdrop-blur-md",
-          "hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50",
+          "inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))] md:size-9 cursor-[var(--orbit-cursor,pointer)]",
+          "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] text-[var(--orbit-foreground)] outline-none backdrop-blur-md",
+          "hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] [.dark_&]:hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] active:scale-95 disabled:active:scale-100",
+          "disabled:cursor-not-allowed disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))] disabled:text-[var(--orbit-muted-foreground)]",
+          "[.dark_&]:disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
           "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
           className
         )}
@@ -780,36 +959,48 @@ const ColorPickerEyeDropper = React.forwardRef<HTMLButtonElement, ColorPickerEye
 ColorPickerEyeDropper.displayName = "ColorPickerEyeDropper";
 
 // ── Swatches ──
+/** A hex colour, or one with a name for screen readers, e.g. { color: "#3087ed", label: "Ocean" }. */
+export type ColorPickerPreset = string | { color: string; label: string };
+
 export interface ColorPickerSwatchesProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Hex colours. Or pass ColorPickerSwatch children. */
-  colors?: string[];
-  /** Group label for screen readers. Default: "Presets" */
+  /** Hex colours, with or without a name. Or pass ColorPickerSwatch children. */
+  colors?: ColorPickerPreset[];
+  /** Group label for screen readers. Default: `labels.swatches` on ColorPicker. */
   label?: string;
 }
 
 /** A row of preset colours. */
 const ColorPickerSwatches = React.forwardRef<HTMLDivElement, ColorPickerSwatchesProps>(
-  ({ className, colors, label = "Presets", children, ...props }, ref) => (
-    <div
-      ref={ref}
-      role="group"
-      aria-label={label}
-      data-slot="color-picker-swatches"
-      className={cn("flex flex-wrap gap-2 md:gap-1.5", className)}
-      {...props}
-    >
-      {children ?? colors?.map((color) => <ColorPickerSwatch key={color} color={color} />)}
-    </div>
-  )
+  ({ className, colors, label, children, ...props }, ref) => {
+    const { labels } = useColorPicker();
+    return (
+      <div
+        ref={ref}
+        role="group"
+        aria-label={label ?? labels.swatches}
+        data-slot="color-picker-swatches"
+        className={cn("flex flex-wrap gap-2 md:gap-1.5", className)}
+        {...props}
+      >
+        {children ??
+          colors?.map((preset) => {
+            const { color, label: name } = typeof preset === "string" ? { color: preset, label: undefined } : preset;
+            return <ColorPickerSwatch key={color} color={color} label={name} />;
+          })}
+      </div>
+    );
+  }
 );
 ColorPickerSwatches.displayName = "ColorPickerSwatches";
 
 export interface ColorPickerSwatchProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   color: string;
+  /** Name for screen readers, e.g. "Ocean". Default: the hex. */
+  label?: string;
 }
 
 const ColorPickerSwatch = React.forwardRef<HTMLButtonElement, ColorPickerSwatchProps>(
-  ({ className, color, onClick, style, ...props }, ref) => {
+  ({ className, color, label, onClick, style, ...props }, ref) => {
     const { hex, setHex, disabled } = useColorPicker();
     const value = normalizeHex(color);
     const active = value === hex;
@@ -820,7 +1011,7 @@ const ColorPickerSwatch = React.forwardRef<HTMLButtonElement, ColorPickerSwatchP
         data-slot="color-picker-swatch"
         data-active={active ? "" : undefined}
         aria-pressed={active}
-        aria-label={(value ?? color).toUpperCase()}
+        aria-label={label ?? (value ?? color).toUpperCase()}
         disabled={disabled}
         onClick={(e) => {
           onClick?.(e);
@@ -828,6 +1019,8 @@ const ColorPickerSwatch = React.forwardRef<HTMLButtonElement, ColorPickerSwatchP
         }}
         className={cn(
           "relative size-9 shrink-0 rounded-full outline-none transition-[box-shadow,transform] duration-150 md:size-7 cursor-[var(--orbit-cursor,pointer)]",
+          // Drawn at 36px on phones, 44px to tap: the areas meet in the middle of the gap.
+          "after:absolute after:-inset-1 after:content-[''] md:after:hidden",
           "shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--orbit-foreground)_14%,transparent)] active:scale-90 disabled:cursor-not-allowed",
           "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--orbit-popover)]",
           "data-[active]:shadow-[0_0_0_2px_var(--orbit-popover),0_0_0_4px_var(--orbit-foreground)] motion-reduce:transition-none",

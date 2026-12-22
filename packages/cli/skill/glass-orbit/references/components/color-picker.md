@@ -7,7 +7,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/color-picker
 - Add: `npx glass-orbit add color-picker`
 - Import from: `@/components/glass-orbit/color-picker` (use the project's own components alias)
 - Brings along: `utils`, `popover`
-- npm packages: `class-variance-authority`, `lucide-react`
+- npm packages: `@base-ui/react`, `class-variance-authority`, `lucide-react`
 
 Exports of `color-picker.tsx`:
 
@@ -20,7 +20,14 @@ Exports of `color-picker.tsx`:
   <FieldLabel htmlFor="brand-color">Brand colour</FieldLabel>
   <ColorPicker value={color} onValueChange={setColor}>
     <ColorPickerTrigger id="brand-color" />
-    <ColorPickerContent title="Brand colour" swatches={["#3087ed", "#e11d48", "#16a34a"]} />
+    <ColorPickerContent
+      title="Brand colour"
+      swatches={[
+        { color: "#3087ed", label: "Blue" },
+        { color: "#e11d48", label: "Rose" },
+        "#16a34a", // read as its hex
+      ]}
+    />
   </ColorPicker>
 </Field>
 ```
@@ -56,6 +63,30 @@ inline drops the popover, so the parts sit straight in your page.
 </ColorPicker>
 ```
 
+## Another language
+
+labels on ColorPicker changes every built-in word, most of them only for screen readers. The ones you leave out stay in English.
+
+```tsx
+<ColorPicker
+  labels={{
+    trigger: "Pilih warna",
+    area: "Saturasi dan kecerahan",
+    areaRole: "penggeser 2D",
+    areaValue: (s, v) => `Saturasi ${s}%, kecerahan ${v}%`,
+    hue: "Rona",
+    hueValue: (degrees) => `${degrees} derajat`,
+    hex: "Warna hex",
+    red: "Merah",
+    green: "Hijau",
+    blue: "Biru",
+    switchFormat: (format) => `Tampilkan ${format}`,
+    eyeDropper: "Ambil warna dari layar",
+    swatches: "Pilihan warna",
+  }}
+>
+```
+
 ## Keyboard
 
 Tab to the area thumb: Left and Right change saturation, Up and Down change brightness. On the hue thumb, the arrows change the hue. Hold Shift to move 10 times as far. The eyedropper button only shows in browsers that have one (Chrome and Edge today).
@@ -85,10 +116,11 @@ import {
 | `ColorPicker onValueChange` | `(hex: string) => void` | every change, also while dragging |
 | `ColorPicker onValueCommit` | `(hex: string) => void` | when a drag, key press, swatch or field edit is finished |
 | `ColorPicker inline` | `boolean` | no popover; the parts render in place |
-| `ColorPicker name / disabled` | `string / boolean` | hidden input for forms; turn every part off |
+| `ColorPicker name / disabled` | `string / boolean` | hidden input for forms, not sent while disabled; turn every part off, as a disabled Field does |
+| `ColorPicker labels` | `Partial<ColorPickerLabels>` | your words for the built-in labels |
 | `ColorPickerTrigger variant / size` | `glass \| solid / sm \| default \| lg` | same heights as Input |
 | `ColorPickerSwatchTrigger rainbow` | `boolean` | show a rainbow instead of the colour |
-| `ColorPickerContent title / swatches / layout` | `ReactNode / string[] / "responsive" \| "popover" \| "sheet"` | no children shows every part |
+| `ColorPickerContent title / swatches / layout` | `ReactNode / (string \| { color, label })[] / "responsive" \| "popover" \| "sheet"` | no children shows every part |
 | `ColorPickerInput formats` | `("hex" \| "rgb")[]` | default ["hex", "rgb"], with a switch between them |
-| `ColorPickerSwatches colors` | `string[]` | or ColorPickerSwatch children |
+| `ColorPickerSwatches colors` | `(string \| { color, label })[]` | or ColorPickerSwatch children, which take color and label |
 | `normalizeHex, hexToRgb, rgbToHex, rgbToHsv, hsvToRgb` | `functions` | the colour maths, exported |

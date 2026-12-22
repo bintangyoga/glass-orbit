@@ -15,9 +15,11 @@ Exports of `pagination.tsx`:
 
 ## Default
 
+With `pageCount` on `PaginationContent`, phones (below 768px) show previous, "5 / 20" and next; the page numbers appear from 768px up.
+
 ```tsx
 <Pagination>
-  <PaginationContent>
+  <PaginationContent pageCount={pageCount}>
     <PaginationItem>
       <PaginationPrevious disabled={page === 1} onClick={() => setPage(page - 1)} />
     </PaginationItem>
@@ -35,6 +37,7 @@ Exports of `pagination.tsx`:
     </PaginationItem>
   </PaginationContent>
 </Pagination>
+<PaginationSummary>Page {page} of {pageCount}</PaginationSummary>
 ```
 
 ## As links
@@ -60,6 +63,7 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink, getPageR
 | Prop | Type | Description |
 | --- | --- | --- |
 | `Pagination shape` | `"rounded" \| "pill"` | corner shape of the page buttons |
+| `PaginationContent pageCount` | `number` | number of pages; phones then show previous, 5 / 20, next. Without it every number shows on phones too |
 | `PaginationLink isActive / disabled` | `boolean` | current page (aria-current) / turned off (aria-disabled) |
 | `PaginationLink render` | `ReactElement` | render as a link or your router's Link |
 | `PaginationPrevious / Next label` | `string` | text beside the arrow from 640px up, default Previous / Next |

@@ -7,11 +7,11 @@ Docs: https://orbit.bintangyoga.dev/docs/components/image-upload
 - Add: `npx glass-orbit add image-upload`
 - Import from: `@/components/glass-orbit/image-upload` (use the project's own components alias)
 - Brings along: `utils`
-- npm packages: `lucide-react`
+- npm packages: `@base-ui/react`, `lucide-react`
 
 Exports of `image-upload.tsx`:
 
-- Components and helpers: `ImageUpload`, `acceptsFile`, `validateImageFiles`, `moveItem`, `createImageItems`
+- Components and helpers: `ImageUpload`, `acceptsFile`, `validateImageFiles`, `moveItem`, `createImageItems`, `rejectionMessages`
 
 ## Default
 
@@ -27,13 +27,12 @@ const [photos, setPhotos] = useState<ImageUploadItem[]>([]);
     maxFiles={8}
     maxSize={5 * 1024 * 1024}
     description="JPG, PNG or WebP, up to 5 MB"
-    onReject={(rejected) => toast.error(`${rejected.length} file not added`)}
   />
   <FieldDescription>The first photo is the cover.</FieldDescription>
 </Field>
 ```
 
-On phones, tap the add tile and use the arrows on a photo to move it. On desktop you can also drop files on the grid and drag photos into place. Every move and removal is read out to screen readers.
+On phones, tap the add tile and use the arrows on a photo to move it. On desktop you can also drop files on the grid and drag photos into place. Every move and removal is read out to screen readers. Files that cannot be added get a short message under the grid. Pass `onReject` to show your own instead.
 
 ## Uploading
 
@@ -63,6 +62,11 @@ async function upload(item: ImageUploadItem) {
     moveEarlier: (n) => `Geser foto ${n} ke depan`,
     moveLater: (n) => `Geser foto ${n} ke belakang`,
     moved: (n, total) => `Foto dipindah ke urutan ${n} dari ${total}`,
+    rejected: {
+      type: (names) => `Bukan foto: ${names.join(", ")}`,
+      size: (names) => `Terlalu besar: ${names.join(", ")}`,
+      count: (names) => `Terlalu banyak foto: ${names.length} tidak ditambahkan`,
+    },
   }}
 />
 ```
@@ -86,10 +90,12 @@ import { ImageUpload, type ImageUploadItem } from "@/components/glass-orbit/imag
 | `value / defaultValue` | `ImageUploadItem[]` | { id, src, file?, alt?, status?, progress?, error? } |
 | `onValueChange` | `(items) => void` | after an add, remove or move |
 | `onAdd` | `(added) => void` | the new items only, to start their uploads |
-| `onReject` | `(rejected) => void` | { file, reason: "type" \| "size" \| "count" }[] |
+| `onReject` | `(rejected) => void` | { file, reason: "type" \| "size" \| "count" }[]; replaces the built-in message |
+| `showRejected` | `boolean` | show the built-in message; default: when there is no onReject |
 | `accept` | `string` | default "image/*" |
 | `maxFiles` | `number` | default 10 |
 | `maxSize` | `number` | largest file in bytes |
 | `description` | `ReactNode` | under the add text while the list is empty |
 | `labels` | `Partial<ImageUploadLabels>` | every word on screen and for screen readers |
-| `disabled / inputId` | `boolean / string` | inputId links a Field label |
+| `disabled / invalid` | `boolean` | also set by a Field around it |
+| `inputId` | `string` | id of the file input, for a label of your own; a Field label links by itself |

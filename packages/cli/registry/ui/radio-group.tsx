@@ -13,8 +13,9 @@ import { cn } from "@/lib/utils";
  * phones and 18px from the md breakpoint (768px) up, filled with the brand colour
  * and a white dot when chosen. Arrow keys move between options.
  *
- * Give the group a title and each option a label (glass-orbit add field). Each
- * row is the tap target, at least 44px tall on phones:
+ * Give the group a title and each option a label (glass-orbit add field). In a
+ * FieldItem the circle takes taps in a 44px square on phones, and so does its label
+ * text. On its own it is 22px: leave room around it, or put it in a FieldItem.
  *
  * <Field name="duration">
  *   <FieldSet render={<RadioGroup defaultValue="30" />}>
@@ -32,6 +33,9 @@ import { cn } from "@/lib/utils";
  *     </FieldItem>
  *   </FieldSet>
  * </Field>
+ *
+ * Options side by side: put the classes on the FieldSet, whose own grid wins over the
+ * RadioGroup's: <FieldSet className="flex flex-wrap gap-x-6" render={<RadioGroup />}>.
  *
  * Built on Base UI RadioGroup and Radio: value, defaultValue,
  * onValueChange(value), name, disabled, readOnly, required.
@@ -66,6 +70,8 @@ const radioVariants = cva(
     "data-[readonly]:cursor-default",
     // Line up with the first line of the label beside it
     "group-data-[orientation=horizontal]/field:mt-px group-data-[slot=field-item]/item:mt-px",
+    // Phones: an invisible 44px touch area, as tall as the row, so it never covers the next option
+    "max-md:group-data-[slot=field-item]/item:after:absolute max-md:group-data-[slot=field-item]/item:after:-inset-[12.5px]",
   ].join(" "),
   {
     variants: {

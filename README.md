@@ -129,7 +129,7 @@ Mobile first, one import per component: you write the same code for every screen
 | `switch` | 48×28px, the whole row taps | 40×24px |
 | `checkbox` | 22px box in a 44px row, indeterminate state | 18px box |
 | `radio-group` | 22px circles in 44px rows, arrow keys | 18px circles |
-| `dialog` | bottom sheet, swipe down to close | centered modal |
+| `dialog` | bottom sheet, swipe down to close | centered modal, or a side drawer |
 | `dropdown-menu` | action sheet with Cancel | menu next to its button |
 | `select` | list in a bottom sheet, big rows | glass list under the field |
 | `popover` | bottom sheet | glass panel next to its trigger |
@@ -155,6 +155,27 @@ Mobile first, one import per component: you write the same code for every screen
 | `timeline` | steps with done, current, upcoming and failed | same |
 | `bulk-action-bar` | bar above the bottom edge when rows are picked | floating pill |
 | `print` | A4, A5, A6 and 100×150 label pages, preview scaled to fit | same |
+| `confirm-dialog` | bottom sheet with two full-width buttons | small modal, buttons on the right |
+| `help-hint` | small ? next to a label, opens a short text on tap | same |
+| `input-group` | icon, unit or button inside a 44px field; search, password and copy fields | compact |
+| `description-list` | label above or beside its value, copy buttons | rows, or two pairs side by side |
+| `list` | rows at least 56px tall: a link, a button or plain | value and status on one line |
+| `breadcrumb` | one back link | full trail, the middle folds into a menu |
+| `page-header` | actions under the title | actions on the right |
+| `accordion` | 44px headers that open and close | same |
+| `collapsible` | one trigger, one panel | same |
+| `date-range-picker` | quick picks and one month in a bottom sheet, saved with Apply | two months in a panel under the field |
+| `month-picker` | months in a bottom sheet | panel under the field |
+| `time-field` | the phone's own time picker | type 0930, or pick from a list |
+| `number-field` | big minus and plus buttons on both sides | same, with a compact size for tables |
+| `toggle-group` | 44px buttons joined in one strip | compact |
+| `chip` | filter chips in one row that scrolls sideways | chips wrap |
+| `multi-select` | searchable list in a bottom sheet with Clear all and Done | list under the field |
+| `tag-input` | free words as tags, Enter or a comma adds one | same |
+| `stepper` | "Step 2 of 4" with a progress bar, Back and Next at the bottom | row of steps |
+| `avatar` | photo, initials or icon, with status and groups | same |
+| `separator` | thin line, with optional text | same |
+| `spinner` | loading ring with a label and a delay | same |
 
 ```bash
 npx glass-orbit add dialog dropdown-menu tabs

@@ -8,7 +8,7 @@ export default function CardPage() {
   return (
     <DocPage
       usage={{ use: ["Grouping related content on a surface", "A clickable summary with a title and a few lines"], avoid: ["Page layout: use plain containers", "Data in rows: use Table"] }}
-      accessibility={["Use a heading for the card title so screen readers can jump to it.", "A clickable card should be one link or button, not a whole card full of them."]}
+      accessibility={["CardTitle is an <h3> heading, so screen readers can jump to it. Pick the level that fits your page with render, for example render={<h2 />}.", "A clickable card should be one link or button, not a whole card full of them."]}
       title="Card"
       description="A glass surface for grouping content, built from parts you combine: header, title, description, action, content and footer. Tighter padding on phones."
     >
@@ -72,6 +72,17 @@ export default function CardPage() {
         </ComponentPreview>
       </DocSection>
 
+      <DocSection title="Heading level" description="CardTitle is an h3. Give it another level with render when the card sits straight under the page title; the look stays the same.">
+        <ComponentPreview code={`<CardTitle render={<h2 />}>Bookings</CardTitle>`}>
+          <Card className="w-full max-w-sm">
+            <CardHeader>
+              <CardTitle render={<h2 />}>Bookings</CardTitle>
+              <CardDescription>This title is an h2.</CardDescription>
+            </CardHeader>
+          </Card>
+        </ComponentPreview>
+      </DocSection>
+
       <InstallSection name="card" />
 
       <DocSection title="Usage">
@@ -85,6 +96,7 @@ export default function CardPage() {
           { name: "variant", type: '"glass" | "solid" | "outline"', description: "default glass" },
           { name: "interactive", type: "boolean", description: "hover and press feedback for clickable cards" },
           { name: "render", type: "ReactElement | function", description: "render as your own element, e.g. a link (Base UI render prop)" },
+          { name: "CardTitle render", type: "ReactElement | function", description: "another heading level, e.g. <h2 />; default h3" },
           { name: "asChild", type: "boolean", description: "deprecated alias of render, still works" },
         ]}
       />

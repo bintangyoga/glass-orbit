@@ -15,7 +15,7 @@ export default function StatCardPage() {
       usage={{ use: ["A key number with a label and a trend", "Dashboards"], avoid: ["Long explanations: use Card", "A chart: put the chart in a Card"] }}
       accessibility={["The label and value read together as text.", "A trend is written out, not shown by colour alone."]}
       title="Stat Card"
-      description="One number that matters, with how it moved since the period before. Two to a row on phones, four on desktop."
+      description="One number that matters, with how it moved since the period before. Two to a row on phones, up to four on desktop."
     >
       <DocSection title="Default">
         <ComponentPreview
@@ -55,6 +55,10 @@ export default function StatCardPage() {
           Up is green and down is red; <code>invert</code> flips that for numbers where down is good, like returns. The
           direction is also spelled out for screen readers, so it never rests on colour alone.
         </p>
+        <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
+          A long number gets smaller to stay on one line in a narrow card, and never breaks inside. The grid goes by its
+          own width as well as the screen: beside a sidebar or in a panel it keeps fewer cards to a row.
+        </p>
       </DocSection>
 
       <DocSection title="The change">
@@ -70,7 +74,7 @@ percentChange(5, 0)       // null: nothing to compare with, so no change is show
       <DocSection title="Glass off">
         <ComponentPreview code={`<StatCard glass={false} label="Active codes" value="42" />
 <StatCard label="Stock left" value="1.204" />`}>
-          <StatCardGrid columns={2} className="w-full max-w-xl lg:grid-cols-2">
+          <StatCardGrid columns={2} className="w-full max-w-xl">
             <StatCard glass={false} label="Active codes" value="42" />
             <StatCard label="Stock left" value="1.204" />
           </StatCardGrid>
@@ -94,7 +98,7 @@ percentChange(5, 0)       // null: nothing to compare with, so no change is show
           { name: "loading", type: "boolean", description: "skeletons in place of the number and change" },
           { name: "locale / fractionDigits", type: "string / number", description: "how the percent is written; default 1 digit" },
           { name: "glass", type: "boolean", description: "false gives a solid card" },
-          { name: "StatCardGrid columns", type: "2 | 3 | 4", description: "cards per row from 1024px; default 4" },
+          { name: "StatCardGrid columns", type: "2 | 3 | 4", description: "most cards per row from 1024px, fewer when the grid itself is narrow; default 4" },
         ]}
       />
     </DocPage>

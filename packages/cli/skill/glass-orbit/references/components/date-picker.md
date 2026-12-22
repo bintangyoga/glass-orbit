@@ -7,7 +7,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/date-picker
 - Add: `npx glass-orbit add date-picker`
 - Import from: `@/components/glass-orbit/date-picker` (use the project's own components alias)
 - Brings along: `utils`, `popover`, `calendar`
-- npm packages: `class-variance-authority`, `lucide-react`
+- npm packages: `@base-ui/react`, `class-variance-authority`, `lucide-react`
 
 Exports of `date-picker.tsx`:
 
@@ -71,10 +71,32 @@ Optional. Put DatePickerPresets under the field, where people see them without o
 <DatePicker confirm value={date} onValueChange={setDate} locale="id-ID">
   <DatePickerTrigger />
   <DatePickerContent title="Ubah kedaluwarsa">
-    <DatePickerCalendar min={new Date()} />
+    <DatePickerCalendar
+      min={new Date()}
+      labels={{ previousMonth: "Bulan sebelumnya", nextMonth: "Bulan berikutnya" }}
+    />
     <DatePickerFooter applyLabel="Simpan" cancelLabel="Batal" />
   </DatePickerContent>
 </DatePicker>
+```
+
+## In a form
+
+The Field's label, hint, error, invalid and disabled state reach the trigger. name sends the date as YYYY-MM-DD, required stops the form until a date is picked, and a disabled picker sends nothing.
+
+```tsx
+<Field invalid={!date}>
+  <FieldLabel required>Expiry date</FieldLabel>
+  <DatePicker name="expiry" required value={date} onValueChange={setDate}>
+    <DatePickerTrigger placeholder="Pick a date" />
+    <DatePickerContent title="Expiry date">
+      <DatePickerCalendar />
+    </DatePickerContent>
+  </DatePicker>
+  {!date && <FieldError>Pick the day the code stops working</FieldError>}
+</Field>
+
+<Field disabled>...</Field>
 ```
 
 ## Installation
@@ -97,9 +119,11 @@ import { DatePicker, DatePickerTrigger, DatePickerContent, DatePickerCalendar } 
 | `DatePicker value / defaultValue / onValueChange` | `Date \| null` | the saved day |
 | `DatePicker confirm` | `boolean` | picking only marks the day; DatePickerFooter's Apply saves it |
 | `DatePicker locale / formatOptions` | `string / Intl.DateTimeFormatOptions` | how names and the trigger text read |
-| `DatePicker name` | `string` | adds a hidden input with YYYY-MM-DD for forms |
+| `DatePicker name` | `string` | adds a hidden input with YYYY-MM-DD for forms; not sent while disabled |
+| `DatePicker required` | `boolean` | a form can't be sent until a date is picked |
+| `DatePicker disabled` | `boolean` | turns the trigger and quick picks off; a disabled Field does the same |
 | `DatePickerTrigger placeholder / variant / size` | `ReactNode / glass \| solid / sm \| default \| lg` | same heights as Input |
-| `DatePickerContent title / layout` | `ReactNode / "responsive" \| "popover" \| "sheet"` | sheet heading on phones |
+| `DatePickerContent title / layout` | `ReactNode / "responsive" \| "popover" \| "sheet"` | sheet heading on phones, and the name of the calendar panel for screen readers |
 | `DatePickerContent collisionAvoidance` | `Base UI Positioner prop` | default: under the field, above when it fits better, never to the side |
 | `DatePickerCalendar` | `Calendar props` | min, max, disabled, weekStartsOn, labels |
 | `DatePickerPresets` | `parts` | optional quick picks: inside DatePickerContent or under the trigger, not both |

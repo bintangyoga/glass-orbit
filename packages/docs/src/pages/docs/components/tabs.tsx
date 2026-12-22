@@ -1,4 +1,4 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@registry/tabs";
+import { Tabs, TabsContent, TabsCount, TabsList, TabsTrigger } from "@registry/tabs";
 import { ComponentPreview } from "@/components/component-preview";
 import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/components/doc-page";
 
@@ -6,7 +6,7 @@ export default function TabsPage() {
   return (
     <DocPage
       usage={{ use: ["Switching between views of the same content", "A small segment switch, for example Total / New on a chart card"], avoid: ["Moving between pages: use links or the sidebar", "Picking one value in a form: use Radio Group or Select"] }}
-      accessibility={["Arrow keys move between tabs and pick the one they land on; Home and End jump to the first and last.", "Each tab and panel is linked with the right ARIA roles by Base UI.", "Tabs are 44px tall on phones and scroll sideways when there are too many to fit."]}
+      accessibility={["Arrow keys move between tabs and pick the one they land on; Home and End jump to the first and last.", "Each tab and panel is linked with the right ARIA roles by Base UI.", "Tabs are 44px tall on phones and scroll sideways when there are too many to fit.", "A count is read after the label with its full number, also where the tab shows 99+. Changes to it are not announced by themselves."]}
       title="Tabs"
       description="Glass segmented tabs. On phones the bar fills the width and scrolls sideways when the tabs don't fit, with 44px tap targets."
     >
@@ -85,6 +85,59 @@ export default function TabsPage() {
       </DocSection>
 
       <DocSection
+        title="With a count"
+        description={
+          <>
+            <code>TabsCount</code> shows how many items wait behind a tab. Above <code>max</code> (default 99) it reads
+            "99+". 0 stays visible, so the row doesn't jump; leave the count out to hide it, or while it loads.
+          </>
+        }
+      >
+        <ComponentPreview
+          code={`<Tabs defaultValue="all">
+  <TabsList>
+    <TabsTrigger value="all">All <TabsCount>{128}</TabsCount></TabsTrigger>
+    <TabsTrigger value="unpaid">Unpaid <TabsCount label="unpaid orders">{12}</TabsCount></TabsTrigger>
+    <TabsTrigger value="to-ship">To ship <TabsCount>{3}</TabsCount></TabsTrigger>
+    <TabsTrigger value="returns">Returns <TabsCount>{0}</TabsCount></TabsTrigger>
+  </TabsList>
+</Tabs>
+
+<Tabs defaultValue="all" active="surface">…</Tabs>
+<TabsList variant="underline">…</TabsList>
+<Tabs defaultValue="all" size="sm">…</Tabs>`}
+        >
+          <div className="grid w-full min-w-0 max-w-xl grid-cols-[minmax(0,1fr)] gap-4">
+            {(
+              [
+                ["Orders", {}, undefined],
+                ["Orders, neutral pill", { active: "surface" }, undefined],
+                ["Orders, underline", {}, "underline"],
+                ["Orders, small", { size: "sm" }, undefined],
+              ] as const
+            ).map(([name, tabs, variant]) => (
+              <Tabs key={name} defaultValue="all" {...tabs}>
+                <TabsList aria-label={name} variant={variant}>
+                  <TabsTrigger value="all">
+                    All <TabsCount>{128}</TabsCount>
+                  </TabsTrigger>
+                  <TabsTrigger value="unpaid">
+                    Unpaid <TabsCount label="unpaid orders">{12}</TabsCount>
+                  </TabsTrigger>
+                  <TabsTrigger value="to-ship">
+                    To ship <TabsCount>{3}</TabsCount>
+                  </TabsTrigger>
+                  <TabsTrigger value="returns">
+                    Returns <TabsCount>{0}</TabsCount>
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+            ))}
+          </div>
+        </ComponentPreview>
+      </DocSection>
+
+      <DocSection
         title="Small"
         description='size="sm" makes a compact control, about 32px tall, with smaller text and tighter padding. Use it for small switches inside a card, such as Total / New on a chart. Its tabs are 24px tall on phones too, so keep the 44px default for main navigation.'
       >
@@ -149,10 +202,33 @@ export default function TabsPage() {
         </ComponentPreview>
       </DocSection>
 
+      <DocSection
+        title="Disabled"
+        description="A disabled tab is faded and can't be picked. Arrow keys can still land on it, so screen readers can tell it is there, but it doesn't open."
+      >
+        <ComponentPreview
+          code={`<Tabs defaultValue="details">
+  <TabsList>
+    <TabsTrigger value="details">Details</TabsTrigger>
+    <TabsTrigger value="payments">Payments</TabsTrigger>
+    <TabsTrigger value="refunds" disabled>Refunds</TabsTrigger>
+  </TabsList>
+</Tabs>`}
+        >
+          <Tabs defaultValue="details" className="w-full max-w-md">
+            <TabsList>
+              <TabsTrigger value="details">Details</TabsTrigger>
+              <TabsTrigger value="payments">Payments</TabsTrigger>
+              <TabsTrigger value="refunds" disabled>Refunds</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </ComponentPreview>
+      </DocSection>
+
       <InstallSection name="tabs" />
 
       <DocSection title="Usage">
-        <CodeBlock>{`import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/glass-orbit/tabs"`}</CodeBlock>
+        <CodeBlock>{`import { Tabs, TabsList, TabsTrigger, TabsCount, TabsContent } from "@/components/glass-orbit/tabs"`}</CodeBlock>
       </DocSection>
 
       <ApiReference
@@ -165,6 +241,10 @@ export default function TabsPage() {
             type: '"md" | "sm"',
             description: "on Tabs or TabsList (default md). sm is about 32px tall; a size on TabsList wins over the one on Tabs",
           },
+          { name: "TabsTrigger disabled", type: "boolean", description: "fades the tab and keeps it from being picked" },
+          { name: "TabsCount children", type: "number | string", description: "the count after the tab's label; other text, such as \"New\", is shown as it is" },
+          { name: "TabsCount max", type: "number", description: "above it the count reads \"99+\" (default 99); screen readers still get the full number" },
+          { name: "TabsCount label", type: "string", description: "words read after the number: label=\"unpaid orders\" reads \"12 unpaid orders\"" },
           { name: "defaultValue / value", type: "string", description: "on Tabs, as in Base UI Tabs" },
         ]}
       />

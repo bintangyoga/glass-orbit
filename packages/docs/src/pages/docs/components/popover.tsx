@@ -18,7 +18,7 @@ export default function PopoverPage() {
   return (
     <DocPage
       usage={{ use: ["A small panel next to a button: filters, details, a picker", "Something that becomes a bottom sheet on phones"], avoid: ["Anything that needs a decision: use Dialog", "A list of actions: use Dropdown Menu"] }}
-      accessibility={["Focus moves into the popover and returns to the trigger on close.", "Escape and a tap outside close it.", "On phones it is a bottom sheet with a swipe down to close."]}
+      accessibility={["Focus moves into the popover and returns to the trigger on close.", "Escape and a tap outside close it.", "On phones it is a bottom sheet: pull it down by the grab bar or the header to close, or use the X."]}
       title="Popover"
       description="A bottom sheet on phones and a glass panel next to its trigger from 768px up. Same parts in both. Built on Base UI Popover."
     >
@@ -96,6 +96,7 @@ export default function PopoverPage() {
           { name: "PopoverContent variant", type: '"glass" | "solid"', description: "solid turns the glass off" },
           { name: "PopoverContent side / align / sideOffset", type: "Base UI Positioner props", description: "where the panel sits on desktop" },
           { name: "PopoverContent collisionAvoidance", type: "Base UI Positioner prop", description: "default: flips to the other side, never round to the side of the trigger" },
+          { name: "PopoverContent swipeToClose", type: "boolean", description: "pull the sheet down by its grab bar or PopoverHeader to close it, default true" },
           { name: "PopoverContent showCloseButton", type: "boolean", description: "the X on the sheet, default true" },
           { name: "PopoverHeader / Title / Description / Footer / Close", type: "parts", description: "the footer stacks full width on the sheet" },
         ]}

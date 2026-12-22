@@ -7,7 +7,7 @@ export default function RadioGroupPage() {
   return (
     <DocPage
       usage={{ use: ["Choosing exactly one option from two to five", "Options that should all be visible"], avoid: ["Many options: use Select", "Several choices at once: use Checkbox"] }}
-      accessibility={["Arrow keys move between options and pick the one they land on.", "The group needs a label (a legend or aria-label).", "Each option is 44px to tap on phones."]}
+      accessibility={["Arrow keys move between options and pick the one they land on.", "The group needs a label (a legend or aria-label).", "In a FieldItem the circle has a 44px touch area on phones, and the label text picks the option too. A bare RadioGroupItem is 22px, so leave room around it."]}
       title="Radio Group"
       description="Pick one of a few options that are all on screen. 22px circles in rows at least 44px tall on phones, and arrow keys move between options. Built on Base UI Radio Group."
     >
@@ -95,11 +95,17 @@ export default function RadioGroupPage() {
       </DocSection>
 
       <DocSection title="Side by side">
+        <p className="mb-4 text-sm text-[var(--orbit-muted-foreground)]">
+          Put the layout classes on <code>FieldSet</code>, not on the <code>RadioGroup</code> it renders.
+        </p>
         <ComponentPreview
-          code={`<FieldSet render={<RadioGroup className="flex flex-wrap gap-x-6" />}>`}
+          code={`<FieldSet className="flex flex-wrap gap-x-6" render={<RadioGroup defaultValue="m" />}>
+  <FieldLegend className="w-full">Size</FieldLegend>
+  ...
+</FieldSet>`}
         >
           <Field name="size" className="w-full max-w-sm">
-            <FieldSet render={<RadioGroup defaultValue="m" className="flex flex-wrap gap-x-6" />}>
+            <FieldSet className="flex flex-wrap gap-x-6" render={<RadioGroup defaultValue="m" />}>
               <FieldLegend className="w-full">Size</FieldLegend>
               <FieldItem>
                 <RadioGroupItem value="s" />

@@ -8,9 +8,10 @@ import { cn } from "@/lib/utils";
 /**
  * glass-orbit Input
  *
- * Mobile first: 44px tall with 16px text on small screens (so iOS Safari does
+ * Mobile first: 44px tall with 17px text on small screens (so iOS Safari does
  * not zoom in on focus), a little more compact from the md breakpoint (768px) up.
  * size="sm" | "default" | "lg": 36 / 44 / 56px on phones, 32 / 40 / 48px from md up.
+ * Text, an icon or a button inside the field: Input Group (glass-orbit add input-group).
  * Mark errors with aria-invalid, or put it in a <Field invalid> (glass-orbit add field):
  * inside a Field the label, hint and error are linked to it for screen readers.
  *
@@ -23,13 +24,15 @@ import { cn } from "@/lib/utils";
 
 const inputVariants = cva(
   [
-    "flex w-full items-center py-0 leading-normal min-w-0 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))]",
+    "flex w-full items-center py-0 leading-normal min-w-0 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))]",
     "text-[var(--orbit-foreground)] placeholder:text-[var(--orbit-muted-foreground)]",
     "transition-[border-color,box-shadow] duration-150 outline-none",
-    "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
-    "aria-[invalid=true]:border-[var(--orbit-destructive)] aria-[invalid=true]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)]",
-    "data-[invalid]:border-[var(--orbit-destructive)] data-[invalid]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)]",
-    "disabled:cursor-not-allowed disabled:opacity-50",
+    "focus-visible:border-[var(--orbit-ring)] [.dark_&]:focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
+    "aria-[invalid=true]:border-[var(--orbit-destructive)] [.dark_&]:aria-[invalid=true]:border-[var(--orbit-destructive)] aria-[invalid=true]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)]",
+    "data-[invalid]:border-[var(--orbit-destructive)] [.dark_&]:data-[invalid]:border-[var(--orbit-destructive)] data-[invalid]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)]",
+    // Grey and muted, not faded. iOS fades disabled fields by itself, so opacity is set back.
+    "disabled:cursor-not-allowed disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))] disabled:text-[var(--orbit-muted-foreground)] disabled:opacity-100",
+    "[.dark_&]:disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
     "file:mr-3 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-[var(--orbit-foreground)]",
   ].join(" "),
   {
@@ -37,8 +40,9 @@ const inputVariants = cva(
       variant: {
         // No inset shadow: one offset 1px down made the top edge look thicker and
         // darker than the sides.
-        // A little lighter (dark) or darker (light) than the page, so the field stands out from it
-        glass: "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] backdrop-blur-md",
+        // Near white in light, a little lighter than the page in dark. Grey means disabled.
+        // --orbit-field and --orbit-field-border change it for every field at once.
+        glass: "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] backdrop-blur-md",
         solid: "bg-[var(--orbit-background)]",
       },
       // Each size steps about 8px in height on phones (36 / 44 / 56px) and desktop

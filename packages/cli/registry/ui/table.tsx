@@ -4,6 +4,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./dropdown-menu";
 
 /**
  * glass-orbit Table
@@ -46,6 +47,18 @@ import { cn } from "@/lib/utils";
  * sideways inside its cell, "truncate" cuts it with an ellipsis, and "wrap"
  * (default for "stack") lets it run onto more lines.
  *
+ * "stack" and "collapse" have no header row on phones, so put sorting and
+ * select-all in a TableMobileToolbar above the table (it shows below 768px
+ * only). TableSortItem takes the same `sort` and `onClick` as the column's
+ * TableSortButton:
+ *
+ * <TableMobileToolbar>
+ *   <TableSelectAll><Checkbox checked={all} onCheckedChange={selectAll} /> Select all</TableSelectAll>
+ *   <TableSortMenu>
+ *     <TableSortItem sort={sort.email} onClick={() => toggle("email")}>Email</TableSortItem>
+ *   </TableSortMenu>
+ * </TableMobileToolbar>
+ *
  * variant="glass" (default) puts it on a glass card, "solid" turns the glass off,
  * "plain" draws no card (when it already sits in one).
  *
@@ -56,6 +69,10 @@ import { cn } from "@/lib/utils";
  * slide underneath. Pinned cells use --orbit-table-sticky-bg as their background;
  * set it on containerClassName when the table sits on another surface
  * (variant="plain"). With layout="stack" columns are not pinned on phones.
+ *
+ * While the table is wider than its card, the card takes keyboard focus so the
+ * arrow keys can scroll it. It is named after the table: its aria-label or
+ * aria-labelledby, else its TableCaption, else `scrollLabel`.
  *
  * @see https://orbit.bintangyoga.dev/docs/components/table
  */
@@ -93,7 +110,7 @@ const PHONE_QUERY = "(max-width: 767.98px)";
 const INTERACTIVE =
   "a,button,input,select,textarea,label,summary,[role=button],[role=checkbox],[role=link],[role=menuitem],[role=switch],[contenteditable=true]";
 
-const tableContainerVariants = cva("group/table relative w-full", {
+const tableContainerVariants = cva("group/table relative w-full outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]", {
   variants: {
     variant: {
       glass: [
@@ -144,6 +161,11 @@ export interface TableProps
    * Default "scroll" for "collapse" and "wrap" for "stack".
    */
   cellOverflow?: CellOverflow;
+  /**
+   * Read to screen readers for the card while it scrolls sideways, when the table
+   * has no aria-label, aria-labelledby or TableCaption. Default "Table".
+   */
+  scrollLabel?: string;
 }
 
 type Sticky = "left" | "right";
@@ -270,6 +292,36 @@ function useStickyColumns(
   }, [containerRef, tableRef]);
 }
 
+/** Whether a box scrolls sideways: it is a scroller and its content is wider than it is. */
+export function scrollsSideways(box: { scrollWidth: number; clientWidth: number }, overflowX: string) {
+  return (overflowX === "auto" || overflowX === "scroll") && box.scrollWidth - box.clientWidth > 1;
+}
+
+/** Null while everything fits, else the caption's text ("" without a caption). */
+function useScrollCaption(
+  containerRef: React.RefObject<HTMLDivElement | null>,
+  tableRef: React.RefObject<HTMLTableElement | null>
+) {
+  const [caption, setCaption] = React.useState<string | null>(null);
+  useIsomorphicLayoutEffect(() => {
+    const container = containerRef.current;
+    const table = tableRef.current;
+    if (!container || !table) return;
+    const measure = () =>
+      setCaption(
+        scrollsSideways(container, getComputedStyle(container).overflowX)
+          ? (table.caption?.textContent ?? "").trim()
+          : null
+      );
+    measure();
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    resize?.observe(container);
+    resize?.observe(table);
+    return () => resize?.disconnect();
+  }, [containerRef, tableRef]);
+  return caption;
+}
+
 /**
  * Classes for a pinned cell (TableHead or TableCell with `sticky`).
  * The edge shadow is an ::after just outside the innermost pinned column.
@@ -300,7 +352,20 @@ function stickyClasses(sticky: Sticky | undefined, layout: Layout, head: boolean
 }
 
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
-  ({ className, containerClassName, variant, layout, summaryColumns, detailsLabels, cellOverflow, ...props }, ref) => {
+  (
+    {
+      className,
+      containerClassName,
+      variant,
+      layout,
+      summaryColumns,
+      detailsLabels,
+      cellOverflow,
+      scrollLabel = "Table",
+      ...props
+    },
+    ref
+  ) => {
     const resolved: Layout = layout ?? "scroll";
     const overflow: CellOverflow = cellOverflow ?? (resolved === "collapse" ? "scroll" : "wrap");
     const summaryKey = (summaryColumns ?? [0]).join(",");
@@ -319,12 +384,24 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
     const tableRef = React.useRef<HTMLTableElement>(null);
     React.useImperativeHandle(ref, () => tableRef.current as HTMLTableElement);
     useStickyColumns(containerRef, tableRef);
+    const caption = useScrollCaption(containerRef, tableRef);
+    const labelledBy = props["aria-labelledby"];
+    const scrollProps =
+      caption === null
+        ? undefined
+        : {
+            role: "region",
+            tabIndex: 0,
+            "aria-labelledby": labelledBy,
+            "aria-label": labelledBy ? undefined : props["aria-label"] || caption || scrollLabel,
+          };
     return (
       <TableContext.Provider value={context}>
         <div
           ref={containerRef}
           data-slot="table-container"
           className={cn(tableContainerVariants({ variant, layout: resolved }), containerClassName)}
+          {...scrollProps}
         >
           <table
             ref={tableRef}
@@ -599,7 +676,7 @@ const TableSortButton = React.forwardRef<HTMLButtonElement, TableSortButtonProps
         type={type}
         data-slot="table-sort-button"
         className={cn(
-          "-mx-1.5 inline-flex h-8 items-center gap-1 rounded-[calc(var(--orbit-radius)*0.75)] px-1.5 font-medium outline-none cursor-[var(--orbit-cursor,pointer)]",
+          "-mx-1.5 inline-flex h-11 min-w-11 items-center gap-1 rounded-[calc(var(--orbit-radius)*0.75)] px-1.5 font-medium outline-none cursor-[var(--orbit-cursor,pointer)] md:h-8 md:min-w-0",
           "hover:text-[var(--orbit-foreground)] focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
           sort && "text-[var(--orbit-foreground)]",
           className
@@ -613,6 +690,135 @@ const TableSortButton = React.forwardRef<HTMLButtonElement, TableSortButtonProps
   }
 );
 TableSortButton.displayName = "TableSortButton";
+
+/**
+ * Sorting and select-all for phones, above a table with layout="stack" or "collapse",
+ * where the header row doesn't show. Hidden from 768px up.
+ */
+const TableMobileToolbar = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div
+      ref={ref}
+      data-slot="table-mobile-toolbar"
+      className={cn("mb-2 flex min-h-11 w-full items-center gap-3 md:hidden", className)}
+      {...props}
+    />
+  )
+);
+TableMobileToolbar.displayName = "TableMobileToolbar";
+
+/** A 44px tall label for the select-all checkbox: put your checkbox and its words inside. */
+const TableSelectAll = React.forwardRef<HTMLLabelElement, React.LabelHTMLAttributes<HTMLLabelElement>>(
+  ({ className, ...props }, ref) => (
+    <label
+      ref={ref}
+      data-slot="table-select-all"
+      className={cn(
+        "inline-flex min-h-11 min-w-0 items-center gap-3 text-sm font-medium text-[var(--orbit-foreground)] cursor-[var(--orbit-cursor,pointer)]",
+        className
+      )}
+      {...props}
+    />
+  )
+);
+TableSelectAll.displayName = "TableSelectAll";
+
+const DEFAULT_SORT_LABELS = { asc: "ascending", desc: "descending" };
+const SortLabelsContext = React.createContext(DEFAULT_SORT_LABELS);
+
+export interface TableSortMenuProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  /** The button's words while nothing is sorted, and the title of the sheet. Default "Sort". */
+  label?: string;
+  /** Text of the button that closes the sheet. Default "Cancel". */
+  cancelLabel?: string;
+  /** Read to screen readers after the sorted column. Default "ascending" and "descending". */
+  sortLabels?: { asc: string; desc: string };
+  /** One TableSortItem per sortable column. */
+  children?: React.ReactNode;
+}
+
+/**
+ * The column headers' sorting as a button that opens a sheet. The button shows the
+ * sorted column and its direction, read from the TableSortItems right inside it.
+ */
+const TableSortMenu = React.forwardRef<HTMLButtonElement, TableSortMenuProps>(
+  (
+    { className, label = "Sort", cancelLabel = "Cancel", sortLabels = DEFAULT_SORT_LABELS, children, ...props },
+    ref
+  ) => {
+    const active = React.Children.toArray(children).find(
+      (child): child is React.ReactElement<TableSortItemProps> =>
+        React.isValidElement<TableSortItemProps>(child) && Boolean(child.props.sort)
+    )?.props;
+    const Icon = active?.sort === "asc" ? ArrowUp : active?.sort === "desc" ? ArrowDown : ChevronsUpDown;
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          ref={ref}
+          data-slot="table-sort-menu"
+          className={cn(
+            "ml-auto inline-flex h-11 min-w-11 max-w-full items-center gap-2 px-4 text-sm font-medium outline-none cursor-[var(--orbit-cursor,pointer)]",
+            "rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[var(--orbit-border)] text-[var(--orbit-foreground)]",
+            "bg-[color-mix(in_srgb,var(--orbit-card,var(--orbit-popover))_calc(var(--orbit-surface-opacity,0.92)*100%),transparent)]",
+            "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] disabled:pointer-events-none disabled:opacity-50",
+            className
+          )}
+          {...props}
+        >
+          {active ? (
+            <>
+              <span className="sr-only">{label}: </span>
+              <span className="truncate">{active.children}</span>
+              <span className="sr-only">, {sortLabels[active.sort as "asc" | "desc"]}</span>
+            </>
+          ) : (
+            <span className="truncate">{label}</span>
+          )}
+          <Icon className={cn("size-4 shrink-0", !active && "opacity-50")} aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent title={label} cancelLabel={cancelLabel}>
+          <SortLabelsContext.Provider value={sortLabels}>{children}</SortLabelsContext.Provider>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+);
+TableSortMenu.displayName = "TableSortMenu";
+
+export interface TableSortItemProps {
+  /** Current sort of this column: the same value as its TableSortButton. */
+  sort?: "asc" | "desc" | false;
+  /** Sorts by this column or turns the order around: the same handler as its TableSortButton. */
+  onClick?: () => void;
+  disabled?: boolean;
+  className?: string;
+  /** The column's name. */
+  children?: React.ReactNode;
+}
+
+/** A column in TableSortMenu. */
+const TableSortItem = React.forwardRef<HTMLDivElement, TableSortItemProps>(
+  ({ sort, onClick, className, children, ...props }, ref) => {
+    const labels = React.useContext(SortLabelsContext);
+    const Icon = sort === "asc" ? ArrowUp : sort === "desc" ? ArrowDown : null;
+    return (
+      <DropdownMenuItem
+        ref={ref}
+        data-sort={sort || undefined}
+        onSelect={() => onClick?.()}
+        className={cn(sort && "font-semibold", className)}
+        {...props}
+      >
+        <span className="min-w-0 flex-1">
+          {children}
+          {sort && <span className="sr-only">, {labels[sort]}</span>}
+        </span>
+        {Icon && <Icon aria-hidden className="text-[var(--orbit-primary)]" />}
+      </DropdownMenuItem>
+    );
+  }
+);
+TableSortItem.displayName = "TableSortItem";
 
 export interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElement> {
   /** Column name shown in front of the value when layout="stack" or "collapse" on phones. */
@@ -661,7 +867,8 @@ const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
         data-summary={summary ? "" : undefined}
         className={cn(
           "h-14 border-b border-[var(--orbit-border)] px-3 align-middle first:pl-4 last:pr-4",
-          "[&:has([role=checkbox])]:w-10",
+          // Not on stacked phone rows, where a cell is a full-width line
+          wrap ? "md:[&:has([role=checkbox])]:w-10" : "[&:has([role=checkbox])]:w-10",
           // Stacked cell and collapsible detail: label on the left, value on the right.
           (layout === "stack" || detail || (layout === "collapse" && !cell)) && [
             "max-md:flex max-md:h-auto max-md:min-h-6 max-md:min-w-0 max-md:items-center max-md:justify-between max-md:gap-4 max-md:border-0 max-md:p-0 max-md:first:pl-0 max-md:last:pr-0 max-md:text-right",
@@ -734,6 +941,10 @@ export {
   TableRow,
   TableHead,
   TableSortButton,
+  TableMobileToolbar,
+  TableSelectAll,
+  TableSortMenu,
+  TableSortItem,
   TableCell,
   TableCaption,
   TableEmpty,

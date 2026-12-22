@@ -1,6 +1,6 @@
 # Button
 
-A glass button with a soft shine and a small lift. Rounded or pill, with label and icon-only sizes, 44px tall on phones.
+A glass button with a soft shine and a small lift. Rounded or pill, with label and icon-only sizes, and 44px touch targets on phones.
 
 Docs: https://orbit.bintangyoga.dev/docs/components/button
 
@@ -36,8 +36,25 @@ Exports of `button.tsx`:
 <Button variant="secondary">Secondary</Button>
 <Button variant="outline">Outline</Button>
 <Button variant="ghost">Ghost</Button>
+<Button variant="link">Link</Button>
 <Button variant="destructive">Destructive</Button>
 <Button variant="glass">Glass</Button>
+```
+
+## Link variant
+
+For the quiet action: no fill and no border, underlined on hover. It is as tall as the other buttons, so rows line up, with 4px at the sides; `-mr-1` or `-ml-1` lines its text up with an edge. Going to a page is a link, so pass it with `render`; an action stays a button.
+
+```tsx
+<Button variant="link" size="sm" render={<a href="/docs/components/table" />}>View all <ArrowRight /></Button>
+<Button variant="link"><Plus /> Add another address</Button>
+<Button variant="link" size="lg">Read the guide</Button>
+<Button variant="link" loading>View orders</Button>
+<Button variant="link" disabled>View orders</Button>
+
+<Button>Save</Button>
+<Button variant="outline">Preview</Button>
+<Button variant="link">Discard</Button>
 ```
 
 ## Loading
@@ -48,6 +65,15 @@ Exports of `button.tsx`:
 <Button loading>Save changes</Button>
 <Button loading loadingText="Saving…" variant="secondary">Save changes</Button>
 <Button loading size="icon" aria-label="Saving" />
+```
+
+## As a link
+
+Pass your own element with `render`. `loading` and `disabled` work there too: a disabled link has no `href`, so it can't be followed.
+
+```tsx
+<Button render={<a href="/docs/components/card" />}>Open Card</Button>
+<Button disabled render={<a href="/docs/components/card" />}>Not available</Button>
 ```
 
 ## Sizes
@@ -115,9 +141,10 @@ export default function Page() {
 
 | Prop | Type | Description |
 | --- | --- | --- |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "glass"` | How the button looks. Default is the brand color with the glass shine. |
+| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "link" \| "destructive" \| "glass"` | How the button looks. Default is the brand color with the glass shine; link is text only, underlined on hover. |
 | `size` | `"sm" \| "default" \| "lg" \| "icon"` | Height and padding. icon is square. |
 | `shape` | `"rounded" \| "pill"` | rounded follows --orbit-radius; pill is fully round. |
+| `disabled` | `boolean` | Fades the button and ignores clicks, also when it renders as a link. |
 | `loading` | `boolean` | Shows a spinner and ignores clicks. Sets aria-busy and aria-disabled; focus stays on the button. |
 | `loadingText` | `ReactNode` | Label shown while loading, for example "Saving…". Defaults to the normal label. |
 | `render` | `ReactElement \| function` | Render as your own element, for example render={<a href="/x" />} (Base UI render prop). asChild still works as a deprecated alias. |

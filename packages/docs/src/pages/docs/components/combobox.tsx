@@ -41,8 +41,8 @@ export default function ComboboxPage() {
 
   return (
     <DocPage
-      usage={{ use: ["Choosing from a long list you can search", "Free text with suggestions"], avoid: ["Short lists: use Select", "Two or three options: use Radio Group"] }}
-      accessibility={["Typing filters the list; arrow keys move, Enter picks, Escape closes.", "The input has the combobox role and announces the number of results.", "The list is a bottom sheet on phones."]}
+      usage={{ use: ["Choosing from a long list you can search", "Finding an item by its name or a code, like a SKU"], avoid: ["Short lists: use Select", "Two or three options: use Radio Group", "Free text: the value is always an item from the list, so use Input"] }}
+      accessibility={["Typing filters the list and highlights the first match; arrow keys move, Enter picks, Escape closes.", "The input has the combobox role. ComboboxEmpty and ComboboxStatus are read out when their text changes; the number of results is not announced unless you put it in ComboboxStatus.", "The list is a bottom sheet on phones, named by its title, with a close button."]}
       title="Combobox"
       description="A select with a search box, for long lists like products, variants and customers. A sheet with big rows on phones, a list under the field on desktop."
     >
@@ -55,6 +55,7 @@ export default function ComboboxPage() {
     value={product}
     onValueChange={setProduct}
     itemToStringLabel={(p) => p.name}
+    itemToKeywords={(p) => p.sku}
     isItemEqualToValue={(a, b) => a.id === b.id}
   >
     <ComboboxTrigger>
@@ -80,6 +81,7 @@ export default function ComboboxPage() {
               value={product}
               onValueChange={(next) => setProduct(next as Product | null)}
               itemToStringLabel={(p: Product) => p.name}
+              itemToKeywords={(p: Product) => p.sku}
               isItemEqualToValue={(a: Product, b: Product) => a.id === b.id}
             >
               <ComboboxTrigger>
@@ -99,8 +101,10 @@ export default function ComboboxPage() {
           </Field>
         </ComponentPreview>
         <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
-          The search box takes focus when it opens. Arrows move, Enter picks and Escape closes. On phones the sheet
-          keeps the same height as the list gets shorter, and rides above the keyboard.
+          The search looks in the label and in <code>itemToKeywords</code>, here the SKU; the{" "}
+          <code>description</code> is only shown. The first match is highlighted as you type, so Enter picks it. The X
+          empties the search and keeps the choice; "Clear selection" under the list removes the choice. On phones the
+          sheet keeps the same height as the list gets shorter, and rides above the keyboard.
         </p>
       </DocSection>
 
@@ -162,6 +166,13 @@ const { data: customers = [], isFetching } = useCustomers(query);
 </Combobox>`}</CodeBlock>
       </DocSection>
 
+      <DocSection title="In a form">
+        <CodeBlock>{`<Combobox name="product" items={products} itemToStringLabel={(p) => p.name}>   // posts product=p1
+
+// Something else than the item's value or id:
+<Combobox name="product" itemToStringValue={(p) => p.sku} ...>                  // posts product=SS-TMT`}</CodeBlock>
+      </DocSection>
+
       <InstallSection name="combobox" />
 
       <DocSection title="Usage">
@@ -176,10 +187,16 @@ const { data: customers = [], isFetching } = useCustomers(query);
           { name: "ComboboxTrigger shape / ComboboxContent shape", type: '"rounded" | "pill"', description: "field and list rows; the list itself stays rounded" },
           { name: "Combobox", type: "Base UI Combobox.Root", description: "items, value, onValueChange, multiple, filter, name..." },
           { name: "itemToStringLabel", type: "(item) => string", description: "the label shown and searched, for objects" },
+          { name: "itemToKeywords", type: "(item) => string | string[]", description: "more text to search, e.g. a SKU; default the item's keywords field. Not used with your own filter" },
+          { name: "itemToStringValue", type: "(item) => string", description: "what a form posts; default the item's value, else its id, else the item (objects as JSON)" },
+          { name: "autoHighlight", type: "boolean", description: "highlight the first match while typing, so Enter picks it; default true, false with filter={null}" },
           { name: "isItemEqualToValue", type: "(a, b) => boolean", description: "when objects are rebuilt between renders" },
           { name: "ComboboxTrigger variant / size", type: '"glass" | "solid" / "sm" | "default" | "lg"', description: "same as SelectTrigger" },
           { name: "ComboboxContent title", type: "ReactNode", description: "heading of the sheet on phones" },
           { name: "ComboboxContent searchPlaceholder", type: "string", description: 'default "Search"' },
+          { name: "ComboboxContent clearLabel", type: "string", description: 'label of the X in the search box, default "Clear search"' },
+          { name: "ComboboxContent clearSelectionLabel", type: "ReactNode", description: 'button that removes the choice, default "Clear selection"; null for none' },
+          { name: "ComboboxContent showCloseButton / closeLabel", type: "boolean / string", description: 'the X of the sheet on phones, default true / "Close"' },
           { name: "ComboboxContent layout", type: '"responsive" | "popover" | "sheet"', description: 'default "responsive"' },
           { name: "ComboboxItem description / leading", type: "ReactNode", description: "second line, and something before the label" },
         ]}
