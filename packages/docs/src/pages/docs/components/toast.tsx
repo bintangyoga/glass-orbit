@@ -9,9 +9,9 @@ export default function ToastPage() {
   return (
     <DocPage
       usage={{ use: ["A short result: saved, copied, deleted", "Messages that can disappear on their own"], avoid: ["Errors the user must fix: show them next to the field", "Anything that needs a decision: use Dialog"] }}
-      accessibility={["Toasts are announced politely by screen readers and do not steal focus.", "They pause while hovered or focused, so there is time to read them.", "On phones a toast is full width above the home indicator."]}
+      accessibility={["Toasts are announced politely by screen readers and do not steal focus.", "They pause while hovered or focused, so there is time to read them.", "On phones a toast is full width above the home indicator, and above a fixed Bottom Navigation.", "The action and close buttons take touches on a 44px-tall area on phones."]}
       title="Toast"
-      description="Call toast() from anywhere. Full width at the bottom on phones, a glass stack in the corner from 640px up. Built on Base UI Toast."
+      description="Call toast() from anywhere. Full width at the bottom on phones, a glass stack in the corner from 768px up. Built on Base UI Toast."
     >
       <Toaster />
 
@@ -44,6 +44,11 @@ toast.info("Export started")`}
         <ComponentPreview
           code={`toast("Code deactivated", { action: { label: "Undo", onClick: undo } })
 
+// Pressing the action closes the toast; preventDefault() keeps it open
+toast("Export ready", {
+  action: { label: "Copy link", onClick: (event) => { event.preventDefault(); copy() } },
+})
+
 toast.promise(save(), {
   loading: "Saving…",
   success: "Saved",
@@ -71,6 +76,15 @@ toast.promise(save(), {
         </ComponentPreview>
       </DocSection>
 
+      <DocSection title="Above a bar at the bottom">
+        <p className="mb-4 text-sm text-[var(--orbit-muted-foreground)]">
+          A fixed <a href="/docs/components/bottom-navigation" className="underline underline-offset-4">Bottom Navigation</a>{" "}
+          needs nothing: toasts sit 12px above it while it shows. For another bar, such as a sticky checkout button, set{" "}
+          <code>--orbit-toast-offset</code> to the extra space you need.
+        </p>
+        <CodeBlock title="tsx">{`<Toaster className="[--orbit-toast-offset:4.5rem] md:[--orbit-toast-offset:0px]" />`}</CodeBlock>
+      </DocSection>
+
       <InstallSection name="toast" />
 
       <DocSection title="Usage">
@@ -86,10 +100,12 @@ toast.success("Saved")`}</CodeBlock>
       <ApiReference
         props={[
           { name: "toast(title, options)", type: "string id", description: "also .success .error .warning .info; options: description, action, timeout, priority, id" },
+          { name: "options.action", type: "{ label, onClick }", description: "one button; pressing it closes the toast, unless onClick calls event.preventDefault() or replaces this toast by its id" },
           { name: "toast.promise(promise, { loading, success, error })", type: "Promise", description: "a loading toast that turns into success or error" },
           { name: "toast.dismiss(id?) / toast.update(id, title, options)", type: "void", description: "close one or all / change one that is showing" },
-          { name: "Toaster position", type: '"bottom-right" | "bottom-center"', description: "from 640px up; phones are always full width at the bottom" },
+          { name: "Toaster position", type: '"bottom-right" | "bottom-center"', description: "from 768px up; phones are always full width at the bottom" },
           { name: "Toaster variant / limit / timeout", type: '"glass" | "solid" / number / ms', description: "default glass, 3, 5000" },
+          { name: "--orbit-toast-offset", type: "CSS length", description: "extra space under the toasts, default 0px" },
           { name: "ToastProvider, ToastViewport, ToastItem, useToasts", type: "parts", description: "for your own toast UI" },
         ]}
       />
