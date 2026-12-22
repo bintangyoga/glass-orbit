@@ -8,27 +8,54 @@ version can contain breaking changes).
 
 ## 0.24.0 (2026-12-22)
 
-File Upload and Progress.
+23 new components, a side drawer for Dialog, and fixes to most of the others.
 
-- Docs (GORB-23): a Haptics test page (`/docs/haptics`) that shows whether a phone can vibrate, buzzes on tap and on drag, and explains why it might not.
-- Docs (GORB-22): the File Upload demos (One file, Start it yourself, Glass off) now look and behave differently from the default demo.
-- Added (GORB-20): `FileUpload` with composable parts (dropzone, trigger, list, item parts), `useFileUpload`, `uploadFile` and real upload progress; and `Progress` with `ProgressCircle`.
+### Upgrading from 0.23
+
+1. Save your own edits first, then update the components you use in one go, for example
+   `npx glass-orbit@latest add button field input select dialog table --overwrite`. New components
+   build on the new versions of older ones (`date-range-picker` needs the new `calendar`), so let
+   the CLI overwrite those too when it asks.
+2. Nothing to do for the theme or your global CSS: the new `--orbit-field*` variables are optional.
+3. Look for these in your code:
+   - A Combobox in a form posts the item's `value` or `id`, not the item as JSON, and Enter picks
+     the first match while typing.
+   - Fields are near white in the light theme. A `bg-*` or `border-*` colour class on a field no
+     longer reaches dark mode; use `--orbit-field` and `--orbit-field-border`.
+   - `columns` on `StatCardGrid` is now the most cards per row.
+   - A Toast closes when its action is pressed; call `event.preventDefault()` in `onClick` to keep
+     it open.
+   - Print takes a custom size as given; add `orientation="portrait"` if a wide size has to be
+     turned to portrait.
+
+### Changed
+
 - Changed (GORB-19): the active primary tab has the same top and bottom shine lines as the primary button.
-- Docs (GORB-18): the Area chart demo on the Chart page uses `haptic`, so a phone can try it.
+- Changed (GORB-24): Combobox highlights the first match while typing, so Enter picks it (`autoHighlight={false}` turns it off), and a form gets the item's `value` or `id` instead of the whole item as JSON (`itemToStringValue` changes it).
+- Changed (GORB-24): Print uses a custom `{ width, height }` as given. Before, a wide size was turned to portrait; set `orientation="portrait"` to keep that.
+- Changed (GORB-24): pressing a Toast action closes it, unless `onClick` calls `event.preventDefault()`. Toast takes its desktop form at 768px instead of 640px.
+- Changed (GORB-28): Input, Textarea, Select, Combobox, Date Picker, Color Picker, Currency Input and OTP Field are near white with a clearer border in the light theme, and grey with muted text while disabled instead of faded. `--orbit-field`, `--orbit-field-border`, `--orbit-field-disabled` and `--orbit-field-disabled-border` change the look. A `bg-*` or `border-*` colour class on a field no longer reaches dark mode: set `--orbit-field` or `--orbit-field-border` there.
+
+### New options
+
+- New (GORB-24): Table can be sorted and selected on phones with `layout="stack"` and `"collapse"`: `TableMobileToolbar`, `TableSelectAll`, `TableSortMenu` and `TableSortItem`. `table` now brings `dropdown-menu` along.
+- New (GORB-25): Pagination: `pageCount` on `PaginationContent` shows previous, "2 / 8", next on phones, so it fits the screen.
+- New (GORB-25): `indexLabel` names the label column of the Chart data table for screen readers, and `CardTitle` takes `render` to set the heading level of a Card.
+- New (GORB-28): `Button` has `variant="link"`, and `Tabs` has `TabsCount`, a count after the label that shows "99+" above `max` and is read out in full.
+- New (GORB-29): `Dialog` has `layout="drawer"`: a full-height panel on the right or left edge from 768px up, the same bottom sheet on phones. `size` sets 320, 420 or 600px, `--orbit-drawer-overlay` the dimming, and `modal={false}` leaves the page next to it usable.
+
+### Fixed
+
 - Fixed (GORB-24): Currency Input no longer reads pasted decimals as part of the number: "Rp 1.250.000,00" and "1,250,000.00" give 1250000. `parseCurrencyInput` follows the same rule.
 - Fixed (GORB-24): Combobox searches more than the label with `itemToKeywords` (or a `keywords` field on the item), for example a SKU. The X empties only the search; "Clear selection" (`clearSelectionLabel`) removes the choice. The sheet on phones has a name and a close button.
-- Changed (GORB-24): Combobox highlights the first match while typing, so Enter picks it (`autoHighlight={false}` turns it off), and a form gets the item's `value` or `id` instead of the whole item as JSON (`itemToStringValue` changes it).
 - Fixed (GORB-24): Stat Card numbers no longer break in the middle; a long number gets smaller to stay on one line. `StatCardGrid` goes by its own width, so `columns` is now the most cards per row. The change pill reads at 4.5:1 in the light theme.
-- New (GORB-24): Table can be sorted and selected on phones with `layout="stack"` and `"collapse"`: `TableMobileToolbar`, `TableSelectAll`, `TableSortMenu` and `TableSortItem`. `table` now brings `dropdown-menu` along.
 - Fixed (GORB-24): Table scrolls sideways with the keyboard while it is wider than its card, `TableSortButton` is 44px tall on phones, and checkbox cells are no longer squeezed on stacked rows.
 - Fixed (GORB-24): Dropdown Menu arrow keys, Home, End and type-ahead work in the phone sheet, and a disabled radio group or link item there can no longer be used.
 - Fixed (GORB-24): Radio Group options in a `FieldItem` have a 44px touch area on phones, and the "Side by side" example is side by side.
 - Fixed (GORB-24): Bulk Action Bar shows every action on phones, on rows of 44px buttons, and returns focus to where it was when it closes.
 - Fixed (GORB-24): Print content longer than one sheet runs on to further sheets instead of being cut off, and the preview shows all of it with a hint (`runOnHint`). `PrintGrid` with more cards than fit fills further sheets.
-- Changed (GORB-24): Print uses a custom `{ width, height }` as given. Before, a wide size was turned to portrait; set `orientation="portrait"` to keep that.
 - Fixed (GORB-24): Dialog scrolls only its `DialogBody` when the header, body and footer are wrapped in a `<form>`. `closeLabel` sets the screen reader label of the close button.
 - Fixed (GORB-24): Toast sits above a fixed Bottom Navigation by itself (`--orbit-toast-offset` for other bars), and its buttons have a 44px touch area on phones.
-- Changed (GORB-24): pressing a Toast action closes it, unless `onClick` calls `event.preventDefault()`. Toast takes its desktop form at 768px instead of 640px.
 - Fixed (GORB-24): Badge status text has at least 4.5:1 contrast in the light theme.
 - Fixed (GORB-24): App Shell `glass={false}` also makes the phone drawer solid, and `SidebarGroup` is named by its label.
 - Fixed (GORB-25): Field: a tap anywhere on a horizontal row or `FieldItem`, the hint included, flips its checkbox, radio or switch. `FieldError` is read out when it appears, `FieldLabel required` says "required" (`requiredText`), and `disabled` no longer fades controls twice.
@@ -41,10 +68,13 @@ File Upload and Progress.
 - Fixed (GORB-25): Date Picker reads out its label with the chosen date, wraps quick picks (44px on phones) and follows the Field's state. New: `required` and `disabled`.
 - Fixed (GORB-25): Color Picker reads out its label with the colour, has 44px swatch touch areas on phones and follows the Field's state. New: `labels`, and named swatches with `{ color, label }`.
 - Fixed (GORB-25): Button rendered as a link can no longer be followed while `disabled`, `loading` shows its spinner with `asChild`, and `size="sm"` has a 44px touch area on phones.
-- New (GORB-25): Pagination: `pageCount` on `PaginationContent` shows previous, "2 / 8", next on phones, so it fits the screen.
 - Fixed (GORB-25): a disabled tab in Tabs is faded and ignores the pointer, and the indeterminate Progress bar stays still with reduced motion.
-- New (GORB-25): `indexLabel` names the label column of the Chart data table for screen readers, and `CardTitle` takes `render` to set the heading level of a Card.
-- Docs (GORB-25): the "Latest change" line no longer shows raw Markdown marks or the style that 0.15.1 undid. Date Picker no longer says dates can be typed, and Calendar no longer mentions ranges.
+- Fixed (GORB-28): fields side by side stay level when one of them shows an error or a longer hint. An invalid Select, Combobox or date field has a red focus ring, like Input. The close button of Popover sheets is level with the title, RGB values in Color Picker are no longer cut off on phones, and the focus ring shows on the active blue tab.
+- Fixed (GORB-28): `FieldError` text has at least 4.5:1 contrast on the page and on cards, and without text of its own it shows the browser's message instead of an empty line.
+
+### New components
+
+- New (GORB-20): `FileUpload` with composable parts (dropzone, trigger, list, item parts), `useFileUpload`, `uploadFile` and real upload progress; and `Progress` with `ProgressCircle`.
 - New (GORB-28): `ConfirmDialog` asks before something happens: a bottom sheet with full-width buttons on phones, a small modal on desktop. The destructive tone starts on Cancel, and `onConfirm` may return a Promise.
 - New (GORB-28): `HelpHint`, a small ? next to a label that opens one or two sentences, on phones too. `layout="responsive"` gives a sheet for longer help.
 - New (GORB-28): `InputGroup`: text, icons and buttons inside one field, with `SearchField`, `PasswordField` and `CopyField` ready made.
@@ -52,10 +82,6 @@ File Upload and Progress.
 - New (GORB-28): `List`: rows with an icon, picture or avatar, a title, a description, a value and actions. A row can be a link, a button or plain.
 - New (GORB-28): `Breadcrumb`, a trail that folds its middle into a menu from 768px up and is one back link on phones, and `PageHeader` with breadcrumb, title, status, description and actions.
 - New (GORB-28): `Accordion` and `Collapsible` open and close with a smooth height; `--orbit-duration-accordion` sets the time.
-- New (GORB-28): `Button` has `variant="link"`, and `Tabs` has `TabsCount`, a count after the label that shows "99+" above `max` and is read out in full.
-- Changed (GORB-28): Input, Textarea, Select, Combobox, Date Picker, Color Picker, Currency Input and OTP Field are near white with a clearer border in the light theme, and grey with muted text while disabled instead of faded. `--orbit-field`, `--orbit-field-border`, `--orbit-field-disabled` and `--orbit-field-disabled-border` change the look. A `bg-*` or `border-*` colour class on a field no longer reaches dark mode: set `--orbit-field` or `--orbit-field-border` there.
-- Fixed (GORB-28): fields side by side stay level when one of them shows an error or a longer hint. An invalid Select, Combobox or date field has a red focus ring, like Input. The close button of Popover sheets is level with the title, RGB values in Color Picker are no longer cut off on phones, and the focus ring shows on the active blue tab.
-- Fixed (GORB-28): `FieldError` text has at least 4.5:1 contrast on the page and on cards, and without text of its own it shows the browser's message instead of an empty line.
 - New (GORB-29): `DateRangePicker`, a field for a period with quick picks, two months on desktop and a bottom sheet on phones. Nothing is saved until Apply. `RangeCalendar` in `Calendar` is the same grid for on a page.
 - New (GORB-29): `MonthPicker`, a field for a month and year, and `MonthGrid`, the same grid for on a page.
 - New (GORB-29): `TimeField`, a time typed as 0930 with an optional list on desktop, and the device's own picker on phones and touch tablets. The value is always `HH:mm`.
@@ -66,7 +92,13 @@ File Upload and Progress.
 - New (GORB-29): `TagInput`, a field for free words, with duplicates flagged and pasted lists split.
 - New (GORB-29): `Stepper`, a long form in steps: a row on desktop; "Step 2 of 4" with a progress bar, and Back and Next at the bottom of the screen on phones.
 - New (GORB-29): `Avatar` with `AvatarGroup`, `Separator` with optional text, and `Spinner`, the ring from Button on its own.
-- New (GORB-29): `Dialog` has `layout="drawer"`: a full-height panel on the right or left edge from 768px up, the same bottom sheet on phones. `size` sets 320, 420 or 600px, `--orbit-drawer-overlay` the dimming, and `modal={false}` leaves the page next to it usable.
+
+### Docs
+
+- Docs (GORB-23): a Haptics test page (`/docs/haptics`) that shows whether a phone can vibrate, buzzes on tap and on drag, and explains why it might not.
+- Docs (GORB-22): the File Upload demos (One file, Start it yourself, Glass off) now look and behave differently from the default demo.
+- Docs (GORB-18): the Area chart demo on the Chart page uses `haptic`, so a phone can try it.
+- Docs (GORB-25): the "Latest change" line no longer shows raw Markdown marks or the style that 0.15.1 undid. Date Picker no longer says dates can be typed, and Calendar no longer mentions ranges.
 
 ## 0.23.2 (2026-12-20)
 
