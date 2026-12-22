@@ -259,9 +259,9 @@ const FieldError = React.forwardRef<HTMLDivElement, WithClassName<FieldPrimitive
         className
       )}
       {...props}
-    >
-      {children}
-    </FieldPrimitive.Error>
+      // Left out when empty, so the browser's own message shows
+      {...(children == null ? {} : { children })}
+    />
   )
 );
 FieldError.displayName = "FieldError";

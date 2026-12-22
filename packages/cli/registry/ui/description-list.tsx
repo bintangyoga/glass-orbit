@@ -204,10 +204,13 @@ const LINKS = [
   // 44px to tap on phones: the 22px line plus 11px above and below, nothing drawn
   "[&_a:not([data-slot])]:relative max-md:[&_a:not([data-slot])::after]:absolute max-md:[&_a:not([data-slot])::after]:inset-x-0",
   "max-md:[&_a:not([data-slot])::after]:-inset-y-[11px] max-md:[&_a:not([data-slot])::after]:content-['']",
+  // Several links in one value can be on lines below each other: no reach over the next one
+  "max-md:[&:has(a~a)_a:not([data-slot])::after]:inset-y-0",
 ].join(" ");
 
 /** True for a value that would show nothing. */
-const isEmpty = (value: React.ReactNode) => value == null || value === "" || typeof value === "boolean";
+const isEmpty = (value: React.ReactNode): boolean =>
+  value == null || value === "" || typeof value === "boolean" || (Array.isArray(value) && value.every(isEmpty));
 
 export interface DescriptionDetailsProps extends React.HTMLAttributes<HTMLElement> {
   /** Adds a button that copies this text, and shows it when there are no children. */

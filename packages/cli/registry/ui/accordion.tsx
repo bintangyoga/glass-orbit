@@ -118,10 +118,24 @@ AccordionItem.displayName = "AccordionItem";
 
 export type AccordionTriggerProps = WithClassName<AccordionPrimitive.Trigger.Props>;
 
+/** Bare words become the title, next to an icon or a badge too. Words around an element are one title. */
+function withTitle(children: React.ReactNode) {
+  const parts = React.Children.toArray(children);
+  const isText = (part: React.ReactNode) => typeof part !== "object" && String(part).trim() !== "";
+  const from = parts.findIndex(isText);
+  if (from < 0) return children;
+  let to = parts.length;
+  while (!isText(parts[to - 1])) to -= 1;
+  return [
+    ...parts.slice(0, from),
+    <AccordionTitle key="title">{parts.slice(from, to)}</AccordionTitle>,
+    ...parts.slice(to),
+  ];
+}
+
 const AccordionTrigger = React.forwardRef<HTMLButtonElement, AccordionTriggerProps>(
   ({ className, children, ...props }, ref) => {
     const { plain, headingLevel } = React.useContext(AccordionContext);
-    const onlyText = React.Children.toArray(children).every((child) => typeof child !== "object");
     return (
       <AccordionPrimitive.Header
         data-slot="accordion-header"
@@ -159,7 +173,7 @@ const AccordionTrigger = React.forwardRef<HTMLButtonElement, AccordionTriggerPro
               "[&>svg:first-child]:size-[18px] [&>svg:first-child]:text-[var(--orbit-muted-foreground)]"
             )}
           >
-            {onlyText ? <AccordionTitle>{children}</AccordionTitle> : children}
+            {withTitle(children)}
           </span>
           <ChevronDown
             aria-hidden
@@ -223,12 +237,13 @@ const AccordionPanel = React.forwardRef<HTMLDivElement, AccordionPanelProps>(
         ref={ref}
         data-slot="accordion-panel"
         className={cn(
-          "h-[var(--accordion-panel-height)] transition-[height,opacity] motion-reduce:transition-none",
-          "duration-[var(--orbit-duration-accordion,220ms)] ease-[var(--orbit-ease-sheet,cubic-bezier(0.32,0.72,0,1))]",
+          "h-[var(--accordion-panel-height)] transition-[height,opacity,clip-path] motion-reduce:transition-none",
+          "[transition-duration:var(--orbit-duration-accordion,220ms),var(--orbit-duration-accordion,220ms),0s] ease-[var(--orbit-ease-sheet,cubic-bezier(0.32,0.72,0,1))]",
           "data-[starting-style]:h-0 data-[starting-style]:opacity-0 data-[ending-style]:h-0 data-[ending-style]:opacity-0",
-          "data-[ending-style]:duration-[calc(var(--orbit-duration-accordion,220ms)*0.82)]",
-          // Cuts the content at the moving edge, with 4px around it for focus rings
-          "[clip-path:inset(-4px_-4px_0)]"
+          "data-[ending-style]:[transition-duration:calc(var(--orbit-duration-accordion,220ms)*0.82),calc(var(--orbit-duration-accordion,220ms)*0.82),0s]",
+          // Cuts the content at the moving edge only while it moves, so rings and shadows show at rest
+          "[clip-path:inset(-100vmax)] [transition-delay:0s,0s,var(--orbit-duration-accordion,220ms)] data-[ending-style]:[transition-delay:0s]",
+          "data-[starting-style]:[clip-path:inset(-4px_-4px_0)] data-[ending-style]:[clip-path:inset(-4px_-4px_0)]"
         )}
         {...props}
       >
