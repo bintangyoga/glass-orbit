@@ -584,6 +584,40 @@ describe("separator", () => {
   });
 });
 
+describe("spinner", () => {
+  test("is a status that says Loading, or the label", async () => {
+    const { Spinner } = await ui("spinner");
+    const plain = html(h(Spinner));
+    assert.match(plain, /^<span role="status"/);
+    assert.match(plain, /class="sr-only">Loading</);
+    assert.match(html(h(Spinner, { label: "Checking stock" })), /data-slot="spinner-label">Checking stock</);
+    assert.match(html(h(Spinner, { label: "Memuat", hideLabel: true })), /class="sr-only">Memuat</);
+  });
+
+  test("sm is the ring in Button", async () => {
+    const { Spinner } = await ui("spinner");
+    const { Button } = await ui("button");
+    const ring = (markup) => markup.match(/<svg.*?<\/svg>/)[0];
+    const shapes = (markup) => ring(markup).replace(/^<svg[^>]*>/, "").toLowerCase();
+    const button = html(h(Button, { loading: true }, "Save"));
+    assert.equal(shapes(html(h(Spinner, { size: "sm" }))), shapes(button));
+    assert.match(ring(html(h(Spinner, { size: "sm" }))), /viewBox="0 0 16 16"/);
+    assert.match(html(h(Spinner, { size: "lg" })), /viewBox="0 0 40 40".*stroke-width="3"/);
+  });
+
+  test("a delay keeps the space but says nothing until it is over", async () => {
+    const { Spinner } = await ui("spinner");
+    assert.equal(heard(html(h(Spinner, { layout: "center", label: "Loading orders" }))), "");
+    assert.equal(heard(html(h(Spinner, { layout: "center", delay: 0, label: "Loading orders" }))), "Loading orders");
+    assert.equal(heard(html(h(Spinner, { label: "Checking stock" }))), "Checking stock");
+    const out = await render(h(Spinner, { delay: 20, label: "Checking stock" }));
+    assert.ok(slot(out, "spinner-wait"));
+    await wait(40);
+    assert.equal(slot(out, "spinner-wait"), null);
+    assert.equal(slot(out, "spinner").textContent, "Checking stock");
+  });
+});
+
 describe("docs pages", () => {
   // As on the server, where the pages are rendered ahead: no document
   const dom = {};
@@ -597,7 +631,7 @@ describe("docs pages", () => {
 
   test("render with their previews", async () => {
     const { MemoryRouter } = await server.ssrLoadModule("/test-router");
-    for (const name of ["accordion", "collapsible", "avatar", "separator"]) {
+    for (const name of ["accordion", "collapsible", "avatar", "separator", "spinner"]) {
       const { default: Page } = await server.ssrLoadModule(`/src/pages/docs/components/${name}.tsx`);
       const out = html(h(MemoryRouter, { initialEntries: [`/docs/components/${name}`] }, h(Page)));
       assert.match(out, /<h1/, name);
