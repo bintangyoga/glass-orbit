@@ -7,7 +7,7 @@ import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/
 export default function TimelinePage() {
   return (
     <DocPage
-      usage={{ use: ["Events in order: activity, history, status", "A vertical list with dates"], avoid: ["Tabular data: use Table", "Steps in a form: use a stepper"] }}
+      usage={{ use: ["Events in order: activity, history, status", "A vertical list with dates"], avoid: ["Tabular data: use Table", "Steps in a form: use Stepper"] }}
       accessibility={["It is an ordered list, so screen readers read the order.", "Each event has text; colour is not the only signal."]}
       title="Timeline"
       description="The history of one thing, step by step: an order, a premium code, a return. Done, current, upcoming and failed steps, told in words as well as colour."

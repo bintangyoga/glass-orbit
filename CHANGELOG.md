@@ -49,6 +49,17 @@ version can contain breaking changes).
 - New (GORB-28): `Button` has `variant="link"`, and `Tabs` has `TabsCount`, a count after the label that shows "99+" above `max` and is read out in full.
 - Changed (GORB-28): Input, Textarea, Select, Combobox, Date Picker, Color Picker, Currency Input and OTP Field are near white with a clearer border in the light theme, and grey with muted text while disabled instead of faded. `--orbit-field`, `--orbit-field-border`, `--orbit-field-disabled` and `--orbit-field-disabled-border` change the look. A `bg-*` or `border-*` colour class on a field no longer reaches dark mode: set `--orbit-field` or `--orbit-field-border` there.
 - Fixed (GORB-28): `FieldError` text has at least 4.5:1 contrast on the page and on cards.
+- New (GORB-29): `DateRangePicker`, a field for a period with quick picks, two months on desktop and a bottom sheet on phones. Nothing is saved until Apply. `RangeCalendar` in `Calendar` is the same grid for on a page.
+- New (GORB-29): `MonthPicker`, a field for a month and year, and `MonthGrid`, the same grid for on a page.
+- New (GORB-29): `TimeField`, a time typed as 0930 with an optional list on desktop, and the device's own picker on phones and touch tablets. The value is always `HH:mm`.
+- New (GORB-29): `NumberField`, a number with minus and plus buttons, a unit, limits, decimals per locale and a compact size for tables.
+- New (GORB-29): `ToggleGroup`, buttons joined in one strip, with one choice or several.
+- New (GORB-29): `Chip`: filter chips (`ChipGroup`, `Chip`) that scroll in one row on phones, and removable chips (`ChipList`, `RemovableChip`).
+- New (GORB-29): `MultiSelect`, choose several from a searchable list; a sheet with Clear all and Done on phones.
+- New (GORB-29): `TagInput`, a field for free words, with duplicates flagged and pasted lists split.
+- New (GORB-29): `Stepper`, a long form in steps: a row on desktop; "Step 2 of 4" with a progress bar, and Back and Next at the bottom of the screen on phones.
+- New (GORB-29): `Avatar` with `AvatarGroup`, `Separator` with optional text, and `Spinner`, the ring from Button on its own.
+- New (GORB-29): `Dialog` has `layout="drawer"`: a full-height panel on the right or left edge from 768px up, the same bottom sheet on phones. `size` sets 320, 420 or 600px, `--orbit-drawer-overlay` the dimming, and `modal={false}` leaves the page next to it usable.
 
 ## 0.23.2 (2026-12-20)
 

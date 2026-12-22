@@ -28,7 +28,8 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
           <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4">
             Any single color can still be set on its own, for example{" "}
             <code>--orbit-primary-foreground</code> for text on the brand color,{" "}
-            <code>--orbit-overlay</code> for the backdrop behind sheets,{" "}
+            <code>--orbit-overlay</code> for the backdrop behind sheets (half as strong behind a side drawer, or set{" "}
+            <code>--orbit-drawer-overlay</code>),{" "}
             <code>--orbit-surface-opacity</code> for how solid sheets and menus are (0 to 1), or{" "}
             <code>--orbit-shadow</code> for shadow color. Components use no fixed colors of their own.
           </p>
