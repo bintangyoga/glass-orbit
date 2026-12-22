@@ -487,3 +487,130 @@ describe("list", () => {
     assert.ok(!list({ variant: "plain" }).some((name) => name.startsWith("bg-") || name === "border"));
   });
 });
+
+describe("breadcrumb", () => {
+  const trail = (b, names, props) =>
+    h(b.Breadcrumb, props, names.map((name, i) => h(b.BreadcrumbItem, { key: name, href: i < names.length - 1 ? `/${name.toLowerCase()}` : undefined }, name)));
+  const DEEP = ["Home", "Catalog", "Kitchen", "Tableware", "Mugs", "Ceramic mug set"];
+  /** The trail as the eye sees it at one width: names, and "…" where levels are folded. */
+  const shown = (out, wide) =>
+    slot("breadcrumb-list", out).children
+      .filter((li) => !li.getAttribute("class").split(" ").includes(wide ? "md:hidden" : "max-md:hidden"))
+      .map((li) => (li.getAttribute("data-slot") === "breadcrumb-more" ? "…" : li.textContent));
+
+  test("which levels fold", async () => {
+    const { foldLevels } = await ui("breadcrumb");
+    assert.equal(foldLevels(4, 4), null);
+    assert.deepEqual(foldLevels(5, 4), { start: 1, end: 3 });
+    assert.deepEqual(foldLevels(6, 4), { start: 1, end: 4 });
+    assert.deepEqual(foldLevels(6, 5), { start: 1, end: 3 });
+    assert.deepEqual(foldLevels(6, 3), { start: 1, end: 5 });
+    assert.equal(foldLevels(2, 1), null);
+    assert.equal(foldLevels(0, 4), null);
+  });
+
+  test("a nav with a list; the last level is the page, as text", async () => {
+    const b = await ui("breadcrumb");
+    const out = await mount(trail(b, ["Home", "Orders", "Order #1042"]));
+    const nav = slot("breadcrumb", out);
+    assert.equal(nav.localName, "nav");
+    assert.equal(nav.getAttribute("aria-label"), "Breadcrumb");
+    const page = slot("breadcrumb-page", out);
+    assert.equal(page.localName, "span");
+    assert.equal(page.getAttribute("aria-current"), "page");
+    assert.deepEqual(slots("breadcrumb-link", out).map((a) => a.getAttribute("href")), ["/home", "/orders"]);
+    assert.equal(slots("breadcrumb-separator", out).length, 2);
+    assert.ok(slots("breadcrumb-separator", out).every((svg) => svg.getAttribute("aria-hidden") === "true"));
+    assert.match(html(h(b.Breadcrumb, null, h(b.BreadcrumbItem, { href: "/x", onClick() {} }, "X"))), /<span[^>]*aria-current="page"[^>]*>X<\/span>/);
+  });
+
+  test("on phones: one back link to the last link, and nothing without one", async () => {
+    const b = await ui("breadcrumb");
+    const out = await mount(trail(b, ["Home", "Orders", "Order #1042"]));
+    const back = slot("breadcrumb-back-link", out);
+    assert.equal(back.getAttribute("href"), "/orders");
+    assert.equal(nameOf(back), "Back to Orders");
+    assert.ok(slot("breadcrumb-list", out).getAttribute("class").includes("max-md:hidden"));
+    assert.ok(slot("breadcrumb-back", out).getAttribute("class").includes("md:hidden"));
+
+    const { Breadcrumb, BreadcrumbItem } = b;
+    const skip = html(h(Breadcrumb, { labels: { back: "Kembali ke" } }, h(BreadcrumbItem, { href: "/" , "aria-label": "Home" }, h("svg")), h(BreadcrumbItem, null, "Group"), h(BreadcrumbItem, null, "Page")));
+    assert.match(tag(skip, "breadcrumb-back-link"), /href="\/"[^>]*aria-label="Kembali ke Home"/, "past a level without a link");
+    const alone = html(h(Breadcrumb, null, h(BreadcrumbItem, null, "Home")));
+    assert.equal(tag(alone, "breadcrumb-back-link"), undefined);
+    assert.ok(classOf(alone, "breadcrumb").includes("max-md:hidden"));
+    assert.doesNotThrow(() => html(h(Breadcrumb)));
+  });
+
+  test("more than maxItems levels fold into a named button", async () => {
+    const b = await ui("breadcrumb");
+    const out = await mount(trail(b, DEEP));
+    assert.deepEqual(shown(out, true), ["Home", "…", "Mugs", "Ceramic mug set"]);
+    assert.equal(nameOf(slot("breadcrumb-ellipsis", out)), "Show 3 more levels");
+    const five = await mount(trail(b, DEEP, { maxItems: 5 }));
+    assert.deepEqual(shown(five, true), ["Home", "…", "Tableware", "Mugs", "Ceramic mug set"]);
+    const all = await mount(trail(b, DEEP, { maxItems: 6 }));
+    assert.deepEqual(shown(all, true), DEEP);
+    assert.match(html(trail(b, DEEP, { labels: { more: (n) => `${n} tingkat lagi` } })), /aria-label="3 tingkat lagi"/);
+  });
+
+  test('layout="trail" on phones: the first level, "…" and the last two', async () => {
+    const b = await ui("breadcrumb");
+    const four = await mount(trail(b, DEEP.slice(0, 4), { layout: "trail" }));
+    assert.deepEqual(shown(four, false), ["Home", "…", "Kitchen", "Tableware"]);
+    assert.deepEqual(shown(four, true), DEEP.slice(0, 4));
+    assert.equal(nameOf(slot("breadcrumb-ellipsis", four)), "Show 1 more level");
+    assert.equal(slot("breadcrumb-back-link", four), null);
+
+    const wide = await mount(trail(b, DEEP, { layout: "trail", maxItems: 5 }));
+    assert.deepEqual(shown(wide, false), ["Home", "…", "Mugs", "Ceramic mug set"]);
+    assert.deepEqual(shown(wide, true), ["Home", "…", "Tableware", "Mugs", "Ceramic mug set"]);
+    const same = await mount(trail(b, DEEP, { layout: "trail" }));
+    assert.equal(slots("breadcrumb-ellipsis", same).length, 1, "one button when both widths fold the same");
+    const three = await mount(trail(b, DEEP.slice(0, 3), { layout: "trail" }));
+    assert.deepEqual(shown(three, false), DEEP.slice(0, 3));
+  });
+
+  test("the menu lists the hidden levels as links, in both forms", async () => {
+    const b = await ui("breadcrumb");
+    const Link = ({ to, ...rest }) => h("a", { href: to, ...rest });
+    for (desktop of [false, true]) {
+      const out = await mount(
+        h(b.Breadcrumb, { layout: "trail" },
+          h(b.BreadcrumbItem, { href: "/" }, "Home"),
+          h(b.BreadcrumbItem, { href: "/catalog" }, "Catalog"),
+          h(b.BreadcrumbItem, { render: h(Link, { to: "/kitchen" }) }, "Kitchen"),
+          h(b.BreadcrumbItem, null, "Group"),
+          h(b.BreadcrumbItem, { href: "/mugs" }, "Mugs"),
+          h(b.BreadcrumbItem, null, "Mug"))
+      );
+      const trigger = slot("breadcrumb-ellipsis", out);
+      await fire(trigger, "click", { detail: 0 });
+      const items = slots("dropdown-menu-item");
+      assert.deepEqual(items.map((item) => item.textContent), ["Catalog", "Kitchen", "Group"], `desktop: ${desktop}`);
+      assert.deepEqual(items.map((item) => item.getAttribute("href")), ["/catalog", "/kitchen", null]);
+      assert.ok(items.every((item) => item.getAttribute("role") === "menuitem"));
+      assert.equal(items[2].getAttribute("aria-disabled") ?? String(items[2].disabled), "true");
+      assert.equal(slot("dropdown-menu-content").getAttribute("aria-label"), "More levels");
+      for (const unmount of mounted) await unmount();
+      mounted.clear();
+    }
+  });
+
+  test("a name over 32 characters is cut, with its full text kept", async () => {
+    const b = await ui("breadcrumb");
+    const page = (name) => html(trail(b, ["Home", name])).match(/<span[^>]*breadcrumb-page[^>]*>[^<]*/)[0];
+    const long = "Hand-thrown ceramic mug set with a wooden tray";
+    assert.ok(page(long).includes(`title="${long}"`) && page(long).endsWith(long) && page(long).includes("max-w-[28ch]"));
+    assert.doesNotMatch(page("x".repeat(32)), /title=|max-w/);
+    assert.match(page("x".repeat(33)), /title=/);
+  });
+
+  test("levels can come in a fragment or a component of your own", async () => {
+    const b = await ui("breadcrumb");
+    const Level = ({ to, name }) => h(b.BreadcrumbItem, { href: to }, name);
+    const out = await mount(h(b.Breadcrumb, null, h(React.Fragment, null, h(b.BreadcrumbItem, { href: "/" }, "Home"), false, h(Level, { to: "/orders", name: "Orders" })), h(b.BreadcrumbItem, null, "Page")));
+    assert.deepEqual(shown(out, true), ["Home", "Orders", "Page"]);
+    assert.equal(nameOf(slot("breadcrumb-back-link", out)), "Back to Orders");
+  });
+});
