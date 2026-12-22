@@ -126,3 +126,75 @@ describe("button, link variant", () => {
     }
   });
 });
+
+describe("tabs count", () => {
+  const count = async (props, children) => {
+    const { TabsCount } = await ui("tabs");
+    const out = html(h(TabsCount, props, children));
+    return {
+      out,
+      shown: out.match(/aria-hidden="true">([^<]*)</)?.[1],
+      read: out.match(/class="sr-only">([^<]*)</)?.[1],
+    };
+  };
+
+  test("shows 99+ above the max and reads the full number", async () => {
+    for (const [props, children, shown, read] of [
+      [null, 128, "99+", ", 128"],
+      [null, 99, "99", ", 99"],
+      [null, 0, "0", ", 0"],
+      [{ max: 999 }, 412, "412", ", 412"],
+      [{ max: 999 }, 1240, "999+", ", 1240"],
+      [{ label: "unpaid orders" }, 128, "99+", ", 128 unpaid orders"],
+      [null, "New", "New", ", New"],
+    ]) {
+      const got = await count(props, children);
+      assert.deepEqual([got.shown, got.read], [shown, read]);
+    }
+    assert.equal((await count(null, undefined)).out, "", "nothing while the count loads");
+  });
+
+  test("a tab reads its label, then the count", async () => {
+    const { Tabs, TabsList, TabsTrigger, TabsCount } = await ui("tabs");
+    const out = html(
+      h(Tabs, { defaultValue: "a" }, h(TabsList, null, h(TabsTrigger, { value: "a" }, "Unpaid ", h(TabsCount, null, 128))))
+    );
+    const spoken = out.replace(/<span aria-hidden="true"[^>]*>[^<]*<\/span>/g, "").replace(/<[^>]+>/g, "");
+    assert.equal(spoken.trim(), "Unpaid , 128");
+    assert.match(out, /<button[^>]*class="group\/tabs-trigger /);
+  });
+
+  test("its number reads at 4.5:1 or more in every state, in both themes", async () => {
+    const { out } = await count(null, 1);
+    const classes = out.match(/class="([^"]*)"/)[1].replaceAll("&amp;", "&").split(" ");
+    const percent = (pattern) => Number(classes.map((c) => c.match(pattern)).find(Boolean)[1]) / 100;
+    const active = String.raw`group-data-\[active\]\/tabs-trigger:`;
+    for (const [name, hex] of Object.entries(await themes())) {
+      const c = Object.fromEntries(Object.entries(hex).map(([key, value]) => [key, rgb(value)]));
+      const tint = percent(new RegExp(`^${name === "dark" ? String.raw`\[\.dark_&\]:` : ""}${active}bg-.*primary\\)_(\\d+)%`));
+      const check = (state, text, pill) => {
+        const ratio = contrast(text, pill);
+        assert.ok(ratio >= 4.5, `${name}, ${state}: ${ratio.toFixed(2)}`);
+      };
+      const idle = mix(c["muted-foreground"], c.foreground, percent(/^text-.*muted-foreground\)_(\d+)%/));
+      const grey = percent(/^bg-.*foreground\)_(\d+)%/);
+      const track = mix(c.muted, c.background, 0.6);
+      check("inactive, segmented", idle, mix(c.foreground, track, grey));
+      check("inactive, underline", idle, mix(c.foreground, c.background, grey));
+      const brand = mix(c.primary, c.foreground, percent(new RegExp(`^${active}text-.*primary\\)_(\\d+)%`)));
+      check("active, underline", brand, mix(c.primary, c.background, tint));
+      check("active, surface", brand, mix(c.primary, c.popover, tint));
+      const dark = mix(c.primary, [0, 0, 0], percent(/accent=primary.*text-.*primary\)_(\d+)%,black/));
+      check("active, primary", dark, [1, 1, 1]);
+    }
+  });
+
+  test("the white pill beats the tint, in the dark theme too", async () => {
+    const { out } = await count(null, 1);
+    const css = await rules(out.match(/class="([^"]*)"/)[1].replaceAll("&amp;", "&"));
+    const weight = (sel) => (sel.replace(/\.(?:group|data|\[|text|bg)[^ ]*$/, "").match(/\[data-|\.dark|\.group/g) ?? []).length;
+    const fills = css.filter(([, body]) => body.includes("background-color"));
+    const white = fills.find(([, body]) => body.includes("255 255 255"));
+    for (const other of fills) if (other !== white) assert.ok(weight(white[0]) > weight(other[0]), other[0]);
+  });
+});
