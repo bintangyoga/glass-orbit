@@ -148,6 +148,12 @@ const { pathname } = useLocation();
           Put <code>&lt;BottomNavigationSpacer /&gt;</code> at the end of the page, with the same <code>variant</code> and{" "}
           <code>desktop</code> as the bar, so the last content can scroll out from under it.
         </p>
+        <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
+          While it is fixed and showing, the bar keeps its height, safe area included, in{" "}
+          <code>--orbit-bottom-navigation-height</code> on <code>&lt;html&gt;</code>.{" "}
+          <a href="/docs/components/toast" className="underline underline-offset-4">Toast</a> reads it to sit above the
+          bar, and your own fixed elements can too.
+        </p>
       </DocSection>
 
       <DocSection title="Glass off">
