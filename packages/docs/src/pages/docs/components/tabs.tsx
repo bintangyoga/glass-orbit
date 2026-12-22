@@ -149,6 +149,29 @@ export default function TabsPage() {
         </ComponentPreview>
       </DocSection>
 
+      <DocSection
+        title="Disabled"
+        description="A disabled tab is faded and can't be picked. Arrow keys can still land on it, so screen readers can tell it is there, but it doesn't open."
+      >
+        <ComponentPreview
+          code={`<Tabs defaultValue="details">
+  <TabsList>
+    <TabsTrigger value="details">Details</TabsTrigger>
+    <TabsTrigger value="payments">Payments</TabsTrigger>
+    <TabsTrigger value="refunds" disabled>Refunds</TabsTrigger>
+  </TabsList>
+</Tabs>`}
+        >
+          <Tabs defaultValue="details" className="w-full max-w-md">
+            <TabsList>
+              <TabsTrigger value="details">Details</TabsTrigger>
+              <TabsTrigger value="payments">Payments</TabsTrigger>
+              <TabsTrigger value="refunds" disabled>Refunds</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </ComponentPreview>
+      </DocSection>
+
       <InstallSection name="tabs" />
 
       <DocSection title="Usage">
@@ -165,6 +188,7 @@ export default function TabsPage() {
             type: '"md" | "sm"',
             description: "on Tabs or TabsList (default md). sm is about 32px tall; a size on TabsList wins over the one on Tabs",
           },
+          { name: "TabsTrigger disabled", type: "boolean", description: "fades the tab and keeps it from being picked" },
           { name: "defaultValue / value", type: "string", description: "on Tabs, as in Base UI Tabs" },
         ]}
       />

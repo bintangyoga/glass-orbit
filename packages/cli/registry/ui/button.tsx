@@ -29,7 +29,7 @@ const buttonVariants = cva(
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--orbit-background)]",
     // Press feedback on every variant (it was on the default variant only)
     "active:scale-[0.98] motion-reduce:active:scale-100",
-    "disabled:pointer-events-none disabled:opacity-50",
+    "disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
     // Loading: keeps its colour and width (not the faded disabled look), ignores presses
     "data-[loading]:cursor-progress data-[loading]:active:scale-100",
     "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
@@ -156,7 +156,8 @@ const buttonVariants = cva(
         ].join(" "),
       },
 
-      // Mobile first: 44px touch targets on small screens, compact from md (768px) up
+      // Mobile first: 44px touch targets on small screens, compact from md (768px) up.
+      // sm draws 36px on phones; Button adds the rest of its touch target (TOUCH_AREA).
       size: {
         sm: "h-9 px-3 text-xs md:h-8",
         default: "h-11 px-5 py-2 text-sm md:h-10 md:px-4",
@@ -214,24 +215,57 @@ function ButtonSpinner() {
   );
 }
 
+/** Taps 4px above and below the 36px `sm` button count too: a 44px target on phones, nothing drawn. */
+const TOUCH_AREA = <span aria-hidden="true" data-slot="button-touch-area" className="absolute inset-x-0 -inset-y-[5px] md:hidden" />;
+
+const ignoreClick = (event: React.MouseEvent) => event.preventDefault();
+
 /**
  * Renders a <button>. Pass `render` (Base UI's composition prop) to render your own
  * element with the button's styles instead, e.g. a link: render={<a href="/x" />}.
+ * `disabled` works there too: a link loses its href, so it can't be followed.
  */
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, shape, asChild = false, loading = false, loadingText, render, children, onClick, ...props }, ref) => {
+  ({ className, variant, size, shape, asChild = false, loading = false, loadingText, disabled, render, children, onClick, ...props }, ref) => {
     const slotted = asChild && React.isValidElement(children);
-    const content = loading ? (
+    const target = slotted ? (children as React.ReactElement) : render;
+    const element = React.isValidElement<React.AnchorHTMLAttributes<HTMLElement>>(target) ? target : undefined;
+    // Your element's own children win over the button's, as with any Base UI `render`
+    const ownLabel = element?.props.children;
+    const label = slotted ? ownLabel : (ownLabel ?? children);
+
+    const body = loading ? (
       <>
         <ButtonSpinner />
-        {size === "icon" ? null : (loadingText ?? children)}
+        {size === "icon" ? null : (loadingText ?? label)}
       </>
     ) : (
-      children
+      label
     );
+    const content =
+      size === "sm" && body != null ? (
+        <>
+          {body}
+          {TOUCH_AREA}
+        </>
+      ) : (
+        body
+      );
+
+    // Only a real <button> or <input> obeys the disabled attribute
+    const isLink = element?.type === "a";
+    const softDisabled = disabled && target != null && element?.type !== "button" && element?.type !== "input";
+    const inert = loading || softDisabled;
+
     return useRender({
       defaultTagName: "button",
-      render: slotted ? children : render,
+      render: element
+        ? React.cloneElement(element, {
+            ...(ownLabel != null ? { children: content } : {}),
+            ...(inert ? { onClick: ignoreClick } : {}),
+            ...(softDisabled && isLink ? { href: undefined, role: "link" } : {}),
+          })
+        : render,
       ref,
       props: {
         "data-slot": "button",
@@ -240,14 +274,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className: cn(buttonVariants({ variant, size, shape, className })),
         ...(slotted ? {} : { children: content }),
         ...props,
-        ...(loading
-          ? {
-              "data-loading": "",
-              "aria-busy": true,
-              "aria-disabled": true,
-              onClick: (e: React.MouseEvent<HTMLButtonElement>) => e.preventDefault(),
-            }
-          : { onClick }),
+        onClick: inert ? ignoreClick : onClick,
+        ...(disabled && !isLink ? { disabled } : {}),
+        ...(softDisabled ? { "data-disabled": "", "aria-disabled": true, tabIndex: -1 } : {}),
+        ...(loading ? { "data-loading": "", "aria-busy": true, "aria-disabled": true } : {}),
       },
     });
   }

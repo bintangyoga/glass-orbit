@@ -1,6 +1,6 @@
 # Button
 
-A glass button with a soft shine and a small lift. Rounded or pill, with label and icon-only sizes, 44px tall on phones.
+A glass button with a soft shine and a small lift. Rounded or pill, with label and icon-only sizes, and 44px touch targets on phones.
 
 Docs: https://orbit.bintangyoga.dev/docs/components/button
 
@@ -48,6 +48,15 @@ Exports of `button.tsx`:
 <Button loading>Save changes</Button>
 <Button loading loadingText="Saving…" variant="secondary">Save changes</Button>
 <Button loading size="icon" aria-label="Saving" />
+```
+
+## As a link
+
+Pass your own element with `render`. `loading` and `disabled` work there too: a disabled link has no `href`, so it can't be followed.
+
+```tsx
+<Button render={<a href="/docs/components/card" />}>Open Card</Button>
+<Button disabled render={<a href="/docs/components/card" />}>Not available</Button>
 ```
 
 ## Sizes
@@ -118,6 +127,7 @@ export default function Page() {
 | `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "glass"` | How the button looks. Default is the brand color with the glass shine. |
 | `size` | `"sm" \| "default" \| "lg" \| "icon"` | Height and padding. icon is square. |
 | `shape` | `"rounded" \| "pill"` | rounded follows --orbit-radius; pill is fully round. |
+| `disabled` | `boolean` | Fades the button and ignores clicks, also when it renders as a link. |
 | `loading` | `boolean` | Shows a spinner and ignores clicks. Sets aria-busy and aria-disabled; focus stays on the button. |
 | `loadingText` | `ReactNode` | Label shown while loading, for example "Saving…". Defaults to the normal label. |
 | `render` | `ReactElement \| function` | Render as your own element, for example render={<a href="/x" />} (Base UI render prop). asChild still works as a deprecated alias. |

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
  *
  * Turns a setting on or off right away. Mobile first: the track is 48×28px on
  * phones and 40×24px from the md breakpoint (768px) up; size="sm" is 32×18px.
+ * On phones an invisible area at least 44px tall and wide takes the tap, at both sizes.
  * The thumb slides with the press motion (--orbit-ease-press / --orbit-duration-press),
  * so data-orbit-motion="bouncy" gives it a small overshoot.
  *
@@ -34,6 +35,8 @@ const switchVariants = cva(
   [
     "group/switch relative inline-flex shrink-0 cursor-[var(--orbit-cursor,pointer)] items-center rounded-full border p-px",
     "border-[color-mix(in_srgb,var(--orbit-foreground)_8%,transparent)]",
+    // 44px touch area on phones (see size); it takes no space in the layout
+    "after:absolute after:content-[''] md:after:hidden",
     "transition-[background-color,border-color,box-shadow] duration-200 outline-none",
     "focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
     // On: the brand colour with a thin highlight along the top, like the default Button
@@ -53,8 +56,8 @@ const switchVariants = cva(
         // In a horizontal Field the track is 4px taller than the label's first line,
         // so it pulls in 2px top and bottom to line up with it.
         default:
-          "h-7 w-12 md:h-6 md:w-10 group-data-[orientation=horizontal]/field:-my-0.5 group-data-[slot=field-item]/item:-my-0.5",
-        sm: "h-[18px] w-8 group-data-[orientation=horizontal]/field:mt-[3px] group-data-[slot=field-item]/item:mt-[3px]",
+          "h-7 w-12 md:h-6 md:w-10 group-data-[orientation=horizontal]/field:-my-0.5 group-data-[slot=field-item]/item:-my-0.5 after:-inset-x-px after:-inset-y-[9px]",
+        sm: "h-[18px] w-8 group-data-[orientation=horizontal]/field:mt-[3px] group-data-[slot=field-item]/item:mt-[3px] after:-inset-x-[7px] after:-inset-y-3.5",
       },
     },
     defaultVariants: {

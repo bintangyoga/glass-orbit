@@ -11,7 +11,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/file-upload
 
 Exports of `file-upload.tsx`:
 
-- Components and helpers: `FileUpload`, `FileUploadDropzone`, `FileUploadTrigger`, `FileUploadList`, `FileUploadError`, `FileUploadItem`, `FileUploadItemIcon`, `FileUploadItemName`, `FileUploadItemSize`, `FileUploadItemStatus`, `FileUploadItemProgress`, `FileUploadItemAction`, `acceptsFile`, `formatFileSize`, `uploadFile`, `useFileUpload`
+- Components and helpers: `FileUpload`, `FileUploadDropzone`, `FileUploadTrigger`, `FileUploadList`, `FileUploadError`, `FileUploadItem`, `FileUploadItemIcon`, `FileUploadItemName`, `FileUploadItemSize`, `FileUploadItemStatus`, `FileUploadItemProgress`, `FileUploadItemAction`, `acceptsFile`, `formatFileSize`, `uploadFile`, `useFileUpload`, `focusAfterAction`
 
 ## Default
 

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 /**
  * glass-orbit Input
  *
- * Mobile first: 44px tall with 16px text on small screens (so iOS Safari does
+ * Mobile first: 44px tall with 17px text on small screens (so iOS Safari does
  * not zoom in on focus), a little more compact from the md breakpoint (768px) up.
  * size="sm" | "default" | "lg": 36 / 44 / 56px on phones, 32 / 40 / 48px from md up.
  * Mark errors with aria-invalid, or put it in a <Field invalid> (glass-orbit add field):

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Laptop, Megaphone, Car, Utensils, Users, Ellipsis } from "lucide-react";
 import { ChoiceGrid, ChoiceGridItem } from "@registry/choice-grid";
+import { Field, FieldError, FieldLabel } from "@registry/field";
 import { ComponentPreview } from "@/components/component-preview";
 import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/components/doc-page";
 
@@ -25,7 +26,7 @@ export default function ChoiceGridPage() {
       }}
       accessibility={[
         "It is a radio group: arrow keys move between cards, and the whole card is the tap target.",
-        "Give the group a name with `label` or a legend. The chosen card has a check mark as well as a border.",
+        "Give the group a name with `label`, or with a FieldLabel in a Field. Each card is named by its title. The chosen card has a check mark as well as a border.",
         "Invalid sets aria-invalid on the group; show the message next to it.",
       ]}
       title="Choice Grid"
@@ -54,6 +55,33 @@ export default function ChoiceGridPage() {
         <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
           Make the window narrower than 768px: the grid goes to two columns. Use the arrow keys to move the choice.
         </p>
+      </DocSection>
+
+      <DocSection title="In a Field">
+        <ComponentPreview
+          code={`<Field invalid>
+  <FieldLabel>What is it for?</FieldLabel>
+  <ChoiceGrid>
+    <ChoiceGridItem value="software" icon={<Laptop />} description="e.g. Canva, Google Workspace">
+      Software
+    </ChoiceGridItem>
+    …
+  </ChoiceGrid>
+  <FieldError>Choose one.</FieldError>
+</Field>`}
+        >
+          <Field invalid className="w-full">
+            <FieldLabel>What is it for?</FieldLabel>
+            <ChoiceGrid columns={2}>
+              {OPTIONS.slice(0, 4).map((o) => (
+                <ChoiceGridItem key={o.value} value={o.value} icon={o.icon} description={o.example}>
+                  {o.title}
+                </ChoiceGridItem>
+              ))}
+            </ChoiceGrid>
+            <FieldError>Choose one.</FieldError>
+          </Field>
+        </ComponentPreview>
       </DocSection>
 
       <DocSection title="Invalid and disabled">

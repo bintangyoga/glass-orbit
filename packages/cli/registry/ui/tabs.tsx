@@ -298,7 +298,8 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, WithClassName<TabsPrimit
       // Keyboard focus ring drawn inside the tab, so it never covers the track's padding
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--orbit-ring)]",
       "data-[pointer]:focus-visible:ring-0 [-webkit-tap-highlight-color:transparent]",
-      "disabled:pointer-events-none disabled:opacity-50",
+      // Base UI marks a disabled tab with data-disabled, not the disabled attribute
+      "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       "md:min-h-9 md:flex-none",
       "[&_svg]:size-4 [&_svg]:shrink-0",
       // sm: 26px pill (32px with the track) or 32px text tab, smaller text, tighter padding.

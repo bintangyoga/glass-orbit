@@ -25,6 +25,20 @@ version can contain breaking changes).
 - Changed (GORB-24): pressing a Toast action closes it, unless `onClick` calls `event.preventDefault()`. Toast takes its desktop form at 768px instead of 640px.
 - Fixed (GORB-24): Badge status text has at least 4.5:1 contrast in the light theme.
 - Fixed (GORB-24): App Shell `glass={false}` also makes the phone drawer solid, and `SidebarGroup` is named by its label.
+- Fixed (GORB-25): Field: a tap anywhere on a horizontal row or `FieldItem`, the hint included, flips its checkbox, radio or switch. `FieldError` is read out when it appears, `FieldLabel required` says "required" (`requiredText`), and `disabled` no longer fades controls twice.
+- Fixed (GORB-25): Checkbox and Switch have a 44px touch area on phones, with no change in look.
+- Fixed (GORB-25): Image Upload follows a Field's label, hint, error, `invalid` and `disabled`, and says why files were not added when there is no `onReject` (`showRejected`, `labels.rejected`).
+- Fixed (GORB-25): File Upload keeps keyboard focus after a file is removed, cancelled or retried, and `onUpload` accepts the result of `uploadFile` in TypeScript.
+- Fixed (GORB-25): Choice Grid in a Field: the label names the group, each card keeps its own name, and tapping the label no longer picks the first card.
+- Fixed (GORB-25): Popover sheets close when pulled down by the grab bar or header (`swipeToClose={false}` turns it off) and stay above the on-screen keyboard with `WebViewSetup`.
+- Fixed (GORB-25): Calendar shows the new month when `value` changes from outside, and no longer causes a hydration mismatch.
+- Fixed (GORB-25): Date Picker reads out its label with the chosen date, wraps quick picks (44px on phones) and follows the Field's state. New: `required` and `disabled`.
+- Fixed (GORB-25): Color Picker reads out its label with the colour, has 44px swatch touch areas on phones and follows the Field's state. New: `labels`, and named swatches with `{ color, label }`.
+- Fixed (GORB-25): Button rendered as a link can no longer be followed while `disabled`, `loading` shows its spinner with `asChild`, and `size="sm"` has a 44px touch area on phones.
+- New (GORB-25): Pagination: `pageCount` on `PaginationContent` shows previous, "2 / 8", next on phones, so it fits the screen.
+- Fixed (GORB-25): a disabled tab in Tabs is faded and ignores the pointer, and the indeterminate Progress bar stays still with reduced motion.
+- New (GORB-25): `indexLabel` names the label column of the Chart data table for screen readers, and `CardTitle` takes `render` to set the heading level of a Card.
+- Docs (GORB-25): the "Latest change" line no longer shows raw Markdown marks or the style that 0.15.1 undid. Date Picker no longer says dates can be typed, and Calendar no longer mentions ranges.
 
 ## 0.23.2 (2026-12-20)
 

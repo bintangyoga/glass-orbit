@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
  * const pages = getPageRange({ page, pageCount });
  *
  * <Pagination>
- *   <PaginationContent>
+ *   <PaginationContent pageCount={pageCount}>
  *     <PaginationItem>
  *       <PaginationPrevious disabled={page === 1} onClick={() => setPage(page - 1)} />
  *     </PaginationItem>
@@ -35,8 +35,8 @@ import { cn } from "@/lib/utils";
  * </Pagination>
  *
  * Mobile first: 44px tap targets on phones, 36px from the md breakpoint (768px)
- * up. Previous and Next show their label only from sm up; give `compact` to
- * PaginationContent to show "2 / 9" instead of numbers on phones.
+ * up. Previous and Next show their label only from sm up. With `pageCount` on
+ * PaginationContent, phones show previous, "2 / 9", next instead of every number.
  *
  * @see https://orbit.bintangyoga.dev/docs/components/pagination
  */
@@ -63,14 +63,32 @@ const Pagination = ({ className, shape, "aria-label": label = "Pagination", ...p
 );
 Pagination.displayName = "Pagination";
 
-const PaginationContent = React.forwardRef<HTMLUListElement, React.HTMLAttributes<HTMLUListElement>>(
-  ({ className, ...props }, ref) => (
-    <ul
-      ref={ref}
-      data-slot="pagination-content"
-      className={cn("flex flex-row items-center gap-1", className)}
-      {...props}
-    />
+/** The page count from PaginationContent, for the "2 / 9" of the current page on phones */
+const PageCountContext = React.createContext<number | undefined>(undefined);
+
+export interface PaginationContentProps extends React.HTMLAttributes<HTMLUListElement> {
+  /** Number of pages. Below 768px only previous, "2 / 9" and next show, so the bar always fits. */
+  pageCount?: number;
+}
+
+const PaginationContent = React.forwardRef<HTMLUListElement, PaginationContentProps>(
+  ({ className, pageCount, ...props }, ref) => (
+    <PageCountContext.Provider value={pageCount}>
+      <ul
+        ref={ref}
+        data-slot="pagination-content"
+        className={cn(
+          "flex flex-row items-center gap-1",
+          // Phone form: hide the gaps and every page but the current one
+          pageCount != null && [
+            "max-md:[&>li:has([data-slot=pagination-ellipsis])]:hidden",
+            "max-md:[&>li:has([data-slot=pagination-link]:not([data-active]):not([data-step]))]:hidden",
+          ],
+          className
+        )}
+        {...props}
+      />
+    </PageCountContext.Provider>
   )
 );
 PaginationContent.displayName = "PaginationContent";
@@ -106,6 +124,7 @@ export interface PaginationLinkProps
 /** A page button. Use `render={<a href="..." />}` to make it a link. */
 const PaginationLink = React.forwardRef<HTMLElement, PaginationLinkProps>(
   ({ className, isActive, disabled, render, onClick, ...props }, ref) => {
+    const pageCount = React.useContext(PageCountContext);
     const defaultProps: React.HTMLAttributes<HTMLElement> & Record<string, unknown> = {
       "data-slot": "pagination-link",
       "data-active": isActive ? "" : undefined,
@@ -121,6 +140,14 @@ const PaginationLink = React.forwardRef<HTMLElement, PaginationLinkProps>(
       },
     };
     if (!render) defaultProps.type = "button";
+    if (isActive && pageCount != null) {
+      defaultProps.children = (
+        <>
+          {props.children}
+          <span className="md:hidden">/ {pageCount}</span>
+        </>
+      );
+    }
     return useRender({
       defaultTagName: "button",
       render,
@@ -138,7 +165,7 @@ export interface PaginationStepProps extends PaginationLinkProps {
 
 const PaginationPrevious = React.forwardRef<HTMLElement, PaginationStepProps>(
   ({ className, label = "Previous", children, ...props }, ref) => (
-    <PaginationLink ref={ref} aria-label={label} className={cn("sm:pl-2", className)} {...props}>
+    <PaginationLink ref={ref} data-step="previous" aria-label={label} className={cn("sm:pl-2", className)} {...props}>
       {children ?? (
         <>
           <ChevronLeft aria-hidden />
@@ -152,7 +179,7 @@ PaginationPrevious.displayName = "PaginationPrevious";
 
 const PaginationNext = React.forwardRef<HTMLElement, PaginationStepProps>(
   ({ className, label = "Next", children, ...props }, ref) => (
-    <PaginationLink ref={ref} aria-label={label} className={cn("sm:pr-2", className)} {...props}>
+    <PaginationLink ref={ref} data-step="next" aria-label={label} className={cn("sm:pr-2", className)} {...props}>
       {children ?? (
         <>
           <span className="hidden sm:inline">{label}</span>

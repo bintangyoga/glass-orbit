@@ -71,5 +71,6 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/glass-orbi
 | `PopoverContent variant` | `"glass" \| "solid"` | solid turns the glass off |
 | `PopoverContent side / align / sideOffset` | `Base UI Positioner props` | where the panel sits on desktop |
 | `PopoverContent collisionAvoidance` | `Base UI Positioner prop` | default: flips to the other side, never round to the side of the trigger |
+| `PopoverContent swipeToClose` | `boolean` | pull the sheet down by its grab bar or PopoverHeader to close it, default true |
 | `PopoverContent showCloseButton` | `boolean` | the X on the sheet, default true |
 | `PopoverHeader / Title / Description / Footer / Close` | `parts` | the footer stacks full width on the sheet |

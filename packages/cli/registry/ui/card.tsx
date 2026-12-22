@@ -104,15 +104,21 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
 );
 CardHeader.displayName = "CardHeader";
 
-const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => (
-    <h3
-      ref={ref}
-      data-slot="card-title"
-      className={cn("text-base font-semibold leading-tight tracking-tight sm:text-lg", className)}
-      {...props}
-    />
-  )
+export type CardTitleProps = Omit<useRender.ComponentProps<"h3">, "ref">;
+
+/** An <h3>. Pass `render` for the level that fits your page: <CardTitle render={<h2 />}>Title</CardTitle> */
+const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
+  ({ className, render, ...props }, ref) =>
+    useRender({
+      defaultTagName: "h3",
+      render,
+      ref,
+      props: {
+        "data-slot": "card-title",
+        className: cn("text-base font-semibold leading-tight tracking-tight sm:text-lg", className),
+        ...props,
+      },
+    })
 );
 CardTitle.displayName = "CardTitle";
 
