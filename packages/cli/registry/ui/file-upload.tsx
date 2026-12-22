@@ -106,7 +106,7 @@ export interface UseFileUploadOptions {
   /** Start uploading as soon as files are added (needs onUpload). Default true. */
   autoUpload?: boolean;
   /** Does the upload. Resolve when done (optionally with the stored file's url) or reject to fail. */
-  onUpload?: (file: File, context: UploadContext) => Promise<void | { url?: string }>;
+  onUpload?: (file: File, context: UploadContext) => Promise<void | { url?: string } | UploadFileResult>;
   /** Files that were not added, with the reason. */
   onReject?: (rejections: FileRejection[]) => void;
 }
@@ -141,6 +141,12 @@ export function formatFileSize(bytes: number) {
   return `${unit > 0 && value < 10 ? value.toFixed(1) : Math.round(value)} ${units[unit]}`;
 }
 
+/** The server's answer. To keep the stored file's address, return { url } from onUpload. */
+export interface UploadFileResult {
+  status: number;
+  body: string;
+}
+
 export interface UploadFileOptions {
   method?: string;
   headers?: Record<string, string>;
@@ -157,9 +163,9 @@ export interface UploadFileOptions {
  * onUpload: `onUpload={(file, { onProgress, signal }) => uploadFile("/api/files", file, { onProgress, signal })}`.
  * Rejects on a network error, a non 2xx answer or an abort (an AbortError).
  */
-export function uploadFile(url: string, file: File, options: UploadFileOptions = {}) {
+export function uploadFile(url: string, file: File, options: UploadFileOptions = {}): Promise<UploadFileResult> {
   const { method = "POST", headers, fieldName = "file", raw = false, onProgress, signal } = options;
-  return new Promise<{ status: number; body: string }>((resolve, reject) => {
+  return new Promise<UploadFileResult>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open(method, url);
     if (headers) for (const [key, value] of Object.entries(headers)) xhr.setRequestHeader(key, value);
@@ -323,7 +329,7 @@ export function useFileUpload(options: UseFileUploadOptions = {}): UseFileUpload
           },
         });
         if (controller.signal.aborted) return;
-        patch(id, { status: "done", progress: 100, url: (result && result.url) || undefined });
+        patch(id, { status: "done", progress: 100, url: (result && "url" in result && result.url) || undefined });
       } catch (error) {
         if (controller.signal.aborted) return;
         patch(id, { status: "failed", error: error instanceof Error ? error.message : undefined });
@@ -568,7 +574,7 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
           className={cn("flex w-full flex-col gap-3 md:gap-4", className)}
           {...props}
         >
-          <input ref={inputRef} {...inputProps} aria-hidden className="sr-only" data-slot="file-upload-input" />
+          <input ref={inputRef} {...inputProps} aria-hidden className="hidden" data-slot="file-upload-input" />
           {children ?? (
             <>
               <FileUploadDropzone />
@@ -728,6 +734,22 @@ const FileUploadError = React.forwardRef<HTMLDivElement, FileUploadErrorProps>((
   return ctx.rejections.length ? element : null;
 });
 FileUploadError.displayName = "FileUploadError";
+
+/**
+ * Where focus goes when the button that had it is gone: the file's own remaining action
+ * (after a retry), the next file's action, then the trigger.
+ */
+export function focusAfterAction(root: ParentNode, ids: readonly (string | undefined)[], action: string) {
+  const buttons = Array.from(
+    root.querySelectorAll<HTMLButtonElement>('[data-slot="file-upload-item-action"]:not(:disabled)')
+  );
+  for (const id of ids) {
+    const own = id === undefined ? [] : buttons.filter((button) => button.dataset.itemId === id);
+    const target = own.find((button) => button.dataset.action === action) ?? own[own.length - 1];
+    if (target) return target;
+  }
+  return root.querySelector<HTMLButtonElement>('[data-slot="file-upload-trigger"]:not(:disabled)');
+}
 
 /* ── Item and its parts ──────────────────────────────────────────────── */
 
@@ -926,6 +948,14 @@ const FileUploadItemAction = React.forwardRef<HTMLButtonElement, FileUploadItemA
     if (!visible) return null;
     const label = action === "cancel" ? ctx.labels.cancel(item.name) : action === "retry" ? ctx.labels.retryItem(item.name) : ctx.labels.remove(item.name);
     const run = () => (action === "retry" ? ctx.retry(item.id) : action === "cancel" ? ctx.cancel(item.id) : ctx.remove(item.id));
+    const keepFocus = (button: HTMLButtonElement) => {
+      const root = button.closest('[data-slot="file-upload"]');
+      const next = ctx.items[ctx.items.findIndex((entry) => entry.id === item.id) + 1]?.id;
+      requestAnimationFrame(() => {
+        // Still there (the app kept the file): focus never left it
+        if (root && !button.isConnected) focusAfterAction(root, [item.id, next], action)?.focus();
+      });
+    };
     const text = action === "retry";
     return (
       <Button
@@ -933,6 +963,7 @@ const FileUploadItemAction = React.forwardRef<HTMLButtonElement, FileUploadItemA
         type="button"
         data-slot="file-upload-item-action"
         data-action={action}
+        data-item-id={item.id}
         variant={text ? "secondary" : "ghost"}
         size={text ? "sm" : "icon"}
         aria-label={label}
@@ -946,7 +977,9 @@ const FileUploadItemAction = React.forwardRef<HTMLButtonElement, FileUploadItemA
         {...props}
         onClick={(event) => {
           onClick?.(event);
-          if (!event.defaultPrevented) run();
+          if (event.defaultPrevented) return;
+          keepFocus(event.currentTarget);
+          run();
         }}
       >
         {children ?? (text ? ctx.labels.retry : <X aria-hidden />)}
