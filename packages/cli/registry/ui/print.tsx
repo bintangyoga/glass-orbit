@@ -29,14 +29,16 @@ import { cn } from "@/lib/utils";
  * </PrintArea>
  *
  * pageSize is "A4", "A5", "A6", "label" (100 × 150 mm, the usual thermal shipping
- * label) or { width, height } in millimetres; `orientation` turns it and `margin`
- * (mm) sets the space around the content. printArea(id) prints just that area:
+ * label) or { width, height } in millimetres, used as given; `orientation` turns
+ * it and `margin` (mm) sets the space around the content. printArea(id) prints just that area:
  * it sets the paper size for the printer dialog, hides the rest of the app (the
  * `print` styles) and cleans up after. The browser's own Print prints the page as
  * usual. On screen the preview shrinks to fit its container, so an A4 sheet fits
  * on a phone; preview={false} shows nothing on screen. Pages are always light with
  * black text, whatever the theme, because that is what prints well. Put each sheet
- * in a PrintPage; PrintAvoidBreak keeps a block on one sheet when content runs on.
+ * in a PrintPage. Content that would be cut off at the paper's edge runs on to further
+ * sheets, and the preview shows it all, with a hint. PrintAvoidBreak keeps a block on
+ * one sheet then. A PrintGrid with `rows` and more cards than fit fills more sheets.
  *
  * @see https://orbit.bintangyoga.dev/docs/components/print
  */
@@ -66,11 +68,50 @@ export function pageRule(size: PrintPageSize, orientation: "portrait" | "landsca
   return `@page { size: ${width}mm ${height}mm; margin: 0; }`;
 }
 
+/**
+ * The styles printArea() adds while it prints. They are here, not in the `print` styles,
+ * so they always match this file: the CLI adds those to an app only once.
+ */
+export function printStyles(size: PrintPageSize, orientation: "portrait" | "landscape", margin: number) {
+  const { width, height } = resolvePageSize(size, orientation);
+  return `${pageRule(size, orientation)}
+@page orbit-run-on { size: ${width}mm ${height}mm; margin: ${margin}mm 0; }
+/* Laid out off screen, so each page can measure whether its content fits */
+@media screen {
+  .orbit-print-root[data-print-id] { display: block; position: fixed; top: 0; left: -10000px; visibility: hidden; }
+}
+@media print {
+  .orbit-print-root thead { display: table-header-group; break-inside: avoid; }
+  .orbit-print-root tr, .orbit-print-root img { break-inside: avoid; }
+}
+/* Without this the page's padding is not repeated on each sheet, so the paper's own margin does it */
+@supports not (box-decoration-break: clone) {
+  @media print {
+    .orbit-print-root .orbit-print-page[data-overfull] {
+      page: orbit-run-on; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important;
+    }
+  }
+}`;
+}
+
+/**
+ * Sheets a page's content takes when the paper's edge would cut it off, or 0 when it fits.
+ * `limit` is the page's height and `natural` the height it takes when it may grow, in CSS pixels;
+ * `height` and `margin` are the paper's, in millimetres. An estimate: blocks kept whole can add a sheet.
+ */
+export function sheetsNeeded(limit: number, natural: number, height: number, margin: number) {
+  const edge = margin * MM_TO_PX;
+  // The bottom margin still prints, so only content past it is cut. 2px is rounding.
+  if (natural - edge <= limit + 2) return 0;
+  const perSheet = height * MM_TO_PX - 2 * edge;
+  return perSheet > 0 ? Math.max(1, Math.ceil((natural - 2 * edge - 2) / perSheet)) : 1;
+}
+
 // ── Which area is printing (one at a time) ──
 type Listener = () => void;
 let activeId: string | null = null;
 const listeners = new Set<Listener>();
-const areas = new Map<string, { size: PrintPageSize; orientation: "portrait" | "landscape" }>();
+const areas = new Map<string, { size: PrintPageSize; orientation: "portrait" | "landscape"; margin: number }>();
 
 function setActive(id: string | null) {
   activeId = id;
@@ -103,26 +144,28 @@ export async function printArea(id: string) {
   const html = document.documentElement;
   const style = document.createElement("style");
   style.setAttribute("data-orbit-print-page", "");
-  style.textContent = pageRule(area.size, area.orientation);
+  style.textContent = printStyles(area.size, area.orientation, area.margin);
 
-  setActive(id);
-  await nextFrame();
-  const root = document.querySelector<HTMLElement>(`.orbit-print-root[data-print-id="${CSS.escape(id)}"]`);
-  const images = root ? Array.from(root.querySelectorAll("img")) : [];
-  await Promise.all(
-    images
-      .filter((img) => !img.complete)
-      .map((img) => new Promise<void>((resolve) => {
-        img.addEventListener("load", () => resolve(), { once: true });
-        img.addEventListener("error", () => resolve(), { once: true });
-      }))
-  );
-
-  document.head.appendChild(style);
-  html.setAttribute("data-orbit-printing", "");
   try {
+    document.head.appendChild(style);
+    setActive(id);
+    await nextFrame();
+    const root = document.querySelector<HTMLElement>(`.orbit-print-root[data-print-id="${CSS.escape(id)}"]`);
+    const images = root ? Array.from(root.querySelectorAll("img")) : [];
+    await Promise.all(
+      images
+        .filter((img) => !img.complete)
+        .map((img) => new Promise<void>((resolve) => {
+          img.addEventListener("load", () => resolve(), { once: true });
+          img.addEventListener("error", () => resolve(), { once: true });
+        }))
+    );
+    await document.fonts?.ready;
+    // Time for the pages to measure again with their images and fonts
+    await nextFrame();
+
+    html.setAttribute("data-orbit-printing", "");
     window.print();
-  } finally {
     // window.print() blocks in most browsers; afterprint covers the rest.
     await new Promise<void>((resolve) => {
       let done = false;
@@ -135,6 +178,7 @@ export async function printArea(id: string) {
       window.addEventListener("afterprint", finish);
       setTimeout(finish, 1000);
     });
+  } finally {
     html.removeAttribute("data-orbit-printing");
     style.remove();
     setActive(null);
@@ -142,7 +186,15 @@ export async function printArea(id: string) {
 }
 
 // ── Context ──
-const PrintContext = React.createContext<{ width: number; height: number; margin: number; mode: "screen" | "print" }>({
+interface PrintContextValue {
+  width: number;
+  height: number;
+  margin: number;
+  mode: "screen" | "print";
+  /** Tells the preview how many sheets a page takes (0 when it goes away). */
+  report?: (page: string, sheets: number) => void;
+}
+const PrintContext = React.createContext<PrintContextValue>({
   width: SIZES.A4.width,
   height: SIZES.A4.height,
   margin: 0,
@@ -154,31 +206,54 @@ export interface PrintAreaProps extends Omit<React.HTMLAttributes<HTMLDivElement
   id: string;
   /** Default "A4". */
   pageSize?: PrintPageSize;
+  /** Default "portrait". A custom { width, height } is used as given unless you set this. */
   orientation?: "portrait" | "landscape";
   /** Space around the content of each page, in millimetres. Default 8. */
   margin?: number;
   /** Show the pages on screen, shrunk to fit. Default true. */
   preview?: boolean;
+  /**
+   * Text under the preview when content does not fit its sheet and runs on to the next.
+   * Gets the number of sheets, an estimate. Set to null to hide it.
+   */
+  runOnHint?: ((sheets: number) => React.ReactNode) | null;
   /** Accessible name of the preview, e.g. "Packing slip preview". */
   "aria-label"?: string;
 }
 
+const defaultRunOnHint = (sheets: number) =>
+  `Some content does not fit on one sheet and runs on to the next: about ${sheets} sheets in all.`;
+
 const PrintArea = React.forwardRef<HTMLDivElement, PrintAreaProps>(
   (
-    { id, pageSize = "A4", orientation = "portrait", margin = 8, preview = true, className, children, ...props },
+    {
+      id,
+      pageSize = "A4",
+      orientation: orientationProp,
+      margin = 8,
+      preview = true,
+      runOnHint = defaultRunOnHint,
+      className,
+      children,
+      ...props
+    },
     ref
   ) => {
+    // A 150 × 100 label is wider than tall because that is how it was given
+    const orientation =
+      orientationProp ?? (typeof pageSize === "object" && pageSize.width > pageSize.height ? "landscape" : "portrait");
     const { width, height } = resolvePageSize(pageSize, orientation);
     const active = useActivePrintId();
     const [scale, setScale] = React.useState(1);
+    const [sheets, setSheets] = React.useState<Record<string, number>>({});
     const frame = React.useRef<HTMLDivElement | null>(null);
 
     React.useEffect(() => {
-      areas.set(id, { size: pageSize, orientation });
+      areas.set(id, { size: pageSize, orientation, margin });
       return () => {
         areas.delete(id);
       };
-    }, [id, pageSize, orientation]);
+    }, [id, pageSize, orientation, margin]);
 
     // Shrink the preview to the container's width
     React.useEffect(() => {
@@ -192,7 +267,18 @@ const PrintArea = React.forwardRef<HTMLDivElement, PrintAreaProps>(
       return () => observer.disconnect();
     }, [width]);
 
-    const screenValue = React.useMemo(() => ({ width, height, margin, mode: "screen" as const }), [width, height, margin]);
+    const report = React.useCallback(
+      (page: string, count: number) =>
+        setSheets((all) => ((all[page] ?? 0) === count ? all : { ...all, [page]: count })),
+      []
+    );
+    const counts = Object.values(sheets);
+    const runsOn = counts.some((count) => count > 1);
+
+    const screenValue = React.useMemo(
+      () => ({ width, height, margin, mode: "screen" as const, report }),
+      [width, height, margin, report]
+    );
     const printValue = React.useMemo(() => ({ width, height, margin, mode: "print" as const }), [width, height, margin]);
 
     const setRefs = (node: HTMLDivElement | null) => {
@@ -227,6 +313,15 @@ const PrintArea = React.forwardRef<HTMLDivElement, PrintAreaProps>(
                 </PrintContext.Provider>
               </PreviewHeight>
             </div>
+            {runsOn && runOnHint && (
+              <p
+                role="status"
+                data-slot="print-run-on-hint"
+                className="mt-2 text-xs text-[var(--orbit-muted-foreground)]"
+              >
+                {runOnHint(counts.reduce((sum, count) => sum + count, 0))}
+              </p>
+            )}
           </div>
         )}
         {active === id &&
@@ -259,14 +354,126 @@ function PreviewHeight({ children }: { children: React.ReactNode }) {
   return <div ref={ref}>{children}</div>;
 }
 
-/** One sheet of paper. */
+/** Height of the content on one sheet, for a grid placed straight in a PrintPage. */
+const SHEET_HEIGHT = "--orbit-print-sheet";
+
+const isGrid = (node: React.ReactNode): node is React.ReactElement<PrintGridProps> =>
+  React.isValidElement(node) && node.type === PrintGrid;
+
+/** A lone grid with set rows and more cards than fit becomes one full grid per sheet, so cells keep their size. */
+function splitGrid(children: React.ReactNode): React.ReactNode[] {
+  const nodes = React.Children.toArray(children);
+  const grid = nodes[0];
+  if (nodes.length !== 1 || !isGrid(grid) || !grid.props.rows) return [children];
+  const perSheet = grid.props.rows * (grid.props.columns ?? 2);
+  const cards = React.Children.toArray(grid.props.children);
+  if (cards.length <= perSheet) return [children];
+  return Array.from({ length: Math.ceil(cards.length / perSheet) }, (_, i) =>
+    React.cloneElement(grid, undefined, cards.slice(i * perSheet, (i + 1) * perSheet))
+  );
+}
+
+/** One sheet of paper, or more when its content does not fit. */
 const PrintPage = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, style, ...props }, ref) => {
-    const { width, height, margin, mode } = React.useContext(PrintContext);
+  ({ children, id, ...props }, ref) => (
+    <>
+      {splitGrid(children).map((part, i) => (
+        <Sheet key={i} ref={i === 0 ? ref : undefined} id={i === 0 ? id : undefined} {...props}>
+          {part}
+        </Sheet>
+      ))}
+    </>
+  )
+);
+PrintPage.displayName = "PrintPage";
+
+/**
+ * Exactly the paper's height while the content fits. Content that would be cut off at the
+ * edge makes it grow instead: it then breaks across sheets in print, each with its margin.
+ */
+const Sheet = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, style, children, ...props }, ref) => {
+    const { width, height, margin, mode, report } = React.useContext(PrintContext);
+    const page = React.useRef<HTMLDivElement | null>(null);
+    React.useImperativeHandle(ref, () => page.current as HTMLDivElement, []);
+    const key = React.useId();
+    const [sheets, setSheets] = React.useState(0);
+    const exact = typeof style?.height === "number" ? `${style.height}px` : (style?.height ?? `${height}mm`);
+
+    const measure = React.useCallback(() => {
+      const node = page.current;
+      if (!node || node.offsetHeight === 0) return;
+      const saved = node.style.cssText;
+      const marks = node.querySelectorAll<HTMLElement>("[data-slot=print-sheet-end]");
+      marks.forEach((mark) => (mark.hidden = true));
+      node.style.overflow = "hidden";
+      node.style.minHeight = "0";
+      node.style.height = exact;
+      const limit = node.offsetHeight;
+      const cut = node.scrollHeight > node.clientHeight + 2;
+      // Its height in the flow, so a decoration that bleeds off the edge does not count
+      node.style.height = "auto";
+      const natural = node.offsetHeight;
+      node.style.cssText = saved;
+      marks.forEach((mark) => (mark.hidden = false));
+      setSheets(cut ? sheetsNeeded(limit, natural, height, margin) : 0);
+    }, [exact, height, margin]);
+
+    // After every render, and when something inside changes by itself
+    React.useEffect(measure);
+    React.useEffect(() => {
+      const node = page.current;
+      if (!node || typeof ResizeObserver === "undefined") return;
+      const resize = new ResizeObserver(measure);
+      resize.observe(node);
+      const mutation = new MutationObserver(measure);
+      mutation.observe(node, { childList: true, characterData: true, subtree: true });
+      node.addEventListener("load", measure, true);
+      void document.fonts?.ready.then(measure);
+      return () => {
+        resize.disconnect();
+        mutation.disconnect();
+        node.removeEventListener("load", measure, true);
+      };
+    }, [measure]);
+
+    React.useEffect(() => {
+      report?.(key, Math.max(1, sheets));
+      return () => report?.(key, 0);
+    }, [report, key, sheets]);
+
+    // The page's own height or padding can differ from the paper's: then a grid uses 100% of it
+    const sheetHeight =
+      style?.height === undefined && style?.padding === undefined ? `${height - 2 * margin}mm` : undefined;
+
+    // With dangerouslySetInnerHTML React allows no children at all
+    const content = props.dangerouslySetInnerHTML ? undefined : (
+      <>
+        {React.Children.map(children, (child) =>
+          sheetHeight && isGrid(child)
+            ? React.cloneElement(child, {
+                style: { [SHEET_HEIGHT]: sheetHeight, ...child.props.style } as React.CSSProperties,
+              })
+            : child
+        )}
+        {mode === "screen" &&
+          Array.from({ length: Math.max(0, sheets - 1) }, (_, i) => (
+            <div
+              key={i}
+              aria-hidden="true"
+              data-slot="print-sheet-end"
+              className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-[rgb(0_0_0/0.35)]"
+              style={{ top: `${margin + (i + 1) * (height - 2 * margin)}mm` }}
+            />
+          ))}
+      </>
+    );
+
     return (
       <div
-        ref={ref}
+        ref={page}
         data-slot="print-page"
+        data-overfull={sheets > 0 ? "" : undefined}
         className={cn(
           "orbit-print-page relative box-border overflow-hidden bg-white text-black [color-scheme:light]",
           "font-[system-ui,sans-serif] text-[10pt] leading-snug",
@@ -274,18 +481,32 @@ const PrintPage = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivE
             "rounded-[2px] shadow-[0_1px_3px_rgb(0_0_0/0.12),0_8px_24px_-8px_rgb(0_0_0/0.18)] ring-1 ring-black/5",
           className
         )}
-        style={{ width: `${width}mm`, height: `${height}mm`, padding: `${margin}mm`, ...style }}
+        style={{
+          width: `${width}mm`,
+          height: `${height}mm`,
+          padding: `${margin}mm`,
+          ...style,
+          ...(sheets > 0 && {
+            height: "auto",
+            minHeight: exact,
+            overflow: "visible",
+            breakInside: "auto",
+            boxDecorationBreak: "clone",
+          }),
+        }}
         {...props}
-      />
+      >
+        {content}
+      </div>
     );
   }
 );
-PrintPage.displayName = "PrintPage";
+Sheet.displayName = "PrintSheet";
 
 export interface PrintGridProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Cards across. Default 2. */
   columns?: number;
-  /** Cards down. Default: as many as fit. */
+  /** Cards down on one sheet; more cards go on further sheets. Default: as many rows as the cards need. */
   rows?: number;
   /** Space between cards in millimetres. Default 0 with cut marks, 4 without. */
   gap?: number;
@@ -297,14 +518,21 @@ export interface PrintGridProps extends React.HTMLAttributes<HTMLDivElement> {
 const PrintGrid = React.forwardRef<HTMLDivElement, PrintGridProps>(
   ({ className, columns = 2, rows, gap, cutMarks = false, style, children, ...props }, ref) => {
     const space = gap ?? (cutMarks ? 0 : 4);
+    // Next to other content a grid can't be split into sheets, so it grows by whole rows of the same height
+    const needed = Math.ceil(React.Children.toArray(children).length / columns);
+    const down = rows && Math.max(rows, needed);
     return (
       <div
         ref={ref}
         data-slot="print-grid"
-        className={cn("grid size-full", className)}
+        className={cn("grid w-full", rows ? "h-[var(--orbit-print-sheet,100%)]" : "h-full", className)}
         style={{
           gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-          gridTemplateRows: rows ? `repeat(${rows}, minmax(0, 1fr))` : undefined,
+          gridTemplateRows: down ? `repeat(${down}, minmax(0, 1fr))` : undefined,
+          height:
+            rows && down && down > rows
+              ? `calc((var(--orbit-print-sheet, 100%) + ${space}mm) * ${down / rows} - ${space}mm)`
+              : undefined,
           gap: `${space}mm`,
           ...style,
         }}
