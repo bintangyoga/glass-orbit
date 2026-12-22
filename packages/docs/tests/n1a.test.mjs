@@ -123,6 +123,22 @@ describe("confirm dialog", () => {
   };
   const isOpen = () => slot("confirm-dialog-content")?.hasAttribute("data-open") ?? false;
 
+  test("a second press, or one after Cancel, does not confirm while it closes", async () => {
+    let runs = 0;
+    await render(await dialog({ defaultOpen: true, onConfirm: () => void (runs += 1) }));
+    const action = slot("confirm-dialog-action");
+    await React.act(async () => action.click());
+    await React.act(async () => action.click());
+    assert.equal(runs, 1);
+    await React.act(async () => mounted.pop().unmount());
+
+    await render(await dialog({ defaultOpen: true, onConfirm: () => void (runs += 1) }));
+    const late = slot("confirm-dialog-action");
+    await React.act(async () => slot("confirm-dialog-cancel").click());
+    await React.act(async () => late.click());
+    assert.equal(runs, 1);
+  });
+
   test("is an alertdialog named by its title and description, with no X", async () => {
     await render(await dialog({}));
     assert.equal(slot("confirm-dialog-content"), null);

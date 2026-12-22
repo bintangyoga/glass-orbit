@@ -139,7 +139,8 @@ function ConfirmDialog({
   }, [close]);
 
   const confirm = () => {
-    if (busyRef.current) return;
+    // The buttons can still be pressed while the dialog animates out
+    if (!open || busyRef.current) return;
     const result = onConfirm?.();
     if (typeof (result as PromiseLike<unknown> | undefined)?.then !== "function") {
       if (loading === undefined) close();

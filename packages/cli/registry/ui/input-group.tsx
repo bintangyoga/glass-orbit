@@ -403,7 +403,7 @@ const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
           }}
           onKeyDown={(event) => {
             onKeyDown?.(event);
-            if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing || readOnly || !text) return;
+            if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229 || readOnly || !text) return;
             // The first Escape clears the text; only the next one closes a dialog around it
             event.preventDefault();
             event.stopPropagation();

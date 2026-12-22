@@ -65,13 +65,19 @@ export function foldLevels(count: number, maxItems: number): { start: number; en
 function levelsOf(children: React.ReactNode): React.ReactElement<BreadcrumbItemProps>[] {
   return React.Children.toArray(children).flatMap((child) => {
     if (!React.isValidElement<BreadcrumbItemProps>(child)) return [];
-    return child.type === React.Fragment ? levelsOf(child.props.children) : [child];
+    if (child.type !== React.Fragment) return [child];
+    // Keys start over inside a fragment, so the fragment's own key goes in front
+    return levelsOf(child.props.children).map((level) => React.cloneElement(level, { key: `${child.key}${level.key}` }));
   });
 }
 
 /** An item without a link is a level you can't go to. A component of your own counts as a link. */
 const isLink = ({ type, props }: React.ReactElement<BreadcrumbItemProps>) =>
-  type !== BreadcrumbItem || props.href != null || props.render != null;
+  (type !== BreadcrumbItem && !isLazy(type)) || props.href != null || props.render != null;
+
+/** From a server component, BreadcrumbItem arrives as a lazy reference. */
+const isLazy = (type: unknown) =>
+  (type as { $$typeof?: symbol } | null)?.$$typeof === Symbol.for("react.lazy");
 
 /** The words of an item, or undefined when it holds more than text. */
 function plainText(node: React.ReactNode): string | undefined {
@@ -289,13 +295,17 @@ function BackLevel({ className, label, render, href, id: _id, children, "aria-la
 /** A hidden level, in the menu. */
 function MenuLevel({ className: _className, render, href, id: _id, children, onClick, ...props }: BreadcrumbItemProps) {
   const link = href != null || render != null;
+  const own =
+    React.isValidElement<{ href?: string }>(render) && href != null
+      ? React.cloneElement(render, { href, ...render.props })
+      : render;
   return (
     <DropdownMenuItem
       {...(props as Omit<React.HTMLAttributes<HTMLDivElement>, "onSelect">)}
       onClick={onClick as unknown as React.MouseEventHandler<HTMLDivElement> | undefined}
       disabled={!link}
       render={
-        (link ? (React.isValidElement(render) || typeof render === "function" ? render : <a href={href} />) : undefined) as
+        (link ? (React.isValidElement(own) || typeof own === "function" ? own : <a href={href} />) : undefined) as
           | React.ReactElement
           | undefined
       }

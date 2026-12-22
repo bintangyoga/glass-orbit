@@ -121,12 +121,13 @@ const CollapsiblePanel = React.forwardRef<HTMLDivElement, CollapsiblePanelProps>
       ref={ref}
       data-slot="collapsible-panel"
       className={cn(
-        "h-[var(--collapsible-panel-height)] transition-[height,opacity] motion-reduce:transition-none",
-        "duration-[var(--orbit-duration-accordion,220ms)] ease-[var(--orbit-ease-sheet,cubic-bezier(0.32,0.72,0,1))]",
+        "h-[var(--collapsible-panel-height)] transition-[height,opacity,clip-path] motion-reduce:transition-none",
+        "[transition-duration:var(--orbit-duration-accordion,220ms),var(--orbit-duration-accordion,220ms),0s] ease-[var(--orbit-ease-sheet,cubic-bezier(0.32,0.72,0,1))]",
         "data-[starting-style]:h-0 data-[starting-style]:opacity-0 data-[ending-style]:h-0 data-[ending-style]:opacity-0",
-        "data-[ending-style]:duration-[calc(var(--orbit-duration-accordion,220ms)*0.82)]",
-        // Cuts the content at the moving edge, with 4px around it for focus rings
-        "[clip-path:inset(-4px_-4px_0)]"
+        "data-[ending-style]:[transition-duration:calc(var(--orbit-duration-accordion,220ms)*0.82),calc(var(--orbit-duration-accordion,220ms)*0.82),0s]",
+        // Cuts the content at the moving edge only while it moves, so rings and shadows show at rest
+        "[clip-path:inset(-100vmax)] [transition-delay:0s,0s,var(--orbit-duration-accordion,220ms)] data-[ending-style]:[transition-delay:0s]",
+        "data-[starting-style]:[clip-path:inset(-4px_-4px_0)] data-[ending-style]:[clip-path:inset(-4px_-4px_0)]"
       )}
       {...props}
     >

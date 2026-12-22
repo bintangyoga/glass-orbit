@@ -260,6 +260,12 @@ afterEach(async () => {
 });
 
 describe("description-list", () => {
+  test("an empty array shows the dash", async () => {
+    const d = await ui("description-list");
+    const out = html(h(d.DescriptionList, null, h(d.DescriptionItem, null, h(d.DescriptionTerm, null, "Tags"), h(d.DescriptionDetails, null, []))));
+    assert.match(out, /data-slot="description-empty"/);
+  });
+
   const pair = (dl, term, details, item) =>
     h(dl.DescriptionItem, { key: term, ...item }, h(dl.DescriptionTerm, null, term), h(dl.DescriptionDetails, details));
   /** Puts a clipboard in place for one run. */
@@ -489,6 +495,28 @@ describe("list", () => {
 });
 
 describe("breadcrumb", () => {
+  test("levels in fragments have keys of their own", async () => {
+    const { Breadcrumb, BreadcrumbItem } = await ui("breadcrumb");
+    const items = (...names) => h(React.Fragment, null, ...names.map((name) => h(BreadcrumbItem, { href: `/${name}` }, name)));
+    const errors = [];
+    const { error } = console;
+    console.error = (...args) => errors.push(args.join(" "));
+    try {
+      const out = html(h(Breadcrumb, null, h(BreadcrumbItem, { href: "/" }, "Home"), items("a", "b"), items("c")));
+      assert.deepEqual([...out.matchAll(/<a data-slot="breadcrumb-link" href="([^"]+)"/g)].map((m) => m[1]), ["/", "/a", "/b"]);
+      assert.deepEqual(errors, []);
+    } finally {
+      console.error = error;
+    }
+  });
+
+  test("an item from a server component without a link is no way back", async () => {
+    const { Breadcrumb, BreadcrumbItem } = await ui("breadcrumb");
+    const lazy = { $$typeof: Symbol.for("react.lazy"), _payload: BreadcrumbItem, _init: (type) => type };
+    const out = html(h(Breadcrumb, null, h(lazy, { href: "/" }, "Home"), h(lazy, null, "Group"), h(lazy, null, "Now")));
+    assert.match(tag(out, "breadcrumb-back-link"), /href="\/"/);
+  });
+
   const trail = (b, names, props) =>
     h(b.Breadcrumb, props, names.map((name, i) => h(b.BreadcrumbItem, { key: name, href: i < names.length - 1 ? `/${name.toLowerCase()}` : undefined }, name)));
   const DEEP = ["Home", "Catalog", "Kitchen", "Tableware", "Mugs", "Ceramic mug set"];

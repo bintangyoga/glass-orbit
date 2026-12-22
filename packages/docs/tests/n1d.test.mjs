@@ -293,6 +293,17 @@ after(async () => {
 });
 
 describe("accordion", () => {
+  test("bare words next to an icon or a badge become the title", async () => {
+    const { Accordion, AccordionItem, AccordionTrigger } = await ui("accordion");
+    const label = (...children) => {
+      const out = html(h(Accordion, null, h(AccordionItem, { value: "a" }, h(AccordionTrigger, null, ...children))));
+      return out.match(/data-slot="accordion-label"[^>]*>(.*?)<\/span><svg xmlns/)?.[1] ?? out;
+    };
+    assert.match(label("Status ", h("b", null, "2")), /^<span data-slot="accordion-title"[^>]*>Status <\/span><b>2<\/b>/);
+    assert.match(label(h("i"), " Delivery"), /^<i><\/i><span data-slot="accordion-title"[^>]*> Delivery<\/span>/);
+    assert.match(label("a ", h("b", null, "b"), " c"), /^<span data-slot="accordion-title"[^>]*>a <b>b<\/b> c<\/span>/);
+  });
+
   const list = async (props, item = {}) => {
     const a = await ui("accordion");
     return h(
