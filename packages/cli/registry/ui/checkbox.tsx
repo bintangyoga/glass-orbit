@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
  *
  * Mobile first: a 22px box on phones and 18px from the md breakpoint (768px) up.
  * Checked and indeterminate fill with the brand colour; an invalid box gets a red edge.
+ * On phones an invisible 44px area around the box takes the tap.
  * The edge uses the text colour at 38%, so an empty box stays easy to see on glass.
  *
  * Give it a label with a horizontal Field (glass-orbit add field). The whole row
@@ -45,6 +46,8 @@ const checkboxVariants = cva(
   [
     "group/checkbox relative inline-flex shrink-0 cursor-[var(--orbit-cursor,pointer)] items-center justify-center",
     "size-[22px] rounded-[var(--orbit-checkbox-radius,6px)] md:size-[18px] md:rounded-[var(--orbit-checkbox-radius,5px)]",
+    // 44px touch area on phones; it takes no space in the layout
+    "after:absolute after:-inset-[12.5px] after:content-[''] md:after:hidden",
     "border-[1.5px] border-[color-mix(in_srgb,var(--orbit-foreground)_38%,transparent)]",
     "text-[var(--orbit-primary-foreground)] outline-none",
     "transition-[background-color,border-color,box-shadow] duration-150",
