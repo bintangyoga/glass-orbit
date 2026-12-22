@@ -151,7 +151,7 @@ const AccordionTrigger = React.forwardRef<HTMLButtonElement, AccordionTriggerPro
             "transition-colors duration-150 motion-reduce:transition-none",
             "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
             plain
-              ? "rounded-[calc(var(--orbit-radius)*0.5)] focus-visible:[outline:2px_solid_var(--orbit-ring)] focus-visible:[outline-offset:2px] data-[panel-open]:focus-visible:[outline-offset:0px]"
+              ? "rounded-[calc(var(--orbit-radius)*0.5)] focus-visible:[outline:2px_solid_var(--orbit-ring)] focus-visible:[outline-offset:2px]"
               : [
                   "rounded-[inherit] px-4 data-[panel-open]:rounded-b-none",
                   "hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_3%,transparent)]",
@@ -251,7 +251,8 @@ const AccordionPanel = React.forwardRef<HTMLDivElement, AccordionPanelProps>(
           data-slot="accordion-content"
           className={cn(
             "flow-root pb-4 text-[15px] leading-[22px] text-[var(--orbit-muted-foreground)] md:text-sm md:leading-[22px]",
-            !plain && "px-4",
+            // Plain: room for the focus ring of the row above
+            plain ? "pt-1" : "px-4",
             className
           )}
         >
