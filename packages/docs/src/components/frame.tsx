@@ -38,7 +38,7 @@ export function FrameView({ id, children }: { id: string; children: ReactNode })
       <div hidden>{children}</div>
       <div
         ref={setTarget}
-        className="flex min-h-svh flex-wrap items-center justify-center gap-4 bg-[var(--orbit-background)] p-6"
+        className="flex min-h-svh flex-wrap content-center items-center justify-center gap-4 bg-[var(--orbit-background)] p-6"
       />
     </FrameContext.Provider>
   );

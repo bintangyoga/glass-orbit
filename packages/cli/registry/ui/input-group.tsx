@@ -64,7 +64,7 @@ function useInputGroup(part: string) {
 const inputGroupVariants = cva(
   [
     "group/input-group relative flex w-full min-w-0 cursor-text items-center rounded-[var(--orbit-control-radius,var(--orbit-radius))]",
-    "h-[var(--orbit-group-height)] leading-normal text-[var(--orbit-foreground)] transition-[border-color,box-shadow] duration-150",
+    "h-[var(--orbit-group-height)] [line-height:1.5rem] text-[var(--orbit-foreground)] transition-[border-color,box-shadow] duration-150",
     // The same fill and border as Input
     "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))]",
     "border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))]",

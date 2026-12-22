@@ -297,12 +297,11 @@ function CopyButton({ value }: { value: string }) {
         className={cn(
           "relative -my-1 ml-2 inline-flex size-7 cursor-[var(--orbit-cursor,pointer)] items-center justify-center rounded-[calc(var(--orbit-radius)*0.75)] align-middle",
           "text-[var(--orbit-muted-foreground)] transition-colors motion-reduce:transition-none",
-          "hover:bg-[var(--orbit-secondary)] hover:text-[var(--orbit-foreground)]",
-          "focus-visible:text-[var(--orbit-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
+          "hover:bg-[var(--orbit-secondary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
           "focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--orbit-background)]",
           // 44px to tap on phones, nothing drawn
           "after:absolute after:-inset-2 md:after:hidden",
-          state === "copied" && SUCCESS
+          state === "copied" ? SUCCESS : "hover:text-[var(--orbit-foreground)] focus-visible:text-[var(--orbit-foreground)]"
         )}
       >
         <Icon aria-hidden className="size-4" />

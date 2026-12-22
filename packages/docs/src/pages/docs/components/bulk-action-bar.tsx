@@ -36,7 +36,7 @@ export default function BulkActionBarPage() {
   <Button size="sm"><Truck /> Mark shipped</Button>
 </BulkActionBar>`}
         >
-          <Card className="relative w-full max-w-xl gap-0 py-0">
+          <Card className="relative w-full max-w-xl gap-0 py-0 sm:gap-0 sm:py-0">
             <ul className="divide-y divide-[var(--orbit-border)]">
               {ORDERS.map((o) => (
                 <li key={o.id}>

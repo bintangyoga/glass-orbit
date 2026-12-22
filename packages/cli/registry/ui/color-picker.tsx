@@ -327,7 +327,7 @@ const triggerVariants = cva(
     "text-[var(--orbit-foreground)] outline-none transition-[border-color,box-shadow] duration-150",
     "focus-visible:border-[var(--orbit-ring)] [.dark_&]:focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
     "data-[popup-open]:border-[var(--orbit-ring)] [.dark_&]:data-[popup-open]:border-[var(--orbit-ring)]",
-    "aria-[invalid=true]:border-[var(--orbit-destructive)] [.dark_&]:aria-[invalid=true]:border-[var(--orbit-destructive)]",
+    "aria-[invalid=true]:border-[var(--orbit-destructive)] [.dark_&]:aria-[invalid=true]:border-[var(--orbit-destructive)] aria-[invalid=true]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)]",
     // Grey and muted, not faded
     "disabled:cursor-not-allowed disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))] disabled:text-[var(--orbit-muted-foreground)]",
     "[.dark_&]:disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
@@ -871,7 +871,7 @@ function RgbFields({
   return (
     <div className="grid min-w-0 flex-1 grid-cols-3 gap-1.5">
       {channels.map((c) => (
-        <label key={c.key} className={cn(BOX, "gap-1 px-2 md:px-2")}>
+        <label key={c.key} className={cn(BOX, "gap-0.5 px-1 md:gap-1 md:px-2")}>
           <span aria-hidden className="text-xs font-semibold text-[var(--orbit-muted-foreground)]">
             {c.short}
           </span>

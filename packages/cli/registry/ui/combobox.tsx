@@ -138,7 +138,7 @@ const comboboxTriggerVariants = cva(
     "transition-[border-color,box-shadow] duration-150 outline-none",
     "focus-visible:border-[var(--orbit-ring)] [.dark_&]:focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
     "data-[popup-open]:border-[var(--orbit-ring)] [.dark_&]:data-[popup-open]:border-[var(--orbit-ring)]",
-    "aria-[invalid=true]:border-[var(--orbit-destructive)] [.dark_&]:aria-[invalid=true]:border-[var(--orbit-destructive)] data-[invalid]:border-[var(--orbit-destructive)] [.dark_&]:data-[invalid]:border-[var(--orbit-destructive)]",
+    "aria-[invalid=true]:border-[var(--orbit-destructive)] [.dark_&]:aria-[invalid=true]:border-[var(--orbit-destructive)] aria-[invalid=true]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)] data-[invalid]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)] data-[invalid]:border-[var(--orbit-destructive)] [.dark_&]:data-[invalid]:border-[var(--orbit-destructive)]",
     // Grey and muted, not faded
     "data-[disabled]:cursor-not-allowed data-[disabled]:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] data-[disabled]:border-[var(--orbit-field-disabled-border,var(--orbit-border))] data-[disabled]:text-[var(--orbit-muted-foreground)]",
     "[.dark_&]:data-[disabled]:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:data-[disabled]:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
@@ -228,7 +228,7 @@ const positionerVariants = cva("z-50 outline-none", {
 
 // A fixed height on phones, so the sheet does not jump as the list gets shorter
 const SHEET_LOOK =
-  "rounded-t-[calc(var(--orbit-radius)*2)] rounded-b-none border-b-0 pt-2 pb-[max(0.75rem,var(--orbit-safe-bottom,env(safe-area-inset-bottom)))] h-[min(calc((var(--orbit-viewport-height,100dvh)-var(--orbit-keyboard-inset,0px))*0.85),36rem)]";
+  "rounded-t-[calc(var(--orbit-radius)*2)] rounded-b-none border-b-0 pt-2 pb-[max(0.75rem,var(--orbit-safe-bottom,env(safe-area-inset-bottom)))] h-[min(calc((var(--orbit-viewport-height,100dvh)-var(--orbit-keyboard-inset,0px))*0.85),43rem)]";
 
 const comboboxContentVariants = cva(
   [

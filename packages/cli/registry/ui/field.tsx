@@ -100,7 +100,8 @@ const Field = React.forwardRef<HTMLDivElement, FieldProps>(
       // Disabled fades the label and hint, not the whole field: controls fade themselves
       className={cn(
         "group/field",
-        orientation === "horizontal" ? choiceRow : "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2",
+        orientation === "horizontal" ? choiceRow : // content-start: beside a taller field the rows keep their place
+          "grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2",
         className
       )}
       {...props}
@@ -196,7 +197,7 @@ const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
         "md:group-data-[orientation=horizontal]/field:text-sm md:group-data-[orientation=horizontal]/field:leading-5",
         "group-data-[slot=field-item]/item:cursor-[var(--orbit-cursor,pointer)] group-data-[slot=field-item]/item:text-base group-data-[slot=field-item]/item:leading-6",
         "md:group-data-[slot=field-item]/item:text-sm md:group-data-[slot=field-item]/item:leading-5",
-        "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60",
+        "data-[disabled]:!cursor-not-allowed data-[disabled]:opacity-60",
         className
       )}
       {...props}
