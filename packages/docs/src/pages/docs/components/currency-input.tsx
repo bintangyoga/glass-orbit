@@ -32,8 +32,10 @@ export default function CurrencyInputPage() {
           </Field>
         </ComponentPreview>
         <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
-          Only digits count: a pasted "Rp 1.250.000" or "1,250,000" both become 1250000. The caret stays next to the
-          digit you typed, and an empty field gives <code>null</code>, not 0.
+          While typing, only digits count. A pasted "Rp 1.250.000,00" or "1,250,000.00" becomes 1250000: exactly 3
+          digits after a single kind of separator are thousands ("1.250" is 1250), anything else after the last one is
+          decimals and is dropped ("1.25" and "1,5" are 1). The caret stays next to the digit you typed, and an empty
+          field gives <code>null</code>, not 0.
         </p>
       </DocSection>
 
@@ -87,7 +89,7 @@ export default function CurrencyInputPage() {
       <DocSection title="Format on its own">
         <CodeBlock>{`formatCurrencyNumber(1250000)            // "${formatCurrencyNumber(1250000)}"
 formatCurrencyNumber(1250000, "en-US")   // "${formatCurrencyNumber(1250000, "en-US")}"
-parseCurrencyInput("Rp 1.250.000")       // 1250000`}</CodeBlock>
+parseCurrencyInput("Rp 1.250.000,00")    // 1250000`}</CodeBlock>
       </DocSection>
 
       <InstallSection name="currency-input" />

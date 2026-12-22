@@ -20,7 +20,8 @@ import { Input, type InputProps } from "./input";
  * for it by measuring it, so a long label never runs into the number.
  *
  * Mobile first: the number keypad opens on phones (inputMode="numeric"), the field is
- * 44px tall with 16px text like Input. Pasting "Rp 1.250.000,-" keeps the digits.
+ * 44px tall with 16px text like Input. Pasting "Rp 1.250.000,00" or "1,250,000.00"
+ * gives 1250000: the cents are dropped, never read as part of the number.
  * `name` adds a hidden input with the plain number, so a plain <form> posts 1250000.
  * The caret stays next to the digit you typed, even when a separator is added.
  *
@@ -39,16 +40,64 @@ export function formatCurrencyNumber(value: number | null | undefined, locale = 
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 0, useGrouping: true }).format(Math.trunc(value));
 }
 
-/**
- * "Rp 1.250.000" → 1250000. Every character that is not a digit is dropped, so
- * separators, the currency sign and spaces do not matter. Returns null when there
- * are no digits. Amounts past Number.MAX_SAFE_INTEGER are capped there.
- */
-export function parseCurrencyInput(text: string): number | null {
-  const digits = text.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+const digitsOf = (text: string) => text.replace(/\D/g, "");
+
+function toAmount(digits: string): number | null {
   if (!digits) return null;
   const value = Number(digits);
   return Number.isSafeInteger(value) ? value : Number.MAX_SAFE_INTEGER;
+}
+
+// The digits before the decimals. The last "." or "," starts them when the other mark comes
+// before it, or when it is not followed by exactly 3 digits: "1.250" is 1250, "1.25" is 1.
+function wholeDigits(text: string): string {
+  const number = text.match(/\d(?:[\s\S]*\d)?/)?.[0] ?? "";
+  const last = Math.max(number.lastIndexOf("."), number.lastIndexOf(","));
+  if (last === -1) return digitsOf(number);
+  const mark = number[last];
+  const head = number.slice(0, last);
+  const before = digitsOf(head);
+  const once = !head.includes(mark);
+  const mixed = once && /[.,]/.test(head);
+  // "0,250" and "1250.000" cannot be thousands: a first group has 1 to 3 digits and no leading 0
+  const thousands = digitsOf(number.slice(last)).length === 3 && !(once && /^0|^\d{4}/.test(before));
+  return !mixed && thousands ? digitsOf(number) : before;
+}
+
+/**
+ * A written amount to a whole number: "Rp 1.250.000,00" → 1250000, "$1,250.75" → 1250.
+ * Decimals are dropped, not rounded. No digits gives null; the cap is Number.MAX_SAFE_INTEGER.
+ */
+export function parseCurrencyInput(text: string): number | null {
+  return toAmount(wholeDigits(text));
+}
+
+/**
+ * Reads the field after an edit. Typed separators are only grouping ("1.2500" is 12500); decimals can
+ * only come in a piece pasted, dropped or autofilled from `insertedFrom` to the caret (null: none).
+ */
+export function readCurrencyEdit(text: string, caret: number, insertedFrom: number | null) {
+  const from = insertedFrom ?? caret;
+  const before = digitsOf(text.slice(0, from)) + wholeDigits(text.slice(from, caret));
+  return {
+    value: toAmount(before + digitsOf(text.slice(caret))),
+    /** How many digits sit left of the caret, for caretAfterDigits. */
+    digitsBefore: before.replace(/^0+(?=\d)/, "").length,
+  };
+}
+
+/** Where a piece that came in at once starts and ends in the field, or null when someone typed. */
+function insertedRange(event: InputEvent, input: HTMLInputElement, pastedAt: number | null) {
+  const end = input.selectionEnd ?? input.value.length;
+  const { inputType, data } = event;
+  if (inputType === "insertFromPaste" && pastedAt != null) return [pastedAt, end] as const;
+  // Phone keyboards insert a clipboard suggestion as text, without a paste
+  if (inputType === "insertText" && data && data.length > 1) return [Math.max(0, end - data.length), end] as const;
+  // The browser selects what was dropped
+  if (inputType === "insertFromDrop" && input.selectionStart !== end) return [input.selectionStart ?? 0, end] as const;
+  // Autofill: the whole field is new
+  if (!inputType || /^insert(FromPaste|FromDrop|ReplacementText)$/.test(inputType)) return [0, input.value.length] as const;
+  return null;
 }
 
 /** Where the caret goes in `formatted` so that `digitsBefore` digits sit to its left. */
@@ -144,6 +193,7 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
       className,
       wrapperClassName,
       onBlur,
+      onPaste,
       size,
       disabled,
       style,
@@ -156,6 +206,7 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
     const value = controlled ? valueProp : own;
     const inputRef = React.useRef<HTMLInputElement | null>(null);
     const caret = React.useRef<number | null>(null);
+    const pastedAt = React.useRef<number | null>(null);
 
     const setRef = React.useCallback(
       (node: HTMLInputElement | null) => {
@@ -182,17 +233,18 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
     });
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-      const raw = event.target.value;
-      const end = event.target.selectionStart ?? raw.length;
-      const digitsBefore = raw.slice(0, end).replace(/\D/g, "").replace(/^0+(?=\d)/, "").length;
-      let next = parseCurrencyInput(raw);
-      next = clamp(next, undefined, max ?? Number.MAX_SAFE_INTEGER);
+      const input = event.target;
+      const range = insertedRange(event.nativeEvent as InputEvent, input, pastedAt.current);
+      pastedAt.current = null;
+      const end = range?.[1] ?? input.selectionStart ?? input.value.length;
+      const edit = readCurrencyEdit(input.value, end, range?.[0] ?? null);
+      const next = clamp(edit.value, undefined, max ?? Number.MAX_SAFE_INTEGER);
       const formatted = formatCurrencyNumber(next, locale);
-      caret.current = caretAfterDigits(formatted, digitsBefore);
+      caret.current = caretAfterDigits(formatted, edit.digitsBefore);
       // A typed separator alone changes nothing: restore the text and the caret now.
       if (next === value) {
-        event.target.value = formatted;
-        event.target.setSelectionRange(caret.current, caret.current);
+        input.value = formatted;
+        input.setSelectionRange(caret.current, caret.current);
         caret.current = null;
         return;
       }
@@ -203,6 +255,11 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
       const clamped = clamp(value, min, max);
       if (clamped !== value) commit(clamped);
       onBlur?.(event);
+    };
+
+    const handlePaste: NonNullable<InputProps["onPaste"]> = (event) => {
+      onPaste?.(event);
+      pastedAt.current = event.currentTarget.selectionStart;
     };
 
     // The unit: `prefix` / `suffix` win, then `currency` (placed before or after), then "Rp".
@@ -268,6 +325,7 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
           value={text}
           onChange={handleChange}
           onBlur={handleBlur}
+          onPaste={handlePaste}
           className={cn(
             "tabular-nums",
             className

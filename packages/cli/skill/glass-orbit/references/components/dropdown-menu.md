@@ -11,7 +11,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/dropdown-menu
 
 Exports of `dropdown-menu.tsx`:
 
-- Components and helpers: `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuLabel`, `DropdownMenuSeparator`, `DropdownMenuGroup`, `DropdownMenuShortcut`, `useIsDesktop`
+- Components and helpers: `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuLabel`, `DropdownMenuSeparator`, `DropdownMenuGroup`, `DropdownMenuShortcut`, `moveIndex`, `matchIndex`, `useIsDesktop`
 
 ## Default
 
@@ -110,6 +110,8 @@ import {
 | `uncheckedIcon` | `ReactNode` | on DropdownMenu: icon of every unchecked checkbox item (default none) |
 | `icon` | `ReactNode` | on DropdownMenuCheckboxItem: this item's checked icon, wins over checkIcon |
 | `uncheckedIcon (item)` | `ReactNode` | on DropdownMenuCheckboxItem: this item's unchecked icon |
+| `disabled` | `boolean` | on any item, or on DropdownMenuRadioGroup for all its items |
+| `textValue` | `string` | on items: the text typing matches, when it differs from the item's own text |
 | `title` | `string` | on DropdownMenuContent: the sheet heading, and the menu's label for screen readers |
 | `cancelLabel` | `string \| null` | on DropdownMenuContent: text of the sheet's Cancel button, null hides it |
 | `variant` | `"default" \| "destructive"` | on DropdownMenuItem |

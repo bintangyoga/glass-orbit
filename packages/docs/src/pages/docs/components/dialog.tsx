@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button } from "@registry/button";
 import { Field, FieldDescription, FieldLabel } from "@registry/field";
 import { Input } from "@registry/input";
@@ -65,6 +66,33 @@ const longTextExample = `<DialogContent>
     <DialogFooter>…</DialogFooter>
   </form>
 </DialogContent>`;
+
+const formExample = `const [open, setOpen] = useState(false);
+
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogTrigger render={<Button variant="outline" />}>New product</DialogTrigger>
+  <DialogContent closeLabel="Close form">
+    <form onSubmit={(event) => { event.preventDefault(); setOpen(false); }}>
+      <DialogHeader>
+        <DialogTitle>New product</DialogTitle>
+        <DialogDescription>You can change all of this later.</DialogDescription>
+      </DialogHeader>
+      <DialogBody>
+        <Field>
+          <FieldLabel>Name</FieldLabel>
+          <Input name="name" />
+        </Field>
+        {/* more fields: only this part scrolls */}
+      </DialogBody>
+      <DialogFooter>
+        <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
+        <Button type="submit">Save product</Button>
+      </DialogFooter>
+    </form>
+  </DialogContent>
+</Dialog>`;
+
+const productFields = ["Name", "SKU", "Brand", "Category", "Price", "Stock", "Weight", "Length", "Width", "Height"];
 
 const topics = [
   { title: "New orders", text: "When someone places an order in one of your stores." },
@@ -169,6 +197,21 @@ export default function DialogPage() {
       </DocSection>
 
       <DocSection
+        title="Form in a dialog"
+        description={
+          <>
+            Wrap the header, body and footer in one <code>&lt;form&gt;</code>. It needs no classes: the header and the
+            submit button stay put and only <code>DialogBody</code> scrolls, on the sheet and the modal alike. Any single
+            wrapper element works the same way; with a second one in between, the whole dialog scrolls.
+          </>
+        }
+      >
+        <ComponentPreview code={formExample}>
+          <FormDemo />
+        </ComponentPreview>
+      </DocSection>
+
+      <DocSection
         title="Long text"
         description="Long words, like an email address with no spaces, break onto the next line inside the dialog. Fields and inputs shrink to the dialog's width, so long content never makes the dialog wider or adds a sideways scrollbar."
       >
@@ -211,8 +254,9 @@ import {
           { name: "size", type: '"sm" | "default" | "lg"', description: "modal width; the sheet is always full width" },
           { name: "showHandle", type: "boolean", description: "render the default drag handle (default true)" },
           { name: "showCloseButton", type: "boolean", description: "render the default close button (default true)" },
+          { name: "closeLabel", type: "string", description: 'label of the default close button for screen readers (default "Close")' },
           { name: "swipeToClose", type: "boolean", description: "swipe the sheet down by its handle (a 44px-tall strip) or its header to close it (default true)" },
-          { name: "DialogBody", type: "part", description: "scrolling area for long content; with it, header and footer stay in place while the body scrolls, and content fades out as it scrolls under the header and above the footer" },
+          { name: "DialogBody", type: "part", description: "scrolling area for long content; with it, header and footer stay in place while the body scrolls, and content fades out as it scrolls under the header and above the footer. It can sit directly in DialogContent or in one wrapper, such as a form" },
           { name: "DialogHandle", type: "part", description: "the grab bar; pass className or children to change it" },
           { name: "DialogCloseButton", type: "part", description: "round close button (44px mobile, 36px desktop); pass className, label or an icon as children" },
         ]}
@@ -273,6 +317,40 @@ function FixedHeaderDemo() {
           <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
           <DialogClose render={<Button />}>Save</DialogClose>
         </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function FormDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={<Button variant="outline" />}>New product</DialogTrigger>
+      <DialogContent closeLabel="Close form">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            setOpen(false);
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>New product</DialogTitle>
+            <DialogDescription>You can change all of this later.</DialogDescription>
+          </DialogHeader>
+          <DialogBody>
+            {productFields.map((label) => (
+              <Field key={label}>
+                <FieldLabel>{label}</FieldLabel>
+                <Input name={label.toLowerCase()} />
+              </Field>
+            ))}
+          </DialogBody>
+          <DialogFooter>
+            <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
+            <Button type="submit">Save product</Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
