@@ -11,7 +11,12 @@ import { cn } from "@/lib/utils";
  * weekdays come from the browser (Intl), so pass `locale` for your language.
  *
  * const [date, setDate] = React.useState<Date | null>(null);
- * <Calendar value={date} onValueChange={setDate} min={new Date()} locale="id-ID" />
+ * <Calendar
+ *   value={date} onValueChange={setDate} min={new Date()} locale="id-ID"
+ *   labels={{ previousMonth: "Bulan sebelumnya", nextMonth: "Bulan berikutnya" }}
+ * />
+ *
+ * The month on screen follows `value` when it changes from outside (a quick pick, a reset).
  *
  * Keyboard: arrows move a day or a week, PageUp/PageDown a month (with Shift a
  * year), Home/End the start or end of the week, Enter or Space picks.
@@ -53,6 +58,14 @@ function toKey(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+const subscribeNever = () => () => {};
+/** False on the server and while hydrating, so both render the same; true right after. */
+function useHydrated() {
+  return React.useSyncExternalStore(subscribeNever, () => true, () => false);
+}
+// Stands in, invisible, for "this month" in server HTML: the server's clock can be in another month.
+const PLACEHOLDER_MONTH = new Date(2023, 0, 1);
+
 export interface CalendarProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
   /** The picked day. Use with onValueChange. */
@@ -73,7 +86,7 @@ export interface CalendarProps
   locale?: string;
   /** First day of the week: 0 Sunday … 6 Saturday. Default 1 (Monday). */
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  /** Screen reader labels for the month buttons. */
+  /** Screen reader labels for the month buttons, which `locale` does not translate. */
   labels?: { previousMonth?: string; nextMonth?: string };
 }
 
@@ -100,10 +113,11 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
     const [valueState, setValueState] = React.useState<Date | null>(defaultValue);
     const value = valueProp !== undefined ? valueProp : valueState;
 
-    const [monthState, setMonthState] = React.useState<Date>(() =>
-      startOfMonth(defaultMonth ?? value ?? new Date())
-    );
-    const month = startOfMonth(monthProp ?? monthState);
+    const hydrated = useHydrated();
+    // null: no month given and none chosen yet, so the current one.
+    const [monthState, setMonthState] = React.useState<Date | null>(() => defaultMonth ?? value ?? null);
+    const knownMonth = monthProp ?? monthState;
+    const month = startOfMonth(knownMonth ?? (hydrated ? new Date() : PLACEHOLDER_MONTH));
     const setMonth = (next: Date) => {
       const m = startOfMonth(next);
       if (monthProp === undefined) setMonthState(m);
@@ -141,21 +155,33 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
         ?.focus();
     }, [focusDay]);
 
+    // Show the new day's month when the value changes from outside, e.g. a quick pick.
+    const followedValue = React.useRef(value);
+    React.useEffect(() => {
+      const before = followedValue.current;
+      followedValue.current = value;
+      if (!value || isSameDay(before, value)) return;
+      setFocusDay(startOfDay(value));
+      if (monthProp === undefined && !isSameMonth(value, month)) setMonth(value);
+    });
+
+    // Without `locale` the names are in the browser's language, which the server doesn't know.
+    const nameLocale = locale ?? (hydrated ? undefined : "en-US");
     const fmtMonth = React.useMemo(
-      () => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }),
-      [locale]
+      () => new Intl.DateTimeFormat(nameLocale, { month: "long", year: "numeric" }),
+      [nameLocale]
     );
     const fmtWeekdayShort = React.useMemo(
-      () => new Intl.DateTimeFormat(locale, { weekday: "short" }),
-      [locale]
+      () => new Intl.DateTimeFormat(nameLocale, { weekday: "short" }),
+      [nameLocale]
     );
     const fmtWeekdayLong = React.useMemo(
-      () => new Intl.DateTimeFormat(locale, { weekday: "long" }),
-      [locale]
+      () => new Intl.DateTimeFormat(nameLocale, { weekday: "long" }),
+      [nameLocale]
     );
     const fmtFull = React.useMemo(
-      () => new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
-      [locale]
+      () => new Intl.DateTimeFormat(nameLocale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
+      [nameLocale]
     );
 
     // Always 6 weeks, so the height doesn't jump between months.
@@ -232,7 +258,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
       <div
         ref={ref}
         data-slot="calendar"
-        className={cn("w-full select-none md:w-auto", className)}
+        className={cn("w-full select-none md:w-auto", !knownMonth && !hydrated && "invisible", className)}
         {...props}
       >
         <div className="mb-2 flex items-center justify-between gap-2">
