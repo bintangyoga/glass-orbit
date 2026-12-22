@@ -548,6 +548,42 @@ describe("avatar", () => {
   });
 });
 
+describe("separator", () => {
+  test("is a separator with its orientation, unless decorative", async () => {
+    const { Separator } = await ui("separator");
+    assert.match(html(h(Separator)), /role="separator"[^>]*aria-orientation="horizontal"/);
+    const vertical = html(h(Separator, { orientation: "vertical", inset: true, className: "h-5 self-center" }));
+    assert.match(vertical, /aria-orientation="vertical"/);
+    assert.match(vertical, /w-px/);
+    assert.match(vertical, /h-5 self-center/);
+    assert.doesNotMatch(vertical, /self-stretch|margin-inline/);
+    const decorative = html(h(Separator, { decorative: true }));
+    assert.match(decorative, /aria-hidden="true"/);
+    assert.doesNotMatch(decorative, /role="separator"|aria-orientation/);
+  });
+
+  test("text is read, and only the lines are hidden", async () => {
+    const { Separator } = await ui("separator");
+    const or = html(h(Separator, null, "or"));
+    assert.doesNotMatch(or, /role=/);
+    assert.equal(heard(or), "or");
+    assert.equal(count(or, 'data-slot="separator-line"'), 2);
+    const start = html(h(Separator, { align: "start" }, "Yesterday"));
+    assert.match(start, /Yesterday<\/span><span[^>]*separator-line/);
+    assert.equal(count(start, 'data-slot="separator-line"'), 1);
+    assert.match(html(h(Separator, { align: "end" }, "Now")), /separator-line"[^>]*><\/span><span[^>]*>Now/);
+    assert.match(html(h(Separator, { render: h("li") }, "or")), /^<li/);
+  });
+
+  test("inset follows its variable", async () => {
+    const { Separator } = await ui("separator");
+    const out = html(h(Separator, { inset: true, style: { "--orbit-separator-inset": "68px 0px" } }));
+    assert.match(out, /\[margin-inline:var\(--orbit-separator-inset,1rem\)\]/);
+    assert.match(out, /style="--orbit-separator-inset:68px 0px"/);
+    assert.doesNotMatch(out, /w-full/);
+  });
+});
+
 describe("docs pages", () => {
   // As on the server, where the pages are rendered ahead: no document
   const dom = {};
@@ -561,7 +597,7 @@ describe("docs pages", () => {
 
   test("render with their previews", async () => {
     const { MemoryRouter } = await server.ssrLoadModule("/test-router");
-    for (const name of ["accordion", "collapsible", "avatar"]) {
+    for (const name of ["accordion", "collapsible", "avatar", "separator"]) {
       const { default: Page } = await server.ssrLoadModule(`/src/pages/docs/components/${name}.tsx`);
       const out = html(h(MemoryRouter, { initialEntries: [`/docs/components/${name}`] }, h(Page)));
       assert.match(out, /<h1/, name);
