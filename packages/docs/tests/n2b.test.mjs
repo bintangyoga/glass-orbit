@@ -143,6 +143,9 @@ class HTMLElement extends FakeNode {
   querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
 }
 class HTMLInputElement extends HTMLElement {
+  selectionStart = 0;
+  selectionEnd = 0;
+  setSelectionRange(start, end) { Object.assign(this, { selectionStart: start, selectionEnd: end }); }
   #value = "";
   get value() { return this.#value; }
   set value(value) { this.#value = String(value); }
@@ -210,7 +213,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const h = React.createElement;
 const { createRoot, hydrateRoot } = await import("react-dom/client");
 let server;
-let time, date, field;
+let time, number, date, field;
 
 const settle = () => React.act(() => new Promise((resolve) => setTimeout(resolve, 20)));
 const mounted = new Set();
@@ -291,8 +294,8 @@ before(async () => {
     appType: "custom",
     optimizeDeps: { noDiscovery: true, include: [] },
   });
-  [time, date, field] = await Promise.all(
-    ["time-field", "date-picker", "field"].map((name) => server.ssrLoadModule(`@registry/${name}`))
+  [time, number, date, field] = await Promise.all(
+    ["time-field", "number-field", "date-picker", "field"].map((name) => server.ssrLoadModule(`@registry/${name}`))
   );
 });
 after(() => server?.close());
@@ -627,5 +630,159 @@ describe("time field", () => {
     assert.equal(shown(), "09 30 malam");
     assert.equal(nameOf(slot("time-field-list-trigger")), "Pilih jam");
     assert.equal(slot("time-field").getAttribute("data-orbit-glass"), "off");
+  });
+});
+
+describe("number field", () => {
+  const box = () => slot("number-field-input");
+  const minus = () => slot("number-field-decrement");
+  const plus = () => slot("number-field-increment");
+  const write = async (text) => {
+    await React.act(async () => box().focus());
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(box(), text);
+    await fire(box(), "input");
+  };
+  const leave = async () => {
+    await React.act(async () => document.activeElement.blur());
+    await settle();
+  };
+  const app = async (props = {}, children) => {
+    const changes = [];
+    const view = await mount(h(number.NumberField, { locale: "en-US", "aria-label": "Amount", onValueChange: (value) => changes.push(value), ...props }, children));
+    return { ...view, changes };
+  };
+  const off = (button) => button.getAttribute("aria-disabled") === "true" || button.disabled;
+
+  test("the short form draws minus, the number, the unit and plus, and posts the plain number", () => {
+    const html = renderToString(h(number.NumberField, { name: "weight", defaultValue: 1250.5, step: 0.5, min: 0, unit: "kg", locale: "id-ID", "aria-label": "Weight" }));
+    assert.deepEqual([...html.matchAll(/data-slot="(number-field[^"]*)"/g)].map((m) => m[1]),
+      ["number-field", "number-field-decrement", "number-field-value", "number-field-input", "number-field-unit", "number-field-increment"]);
+    assert.match(html, /role="group"/);
+    assert.match(html, /aria-label="Decrease"/);
+    assert.match(html, /aria-label="Increase"/);
+    const inputs = html.match(/<input[^>]*>/g);
+    assert.ok(inputs[0].includes('value="1.250,5"') && inputs[0].includes('aria-label="Weight"') && !inputs[0].includes("name="));
+    assert.ok(inputs[1].includes('name="weight"') && inputs[1].includes('value="1250.5"'));
+    // tailwind-merge must not take the border colour for a width and drop the border
+    assert.match(html, /tabular-nums[^"]*border-\[color:var\(--orbit-field-border/);
+    assert.match(html.match(/<div[^>]*data-slot="number-field"[^>]*>/)[0], / border /);
+    assert.match(html.match(/<button[^>]*decrement[^>]*>/)[0], / border-r/);
+  });
+
+  test("44px on phones in every size; sm is compact from md up only", () => {
+    const at = (size) => renderToString(h(number.NumberField, { size })).match(/class="([^"]*)"/)[1].split(" ");
+    for (const size of ["sm", undefined]) {
+      assert.ok(at(size).includes("h-11"));
+      assert.ok(at(size).includes("[--orbit-step:2.75rem]"));
+    }
+    assert.ok(at("sm").includes("md:h-8") && at("sm").includes("md:[--orbit-step:1.75rem]"));
+  });
+
+  test("the keyboard has decimals when the step does", () => {
+    const mode = (props) => renderToString(h(number.NumberField, props)).match(/inputMode="(\w+)"/i)[1];
+    assert.equal(mode({ step: 1 }), "numeric");
+    assert.equal(mode({ step: 0.5 }), "decimal");
+    assert.equal(mode({ format: { maximumFractionDigits: 2 } }), "decimal");
+    assert.equal(number.hasDecimals("any"), true);
+    assert.equal(number.hasDecimals(), false);
+  });
+
+  test("buttons add and take a step and are off at the limits", async () => {
+    const { changes } = await app({ defaultValue: 9, min: 8, max: 10 });
+    assert.deepEqual([off(minus()), off(plus())], [false, false]);
+    await fire(plus(), "click", { detail: 0 });
+    assert.deepEqual([off(minus()), off(plus())], [false, true]);
+    await fire(plus(), "click", { detail: 0 });
+    await fire(minus(), "click", { detail: 0 });
+    await fire(minus(), "click", { detail: 0 });
+    assert.deepEqual([off(minus()), off(plus())], [true, false]);
+    assert.deepEqual(changes, [10, 9, 8]);
+    assert.equal(minus().getAttribute("tabindex"), "-1");
+  });
+
+  test("Up, Down, Shift, Alt, Home and End", async () => {
+    const { changes } = await app({ defaultValue: 4, min: 0, max: 50 });
+    await React.act(async () => box().focus());
+    const key = (name, extra) => fire(box(), "keydown", { key: name, ...extra });
+    await key("ArrowUp");
+    await key("ArrowUp", { shiftKey: true });
+    await key("ArrowDown", { altKey: true });
+    await key("End");
+    await key("Home");
+    assert.deepEqual(changes, [5, 15, 14, 50, 0]);
+  });
+
+  test("id-ID reads a comma as the decimal mark", async () => {
+    const { changes } = await app({ locale: "id-ID", step: 0.5 });
+    await write("2,5");
+    await leave();
+    assert.equal(changes.at(-1), 2.5);
+    assert.equal(box().value, "2,5");
+    await write("1.250,5");
+    await leave();
+    assert.equal(changes.at(-1), 1250.5);
+  });
+
+  test("a typed number is pulled back to the limit", async () => {
+    const { changes } = await app({ max: 36 });
+    await write("48");
+    await leave();
+    assert.equal(changes.at(-1), 36);
+    assert.equal(box().value, "36");
+    assert.equal(box().getAttribute("aria-invalid"), null);
+  });
+
+  test("allowOutOfRange keeps it and marks it invalid after it loses focus", async () => {
+    const { changes } = await app({ max: 36, allowOutOfRange: true });
+    await write("48");
+    assert.equal(box().getAttribute("aria-invalid"), null);
+    await leave();
+    assert.equal(changes.at(-1), 48);
+    assert.equal(box().getAttribute("aria-invalid"), "true");
+    assert.deepEqual([off(minus()), off(plus())], [false, true]);
+    await write("30");
+    assert.equal(box().getAttribute("aria-invalid"), null);
+  });
+
+  test("the unit is the input's description, next to the Field's hint", async () => {
+    await mount(h(field.Field, { invalid: true }, h(field.FieldLabel, null, "Weight"), h(number.NumberField, { unit: "kg", defaultValue: 2 }), h(field.FieldDescription, null, "Steps of 1")));
+    assert.equal(document.querySelector("label").getAttribute("for"), box().id);
+    assert.equal(nameOf(box()), "Weight");
+    assert.equal(box().getAttribute("aria-invalid"), "true");
+    const said = box().getAttribute("aria-describedby").split(" ").map((id) => document.getElementById(id).textContent);
+    assert.deepEqual(said.sort(), ["Steps of 1", "kg"]);
+  });
+
+  test("a disabled Field turns off the input, the buttons and the form value", async () => {
+    await mount(h(field.Field, { disabled: true }, h(number.NumberField, { name: "n", defaultValue: 2 })));
+    assert.ok(slot("number-field").hasAttribute("data-disabled"));
+    assert.equal(box().disabled, true);
+    assert.equal(document.querySelector('input[name="n"]').disabled, true);
+    assert.deepEqual([off(minus()), off(plus())], [true, true]);
+  });
+
+  test("a press beside the number focuses it", async () => {
+    await app({ unit: "pcs", defaultValue: 4 });
+    await fire(slot("number-field-unit"), "click");
+    assert.equal(document.activeElement, box());
+  });
+
+  test("parts by hand, labels and glass", async () => {
+    const { NumberFieldDecrement, NumberFieldInput, NumberFieldUnit, NumberFieldIncrement } = number;
+    await app({ glass: false, defaultValue: 2.5, labels: { decrease: "Kurangi", increase: "Tambah", roleDescription: "Isian angka" } }, [
+      h(NumberFieldDecrement, { key: 1 }), h(NumberFieldInput, { key: 2, className: "mine" }), h(NumberFieldUnit, { key: 3, id: "u" }, "kg"), h(NumberFieldIncrement, { key: 4 }),
+    ]);
+    assert.equal(nameOf(minus()), "Kurangi");
+    assert.equal(nameOf(plus()), "Tambah");
+    assert.equal(box().getAttribute("aria-roledescription"), "Isian angka");
+    assert.equal(box().getAttribute("aria-describedby"), "u");
+    assert.equal(nameOf(box()), "Amount");
+    assert.match(box().getAttribute("class"), /mine/);
+    assert.equal(slot("number-field").getAttribute("data-orbit-glass"), "off");
+  });
+
+  test("server HTML in another locale hydrates without a mismatch", async () => {
+    const at = (locale) => h(number.NumberField, { defaultValue: 1250, unit: "pcs", locale, "aria-label": "Amount" });
+    assert.deepEqual(await hydrate(at("id-ID"), renderToString(at("en-US"))), []);
   });
 });
