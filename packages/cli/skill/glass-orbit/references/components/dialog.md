@@ -69,6 +69,37 @@ Put long content in `DialogBody`. Then only the body scrolls: the header, footer
 </Dialog>
 ```
 
+## Form in a dialog
+
+Wrap the header, body and footer in one `<form>`. It needs no classes: the header and the submit button stay put and only `DialogBody` scrolls, on the sheet and the modal alike. Any single wrapper element works the same way; with a second one in between, the whole dialog scrolls.
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogTrigger render={<Button variant="outline" />}>New product</DialogTrigger>
+  <DialogContent closeLabel="Close form">
+    <form onSubmit={(event) => { event.preventDefault(); setOpen(false); }}>
+      <DialogHeader>
+        <DialogTitle>New product</DialogTitle>
+        <DialogDescription>You can change all of this later.</DialogDescription>
+      </DialogHeader>
+      <DialogBody>
+        <Field>
+          <FieldLabel>Name</FieldLabel>
+          <Input name="name" />
+        </Field>
+        {/* more fields: only this part scrolls */}
+      </DialogBody>
+      <DialogFooter>
+        <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
+        <Button type="submit">Save product</Button>
+      </DialogFooter>
+    </form>
+  </DialogContent>
+</Dialog>
+```
+
 ## Long text
 
 Long words, like an email address with no spaces, break onto the next line inside the dialog. Fields and inputs shrink to the dialog's width, so long content never makes the dialog wider or adds a sideways scrollbar.
@@ -126,7 +157,8 @@ import {
 | `size` | `"sm" \| "default" \| "lg"` | modal width; the sheet is always full width |
 | `showHandle` | `boolean` | render the default drag handle (default true) |
 | `showCloseButton` | `boolean` | render the default close button (default true) |
+| `closeLabel` | `string` | label of the default close button for screen readers (default "Close") |
 | `swipeToClose` | `boolean` | swipe the sheet down by its handle (a 44px-tall strip) or its header to close it (default true) |
-| `DialogBody` | `part` | scrolling area for long content; with it, header and footer stay in place while the body scrolls, and content fades out as it scrolls under the header and above the footer |
+| `DialogBody` | `part` | scrolling area for long content; with it, header and footer stay in place while the body scrolls, and content fades out as it scrolls under the header and above the footer. It can sit directly in DialogContent or in one wrapper, such as a form |
 | `DialogHandle` | `part` | the grab bar; pass className or children to change it |
 | `DialogCloseButton` | `part` | round close button (44px mobile, 36px desktop); pass className, label or an icon as children |

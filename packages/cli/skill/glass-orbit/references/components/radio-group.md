@@ -51,8 +51,13 @@ Wrap the group in a `Field` and render `FieldSet` as the `RadioGroup`, so `Field
 
 ## Side by side
 
+Put the layout classes on `FieldSet`, not on the `RadioGroup` it renders.
+
 ```tsx
-<FieldSet render={<RadioGroup className="flex flex-wrap gap-x-6" />}>
+<FieldSet className="flex flex-wrap gap-x-6" render={<RadioGroup defaultValue="m" />}>
+  <FieldLegend className="w-full">Size</FieldLegend>
+  ...
+</FieldSet>
 ```
 
 ## Installation

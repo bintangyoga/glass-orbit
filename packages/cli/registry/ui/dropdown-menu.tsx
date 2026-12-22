@@ -84,6 +84,7 @@ SheetElement.displayName = "SheetElement";
 interface MenuContextValue {
   asSheet: boolean;
   close: () => void;
+  loopFocus?: boolean;
   checkIcon?: React.ReactNode;
   uncheckedIcon?: React.ReactNode;
 }
@@ -128,9 +129,10 @@ function DropdownMenu({
     },
     [openProp, onOpenChange]
   );
+  const { loopFocus } = props;
   const value = React.useMemo(
-    () => ({ asSheet, close: () => setOpen(false), checkIcon, uncheckedIcon }),
-    [asSheet, setOpen, checkIcon, uncheckedIcon]
+    () => ({ asSheet, close: () => setOpen(false), loopFocus, checkIcon, uncheckedIcon }),
+    [asSheet, setOpen, loopFocus, checkIcon, uncheckedIcon]
   );
 
   return (
@@ -171,6 +173,92 @@ const DropdownMenuTrigger = React.forwardRef<
   return <MenuPrimitive.Trigger ref={ref} data-slot="dropdown-menu-trigger" {...triggerProps} />;
 });
 DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
+
+// ── Keyboard in the action sheet (Base UI Menu does this for the desktop menu) ──
+
+/** The item a key moves to, or -1 if the key does not move. `current` is -1 while no item has focus. */
+export function moveIndex(key: string, current: number, count: number, loop = true) {
+  if (count === 0) return -1;
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  if (key === "ArrowDown") return current < count - 1 ? current + 1 : loop ? 0 : current;
+  if (key === "ArrowUp") return current > 0 ? current - 1 : loop || current === -1 ? count - 1 : current;
+  return -1;
+}
+
+/** The item whose text starts with what was typed, or -1. One letter, also repeated, goes to the next match. */
+export function matchIndex(texts: string[], typed: string, current: number) {
+  const text = typed.toLowerCase();
+  const search = text.split("").every((letter) => letter === text[0]) ? text.slice(0, 1) : text;
+  const start = search.length === 1 ? current + 1 : Math.max(current, 0);
+  for (let i = 0; i < texts.length; i++) {
+    const index = (start + i) % texts.length;
+    if (texts[index].trim().toLowerCase().startsWith(search)) return index;
+  }
+  return -1;
+}
+
+const SHEET_ITEMS = '[role^="menuitem"]:not(:disabled):not([aria-disabled="true"])';
+/** Letters typed within this many milliseconds of each other make one word. */
+const TYPING_PAUSE = 500;
+
+const sheetItems = (sheet: HTMLElement) =>
+  Array.from(sheet.querySelectorAll<HTMLElement>(SHEET_ITEMS)).filter((item) => item.getClientRects().length > 0);
+
+/** Only `active` stays in the Tab order, so Tab goes from the items to Cancel. */
+const setTabStop = (items: HTMLElement[], active: HTMLElement) =>
+  items.forEach((item) => {
+    item.tabIndex = item === active ? 0 : -1;
+  });
+
+/** Arrow keys, Home, End and type-ahead for the action sheet. Spread on its popup. */
+function useSheetKeys() {
+  const { loopFocus } = useMenu();
+  const typed = React.useRef({ text: "", at: 0 });
+
+  const onFocus = (event: React.FocusEvent<HTMLElement>) => {
+    const items = sheetItems(event.currentTarget);
+    if (items.includes(event.target)) setTabStop(items, event.target);
+  };
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing) return;
+    if (!event.currentTarget.contains(target) || target.closest("input, textarea, select, [contenteditable]")) return;
+
+    const { key } = event;
+    const items = sheetItems(event.currentTarget);
+    const current = items.findIndex((item) => item.contains(target));
+    const typing = typed.current.text !== "" && event.timeStamp - typed.current.at < TYPING_PAUSE;
+
+    let next = moveIndex(key, current, items.length, loopFocus);
+    if (key === "Enter" || (key === " " && !typing)) {
+      typed.current.text = "";
+      // A button picks itself, and so does a link on Enter
+      if (current === -1 || items[current].matches(key === "Enter" ? "button, a[href]" : "button")) return;
+      event.preventDefault();
+      items[current].click();
+      return;
+    }
+    if (next === -1 && key.length === 1) {
+      typed.current = { text: (typing ? typed.current.text : "") + key, at: event.timeStamp };
+      next = matchIndex(items.map((item) => item.dataset.label ?? item.textContent ?? ""), typed.current.text, current);
+      if (key === " ") event.preventDefault();
+    } else if (next !== -1) {
+      event.preventDefault();
+    }
+    if (next === -1) return;
+    setTabStop(items, items[next]);
+    items[next].focus();
+  };
+
+  // A space typed as part of a word must not also press the focused button (it does that on key up)
+  const onKeyUp = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key === " " && typed.current.text.endsWith(" ")) event.preventDefault();
+  };
+
+  return { onFocus, onKeyDown, onKeyUp };
+}
 
 // ── Content ──
 const GLASS = [
@@ -222,6 +310,7 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
     ref
   ) => {
     const { asSheet } = useMenu();
+    const sheetKeys = useSheetKeys();
 
     if (asSheet) {
       return (
@@ -231,6 +320,7 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
             ref={ref}
             data-layout="sheet"
             className="orbit-surface fixed inset-x-0 bottom-0 z-50 flex flex-col gap-2 px-2 pb-[max(0.5rem,var(--orbit-safe-bottom,env(safe-area-inset-bottom)))] focus:outline-none"
+            {...sheetKeys}
           >
             <div
               role="menu"
@@ -323,6 +413,25 @@ function useSelect(onSelect?: (event: Event) => void) {
   };
 }
 
+/**
+ * A disabled item in the sheet, also when it renders a link: no href, not focusable, and
+ * no click reaches it. A link component (a router's Link) keeps its href but can't be followed.
+ */
+function disabledItemProps(render: unknown) {
+  const isTag = React.isValidElement<{ href?: string }>(render) && typeof render.type === "string";
+  return {
+    "aria-disabled": true,
+    "data-disabled": "",
+    tabIndex: -1,
+    disabled: !isTag || render.type === "button",
+    ...(isTag && { render: React.cloneElement(render, { href: undefined }) }),
+    onClickCapture: (event: React.MouseEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+    },
+  };
+}
+
 export interface DropdownMenuItemProps
   extends WithClassName<Omit<MenuPrimitive.Item.Props, "closeOnClick" | "onSelect">>,
     AsChildProps {
@@ -357,10 +466,11 @@ const DropdownMenuItem = React.forwardRef<HTMLDivElement, DropdownMenuItemProps>
           role="menuitem"
           data-slot="dropdown-menu-item"
           data-variant={variant ?? "default"}
+          data-label={label ?? textValue}
           type={props.render ? undefined : "button"}
-          disabled={disabled}
           className={cn(itemClasses(true, inset, destructive), className)}
           {...(sheetProps as React.HTMLAttributes<HTMLElement>)}
+          {...(disabled && disabledItemProps(props.render))}
           onClick={handleClick as React.MouseEventHandler<HTMLElement>}
         />
       );
@@ -436,6 +546,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<HTMLDivElement, DropdownMenuCh
           type="button"
           role="menuitemcheckbox"
           data-slot="dropdown-menu-checkbox-item"
+          data-label={label ?? textValue}
           aria-checked={checked === "indeterminate" ? "mixed" : isChecked}
           disabled={disabled}
           className={cn(itemClasses(true, true), className)}
@@ -504,6 +615,7 @@ DropdownMenuCheckboxItem.displayName = "DropdownMenuCheckboxItem";
 interface RadioContextValue {
   value: string | undefined;
   setValue: (value: string) => void;
+  disabled?: boolean;
 }
 const RadioContext = React.createContext<RadioContextValue>({ value: undefined, setValue: () => {} });
 
@@ -526,7 +638,7 @@ const DropdownMenuRadioGroup = React.forwardRef<HTMLDivElement, DropdownMenuRadi
       },
       [valueProp, onValueChange]
     );
-    const context = React.useMemo(() => ({ value, setValue }), [value, setValue]);
+    const context = React.useMemo(() => ({ value, setValue, disabled }), [value, setValue, disabled]);
 
     return (
       <RadioContext.Provider value={context}>
@@ -583,8 +695,9 @@ const DropdownMenuRadioItem = React.forwardRef<HTMLDivElement, DropdownMenuRadio
           type="button"
           role="menuitemradio"
           data-slot="dropdown-menu-radio-item"
+          data-label={label ?? textValue}
           aria-checked={isChecked}
-          disabled={disabled}
+          disabled={disabled || radio.disabled}
           className={cn(itemClasses(true, true), className)}
           {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}
           onClick={(event) => {

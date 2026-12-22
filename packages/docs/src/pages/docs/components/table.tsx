@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Check, Copy, Ellipsis } from "lucide-react";
 import { Badge } from "@registry/badge";
+import { Checkbox } from "@registry/checkbox";
 import {
   Table,
   TableBody,
@@ -8,8 +9,12 @@ import {
   TableEmpty,
   TableHead,
   TableHeader,
+  TableMobileToolbar,
   TableRow,
+  TableSelectAll,
   TableSortButton,
+  TableSortItem,
+  TableSortMenu,
 } from "@registry/table";
 import { ComponentPreview } from "@/components/component-preview";
 import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/components/doc-page";
@@ -44,39 +49,89 @@ function CopyButton({ value }: { value: string }) {
   );
 }
 
-function CodesTable({ layout }: { layout: "scroll" | "stack" | "collapse" }) {
-  const [sort, setSort] = React.useState<"asc" | "desc">("asc");
-  const sorted = [...rows].sort((a, b) => (sort === "asc" ? a.days - b.days : b.days - a.days));
+type SortColumn = "code" | "days";
+
+function CodesTable({ layout, selectable = false }: { layout: "scroll" | "stack" | "collapse"; selectable?: boolean }) {
+  const [sort, setSort] = React.useState<{ column: SortColumn; order: "asc" | "desc" }>({ column: "days", order: "asc" });
+  const sortOf = (column: SortColumn) => sort.column === column && sort.order;
+  const toggleSort = (column: SortColumn) =>
+    setSort({ column, order: sortOf(column) === "asc" ? "desc" : "asc" });
+  const sorted = [...rows].sort((a, b) => {
+    const order = sort.column === "days" ? a.days - b.days : a.code.localeCompare(b.code);
+    return sort.order === "asc" ? order : -order;
+  });
+
+  const [selected, setSelected] = React.useState<string[]>([]);
+  const selectAll = {
+    checked: selected.length === rows.length,
+    indeterminate: selected.length > 0 && selected.length < rows.length,
+    onCheckedChange: (on: boolean) => setSelected(on ? rows.map((r) => r.code) : []),
+  };
+
   return (
-    <Table layout={layout} summaryColumns={[0, 3]} containerClassName="w-full">
-      <TableHeader>
-        <TableRow>
-          <TableHead>Code</TableHead>
-          <TableHead>Email</TableHead>
-          <TableHead sort={sort}>
-            <TableSortButton sort={sort} onClick={() => setSort(sort === "asc" ? "desc" : "asc")}>
-              Days
-            </TableSortButton>
-          </TableHead>
-          <TableHead>Status</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {sorted.map((r) => (
-          <TableRow key={r.code}>
-            <TableCell label="Code" className="whitespace-nowrap font-mono">
-              {r.code}
-              <CopyButton value={r.code} />
-            </TableCell>
-            <TableCell label="Email">{r.email}</TableCell>
-            <TableCell label="Days" className="tabular-nums">{r.days}</TableCell>
-            <TableCell label="Status">
-              <Badge variant={badge[r.status]} dot className="capitalize">{r.status}</Badge>
-            </TableCell>
+    <div className="w-full">
+      {layout !== "scroll" && (
+        <TableMobileToolbar>
+          {selectable && (
+            <TableSelectAll>
+              <Checkbox {...selectAll} />
+              Select all
+            </TableSelectAll>
+          )}
+          <TableSortMenu>
+            <TableSortItem sort={sortOf("code")} onClick={() => toggleSort("code")}>Code</TableSortItem>
+            <TableSortItem sort={sortOf("days")} onClick={() => toggleSort("days")}>Days</TableSortItem>
+          </TableSortMenu>
+        </TableMobileToolbar>
+      )}
+      <Table layout={layout} summaryColumns={[0, 3]}>
+        <TableHeader>
+          <TableRow>
+            {selectable && (
+              <TableHead>
+                <Checkbox {...selectAll} aria-label="Select all" className="align-middle" />
+              </TableHead>
+            )}
+            <TableHead sort={sortOf("code")}>
+              <TableSortButton sort={sortOf("code")} onClick={() => toggleSort("code")}>Code</TableSortButton>
+            </TableHead>
+            <TableHead>Email</TableHead>
+            <TableHead sort={sortOf("days")}>
+              <TableSortButton sort={sortOf("days")} onClick={() => toggleSort("days")}>Days</TableSortButton>
+            </TableHead>
+            <TableHead>Status</TableHead>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+        </TableHeader>
+        <TableBody>
+          {sorted.map((r) => (
+            <TableRow key={r.code} data-state={selected.includes(r.code) ? "selected" : undefined}>
+              {selectable && (
+                <TableCell label="Select">
+                  <label className="flex items-center justify-end max-md:-my-2 max-md:size-11">
+                    <Checkbox
+                      aria-label={`Select ${r.code}`}
+                      checked={selected.includes(r.code)}
+                      onCheckedChange={(on) =>
+                        setSelected((list) => (on ? [...list, r.code] : list.filter((c) => c !== r.code)))
+                      }
+                    />
+                  </label>
+                </TableCell>
+              )}
+              <TableCell label="Code" className="whitespace-nowrap font-mono">
+                {r.code}
+                <CopyButton value={r.code} />
+              </TableCell>
+              <TableCell label="Email">{r.email}</TableCell>
+              <TableCell label="Days" className="tabular-nums">{r.days}</TableCell>
+              <TableCell label="Status">
+                <Badge variant={badge[r.status]} dot className="capitalize">{r.status}</Badge>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   );
 }
 
@@ -155,7 +210,7 @@ export default function TablePage() {
   return (
     <DocPage
       usage={{ use: ["Rows of data with several columns", "Lists that fold into cards on phones"], avoid: ["A handful of key-value pairs: use a description list", "Layout: use CSS grid or flex"] }}
-      accessibility={["Real table elements: headers use scope and rows keep their reading order.", "On phones each row is a card with labelled cells, so values keep their meaning.", "Sortable headers are buttons that announce the sort direction."]}
+      accessibility={["Real table elements: headers use scope and rows keep their reading order.", "On phones each row is a card with labelled cells, so values keep their meaning.", "Sortable headers are buttons that announce the sort direction.", "While the table is wider than its card, the card takes keyboard focus so the arrow keys can scroll it, and is named after the table."]}
       title="Table"
       description="Plain, composable table parts on a glass card. On phones each row folds into a short item that opens on tap, stacks into a card, or the table scrolls sideways."
     >
@@ -169,12 +224,22 @@ export default function TablePage() {
           and links inside a row keep working and don&apos;t open it. From 768px up it is a normal table.
         </p>
         <ComponentPreview
-          code={`<Table layout="collapse" summaryColumns={[0, 3]}>
+          code={`<TableMobileToolbar>
+  <TableSortMenu>
+    <TableSortItem sort={sortOf("code")} onClick={() => toggleSort("code")}>Code</TableSortItem>
+    <TableSortItem sort={sortOf("days")} onClick={() => toggleSort("days")}>Days</TableSortItem>
+  </TableSortMenu>
+</TableMobileToolbar>
+<Table layout="collapse" summaryColumns={[0, 3]}>
   <TableHeader>
     <TableRow>
-      <TableHead>Code</TableHead>
+      <TableHead sort={sortOf("code")}>
+        <TableSortButton sort={sortOf("code")} onClick={() => toggleSort("code")}>Code</TableSortButton>
+      </TableHead>
       <TableHead>Email</TableHead>
-      <TableHead>Days</TableHead>
+      <TableHead sort={sortOf("days")}>
+        <TableSortButton sort={sortOf("days")} onClick={() => toggleSort("days")}>Days</TableSortButton>
+      </TableHead>
       <TableHead>Status</TableHead>
     </TableRow>
   </TableHeader>
@@ -205,10 +270,29 @@ export default function TablePage() {
       </DocSection>
 
       <DocSection title="Stacked on phones">
+        <p className="mb-4 text-sm text-[var(--orbit-muted-foreground)]">
+          Stacked and collapsible rows have no header row on phones, so sorting and select-all go in a{" "}
+          <code>TableMobileToolbar</code> above the table. It shows below 768px only. A{" "}
+          <code>TableSortItem</code> takes the same <code>sort</code> and <code>onClick</code> as the
+          column&apos;s <code>TableSortButton</code>, and <code>TableSelectAll</code> is a 44px label for
+          your own checkbox.
+        </p>
         <ComponentPreview
-          code={`<Table layout="stack">
+          code={`<TableMobileToolbar>
+  <TableSelectAll>
+    <Checkbox checked={all} indeterminate={some && !all} onCheckedChange={selectAll} />
+    Select all
+  </TableSelectAll>
+  <TableSortMenu>
+    <TableSortItem sort={sort} onClick={toggleSort}>Days</TableSortItem>
+  </TableSortMenu>
+</TableMobileToolbar>
+<Table layout="stack">
   <TableHeader>
     <TableRow>
+      <TableHead>
+        <Checkbox checked={all} indeterminate={some && !all} onCheckedChange={selectAll} aria-label="Select all" />
+      </TableHead>
       <TableHead>Code</TableHead>
       <TableHead sort={sort}>
         <TableSortButton sort={sort} onClick={toggleSort}>Days</TableSortButton>
@@ -217,13 +301,14 @@ export default function TablePage() {
   </TableHeader>
   <TableBody>
     <TableRow>
+      <TableCell label="Select"><Checkbox aria-label="Select AB12-CD34" /></TableCell>
       <TableCell label="Code">AB12-CD34</TableCell>
       <TableCell label="Days">30</TableCell>
     </TableRow>
   </TableBody>
 </Table>`}
         >
-          <CodesTable layout="stack" />
+          <CodesTable layout="stack" selectable />
         </ComponentPreview>
       </DocSection>
 
@@ -295,7 +380,10 @@ export default function TablePage() {
       <InstallSection name="table" />
 
       <DocSection title="Usage">
-        <CodeBlock>{`import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/glass-orbit/table"`}</CodeBlock>
+        <CodeBlock>{`import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/glass-orbit/table"
+
+// Sorting and select-all
+import { TableSortButton, TableMobileToolbar, TableSelectAll, TableSortMenu, TableSortItem } from "@/components/glass-orbit/table"`}</CodeBlock>
       </DocSection>
 
       <ApiReference
@@ -306,9 +394,14 @@ export default function TablePage() {
           { name: "Table detailsLabels", type: "{ expand?: string; collapse?: string }", description: 'collapse: names of the chevron button; default "Show details" and "Hide details"' },
           { name: "TableRow open / defaultOpen / onOpenChange", type: "boolean / boolean / (open) => void", description: "collapse: control whether a row's details are open on phones" },
           { name: "TableCell summary", type: "boolean", description: "collapse: keep this cell in the summary (true) or move it into the details (false); wins over summaryColumns" },
+          { name: "Table scrollLabel", type: "string", description: 'name of the card while it scrolls sideways, when the table has no aria-label, aria-labelledby or caption; default "Table"' },
           { name: "Table variant", type: '"glass" | "solid" | "plain"', description: "plain draws no card" },
           { name: "TableHead sort", type: '"asc" | "desc" | false', description: "sets aria-sort" },
           { name: "TableSortButton sort", type: '"asc" | "desc" | false', description: "label with a sort arrow; toggle in onClick" },
+          { name: "TableMobileToolbar", type: "div", description: "bar above a stacked or collapsible table for sorting and select-all; shows below 768px only" },
+          { name: "TableSelectAll", type: "label", description: "44px label for your select-all checkbox and its words" },
+          { name: "TableSortMenu label / cancelLabel / sortLabels", type: "string / string / { asc: string; desc: string }", description: 'button with the sorted column that opens a sheet of TableSortItems; default "Sort", "Cancel" and "ascending" / "descending" (read to screen readers)' },
+          { name: "TableSortItem sort / onClick", type: '"asc" | "desc" | false / () => void', description: "a column in the sheet; pass what its TableSortButton gets" },
           { name: "TableHead sticky", type: '"left" | "right"', description: "pins the column to that edge while the table scrolls sideways; give its TableCells the same value" },
           { name: "TableCell label", type: "string", description: "column name shown in front of the value when stacked or in a row's details" },
           { name: "TableCell sticky", type: '"left" | "right"', description: "pins the cell with its column; several pinned columns line up by themselves" },

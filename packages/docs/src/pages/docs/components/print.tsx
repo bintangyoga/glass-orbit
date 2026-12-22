@@ -12,6 +12,8 @@ const ITEMS = [
   { name: "Knit beanie, red", qty: 1, sku: "HT-KNT-RD" },
 ];
 
+const PICK_LIST = Array.from({ length: 24 }, (_, i) => ({ sku: `BT-${1001 + i}`, name: `Sleepsuit no. ${i + 1}`, qty: (i % 3) + 1 }));
+
 export default function PrintDocPage() {
   return (
     <DocPage
@@ -110,6 +112,73 @@ export default function PrintDocPage() {
         </ComponentPreview>
       </DocSection>
 
+      <DocSection
+        title="Lists longer than one sheet"
+        description={
+          <>
+            Content that the paper's edge would cut off runs on to further sheets instead. The preview grows to show all of
+            it, marks with dashed lines about where each sheet ends, and says how many sheets to expect.
+          </>
+        }
+      >
+        <ComponentPreview
+          code={`<PrintArea id="pick-list" pageSize="A6" margin={7}>
+  <PrintPage>
+    <h1>Pick list</h1>
+    <table>
+      <thead>...</thead> {/* repeated on each sheet */}
+      <tbody>{items.map(...)}</tbody>
+    </table>
+  </PrintPage>
+</PrintArea>`}
+        >
+          <div className="flex w-full max-w-xs flex-col items-start gap-3">
+            <PrintArea id="pick-list" pageSize="A6" margin={7} aria-label="Pick list preview">
+              <PrintPage>
+                <p className="pb-2 text-[14pt] font-bold">Pick list</p>
+                <table className="w-full border-collapse text-[9pt]">
+                  <thead>
+                    <tr className="border-b border-black text-left">
+                      <th className="py-1 font-semibold">SKU</th>
+                      <th className="py-1 font-semibold">Item</th>
+                      <th className="py-1 text-right font-semibold">Qty</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {PICK_LIST.map((item) => (
+                      <tr key={item.sku} className="border-b border-black/20">
+                        <td className="py-1 font-mono">{item.sku}</td>
+                        <td className="py-1">{item.name}</td>
+                        <td className="py-1 text-right tabular-nums">{item.qty}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </PrintPage>
+            </PrintArea>
+            <Button size="sm" variant="outline" onClick={() => printArea("pick-list")}>
+              <Printer /> Print list
+            </Button>
+          </div>
+        </ComponentPreview>
+        <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-[var(--orbit-muted-foreground)]">
+          <li>A page whose content fits stays exactly one sheet, so labels and cards keep their size.</li>
+          <li>Each sheet keeps the page's margin. Table rows stay whole and the table's header repeats where the browser supports it.</li>
+          <li>
+            Wrap a block in <code>PrintAvoidBreak</code> to keep it on one sheet. The browser decides the exact breaks, so
+            the dashed lines and the number of sheets are an estimate.
+          </li>
+          <li>
+            A <code>PrintGrid</code> with <code>rows</code>, alone in its <code>PrintPage</code>, puts the cards that don't
+            fit on further full sheets. Cells keep their size, so content larger than its cell is cut: check the preview.
+          </li>
+          <li>
+            Something pinned to the bottom with <code>absolute</code> goes to the end of the last sheet and can cover text.
+            On a page that can run on, put it after the content instead.
+          </li>
+        </ul>
+      </DocSection>
+
       <DocSection title="How printing works">
         <p className="text-sm text-[var(--orbit-muted-foreground)]">
           <code>printArea(id)</code> sets the paper size for the print dialog (<code>@page</code>), hides the rest of the
@@ -118,7 +187,7 @@ export default function PrintDocPage() {
           theme. On screen the preview shrinks to fit, so an A4 sheet fits on a phone.
         </p>
         <CodeBlock>{`pageSize: "A4" | "A5" | "A6" | "label" (100 × 150 mm) | { width, height }   // millimetres
-orientation: "portrait" | "landscape"
+orientation: "portrait" | "landscape"   // default portrait; a custom size is used as given
 margin: 8   // millimetres around each page's content`}</CodeBlock>
       </DocSection>
 
@@ -135,10 +204,12 @@ margin: 8   // millimetres around each page's content`}</CodeBlock>
         props={[
           { name: "PrintArea id", type: "string", description: "the name printArea() uses" },
           { name: "PrintArea pageSize", type: 'PrintPageSize', description: 'default "A4"' },
-          { name: "PrintArea orientation", type: '"portrait" | "landscape"', description: 'default "portrait"' },
+          { name: "PrintArea orientation", type: '"portrait" | "landscape"', description: 'default "portrait"; without it a custom { width, height } is used as given' },
           { name: "PrintArea margin", type: "number", description: "millimetres; default 8" },
           { name: "PrintArea preview", type: "boolean", description: "default true; false shows nothing on screen" },
-          { name: "PrintGrid columns / rows", type: "number", description: "cards across and down" },
+          { name: "PrintArea runOnHint", type: "((sheets: number) => ReactNode) | null", description: "text under the preview when content runs on to more sheets; null hides it" },
+          { name: "PrintAvoidBreak", type: "div", description: "keeps its content on one sheet when a page runs on" },
+          { name: "PrintGrid columns / rows", type: "number", description: "cards across, and down on one sheet" },
           { name: "PrintGrid gap / cutMarks", type: "number / boolean", description: "space in mm, and dashed cut lines" },
           { name: "printArea(id)", type: "(id: string) => Promise<void>", description: "prints one area; resolves after the dialog closes" },
         ]}

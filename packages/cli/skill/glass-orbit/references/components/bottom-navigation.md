@@ -75,6 +75,8 @@ The bar adds the bottom safe area (the home indicator) under its items and the s
 
 Put `<BottomNavigationSpacer />` at the end of the page, with the same `variant` and `desktop` as the bar, so the last content can scroll out from under it.
 
+While it is fixed and showing, the bar keeps its height, safe area included, in `--orbit-bottom-navigation-height` on `<html>`. [Toast](toast.md) reads it to sit above the bar, and your own fixed elements can too.
+
 ## Glass off
 
 ```tsx

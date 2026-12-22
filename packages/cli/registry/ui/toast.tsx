@@ -17,7 +17,9 @@ import { cn } from "@/lib/utils";
  * toast.promise(save(), { loading: "Saving…", success: "Saved", error: "Could not save" });
  *
  * Mobile first: full width at the bottom on phones (swipe down to dismiss), a
- * glass card in the corner from the sm breakpoint (640px) up (swipe right or down).
+ * glass card in the corner from the md breakpoint (768px) up (swipe right or down).
+ * It sits above a fixed BottomNavigation by itself. For another bar at the bottom,
+ * raise it with --orbit-toast-offset (e.g. 4rem), on :root or in Toaster's className.
  * Hover or focus the stack to fan it out. variant="solid" turns the glass off.
  *
  * For a custom look, render the parts yourself: ToastProvider, ToastViewport,
@@ -41,7 +43,10 @@ export interface ToastOptions {
   timeout?: number;
   /** "high" makes screen readers announce it right away. Default "low". */
   priority?: "low" | "high";
-  /** One button in the toast, e.g. Undo or Retry. */
+  /**
+   * One button in the toast, e.g. Undo or Retry. Pressing it closes the toast, unless
+   * onClick calls event.preventDefault() or changes this same toast (by its id).
+   */
   action?: { label: React.ReactNode; onClick: (event: React.MouseEvent<HTMLButtonElement>) => void };
   onClose?: () => void;
 }
@@ -108,12 +113,18 @@ function ToastProvider({
 const useToasts = ToastPrimitive.useToastManager;
 
 const viewportVariants = cva(
-  "fixed z-[100] outline-none inset-x-3 bottom-[max(0.75rem,var(--orbit-safe-bottom,env(safe-area-inset-bottom)))] sm:inset-x-auto sm:w-[22.5rem]",
+  [
+    "fixed z-[100] outline-none inset-x-3 md:inset-x-auto md:w-[22.5rem]",
+    // Above the home indicator, or above a fixed BottomNavigation (it sets
+    // --orbit-bottom-navigation-height, safe area included), plus the host's own offset.
+    "bottom-[calc(max(var(--orbit-safe-bottom,env(safe-area-inset-bottom,0px)),var(--orbit-bottom-navigation-height,0px)_+_0.75rem)_+_var(--orbit-toast-offset,0px))]",
+    "md:bottom-[calc(max(1.5rem,var(--orbit-bottom-navigation-height,0px)_+_0.75rem)_+_var(--orbit-toast-offset,0px))]",
+  ].join(" "),
   {
     variants: {
       position: {
-        "bottom-right": "sm:bottom-6 sm:right-6",
-        "bottom-center": "sm:bottom-6 sm:left-1/2 sm:-translate-x-1/2",
+        "bottom-right": "md:right-6",
+        "bottom-center": "md:left-1/2 md:-translate-x-1/2",
       },
     },
     defaultVariants: { position: "bottom-right" },
@@ -231,6 +242,18 @@ const ToastItem = React.forwardRef<HTMLDivElement, ToastItemProps>(
     // A toast with only a title centres its content against the icon and the close button.
     // With a description, everything stays aligned to the first line.
     const single = item.description == null || item.description === "";
+    const { close, update } = useToasts();
+    // Runs after the action's own onClick.
+    const closeAfterAction = (event: React.MouseEvent<HTMLButtonElement>) => {
+      if (event.defaultPrevented) return;
+      // Stays open when onClick replaced this toast's content (same id), e.g. with "Restored".
+      let replaced = false;
+      update(item.id, (now) => {
+        replaced = now.updateKey !== item.updateKey || now.actionProps !== item.actionProps;
+        return {};
+      });
+      if (!replaced) close(item.id);
+    };
     return (
       <ToastPrimitive.Root
         ref={ref}
@@ -259,7 +282,10 @@ const ToastItem = React.forwardRef<HTMLDivElement, ToastItemProps>(
           {item.actionProps && (
             <ToastPrimitive.Action
               data-slot="toast-action"
+              onClick={closeAfterAction}
               className={cn(
+                // 36px to look at, 44px to touch on phones
+                "relative after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] md:after:hidden",
                 "inline-flex h-9 shrink-0 items-center rounded-[calc(var(--orbit-radius)*0.8)] px-3 text-sm font-medium cursor-[var(--orbit-cursor,pointer)]",
                 "bg-[var(--orbit-foreground)] text-[var(--orbit-background)] outline-none active:scale-[0.97]",
                 "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--orbit-background)]"
@@ -270,6 +296,7 @@ const ToastItem = React.forwardRef<HTMLDivElement, ToastItemProps>(
             aria-label={closeLabel}
             data-slot="toast-close"
             className={cn(
+              "relative after:absolute after:-inset-1 after:content-[''] md:after:hidden",
               "-my-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full outline-none cursor-[var(--orbit-cursor,pointer)]",
               "text-[var(--orbit-muted-foreground)] hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] hover:text-[var(--orbit-foreground)]",
               "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]"

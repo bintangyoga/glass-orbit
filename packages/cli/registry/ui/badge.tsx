@@ -51,30 +51,37 @@ const badgeVariants = cva(
           "shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
         ].join(" "),
         // Soft status colors. Written out in full so Tailwind can find the classes.
+        // --orbit-badge-ink is how much of the hue the text keeps: less in light mode, so
+        // it reads at 4.5:1 or more on its tint with the default theme.
         success: [
           "border-transparent",
           "bg-[color-mix(in_srgb,var(--orbit-success,#169a4f)_12%,transparent)]",
-          "text-[color-mix(in_srgb,var(--orbit-success,#169a4f)_88%,var(--orbit-foreground))]",
+          "[--orbit-badge-ink:72%] [.dark_&]:[--orbit-badge-ink:88%]",
+          "text-[color-mix(in_srgb,var(--orbit-success,#169a4f)_var(--orbit-badge-ink),var(--orbit-foreground))]",
         ].join(" "),
         warning: [
           "border-transparent",
           "bg-[color-mix(in_srgb,var(--orbit-warning,#b76e00)_13%,transparent)]",
-          "text-[color-mix(in_srgb,var(--orbit-warning,#b76e00)_88%,var(--orbit-foreground))]",
+          "[--orbit-badge-ink:76%] [.dark_&]:[--orbit-badge-ink:88%]",
+          "text-[color-mix(in_srgb,var(--orbit-warning,#b76e00)_var(--orbit-badge-ink),var(--orbit-foreground))]",
         ].join(" "),
         info: [
           "border-transparent",
           "bg-[color-mix(in_srgb,var(--orbit-info,var(--orbit-primary))_12%,transparent)]",
-          "text-[color-mix(in_srgb,var(--orbit-info,var(--orbit-primary))_88%,var(--orbit-foreground))]",
+          "[--orbit-badge-ink:68%] [.dark_&]:[--orbit-badge-ink:88%]",
+          "text-[color-mix(in_srgb,var(--orbit-info,var(--orbit-primary))_var(--orbit-badge-ink),var(--orbit-foreground))]",
         ].join(" "),
         danger: [
           "border-transparent",
           "bg-[color-mix(in_srgb,var(--orbit-destructive)_11%,transparent)]",
-          "text-[color-mix(in_srgb,var(--orbit-destructive)_88%,var(--orbit-foreground))]",
+          "[--orbit-badge-ink:75%] [.dark_&]:[--orbit-badge-ink:88%]",
+          "text-[color-mix(in_srgb,var(--orbit-destructive)_var(--orbit-badge-ink),var(--orbit-foreground))]",
         ].join(" "),
         neutral: [
           "border-transparent",
           "bg-[color-mix(in_srgb,var(--orbit-muted-foreground)_12%,transparent)]",
-          "text-[var(--orbit-muted-foreground)]",
+          "[--orbit-badge-ink:85%] [.dark_&]:[--orbit-badge-ink:100%]",
+          "text-[color-mix(in_srgb,var(--orbit-muted-foreground)_var(--orbit-badge-ink),var(--orbit-foreground))]",
         ].join(" "),
       },
     },

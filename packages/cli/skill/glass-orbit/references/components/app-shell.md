@@ -37,7 +37,8 @@ Exports of `app-shell.tsx`:
       <h1 className="font-semibold">Overview</h1>
     </AppShellHeader>
     <AppShellMain>...</AppShellMain>
-    {/* Phones: the 3 to 5 places people go most */}
+    {/* Phones: the 3 to 5 places people go most, and room to scroll clear of the bar */}
+    <BottomNavigationSpacer />
     <BottomNavigation>...</BottomNavigation>
   </AppShellBody>
 </AppShell>
@@ -84,8 +85,9 @@ import {
 | `AppShell defaultCollapsed / collapsed` | `boolean` | the desktop rail folded to 76px |
 | `AppShell onCollapsedChange` | `(collapsed: boolean) => void` | to keep it yourself |
 | `AppShell open / onOpenChange` | `boolean` | the phone drawer |
-| `AppShell glass` | `boolean` | default true; false gives solid surfaces |
+| `AppShell glass` | `boolean` | default true; false gives solid surfaces, the phone drawer included |
 | `Sidebar aria-label` | `string` | name of the navigation; default "Main" |
+| `SidebarGroup` | `part` | a group of items, named for screen readers by the SidebarGroupLabel inside it |
 | `SidebarItem active` | `boolean` | the current page (aria-current="page") |
 | `SidebarItem icon / badge` | `ReactNode` | icon before, count after |
 | `SidebarItem render` | `ReactElement` | a link or your router's Link |

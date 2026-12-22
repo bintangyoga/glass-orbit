@@ -6,9 +6,27 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- Docs (GORB-23): a Haptics test page (`/docs/haptics`) that shows whether a phone can vibrate, buzzes on tap and on drag, and explains why it might not.
+- Docs (GORB-22): the File Upload demos (One file, Start it yourself, Glass off) now look and behave differently from the default demo.
 - Added (GORB-20): `FileUpload` with composable parts (dropzone, trigger, list, item parts), `useFileUpload`, `uploadFile` and real upload progress; and `Progress` with `ProgressCircle`.
 - Changed (GORB-19): the active primary tab has the same top and bottom shine lines as the primary button.
 - Docs (GORB-18): the Area chart demo on the Chart page uses `haptic`, so a phone can try it.
+- Fixed (GORB-24): Currency Input no longer reads pasted decimals as part of the number: "Rp 1.250.000,00" and "1,250,000.00" give 1250000. `parseCurrencyInput` follows the same rule.
+- Fixed (GORB-24): Combobox searches more than the label with `itemToKeywords` (or a `keywords` field on the item), for example a SKU. The X empties only the search; "Clear selection" (`clearSelectionLabel`) removes the choice. The sheet on phones has a name and a close button.
+- Changed (GORB-24): Combobox highlights the first match while typing, so Enter picks it (`autoHighlight={false}` turns it off), and a form gets the item's `value` or `id` instead of the whole item as JSON (`itemToStringValue` changes it).
+- Fixed (GORB-24): Stat Card numbers no longer break in the middle; a long number gets smaller to stay on one line. `StatCardGrid` goes by its own width, so `columns` is now the most cards per row. The change pill reads at 4.5:1 in the light theme.
+- New (GORB-24): Table can be sorted and selected on phones with `layout="stack"` and `"collapse"`: `TableMobileToolbar`, `TableSelectAll`, `TableSortMenu` and `TableSortItem`. `table` now brings `dropdown-menu` along.
+- Fixed (GORB-24): Table scrolls sideways with the keyboard while it is wider than its card, `TableSortButton` is 44px tall on phones, and checkbox cells are no longer squeezed on stacked rows.
+- Fixed (GORB-24): Dropdown Menu arrow keys, Home, End and type-ahead work in the phone sheet, and a disabled radio group or link item there can no longer be used.
+- Fixed (GORB-24): Radio Group options in a `FieldItem` have a 44px touch area on phones, and the "Side by side" example is side by side.
+- Fixed (GORB-24): Bulk Action Bar shows every action on phones, on rows of 44px buttons, and returns focus to where it was when it closes.
+- Fixed (GORB-24): Print content longer than one sheet runs on to further sheets instead of being cut off, and the preview shows all of it with a hint (`runOnHint`). `PrintGrid` with more cards than fit fills further sheets.
+- Changed (GORB-24): Print uses a custom `{ width, height }` as given. Before, a wide size was turned to portrait; set `orientation="portrait"` to keep that.
+- Fixed (GORB-24): Dialog scrolls only its `DialogBody` when the header, body and footer are wrapped in a `<form>`. `closeLabel` sets the screen reader label of the close button.
+- Fixed (GORB-24): Toast sits above a fixed Bottom Navigation by itself (`--orbit-toast-offset` for other bars), and its buttons have a 44px touch area on phones.
+- Changed (GORB-24): pressing a Toast action closes it, unless `onClick` calls `event.preventDefault()`. Toast takes its desktop form at 768px instead of 640px.
+- Fixed (GORB-24): Badge status text has at least 4.5:1 contrast in the light theme.
+- Fixed (GORB-24): App Shell `glass={false}` also makes the phone drawer solid, and `SidebarGroup` is named by its label.
 - Fixed (GORB-25): Field: a tap anywhere on a horizontal row or `FieldItem`, the hint included, flips its checkbox, radio or switch. `FieldError` is read out when it appears, `FieldLabel required` says "required" (`requiredText`), and `disabled` no longer fades controls twice.
 - Fixed (GORB-25): Checkbox and Switch have a 44px touch area on phones, with no change in look.
 - Fixed (GORB-25): Image Upload follows a Field's label, hint, error, `invalid` and `disabled`, and says why files were not added when there is no `onReject` (`showRejected`, `labels.rejected`).

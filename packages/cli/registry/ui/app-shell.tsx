@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
  *       <h1>Ringkasan</h1>
  *     </AppShellHeader>
  *     <AppShellMain>...</AppShellMain>
+ *     <BottomNavigationSpacer />
  *     <BottomNavigation>...</BottomNavigation>
  *   </AppShellBody>
  * </AppShell>
@@ -36,7 +37,8 @@ import { cn } from "@/lib/utils";
  * Mobile first. On phones the sidebar is a drawer from the left, opened from the
  * top bar with SidebarTrigger; it closes when someone picks an item, taps outside
  * or presses Escape, and focus goes back to the trigger.
- * Pair it with BottomNavigation for the 3 to 5 places people go most.
+ * Pair it with BottomNavigation for the 3 to 5 places people go most, and a
+ * BottomNavigationSpacer so the end of the page scrolls clear of the bar.
  * From the md breakpoint (768px) up the sidebar is a fixed rail of 248px that
  * SidebarCollapseButton folds to 76px (icons only, with the label kept for screen
  * readers and as a tooltip). The drawer and the rail share the same children.
@@ -156,6 +158,7 @@ interface AppShellContextValue {
   setOpen: (open: boolean) => void;
   isDesktop: boolean;
   drawerId: string;
+  glass: boolean;
 }
 
 const AppShellContext = React.createContext<AppShellContextValue | null>(null);
@@ -232,8 +235,8 @@ const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
     }, [isDesktop, open, setOpen]);
 
     const value = React.useMemo(
-      () => ({ collapsed, setCollapsed, open, setOpen, isDesktop, drawerId }),
-      [collapsed, setCollapsed, open, setOpen, isDesktop, drawerId]
+      () => ({ collapsed, setCollapsed, open, setOpen, isDesktop, drawerId, glass }),
+      [collapsed, setCollapsed, open, setOpen, isDesktop, drawerId, glass]
     );
 
     return (
@@ -264,7 +267,7 @@ export interface SidebarProps extends React.HTMLAttributes<HTMLElement> {
 
 const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
   ({ className, children, "aria-label": label = "Main", closeLabel = "Close menu", ...props }, ref) => {
-    const { collapsed, open, setOpen, drawerId } = useAppShell();
+    const { collapsed, open, setOpen, drawerId, glass } = useAppShell();
     return (
       <>
         {/* Desktop rail (hidden on phones with CSS, so the first paint never jumps) */}
@@ -299,11 +302,14 @@ const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
               id={drawerId}
               aria-label={label}
               data-slot="sidebar-drawer"
+              // The drawer is drawn in <body>, outside AppShell, so it carries the mark itself
+              data-orbit-glass={glass ? undefined : "off"}
               className={cn(
                 "group/sidebar fixed inset-y-0 left-0 z-50 flex w-[min(85vw,320px)] flex-col md:hidden",
                 "border-r border-[var(--orbit-border)] rounded-r-[calc(var(--orbit-radius)*1.5)]",
                 "bg-[color-mix(in_srgb,var(--orbit-popover)_calc(var(--orbit-surface-opacity,0.94)*100%),transparent)] backdrop-blur-2xl backdrop-saturate-150",
-                "[[data-orbit-glass=off]_&]:bg-[var(--orbit-popover)]",
+                "data-[orbit-glass=off]:bg-[var(--orbit-popover)] data-[orbit-glass=off]:backdrop-blur-none",
+                "[[data-orbit-glass=off]_&]:bg-[var(--orbit-popover)] [[data-orbit-glass=off]_&]:backdrop-blur-none",
                 "shadow-[8px_0_40px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_35%,transparent)]",
                 "pt-[var(--orbit-safe-top,env(safe-area-inset-top,0px))] pb-[var(--orbit-safe-bottom,env(safe-area-inset-bottom,0px))] pl-[var(--orbit-safe-left,env(safe-area-inset-left,0px))]",
                 "transition-transform data-[starting-style]:-translate-x-full data-[ending-style]:-translate-x-full",
@@ -403,27 +409,47 @@ const SidebarFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTML
 );
 SidebarFooter.displayName = "SidebarFooter";
 
+/** The id that a SidebarGroupLabel takes, so its group is named by it. */
+const SidebarGroupContext = React.createContext<string | undefined>(undefined);
+
 const SidebarGroup = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} role="group" data-slot="sidebar-group" className={cn("flex flex-col gap-0.5", className)} {...props} />
-  )
+  ({ className, ...props }, ref) => {
+    const labelId = React.useId();
+    return (
+      <SidebarGroupContext.Provider value={labelId}>
+        <div
+          ref={ref}
+          role="group"
+          // Your own aria-label wins; without a SidebarGroupLabel the reference is ignored
+          aria-labelledby={props["aria-label"] ? undefined : labelId}
+          data-slot="sidebar-group"
+          className={cn("flex flex-col gap-0.5", className)}
+          {...props}
+        />
+      </SidebarGroupContext.Provider>
+    );
+  }
 );
 SidebarGroup.displayName = "SidebarGroup";
 
 const SidebarGroupLabel = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div
-      ref={ref}
-      data-slot="sidebar-group-label"
-      className={cn(
-        "px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-[var(--orbit-muted-foreground)]",
-        // Folded rail: no room for words, screen readers still hear the group
-        "group-data-[collapsed=true]/sidebar:sr-only",
-        className
-      )}
-      {...props}
-    />
-  )
+  ({ className, ...props }, ref) => {
+    const id = React.useContext(SidebarGroupContext);
+    return (
+      <div
+        ref={ref}
+        id={id}
+        data-slot="sidebar-group-label"
+        className={cn(
+          "px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-[var(--orbit-muted-foreground)]",
+          // Folded rail: no room for words, screen readers still hear the group
+          "group-data-[collapsed=true]/sidebar:sr-only",
+          className
+        )}
+        {...props}
+      />
+    );
+  }
 );
 SidebarGroupLabel.displayName = "SidebarGroupLabel";
 

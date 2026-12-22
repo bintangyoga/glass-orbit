@@ -48,7 +48,7 @@ This skill was generated from glass-orbit 0.23.2. Its files are rewritten when t
 | `app-shell` | Dashboard frame: sidebar rail that folds to icons on desktop, drawer from the left on mobile | `AppShell`, `AppShellBody`, `AppShellHeader`, `AppShellMain`, `Sidebar`, `SidebarCollapseButton`, … | [app-shell.md](references/components/app-shell.md) |
 | `badge` | Small glass status label | `Badge`, `badgeVariants` | [badge.md](references/components/badge.md) |
 | `bottom-navigation` | Tab bar at the bottom of the phone screen, safe-area aware, hidden on desktop | `BottomNavigation`, `BottomNavigationItem`, `BottomNavigationIcon`, `BottomNavigationLabel`, `BottomNavigationBadge`, `BottomNavigationSpacer`, … | [bottom-navigation.md](references/components/bottom-navigation.md) |
-| `bulk-action-bar` | Actions for selected table rows: bottom bar on mobile, floating pill on desktop | `BulkActionBar` | [bulk-action-bar.md](references/components/bulk-action-bar.md) |
+| `bulk-action-bar` | Actions for selected table rows: bottom bar on mobile, floating pill on desktop | `BulkActionBar`, `focusFirstAvailable` | [bulk-action-bar.md](references/components/bulk-action-bar.md) |
 | `button` | Glass gradient button with a render prop | `Button`, `buttonVariants` | [button.md](references/components/button.md) |
 | `calendar` | Month grid with keyboard support and Intl names, no date library | `Calendar`, `startOfDay`, `addDays`, `addMonths`, `isSameDay` | [calendar.md](references/components/calendar.md) |
 | `card` | Glass surface with header, content and footer parts | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, … | [card.md](references/components/card.md) |
@@ -58,7 +58,7 @@ This skill was generated from glass-orbit 0.23.2. Its files are rewritten when t
 | `color-picker` | Glass colour picker: area, hue, hex/RGB, eyedropper, swatches; sheet on mobile | `ColorPicker`, `ColorPickerTrigger`, `ColorPickerSwatchTrigger`, `ColorPickerContent`, `ColorPickerArea`, `ColorPickerHue`, … | [color-picker.md](references/components/color-picker.md) |
 | `combobox` | Select with a search box for long lists: sheet on mobile, list on desktop | `Combobox`, `ComboboxContent`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxGroupLabel`, `ComboboxItem`, … | [combobox.md](references/components/combobox.md) |
 | `comparison-list` | Ranked rows with a bar and the earlier period's value, each row tappable | `ComparisonList` | [comparison-list.md](references/components/comparison-list.md) |
-| `currency-input` | Money field: thousands grouped as you type (Rp 1.250.000), value kept as a whole number | `CurrencyInput`, `groupSeparator`, `formatCurrencyNumber`, `parseCurrencyInput`, `caretAfterDigits`, `currencyLabel` | [currency-input.md](references/components/currency-input.md) |
+| `currency-input` | Money field: thousands grouped as you type (Rp 1.250.000), value kept as a whole number | `CurrencyInput`, `groupSeparator`, `formatCurrencyNumber`, `parseCurrencyInput`, `readCurrencyEdit`, `caretAfterDigits`, … | [currency-input.md](references/components/currency-input.md) |
 | `date-picker` | Date field with a calendar sheet on mobile, panel on desktop | `DatePicker`, `DatePickerTrigger`, `DatePickerContent`, `DatePickerCalendar`, `DatePickerPresets`, `DatePickerPreset`, … | [date-picker.md](references/components/date-picker.md) |
 | `dialog` | Bottom sheet on mobile, modal on desktop, swipe down to close | `Dialog`, `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent`, `DialogHeader`, … | [dialog.md](references/components/dialog.md) |
 | `dropdown-menu` | Action sheet on mobile, anchored menu on desktop | `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, … | [dropdown-menu.md](references/components/dropdown-menu.md) |
@@ -77,7 +77,7 @@ This skill was generated from glass-orbit 0.23.2. Its files are rewritten when t
 | `responsive-sheet` | Old name for dialog, kept so existing imports work | `ResponsiveSheet`, `ResponsiveSheetTrigger`, `ResponsiveSheetContent`, `ResponsiveSheetHeader`, `ResponsiveSheetFooter`, `ResponsiveSheetTitle`, … | [responsive-sheet.md](references/components/responsive-sheet.md) |
 | `select` | Pick one option: sheet with big rows on mobile, list on desktop | `Select`, `SelectGroup`, `SelectValue`, `SelectTrigger`, `SelectContent`, `SelectItem`, … | [select.md](references/components/select.md) |
 | `skeleton` | Loading placeholders with a soft shimmer, still with reduced motion | `Skeleton`, `SkeletonText`, `skeletonVariants` | [skeleton.md](references/components/skeleton.md) |
-| `stat-card` | One number with its change since the period before, two to a row on mobile | `StatCard`, `StatCardGrid`, `percentChange`, `formatPercentChange` | [stat-card.md](references/components/stat-card.md) |
+| `stat-card` | One number with its change since the period before, two to a row on mobile | `StatCard`, `StatCardGrid`, `percentChange`, `formatPercentChange`, `estimateValueWidth` | [stat-card.md](references/components/stat-card.md) |
 | `switch` | On/off toggle sized for touch, with a sliding thumb | `Switch`, `switchVariants` | [switch.md](references/components/switch.md) |
 | `table` | Composable table that folds rows, stacks into cards or scrolls on mobile | `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, … | [table.md](references/components/table.md) |
 | `tabs` | Swipeable glass segmented tabs | `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`, `tabsListVariants` | [tabs.md](references/components/tabs.md) |
@@ -98,6 +98,7 @@ This skill was generated from glass-orbit 0.23.2. Its files are rewritten when t
 | [Motion](references/motion.md) | Glass Orbit moves calmly by default. Switch to the bouncy preset for a small overshoot that settles, or tune each animation with CSS variables. Closing always stays quick. |
 | [Icons](references/icons.md) | Glass Orbit has no icon set of its own. For animated icons, use iconimotion: icons that draw in and move a little on hover, with pure CSS. They take the colour of the text around them, so they fit every glass-orbit component in light and dark mode. |
 | [Illustrations](references/illustrations.md) | 32 illustrations for empty states, dialogs, onboarding and status moments, each with a mini spot for small places and more scenes of the same subject. Each one can move, and you control when and how fast. Search, pick an accent, then copy the SVG or download it. |
+| [Haptics test](references/haptics.md) | Check if your phone vibrates, and why not. Built for the haptic prop on the charts. |
 
 ## Styles and helpers
 

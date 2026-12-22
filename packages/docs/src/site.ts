@@ -269,6 +269,11 @@ export const pages: PageMeta[] = [
     title: "Web View — Glass Orbit",
     description: "React helpers for apps in a web view or in-app browser: safe area for the notch and status bar, keyboard-aware viewport height, web view detection and an iOS scroll lock.",
   },
+  {
+    path: "/docs/haptics",
+    title: "Haptics test — Glass Orbit",
+    description: "Test phone vibration in the browser: see if navigator.vibrate works, buzz on tap and on drag, and find out why a phone does not vibrate.",
+  },
 ];
 
 export const notFoundMeta: PageMeta = {

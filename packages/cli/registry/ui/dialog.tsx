@@ -29,7 +29,8 @@ import { cn } from "@/lib/utils";
  * </Dialog>
  *
  * Long content: put it in <DialogBody>. Then only the body scrolls, and the header,
- * footer, handle and close button stay where they are.
+ * footer, handle and close button stay where they are. The parts may sit in one
+ * wrapper, such as a <form>, with no classes of its own.
  *
  * @see https://orbit.bintangyoga.dev/docs/components/dialog
  */
@@ -146,6 +147,13 @@ const dialogContentVariants = cva(
     // With a DialogBody inside, the content stops scrolling as a whole: it becomes a
     // column and only the body scrolls, so header and footer stay in place.
     "has-[>[data-slot=dialog-body]]:flex has-[>[data-slot=dialog-body]]:flex-col has-[>[data-slot=dialog-body]]:overflow-hidden",
+    // The same when the parts sit in one wrapper, such as a <form>.
+    "has-[>*>[data-slot=dialog-body]]:flex has-[>*>[data-slot=dialog-body]]:flex-col has-[>*>[data-slot=dialog-body]]:overflow-hidden",
+    // That wrapper becomes the column, even over a `grid` class of its own (hidden wrappers
+    // stay hidden). Its gap is the dialog's; :where() lets a gap class on it win.
+    "[&>*:not([hidden]):not(.hidden):has(>[data-slot=dialog-body])]:flex [&>*:has(>[data-slot=dialog-body])]:flex-col",
+    "[&>*:has(>[data-slot=dialog-body])]:min-h-0 [&>*:has(>[data-slot=dialog-body])]:flex-auto",
+    "[:where(&>*:has(>[data-slot=dialog-body]))]:gap-[inherit]",
   ].join(" "),
   {
     variants: {
@@ -198,6 +206,8 @@ export interface DialogContentProps
     VariantProps<typeof dialogContentVariants> {
   /** Render the default close (X) button. Set false to hide it or to place your own <DialogCloseButton> / <DialogClose>. */
   showCloseButton?: boolean;
+  /** Label of the default close button, for screen readers. Default: "Close" */
+  closeLabel?: string;
   /** Render the default drag handle on the sheet. Set false to hide it or to place your own <DialogHandle>. */
   showHandle?: boolean;
   /** Let people swipe the sheet down by its handle to close it. Default: true */
@@ -220,6 +230,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
       variant,
       size,
       showCloseButton = true,
+      closeLabel,
       showHandle = true,
       swipeToClose = true,
       ...props
@@ -253,7 +264,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
           <DialogContentContext.Provider value={context}>
             {showHandle && <DialogHandle />}
             {children}
-            {showCloseButton && <DialogCloseButton />}
+            {showCloseButton && <DialogCloseButton label={closeLabel} />}
           </DialogContentContext.Provider>
         </DialogPrimitive.Popup>
       </DialogPortal>
