@@ -6,6 +6,7 @@ version can contain breaking changes).
 
 ## Unreleased
 
+- Docs (GORB-23): a Haptics test page (`/docs/haptics`) that shows whether a phone can vibrate, buzzes on tap and on drag, and explains why it might not.
 - Docs (GORB-22): the File Upload demos (One file, Start it yourself, Glass off) now look and behave differently from the default demo.
 - Added (GORB-20): `FileUpload` with composable parts (dropzone, trigger, list, item parts), `useFileUpload`, `uploadFile` and real upload progress; and `Progress` with `ProgressCircle`.
 - Changed (GORB-19): the active primary tab has the same top and bottom shine lines as the primary button.

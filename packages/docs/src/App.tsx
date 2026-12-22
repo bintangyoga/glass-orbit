@@ -51,6 +51,7 @@ import BulkActionBarPage from "@/pages/docs/components/bulk-action-bar";
 import PrintDocPage from "@/pages/docs/components/print";
 import TooltipPage from "@/pages/docs/components/tooltip";
 import WebViewPage from "@/pages/docs/web-view";
+import HapticsPage from "@/pages/docs/haptics";
 import IconsPage from "@/pages/docs/icons";
 import IllustrationsPage from "@/pages/docs/illustrations";
 import { WebViewSetup } from "@registry/webview";
@@ -120,6 +121,7 @@ function DocRoutes() {
       <Route path="/docs/components/print" element={<PrintDocPage />} />
       <Route path="/docs/components/tooltip" element={<TooltipPage />} />
       <Route path="/docs/web-view" element={<WebViewPage />} />
+      <Route path="/docs/haptics" element={<HapticsPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
