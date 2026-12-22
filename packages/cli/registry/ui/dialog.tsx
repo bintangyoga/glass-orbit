@@ -32,6 +32,10 @@ import { cn } from "@/lib/utils";
  * footer, handle and close button stay where they are. The parts may sit in one
  * wrapper, such as a <form>, with no classes of its own.
  *
+ * Drawer: <DialogContent layout="drawer"> is the same sheet on phones, and from 768px up
+ * a full-height panel on the right edge (side="left" for the left one). Add modal={false}
+ * to Dialog to leave the page next to it usable, for filters that update a list.
+ *
  * @see https://orbit.bintangyoga.dev/docs/components/dialog
  */
 
@@ -59,18 +63,53 @@ function asChildToRender<P extends { children?: React.ReactNode; render?: unknow
 // ── Root: also gives the content a way to close itself after a swipe ──
 const DialogCloseContext = React.createContext<() => void>(() => {});
 
+// ── A drawer with modal={false} is only non-modal next to the page, so the root asks for the width ──
+const DESKTOP_QUERY = "(min-width: 768px)";
+const never = () => () => {};
+function subscribeDesktop(onChange: () => void) {
+  const query = window.matchMedia(DESKTOP_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+/** Tells the content whether the page stays usable, and the root that its content is a drawer. */
+const DialogDrawerContext = React.createContext<{ modal: DialogProps["modal"]; setDrawer: (drawer: boolean) => void }>({
+  modal: true,
+  setDrawer: () => {},
+});
+
+const useIsoLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+
 type DialogProps = DialogPrimitive.Root.Props;
 
-function Dialog({ actionsRef: actionsRefProp, ...props }: DialogProps) {
+function Dialog({ actionsRef: actionsRefProp, modal, disablePointerDismissal, ...props }: DialogProps) {
   const ownActionsRef = React.useRef<DialogPrimitive.Root.Actions | null>(null);
   const actionsRef = actionsRefProp ?? ownActionsRef;
   // Closes through Base UI, so onOpenChange fires (reason "imperative-action") in both
   // controlled and uncontrolled use.
   const close = React.useCallback(() => actionsRef.current?.close(), [actionsRef]);
 
+  // A non-modal drawer is a normal, modal sheet on phones. On desktop a press on the page
+  // does not close it, unless you pass disablePointerDismissal={false}.
+  const [drawer, setDrawer] = React.useState(false);
+  const besidePage = drawer && modal === false;
+  const isDesktop = React.useSyncExternalStore(
+    besidePage ? subscribeDesktop : never,
+    () => besidePage && window.matchMedia(DESKTOP_QUERY).matches,
+    () => false
+  );
+  const drawerContext = React.useMemo(() => ({ modal, setDrawer }), [modal]);
+
   return (
     <DialogCloseContext.Provider value={close}>
-      <DialogPrimitive.Root actionsRef={actionsRef} {...props} />
+      <DialogDrawerContext.Provider value={drawerContext}>
+        <DialogPrimitive.Root
+          actionsRef={actionsRef}
+          modal={besidePage && !isDesktop ? true : modal}
+          disablePointerDismissal={disablePointerDismissal ?? (besidePage && isDesktop ? true : undefined)}
+          {...props}
+        />
+      </DialogDrawerContext.Provider>
     </DialogCloseContext.Provider>
   );
 }
@@ -135,6 +174,23 @@ const MODAL = [
   "rounded-[calc(var(--orbit-radius)*1.5)] p-6",
 ];
 
+// The drawer: the sheet below 768px, a full-height panel on one edge from there up. It slides
+// with a transition, not a keyframe, so apps with older motion styles need no new CSS: the
+// sheet animation those give it is switched off (hence the !).
+// A bouncy opening overshoots, so the panel runs on past its edge by --orbit-sheet-overscroll.
+const DRAWER = [
+  ...SHEET,
+  "md:top-0 md:mb-0 md:max-h-none md:max-w-[calc(100vw-4rem+var(--orbit-sheet-overscroll,0px))]",
+  "md:flex md:flex-col md:[:where(&>*)]:shrink-0",
+  "md:rounded-none md:border-y-0",
+  "md:pt-[max(1.5rem,var(--orbit-safe-top,env(safe-area-inset-top,0px)))] md:pb-[max(1.5rem,var(--orbit-safe-bottom,env(safe-area-inset-bottom,0px)))]",
+  "md:!animate-none motion-safe:md:[transition:transform_var(--orbit-duration-sheet,360ms)_var(--orbit-ease-sheet,cubic-bezier(0.32,0.72,0,1))]",
+  "motion-safe:md:data-[ending-style]:[transition:transform_240ms_cubic-bezier(0.32,0.72,0,1)]",
+  // Short content with a footer inside one wrapper, such as a form: the wrapper fills the panel
+  "md:[&>*:not([hidden]):not(.hidden):has(>[data-slot=dialog-footer])]:flex md:[&>*:has(>[data-slot=dialog-footer])]:flex-col",
+  "md:[&>*:has(>[data-slot=dialog-footer])]:grow md:[:where(&>*:has(>[data-slot=dialog-footer]))]:gap-[inherit]",
+];
+
 const dialogContentVariants = cva(
   [
     // One column that may shrink to the dialog's width (minmax(0,1fr)), long words
@@ -157,7 +213,7 @@ const dialogContentVariants = cva(
   ].join(" "),
   {
     variants: {
-      /** Where it sits: responsive (sheet on mobile, modal from md up), always a sheet, or always a modal */
+      /** Where it sits: responsive (sheet on mobile, modal from md up), always a sheet, always a modal, or a drawer (sheet on mobile, side panel from md up) */
       layout: {
         responsive: [
           ...SHEET,
@@ -166,6 +222,12 @@ const dialogContentVariants = cva(
         ].join(" "),
         sheet: SHEET.join(" "),
         modal: MODAL.join(" "),
+        drawer: DRAWER.join(" "),
+      },
+      /** The edge a drawer sits on, from md up */
+      side: {
+        right: "",
+        left: "",
       },
       variant: {
         // Overlay surfaces use the popover color (white in light mode) and are only
@@ -177,7 +239,7 @@ const dialogContentVariants = cva(
         ].join(" "),
         solid: "bg-[var(--orbit-popover)]",
       },
-      /** Width of the modal (the sheet is always full width) */
+      /** Width of the modal or drawer (the sheet is always full width) */
       size: {
         sm: "",
         default: "",
@@ -192,9 +254,39 @@ const dialogContentVariants = cva(
       { layout: "modal", size: "sm", className: "max-w-sm" },
       { layout: "modal", size: "default", className: "max-w-lg" },
       { layout: "modal", size: "lg", className: "max-w-2xl" },
+      { layout: "drawer", size: "sm", className: "md:w-[calc(20rem+var(--orbit-sheet-overscroll,0px))]" },
+      { layout: "drawer", size: "default", className: "md:w-[calc(26.25rem+var(--orbit-sheet-overscroll,0px))]" },
+      { layout: "drawer", size: "lg", className: "md:w-[calc(37.5rem+var(--orbit-sheet-overscroll,0px))]" },
+      {
+        layout: "drawer",
+        side: "right",
+        className: [
+          "md:left-auto md:right-[calc(var(--orbit-sheet-overscroll,0px)*-1)] md:border-r-0 md:rounded-l-[calc(var(--orbit-radius)*1.5)]",
+          "md:pl-6 md:pr-[calc(max(1.5rem,var(--orbit-safe-right,env(safe-area-inset-right,0px)))+var(--orbit-sheet-overscroll,0px))]",
+          "md:shadow-[-8px_0_40px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_35%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-dialog-highlight-opacity,var(--orbit-highlight-opacity))*100%),transparent)]",
+          "motion-safe:md:data-[starting-style]:[transform:translate3d(100%,0,0)] motion-safe:md:data-[ending-style]:[transform:translate3d(100%,0,0)]",
+        ].join(" "),
+      },
+      {
+        layout: "drawer",
+        side: "left",
+        className: [
+          "md:right-auto md:left-[calc(var(--orbit-sheet-overscroll,0px)*-1)] md:border-l-0 md:rounded-r-[calc(var(--orbit-radius)*1.5)]",
+          "md:pr-6 md:pl-[calc(max(1.5rem,var(--orbit-safe-left,env(safe-area-inset-left,0px)))+var(--orbit-sheet-overscroll,0px))]",
+          "md:shadow-[8px_0_40px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_35%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-dialog-highlight-opacity,var(--orbit-highlight-opacity))*100%),transparent)]",
+          "motion-safe:md:data-[starting-style]:[transform:translate3d(-100%,0,0)] motion-safe:md:data-[ending-style]:[transform:translate3d(-100%,0,0)]",
+        ].join(" "),
+      },
+      {
+        layout: "drawer",
+        variant: "glass",
+        className:
+          "md:[[data-orbit-glass=off]_&]:bg-[var(--orbit-popover)] md:[[data-orbit-glass=off]_&]:backdrop-filter-none",
+      },
     ],
     defaultVariants: {
       layout: "responsive",
+      side: "right",
       variant: "glass",
       size: "default",
     },
@@ -214,12 +306,17 @@ export interface DialogContentProps
   swipeToClose?: boolean;
 }
 
+type DialogLayout = "responsive" | "sheet" | "modal" | "drawer";
+/** Layouts that are a sheet on phones and something else from md up */
+const isSheetOnPhones = (layout: DialogLayout) => layout === "responsive" || layout === "drawer";
+
 /** Shared by DialogContent and the parts inside it (DialogHandle needs the sheet to move it). */
 const DialogContentContext = React.createContext<{
   contentRef: React.RefObject<HTMLDivElement | null>;
-  layout: "responsive" | "sheet" | "modal";
+  layout: DialogLayout;
+  side: "left" | "right";
   swipeToClose: boolean;
-}>({ contentRef: { current: null }, layout: "responsive", swipeToClose: false });
+}>({ contentRef: { current: null }, layout: "responsive", side: "right", swipeToClose: false });
 
 const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
   (
@@ -227,6 +324,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
       className,
       children,
       layout = "responsive",
+      side,
       variant,
       size,
       showCloseButton = true,
@@ -247,18 +345,37 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
       [forwardedRef]
     );
     const context = React.useMemo(
-      () => ({ contentRef, layout: layout ?? "responsive", swipeToClose }),
-      [layout, swipeToClose]
+      () => ({ contentRef, layout: layout ?? "responsive", side: side ?? "right", swipeToClose }),
+      [layout, side, swipeToClose]
     );
+
+    const { modal, setDrawer } = React.useContext(DialogDrawerContext);
+    const drawer = layout === "drawer";
+    useIsoLayoutEffect(() => {
+      if (!drawer) return;
+      setDrawer(true);
+      return () => setDrawer(false);
+    }, [drawer, setDrawer]);
 
     return (
       <DialogPortal>
-        <DialogOverlay />
+        <DialogOverlay
+          className={
+            drawer
+              ? cn(
+                  // Half as strong as a modal's and with no blur, so the page stays readable
+                  "md:bg-[color:var(--orbit-drawer-overlay,color-mix(in_srgb,var(--orbit-overlay,rgb(0_0_0/0.50))_50%,transparent))] md:backdrop-filter-none",
+                  modal === false && "md:hidden"
+                )
+              : undefined
+          }
+        />
         <DialogPrimitive.Popup
           ref={ref}
           data-slot="dialog-content"
           data-layout={layout}
-          className={cn(dialogContentVariants({ layout, variant, size }), className)}
+          data-side={drawer ? (side ?? "right") : undefined}
+          className={cn(dialogContentVariants({ layout, side, variant, size }), className)}
           {...props}
         >
           <DialogContentContext.Provider value={context}>
@@ -273,7 +390,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
 );
 DialogContent.displayName = "DialogContent";
 
-// ── Handle: the grab bar on top of the sheet (hidden where the dialog is a modal) ──
+// ── Handle: the grab bar on top of the sheet (hidden where the dialog is a modal or a drawer) ──
 const DialogHandle = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, children, ...props }, ref) => {
     const { contentRef, layout, swipeToClose } = React.useContext(DialogContentContext);
@@ -290,7 +407,7 @@ const DialogHandle = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
           // small). The negative bottom margin keeps the space above the content as it was.
           "-mx-5 -mt-2 -mb-4 flex h-11 shrink-0 touch-none items-center justify-center",
           swipeToClose && "cursor-grab active:cursor-grabbing",
-          layout === "responsive" && "md:hidden",
+          isSheetOnPhones(layout) && "md:hidden",
           className
         )}
         {...props}
@@ -309,7 +426,7 @@ const DialogCloseButton = React.forwardRef<
   HTMLButtonElement,
   WithClassName<DialogPrimitive.Close.Props> & { label?: string }
 >(({ className, children, label = "Close", ...props }, ref) => {
-  const { layout } = React.useContext(DialogContentContext);
+  const { layout, side } = React.useContext(DialogContentContext);
   return (
     <DialogPrimitive.Close
       ref={ref}
@@ -328,6 +445,11 @@ const DialogCloseButton = React.forwardRef<
         "[&_svg]:size-5 md:[&_svg]:size-4 [-webkit-tap-highlight-color:transparent]",
         layout !== "modal" && "top-5",
         layout === "responsive" && "md:top-3",
+        // Clear of a status bar, and of the part of the panel that runs past its edge
+        layout === "drawer" && "md:top-[max(0.75rem,var(--orbit-safe-top,env(safe-area-inset-top,0px)))]",
+        layout === "drawer" &&
+          side === "right" &&
+          "md:right-[calc(max(0.75rem,var(--orbit-safe-right,env(safe-area-inset-right,0px)))+var(--orbit-sheet-overscroll,0px))]",
         className
       )}
       {...props}
@@ -346,7 +468,7 @@ DialogCloseButton.displayName = "DialogCloseButton";
 function useSwipeToClose(
   contentRef: React.RefObject<HTMLDivElement | null>,
   enabled: boolean,
-  /** For grab areas that stay visible on the desktop modal: ignore drags there, and on buttons, links and fields */
+  /** For grab areas that stay visible on the desktop modal or drawer: ignore drags there, and on buttons, links and fields */
   sheetOnly = false
 ) {
   const close = React.useContext(DialogCloseContext);
@@ -424,7 +546,7 @@ const DialogHeader = ({ className, ...props }: React.ComponentProps<"div">) => {
       className={cn(
         "flex shrink-0 flex-col gap-1.5 pr-10 text-left",
         swipeToClose && layout === "sheet" && "touch-none",
-        swipeToClose && layout === "responsive" && "touch-none md:touch-auto",
+        swipeToClose && isSheetOnPhones(layout) && "touch-none md:touch-auto",
         className
       )}
       {...props}
@@ -452,7 +574,7 @@ const DialogBody = ({ className, ...props }: React.ComponentProps<"div">) => {
         "-my-4 py-4 [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_1rem,#000_calc(100%_-_1rem),transparent)] [mask-image:linear-gradient(to_bottom,transparent,#000_1rem,#000_calc(100%_-_1rem),transparent)]",
         layout === "modal" && "-mx-6 px-6",
         layout === "sheet" && "-mx-5 px-5",
-        layout === "responsive" && "-mx-5 px-5 md:-mx-6 md:px-6",
+        isSheetOnPhones(layout) && "-mx-5 px-5 md:-mx-6 md:px-6",
         className
       )}
       {...props}
@@ -462,17 +584,22 @@ const DialogBody = ({ className, ...props }: React.ComponentProps<"div">) => {
 DialogBody.displayName = "DialogBody";
 
 // ── Footer: stacked full-width buttons on mobile, a right-aligned row from md up ──
-const DialogFooter = ({ className, ...props }: React.ComponentProps<"div">) => (
-  <div
-    data-slot="dialog-footer"
-    className={cn(
-      "flex shrink-0 flex-col-reverse gap-2 pt-2 [&>*]:w-full",
-      "md:flex-row md:justify-end md:[&>*]:w-auto",
-      className
-    )}
-    {...props}
-  />
-);
+const DialogFooter = ({ className, ...props }: React.ComponentProps<"div">) => {
+  const { layout } = React.useContext(DialogContentContext);
+  return (
+    <div
+      data-slot="dialog-footer"
+      className={cn(
+        "flex shrink-0 flex-col-reverse gap-2 pt-2 [&>*]:w-full",
+        "md:flex-row md:justify-end md:[&>*]:w-auto",
+        // At the bottom edge of a drawer, also when its content is short
+        layout === "drawer" && "md:mt-auto",
+        className
+      )}
+      {...props}
+    />
+  );
+};
 DialogFooter.displayName = "DialogFooter";
 
 // ── Title ──

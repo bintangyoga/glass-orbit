@@ -6,7 +6,7 @@
 /*
  * Motion is tuned with --orbit-* variables. Each one falls back to the default
  * written next to it, so nothing changes until you set one:
- *   --orbit-ease-sheet / --orbit-duration-sheet        sheet opening (cubic-bezier(0.32,0.72,0,1) / 360ms)
+ *   --orbit-ease-sheet / --orbit-duration-sheet        sheet and side drawer opening (cubic-bezier(0.32,0.72,0,1) / 360ms)
  *   --orbit-ease-snap / --orbit-duration-snap          sheet springing back after a drag (same curve / 240ms)
  *   --orbit-ease-modal / --orbit-duration-modal        modal opening (ease-out / 200ms)
  *   --orbit-modal-scale                                modal starts at this size (0.96)
