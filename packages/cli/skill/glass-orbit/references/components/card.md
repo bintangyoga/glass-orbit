@@ -47,6 +47,14 @@ render turns the card into your own element; interactive adds hover and press fe
 </Card>
 ```
 
+## Heading level
+
+CardTitle is an h3. Give it another level with render when the card sits straight under the page title; the look stays the same.
+
+```tsx
+<CardTitle render={<h2 />}>Bookings</CardTitle>
+```
+
 ## Installation
 
 ```bash
@@ -68,4 +76,5 @@ import {
 | `variant` | `"glass" \| "solid" \| "outline"` | default glass |
 | `interactive` | `boolean` | hover and press feedback for clickable cards |
 | `render` | `ReactElement \| function` | render as your own element, e.g. a link (Base UI render prop) |
+| `CardTitle render` | `ReactElement \| function` | another heading level, e.g. <h2 />; default h3 |
 | `asChild` | `boolean` | deprecated alias of render, still works |

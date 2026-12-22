@@ -1,6 +1,6 @@
 # Input
 
-A glass text field. 44px tall with 16px text on phones, so iOS Safari doesn't zoom in when you tap it.
+A glass text field. 44px tall with 17px text on phones, so iOS Safari doesn't zoom in when you tap it.
 
 Docs: https://orbit.bintangyoga.dev/docs/components/input
 

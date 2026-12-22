@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { AlertCircle, ChevronLeft, ChevronRight, ImagePlus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -17,8 +18,10 @@ import { cn } from "@/lib/utils";
  *   onValueChange={setPhotos}
  *   maxFiles={8}
  *   maxSize={5 * 1024 * 1024}
- *   onReject={(rejected) => toast.error(`${rejected.length} file was not added`)}
  * />
+ *
+ * In a <Field> (glass-orbit add field) the label, hint and error are linked to the file
+ * input, and the Field's `invalid` and `disabled` apply here too.
  *
  * The component only holds the list; uploading is yours. New photos come with a
  * preview URL (URL.createObjectURL) and their File; send the file, then set
@@ -31,8 +34,9 @@ import { cn } from "@/lib/utils";
  * label for screen readers. On desktop you can also drop files on the grid and
  * drag photos to reorder them. Moves and removals are read out ("Photo moved to
  * position 1 of 4"). Three to a row on phones, four from 640px, five from 768px.
- * Files that are not images, too big or past maxFiles go to onReject with a reason
- * and are not added. All words can be changed with `labels`.
+ * Files that are not images, too big or past maxFiles are not added, and a short message
+ * under the grid says why. With onReject you get them with a reason and show your own
+ * message instead; showRejected keeps the built-in one. All words can be changed with `labels`.
  *
  * @see https://orbit.bintangyoga.dev/docs/components/image-upload
  */
@@ -118,6 +122,14 @@ export function createImageItems(files: readonly File[]): ImageUploadItem[] {
   }));
 }
 
+/** One line per reason, e.g. "clip.mov is not an allowed type." */
+export function rejectionMessages(rejected: readonly ImageRejection[], words: ImageUploadLabels["rejected"]) {
+  return (["type", "size", "count"] as const).flatMap((reason) => {
+    const names = rejected.filter((entry) => entry.reason === reason).map((entry) => entry.file.name);
+    return names.length ? [words[reason](names)] : [];
+  });
+}
+
 export interface ImageUploadLabels {
   add: string;
   addHint: string;
@@ -131,6 +143,8 @@ export interface ImageUploadLabels {
   added: (count: number, total: number) => string;
   uploading: string;
   failed: string;
+  /** Why files were not added; gets the names of the files turned away for that reason. */
+  rejected: Record<ImageRejectReason, (names: string[]) => string>;
 }
 
 const DEFAULT_LABELS: ImageUploadLabels = {
@@ -146,6 +160,12 @@ const DEFAULT_LABELS: ImageUploadLabels = {
   added: (count, total) => `${count} added. ${total} in all`,
   uploading: "Uploading",
   failed: "Upload failed",
+  rejected: {
+    type: (names) => (names.length === 1 ? `${names[0]} is not an allowed type.` : `${names.length} files are not an allowed type.`),
+    size: (names) => (names.length === 1 ? `${names[0]} is too big.` : `${names.length} files are too big.`),
+    count: (names) =>
+      names.length === 1 ? `${names[0]} was not added: too many photos.` : `${names.length} files were not added: too many photos.`,
+  },
 };
 
 export interface ImageUploadProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
@@ -154,8 +174,10 @@ export interface ImageUploadProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   onValueChange?: (items: ImageUploadItem[]) => void;
   /** Called with the new items only, e.g. to start their uploads. */
   onAdd?: (added: ImageUploadItem[]) => void;
-  /** Files that were not added, with the reason. */
+  /** Files that were not added, with the reason. Replaces the built-in message. */
   onReject?: (rejected: ImageRejection[]) => void;
+  /** Show the built-in message for files that were not added. Default: when there is no onReject. */
+  showRejected?: boolean;
   /** Default "image/*". */
   accept?: string;
   /** Most photos in the list. Default 10. */
@@ -163,11 +185,13 @@ export interface ImageUploadProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   /** Largest file in bytes. */
   maxSize?: number;
   disabled?: boolean;
+  /** Error look, also set by <Field invalid>. */
+  invalid?: boolean;
   /** Words on screen and for screen readers. */
   labels?: Partial<ImageUploadLabels>;
   /** Shown under the add text, e.g. "JPG or PNG, up to 5 MB". */
   description?: React.ReactNode;
-  /** id of the file input, for a Field label. */
+  /** id of the file input, for a label of your own. A Field label links by itself. */
   inputId?: string;
 }
 
@@ -181,7 +205,14 @@ const tileButton = cn(
   "size-8 md:size-7 [&_svg]:size-4"
 );
 
-const ImageUpload = React.forwardRef<HTMLDivElement, ImageUploadProps>(
+type InputProps = React.ComponentPropsWithRef<"input">;
+
+interface ImageUploadRootProps extends Omit<ImageUploadProps, "inputId"> {
+  /** From the Field: id, name for screen readers, error and hint. */
+  inputProps: InputProps;
+}
+
+const ImageUploadRoot = React.forwardRef<HTMLDivElement, ImageUploadRootProps>(
   (
     {
       className,
@@ -190,13 +221,15 @@ const ImageUpload = React.forwardRef<HTMLDivElement, ImageUploadProps>(
       onValueChange,
       onAdd,
       onReject,
+      showRejected = !onReject,
       accept = "image/*",
       maxFiles = 10,
       maxSize,
       disabled = false,
+      invalid = false,
       labels: labelsProp,
       description,
-      inputId,
+      inputProps,
       ...props
     },
     ref
@@ -208,8 +241,9 @@ const ImageUpload = React.forwardRef<HTMLDivElement, ImageUploadProps>(
     const [announcement, setAnnouncement] = React.useState("");
     const [dragOver, setDragOver] = React.useState(false);
     const [dragIndex, setDragIndex] = React.useState<number | null>(null);
-    const autoId = React.useId();
-    const fileInputId = inputId ?? `${autoId}-input`;
+    const [rejections, setRejections] = React.useState<ImageRejection[]>([]);
+    const rootRef = React.useRef<HTMLDivElement | null>(null);
+    React.useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
     // After a move, put focus back on the same button of the same photo
     const focusAfter = React.useRef<{ id: string; action: "earlier" | "later" } | null>(null);
     const tileRefs = React.useRef(new Map<string, HTMLLIElement>());
@@ -237,6 +271,7 @@ const ImageUpload = React.forwardRef<HTMLDivElement, ImageUploadProps>(
         maxSize,
         remaining: Math.max(0, maxFiles - items.length),
       });
+      setRejections(rejected);
       if (rejected.length) onReject?.(rejected);
       if (!accepted.length) return;
       const added = createImageItems(accepted);
@@ -252,6 +287,7 @@ const ImageUpload = React.forwardRef<HTMLDivElement, ImageUploadProps>(
       if (item.src.startsWith("blob:")) URL.revokeObjectURL(item.src);
       const next = items.filter((_, i) => i !== index);
       set(next);
+      setRejections([]);
       setAnnouncement(labels.removed(next.length));
       // Focus the next photo's remove button, or the add tile
       const neighbour = next[index] ?? next[index - 1];
@@ -259,7 +295,7 @@ const ImageUpload = React.forwardRef<HTMLDivElement, ImageUploadProps>(
         const tile = neighbour ? tileRefs.current.get(neighbour.id) : undefined;
         const target =
           tile?.querySelector<HTMLButtonElement>('[data-action="remove"]') ??
-          document.getElementById(fileInputId);
+          rootRef.current?.querySelector<HTMLInputElement>('[data-slot="image-upload-input"]');
         target?.focus();
       });
     };
@@ -277,8 +313,9 @@ const ImageUpload = React.forwardRef<HTMLDivElement, ImageUploadProps>(
 
     return (
       <div
-        ref={ref}
+        ref={rootRef}
         data-slot="image-upload"
+        data-invalid={invalid ? "" : undefined}
         data-disabled={disabled ? "" : undefined}
         data-dragging={dragOver ? "" : undefined}
         onDragOver={(event) => {
@@ -430,7 +467,6 @@ const ImageUpload = React.forwardRef<HTMLDivElement, ImageUploadProps>(
           {!full && (
             <li className={cn(items.length === 0 && "col-span-full")}>
               <label
-                htmlFor={fileInputId}
                 data-slot="image-upload-dropzone"
                 className={cn(
                   "flex size-full cursor-[var(--orbit-cursor,pointer)] flex-col items-center justify-center gap-1.5 rounded-[var(--orbit-radius)] border-2 border-dashed border-[color-mix(in_srgb,var(--orbit-foreground)_20%,transparent)] p-3 text-center",
@@ -438,6 +474,7 @@ const ImageUpload = React.forwardRef<HTMLDivElement, ImageUploadProps>(
                   "has-[:focus-visible]:border-[var(--orbit-ring)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--orbit-ring)]",
                   "[[data-dragging]_&]:border-[var(--orbit-primary)] [[data-dragging]_&]:bg-[color-mix(in_srgb,var(--orbit-primary)_8%,transparent)]",
                   "[[data-disabled]_&]:pointer-events-none",
+                  invalid && "border-[var(--orbit-destructive)]",
                   items.length === 0 ? "min-h-40 py-8 sm:min-h-44" : "aspect-square"
                 )}
               >
@@ -450,7 +487,11 @@ const ImageUpload = React.forwardRef<HTMLDivElement, ImageUploadProps>(
                 )}
                 {items.length === 0 && description != null && <span className="text-xs">{description}</span>}
                 <input
-                  id={fileInputId}
+                  {...inputProps}
+                  // The picked files live in `value`, so the input itself sends nothing with a form
+                  name={undefined}
+                  aria-invalid={invalid || undefined}
+                  data-slot="image-upload-input"
                   type="file"
                   accept={accept}
                   multiple={maxFiles - items.length > 1}
@@ -466,9 +507,36 @@ const ImageUpload = React.forwardRef<HTMLDivElement, ImageUploadProps>(
             </li>
           )}
         </ul>
+        {showRejected && rejections.length > 0 && (
+          <div role="alert" data-slot="image-upload-rejected" className="mt-2 text-sm text-[var(--orbit-destructive)]">
+            {rejectionMessages(rejections, labels.rejected).map((message) => (
+              <p key={message}>{message}</p>
+            ))}
+          </div>
+        )}
       </div>
     );
   }
+);
+ImageUploadRoot.displayName = "ImageUploadRoot";
+
+// Field.Control links the file input to a Field around it and passes on its state
+const ImageUpload = React.forwardRef<HTMLDivElement, ImageUploadProps>(
+  ({ inputId, disabled = false, invalid = false, ...props }, ref) => (
+    <FieldPrimitive.Control
+      id={inputId}
+      disabled={disabled}
+      render={(control, state) => (
+        <ImageUploadRoot
+          {...props}
+          ref={ref}
+          inputProps={control as InputProps}
+          disabled={state.disabled}
+          invalid={invalid || state.valid === false}
+        />
+      )}
+    />
+  )
 );
 ImageUpload.displayName = "ImageUpload";
 

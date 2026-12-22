@@ -1,6 +1,6 @@
 # Textarea
 
-Several lines of text, styled like Input. 16px text on phones so iOS does not zoom in, with error states and an optional auto-resize.
+Several lines of text, styled like Input. 17px text on phones so iOS does not zoom in, with error states and an optional auto-resize.
 
 Docs: https://orbit.bintangyoga.dev/docs/components/textarea
 

@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
  *   title="Revenue, last 30 days"
  *   data={days}                       // [{ day: "1 Dec", revenue: 13200000 }, …]
  *   index="day"
+ *   indexLabel="Day"
  *   series={[{ key: "revenue", label: "Revenue" }]}
  *   valueFormatter={(v) => rupiah(v)}
  * />
@@ -234,6 +235,8 @@ interface CartesianProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"
   data: Datum[];
   /** Key of the label in each data row (the x axis): a day, an hour, a name. */
   index: string;
+  /** Heading of the label column in the data table for screen readers, e.g. "Day". Default: the `index` key. */
+  indexLabel?: string;
   /** Height of the drawing in px. Default 220. */
   height?: number;
   /** Values in the tooltip and table. Default: the locale's number format. */
@@ -442,6 +445,7 @@ function Cartesian(props: (LineChartProps | BarChartProps) & { kind: Kind; defau
     summary,
     data,
     index,
+    indexLabel = index,
     series: seriesProp,
     grid = true,
     legend,
@@ -494,7 +498,7 @@ function Cartesian(props: (LineChartProps | BarChartProps) & { kind: Kind; defau
   const showLegend = legend ?? series.length > 1;
 
   const table = {
-    head: [index, ...series.map((x) => x.label)],
+    head: [indexLabel, ...series.map((x) => x.label)],
     rows: data.map((d, i) => [label(i), ...series.map((x) => (numberAt(d, x.key) == null ? "" : fmt(numberAt(d, x.key)!)))]),
   };
 

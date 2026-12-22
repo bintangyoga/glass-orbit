@@ -99,7 +99,7 @@ const ProgressIndicator = React.forwardRef<
       "group-data-[tone=danger]/progress:bg-[var(--orbit-destructive)]",
       "transition-[width] duration-[var(--orbit-duration-press,300ms)] ease-[var(--orbit-ease-press,cubic-bezier(0.4,0,0.2,1))]",
       "motion-reduce:transition-none",
-      "data-[indeterminate]:w-1/3 data-[indeterminate]:animate-pulse",
+      "data-[indeterminate]:w-1/3 data-[indeterminate]:animate-pulse motion-reduce:data-[indeterminate]:animate-none",
       className
     )}
     {...props}
