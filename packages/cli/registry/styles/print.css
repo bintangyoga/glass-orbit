@@ -3,7 +3,8 @@
 /*
  * While printArea() runs, <html> gets data-orbit-printing and only the print copy
  * (.orbit-print-root) is printed: the rest of the app is hidden, so a code card or a
- * packing slip comes out alone, at its real size. Each PrintPage is one sheet.
+ * packing slip comes out alone, at its real size. Each PrintPage is one sheet, or
+ * more when its content runs on: printArea() adds the page size and those rules itself.
  * Colours print as they are (backgrounds included) and the page is always light.
  */
 

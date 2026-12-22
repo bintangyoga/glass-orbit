@@ -7,7 +7,7 @@ export default function BadgePage() {
   return (
     <DocPage
       usage={{ use: ["A short status or count next to a label", "Tags such as New or Beta"], avoid: ["Actions: use Button", "Long text: use plain text"] }}
-      accessibility={["A badge is text, so screen readers read it in place.", "Do not rely on colour alone: the label says the same thing."]} title="Badge" description="A small label for status, counts and tags.">
+      accessibility={["A badge is text, so screen readers read it in place.", "Do not rely on colour alone: the label says the same thing.", "With the default theme, status text has a contrast of at least 4.5:1 on the page, card and muted colours."]} title="Badge" description="A small label for status, counts and tags.">
       <DocSection title="Variants">
         <ComponentPreview
           code={`<Badge>Default</Badge>

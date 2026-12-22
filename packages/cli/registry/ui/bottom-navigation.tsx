@@ -36,6 +36,9 @@ import { cn } from "@/lib/utils";
  * overshoot. variant="floating" turns the bar into a glass pill above the home
  * indicator. glass={false} turns the glass off.
  *
+ * While it is fixed it keeps its height in --orbit-bottom-navigation-height on <html>
+ * (unset where the bar is hidden), and Toast reads it to sit above the bar.
+ *
  * @see https://orbit.bintangyoga.dev/docs/components/bottom-navigation
  */
 
@@ -98,6 +101,38 @@ function useSlidingIndicator<T extends HTMLElement>(target: string, measureOf?: 
   return { ref, box };
 }
 
+// The fixed bars on the page and their heights; the tallest one is published.
+const fixedBars = new Map<HTMLElement, number>();
+
+function publishHeights() {
+  const height = Math.max(0, ...Array.from(fixedBars.values()));
+  const { style } = document.documentElement;
+  if (height > 0) style.setProperty("--orbit-bottom-navigation-height", `${height}px`);
+  else style.removeProperty("--orbit-bottom-navigation-height");
+}
+
+/** Keeps --orbit-bottom-navigation-height on <html> while the bar is fixed. A hidden bar counts as 0. */
+function usePublishHeight(enabled: boolean) {
+  const ref = React.useRef<HTMLElement | null>(null);
+  useIsoLayoutEffect(() => {
+    const bar = ref.current;
+    if (!enabled || !bar) return;
+    const measure = () => {
+      fixedBars.set(bar, bar.offsetHeight);
+      publishHeights();
+    };
+    measure();
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    resize?.observe(bar, { box: "border-box" });
+    return () => {
+      resize?.disconnect();
+      fixedBars.delete(bar);
+      publishHeights();
+    };
+  }, [enabled]);
+  return ref;
+}
+
 // Class names are written out in full (no string building), so Tailwind can find them.
 const GLASS_SURFACE = [
   "bg-[color-mix(in_srgb,var(--orbit-card)_72%,transparent)] backdrop-blur-xl backdrop-saturate-150",
@@ -155,7 +190,16 @@ export interface BottomNavigationProps
 }
 
 const BottomNavigation = React.forwardRef<HTMLElement, BottomNavigationProps>(
-  ({ className, listClassName, variant, position, desktop, glass = true, children, ...props }, ref) => {
+  ({ className, listClassName, variant, position = "fixed", desktop, glass = true, children, ...props }, forwardedRef) => {
+    const barRef = usePublishHeight(position === "fixed");
+    const ref = React.useCallback(
+      (node: HTMLElement | null) => {
+        barRef.current = node;
+        if (typeof forwardedRef === "function") forwardedRef(node);
+        else if (forwardedRef) forwardedRef.current = node;
+      },
+      [barRef, forwardedRef]
+    );
     // The pill behind the active icon slides from item to item.
     const { ref: listRef, box } = useSlidingIndicator<HTMLDivElement>(
       '[data-slot="bottom-navigation-item"][data-active]',
