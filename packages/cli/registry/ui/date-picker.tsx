@@ -275,17 +275,19 @@ function DatePicker({
 // ── Trigger ──
 const triggerVariants = cva(
   [
-    "flex w-full min-w-0 items-center gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))] text-left cursor-[var(--orbit-cursor,pointer)]",
+    "flex w-full min-w-0 items-center gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))] text-left cursor-[var(--orbit-cursor,pointer)]",
     "text-[var(--orbit-foreground)] outline-none transition-[border-color,box-shadow] duration-150",
-    "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
-    "data-[popup-open]:border-[var(--orbit-ring)]",
-    "aria-[invalid=true]:border-[var(--orbit-destructive)]",
-    "disabled:cursor-not-allowed disabled:opacity-50",
+    "focus-visible:border-[var(--orbit-ring)] [.dark_&]:focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
+    "data-[popup-open]:border-[var(--orbit-ring)] [.dark_&]:data-[popup-open]:border-[var(--orbit-ring)]",
+    "aria-[invalid=true]:border-[var(--orbit-destructive)] [.dark_&]:aria-[invalid=true]:border-[var(--orbit-destructive)]",
+    // Grey and muted, not faded
+    "disabled:cursor-not-allowed disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))] disabled:text-[var(--orbit-muted-foreground)]",
+    "[.dark_&]:disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
   ].join(" "),
   {
     variants: {
       variant: {
-        glass: "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] backdrop-blur-md",
+        glass: "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] backdrop-blur-md",
         solid: "bg-[var(--orbit-background)]",
       },
       // Same heights as Input and SelectTrigger.
