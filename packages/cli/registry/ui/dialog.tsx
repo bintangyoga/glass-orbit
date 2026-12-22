@@ -57,7 +57,7 @@ function asChildToRender<P extends { children?: React.ReactNode; render?: unknow
 }
 
 // ── Root: also gives the content a way to close itself after a swipe ──
-const DialogCloseContext = React.createContext<() => void>(() => {});
+export const DialogCloseContext = React.createContext<() => void>(() => {});
 
 type DialogProps = DialogPrimitive.Root.Props;
 

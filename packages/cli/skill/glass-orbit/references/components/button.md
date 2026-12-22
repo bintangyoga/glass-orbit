@@ -36,8 +36,25 @@ Exports of `button.tsx`:
 <Button variant="secondary">Secondary</Button>
 <Button variant="outline">Outline</Button>
 <Button variant="ghost">Ghost</Button>
+<Button variant="link">Link</Button>
 <Button variant="destructive">Destructive</Button>
 <Button variant="glass">Glass</Button>
+```
+
+## Link variant
+
+For the quiet action: no fill and no border, underlined on hover. It is as tall as the other buttons, so rows line up, with 4px at the sides; `-mr-1` or `-ml-1` lines its text up with an edge. Going to a page is a link, so pass it with `render`; an action stays a button.
+
+```tsx
+<Button variant="link" size="sm" render={<a href="/docs/components/table" />}>View all <ArrowRight /></Button>
+<Button variant="link"><Plus /> Add another address</Button>
+<Button variant="link" size="lg">Read the guide</Button>
+<Button variant="link" loading>View orders</Button>
+<Button variant="link" disabled>View orders</Button>
+
+<Button>Save</Button>
+<Button variant="outline">Preview</Button>
+<Button variant="link">Discard</Button>
 ```
 
 ## Loading
@@ -124,7 +141,7 @@ export default function Page() {
 
 | Prop | Type | Description |
 | --- | --- | --- |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "glass"` | How the button looks. Default is the brand color with the glass shine. |
+| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "link" \| "destructive" \| "glass"` | How the button looks. Default is the brand color with the glass shine; link is text only, underlined on hover. |
 | `size` | `"sm" \| "default" \| "lg" \| "icon"` | Height and padding. icon is square. |
 | `shape` | `"rounded" \| "pill"` | rounded follows --orbit-radius; pill is fully round. |
 | `disabled` | `boolean` | Fades the button and ignores clicks, also when it renders as a link. |

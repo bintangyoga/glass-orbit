@@ -41,6 +41,17 @@ version can contain breaking changes).
 - Fixed (GORB-25): a disabled tab in Tabs is faded and ignores the pointer, and the indeterminate Progress bar stays still with reduced motion.
 - New (GORB-25): `indexLabel` names the label column of the Chart data table for screen readers, and `CardTitle` takes `render` to set the heading level of a Card.
 - Docs (GORB-25): the "Latest change" line no longer shows raw Markdown marks or the style that 0.15.1 undid. Date Picker no longer says dates can be typed, and Calendar no longer mentions ranges.
+- New (GORB-28): `ConfirmDialog` asks before something happens: a bottom sheet with full-width buttons on phones, a small modal on desktop. The destructive tone starts on Cancel, and `onConfirm` may return a Promise.
+- New (GORB-28): `HelpHint`, a small ? next to a label that opens one or two sentences, on phones too. `layout="responsive"` gives a sheet for longer help.
+- New (GORB-28): `InputGroup`: text, icons and buttons inside one field, with `SearchField`, `PasswordField` and `CopyField` ready made.
+- New (GORB-28): `DescriptionList`: labels with their values in rows, two pairs side by side or as totals, with copy buttons and a dash for empty values.
+- New (GORB-28): `List`: rows with an icon, picture or avatar, a title, a description, a value and actions. A row can be a link, a button or plain.
+- New (GORB-28): `Breadcrumb`, a trail that folds its middle into a menu from 768px up and is one back link on phones, and `PageHeader` with breadcrumb, title, status, description and actions.
+- New (GORB-28): `Accordion` and `Collapsible` open and close with a smooth height; `--orbit-duration-accordion` sets the time.
+- New (GORB-28): `Button` has `variant="link"`, and `Tabs` has `TabsCount`, a count after the label that shows "99+" above `max` and is read out in full.
+- Changed (GORB-28): Input, Textarea, Select, Combobox, Date Picker, Color Picker, Currency Input and OTP Field are near white with a clearer border in the light theme, and grey with muted text while disabled instead of faded. `--orbit-field`, `--orbit-field-border`, `--orbit-field-disabled` and `--orbit-field-disabled-border` change the look. A `bg-*` or `border-*` colour class on a field no longer reaches dark mode: set `--orbit-field` or `--orbit-field-border` there.
+- Fixed (GORB-28): fields side by side stay level when one of them shows an error or a longer hint. An invalid Select, Combobox or date field has a red focus ring, like Input. The close button of Popover sheets is level with the title, RGB values in Color Picker are no longer cut off on phones, and the focus ring shows on the active blue tab.
+- Fixed (GORB-28): `FieldError` text has at least 4.5:1 contrast on the page and on cards, and without text of its own it shows the browser's message instead of an empty line.
 
 ## 0.23.2 (2026-12-20)
 

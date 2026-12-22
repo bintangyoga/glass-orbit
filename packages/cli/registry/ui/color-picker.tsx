@@ -323,17 +323,19 @@ function ColorPicker({
 // ── Triggers ──
 const triggerVariants = cva(
   [
-    "flex w-full min-w-0 items-center gap-2.5 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))] text-left",
+    "flex w-full min-w-0 items-center gap-2.5 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))] text-left",
     "text-[var(--orbit-foreground)] outline-none transition-[border-color,box-shadow] duration-150",
-    "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
-    "data-[popup-open]:border-[var(--orbit-ring)]",
-    "aria-[invalid=true]:border-[var(--orbit-destructive)]",
-    "disabled:cursor-not-allowed disabled:opacity-50",
+    "focus-visible:border-[var(--orbit-ring)] [.dark_&]:focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
+    "data-[popup-open]:border-[var(--orbit-ring)] [.dark_&]:data-[popup-open]:border-[var(--orbit-ring)]",
+    "aria-[invalid=true]:border-[var(--orbit-destructive)] [.dark_&]:aria-[invalid=true]:border-[var(--orbit-destructive)] aria-[invalid=true]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)]",
+    // Grey and muted, not faded
+    "disabled:cursor-not-allowed disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))] disabled:text-[var(--orbit-muted-foreground)]",
+    "[.dark_&]:disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
   ].join(" "),
   {
     variants: {
       variant: {
-        glass: "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] backdrop-blur-md",
+        glass: "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] backdrop-blur-md",
         solid: "bg-[var(--orbit-background)]",
       },
       // Same heights as Input, Select and DatePicker.
@@ -730,14 +732,16 @@ ColorPickerHue.displayName = "ColorPickerHue";
 
 // ── Fields ──
 const BOX = [
-  "flex h-11 min-w-0 items-center gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))] px-3 md:h-9 md:px-2.5",
-  "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] backdrop-blur-md transition-[border-color,box-shadow] duration-150",
-  "focus-within:border-[var(--orbit-ring)] focus-within:ring-[3px] focus-within:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
+  "flex h-11 min-w-0 items-center gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))] px-3 md:h-9 md:px-2.5",
+  "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] backdrop-blur-md transition-[border-color,box-shadow] duration-150",
+  "focus-within:border-[var(--orbit-ring)] [.dark_&]:focus-within:border-[var(--orbit-ring)] focus-within:ring-[3px] focus-within:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
+  "has-[:disabled]:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] has-[:disabled]:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
+  "[.dark_&]:has-[:disabled]:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:has-[:disabled]:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
 ].join(" ");
 
 // 16px on phones so iOS Safari does not zoom in on focus.
 const FIELD =
-  "w-full min-w-0 bg-transparent font-mono text-base tabular-nums text-[var(--orbit-foreground)] outline-none md:text-sm disabled:cursor-not-allowed";
+  "w-full min-w-0 bg-transparent font-mono text-base tabular-nums text-[var(--orbit-foreground)] outline-none md:text-sm disabled:cursor-not-allowed disabled:text-[var(--orbit-muted-foreground)] disabled:opacity-100";
 
 type Format = "hex" | "rgb";
 
@@ -867,7 +871,7 @@ function RgbFields({
   return (
     <div className="grid min-w-0 flex-1 grid-cols-3 gap-1.5">
       {channels.map((c) => (
-        <label key={c.key} className={cn(BOX, "gap-1 px-2 md:px-2")}>
+        <label key={c.key} className={cn(BOX, "gap-0.5 px-1 md:gap-1 md:px-2")}>
           <span aria-hidden className="text-xs font-semibold text-[var(--orbit-muted-foreground)]">
             {c.short}
           </span>
@@ -937,9 +941,11 @@ const ColorPickerEyeDropper = React.forwardRef<HTMLButtonElement, ColorPickerEye
           }
         }}
         className={cn(
-          "inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))] md:size-9 cursor-[var(--orbit-cursor,pointer)]",
-          "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] text-[var(--orbit-foreground)] outline-none backdrop-blur-md",
-          "hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50",
+          "inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))] md:size-9 cursor-[var(--orbit-cursor,pointer)]",
+          "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] text-[var(--orbit-foreground)] outline-none backdrop-blur-md",
+          "hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] [.dark_&]:hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] active:scale-95 disabled:active:scale-100",
+          "disabled:cursor-not-allowed disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))] disabled:text-[var(--orbit-muted-foreground)]",
+          "[.dark_&]:disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
           "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]",
           className
         )}

@@ -19,7 +19,7 @@ export default function FieldPage() {
   return (
     <DocPage
       usage={{ use: ["A label, a hint and an error around any form control", "Keeping labels and errors linked to their inputs"], avoid: ["Layout only: use plain markup", "A control that already has its own label"] }}
-      accessibility={["The label is linked to the control and errors with aria-describedby.", "Error text is an alert, so it is read out when it appears.", "A required label has a hidden word for the star, left out when the control is marked required itself."]}
+      accessibility={["The label is linked to the control and errors with aria-describedby.", "Error text is an alert, so it is read out when it appears. Its red is mixed with the text color, for a contrast of at least 4.5:1 on the page in the default themes.", "A required label has a hidden word for the star, left out when the control is marked required itself."]}
       title="Field"
       description="Wraps a control with its label, hint and error, and links them for screen readers. Also lays out switches, checkboxes and radio groups. Built on Base UI Field."
     >

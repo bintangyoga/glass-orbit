@@ -11,7 +11,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/dialog
 
 Exports of `dialog.tsx`:
 
-- Components and helpers: `Dialog`, `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent`, `DialogHeader`, `DialogBody`, `DialogFooter`, `DialogTitle`, `DialogDescription`, `DialogClose`, `DialogCloseButton`, `DialogHandle`, `dialogContentVariants`
+- Components and helpers: `DialogCloseContext`, `Dialog`, `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent`, `DialogHeader`, `DialogBody`, `DialogFooter`, `DialogTitle`, `DialogDescription`, `DialogClose`, `DialogCloseButton`, `DialogHandle`, `dialogContentVariants`
 
 ## Default
 

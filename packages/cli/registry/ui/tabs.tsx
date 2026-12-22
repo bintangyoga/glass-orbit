@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
  * The active pill (segmented) or line (underline) slides to the tab you pick.
  * active="primary" (default) fills the active pill with the primary colour;
  * active="surface" keeps the raised neutral pill. shape="pill" makes the track and pill fully round.
+ * A number after the label goes in TabsCount: <TabsTrigger value="unpaid">Unpaid <TabsCount>{12}</TabsCount></TabsTrigger>
  * Built on Base UI Tabs.
  *
  * <Tabs defaultValue="account">
@@ -292,12 +293,14 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, WithClassName<TabsPrimit
       event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
     }}
     className={cn(
-      "relative inline-flex min-h-11 min-w-fit flex-1 shrink-0 snap-start items-center justify-center gap-2 cursor-[var(--orbit-cursor,pointer)]",
+      "group/tabs-trigger relative inline-flex min-h-11 min-w-fit flex-1 shrink-0 snap-start items-center justify-center gap-2 cursor-[var(--orbit-cursor,pointer)]",
       "whitespace-nowrap px-4 text-sm font-medium transition-colors duration-200",
       "text-[var(--orbit-muted-foreground)] hover:text-[var(--orbit-foreground)]",
       // Keyboard focus ring drawn inside the tab, so it never covers the track's padding
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--orbit-ring)]",
-      "data-[pointer]:focus-visible:ring-0 [-webkit-tap-highlight-color:transparent]",
+      // On the filled pill the ring takes the text colour, or it would be blue on blue
+      "group-data-[variant=segmented]/tabs-list:group-data-[accent=primary]/tabs-list:data-[active]:focus-visible:ring-[var(--orbit-primary-foreground)]",
+      "data-[pointer]:focus-visible:!ring-0 [-webkit-tap-highlight-color:transparent]",
       // Base UI marks a disabled tab with data-disabled, not the disabled attribute
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       "md:min-h-9 md:flex-none",
@@ -336,6 +339,58 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, WithClassName<TabsPrimit
 );
 TabsTrigger.displayName = "TabsTrigger";
 
+export interface TabsCountProps extends React.HTMLAttributes<HTMLSpanElement> {
+  /** The largest number shown as it is: above it the pill reads "99+". Default: 99 */
+  max?: number;
+  /** Words screen readers get after the number: label="unpaid orders" reads "128 unpaid orders". */
+  label?: string;
+}
+
+/**
+ * How many items wait behind a tab, in a small pill after its label. Screen readers get
+ * the full number, also where the pill shows "99+". Renders nothing without children.
+ */
+const TabsCount = React.forwardRef<HTMLSpanElement, TabsCountProps>(
+  ({ className, max = 99, label, children, ...props }, ref) => {
+    if (children == null || typeof children === "boolean") return null;
+    const isText = typeof children === "number" || typeof children === "string";
+    const shown = typeof children === "number" && children > max ? `${max}+` : children;
+    return (
+      <span
+        ref={ref}
+        data-slot="tabs-count"
+        className={cn(
+          "inline-flex h-5 min-w-5 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-1.5",
+          "text-xs font-semibold leading-none tabular-nums transition-colors duration-200",
+          "group-data-[size=sm]/tabs-list:h-4 group-data-[size=sm]/tabs-list:min-w-4 group-data-[size=sm]/tabs-list:px-[5px] group-data-[size=sm]/tabs-list:text-[11px]",
+          "bg-[color-mix(in_srgb,var(--orbit-foreground)_8%,transparent)] text-[color-mix(in_srgb,var(--orbit-muted-foreground)_75%,var(--orbit-foreground))]",
+          // Active: a soft brand tint...
+          "group-data-[active]/tabs-trigger:bg-[color-mix(in_srgb,var(--orbit-primary)_10%,transparent)] [.dark_&]:group-data-[active]/tabs-trigger:bg-[color-mix(in_srgb,var(--orbit-primary)_16%,transparent)]",
+          "group-data-[active]/tabs-trigger:text-[color-mix(in_srgb,var(--orbit-primary)_75%,var(--orbit-foreground))]",
+          // ...and on the pill filled with the primary colour, white with dark brand text in both themes
+          "group-data-[variant=segmented]/tabs-list:group-data-[accent=primary]/tabs-list:group-data-[active]/tabs-trigger:bg-white",
+          "group-data-[variant=segmented]/tabs-list:group-data-[accent=primary]/tabs-list:group-data-[active]/tabs-trigger:text-[color-mix(in_srgb,var(--orbit-primary)_55%,black)]",
+          className
+        )}
+        {...props}
+      >
+        {isText ? (
+          <>
+            <span aria-hidden>{shown}</span>
+            <span className="sr-only">{`, ${children}${label ? ` ${label}` : ""}`}</span>
+          </>
+        ) : (
+          <>
+            {children}
+            {label && <span className="sr-only">{` ${label}`}</span>}
+          </>
+        )}
+      </span>
+    );
+  }
+);
+TabsCount.displayName = "TabsCount";
+
 const TabsContent = React.forwardRef<HTMLDivElement, WithClassName<TabsPrimitive.Panel.Props>>(
   ({ className, ...props }, ref) => (
   <TabsPrimitive.Panel
@@ -351,4 +406,4 @@ const TabsContent = React.forwardRef<HTMLDivElement, WithClassName<TabsPrimitive
 );
 TabsContent.displayName = "TabsContent";
 
-export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants };
+export { Tabs, TabsList, TabsTrigger, TabsCount, TabsContent, tabsListVariants };

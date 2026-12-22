@@ -5,7 +5,7 @@ import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/
 export default function InputPage() {
   return (
     <DocPage
-      usage={{ use: ["Short single-line text, email, search or a number", "Text that needs a label and an error message (with Field)"], avoid: ["Long text: use Textarea", "Choosing from a list: use Select or Combobox"] }}
+      usage={{ use: ["Short single-line text, email, search or a number", "Text that needs a label and an error message (with Field)"], avoid: ["Text, an icon or a button inside the field: use Input Group", "Long text: use Textarea", "Choosing from a list: use Select or Combobox"] }}
       accessibility={["Pair every input with a visible label (Field does this for you).", "Text is 16px or more on phones, so iOS does not zoom when the field gets focus.", "Errors are linked to the field with aria-describedby when you use Field."]}
       title="Input"
       description="A glass text field. 44px tall with 17px text on phones, so iOS Safari doesn't zoom in when you tap it."
@@ -30,7 +30,19 @@ export default function InputPage() {
         </ComponentPreview>
       </DocSection>
 
-      <DocSection title="States">
+      <DocSection
+        title="States"
+        description={
+          <>
+            A grey field with muted text is disabled; a field you can type in is near white, or a little lighter than
+            the page in dark mode. The colors are{" "}
+            <a href="/docs/theming#fields" className="text-[var(--orbit-foreground)] underline underline-offset-4">
+              optional theme variables
+            </a>
+            .
+          </>
+        }
+      >
         <ComponentPreview
           code={`<Input aria-invalid="true" defaultValue="not-an-email" />
 <Input disabled placeholder="Disabled" />
@@ -72,7 +84,7 @@ export default function InputPage() {
       <ApiReference
         props={[
           { name: "shape", type: '"rounded" | "pill"', description: "corner shape; rounded follows --orbit-radius, pill is fully round. Without it, --orbit-shape (data-orbit-shape=\"pill\") decides" },
-          { name: "variant", type: '"glass" | "solid"', description: "default glass" },
+          { name: "variant", type: '"glass" | "solid"', description: "default glass; solid takes the page color" },
           { name: "size", type: '"sm" | "default" | "lg"', description: "36 / 44 / 56px tall on phones, 32 / 40 / 48px from 768px up. Phone text stays 16px or more to avoid zoom" },
           { name: "aria-invalid", type: "boolean", description: "shows the error style" },
         ]}

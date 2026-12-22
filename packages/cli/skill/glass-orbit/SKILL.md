@@ -40,14 +40,16 @@ This skill was generated from glass-orbit 0.23.2. Its files are rewritten when t
 
 ## Components
 
-42 items. Add any of them with `npx glass-orbit add <name>`.
+51 items. Add any of them with `npx glass-orbit add <name>`.
 
 | Add | What it is | Main exports | Reference |
 | --- | --- | --- | --- |
+| `accordion` | A list of headers that open and close, on a glass card or plain on the page | `Accordion`, `AccordionItem`, `AccordionTrigger`, `AccordionTitle`, `AccordionHint`, `AccordionPanel`, … | [accordion.md](references/components/accordion.md) |
 | `alert` | A message in the page: info, success, warning or error, with an optional action | `Alert`, `AlertTitle`, `AlertDescription`, `AlertAction`, `alertVariants` | [alert.md](references/components/alert.md) |
 | `app-shell` | Dashboard frame: sidebar rail that folds to icons on desktop, drawer from the left on mobile | `AppShell`, `AppShellBody`, `AppShellHeader`, `AppShellMain`, `Sidebar`, `SidebarCollapseButton`, … | [app-shell.md](references/components/app-shell.md) |
 | `badge` | Small glass status label | `Badge`, `badgeVariants` | [badge.md](references/components/badge.md) |
 | `bottom-navigation` | Tab bar at the bottom of the phone screen, safe-area aware, hidden on desktop | `BottomNavigation`, `BottomNavigationItem`, `BottomNavigationIcon`, `BottomNavigationLabel`, `BottomNavigationBadge`, `BottomNavigationSpacer`, … | [bottom-navigation.md](references/components/bottom-navigation.md) |
+| `breadcrumb` | A trail of links that folds its middle into a menu, one back link on phones | `Breadcrumb`, `BreadcrumbItem`, `foldLevels` | [breadcrumb.md](references/components/breadcrumb.md) |
 | `bulk-action-bar` | Actions for selected table rows: bottom bar on mobile, floating pill on desktop | `BulkActionBar`, `focusFirstAvailable` | [bulk-action-bar.md](references/components/bulk-action-bar.md) |
 | `button` | Glass gradient button with a render prop | `Button`, `buttonVariants` | [button.md](references/components/button.md) |
 | `calendar` | Month grid with keyboard support and Intl names, no date library | `Calendar`, `startOfDay`, `addDays`, `addMonths`, `isSameDay` | [calendar.md](references/components/calendar.md) |
@@ -55,20 +57,27 @@ This skill was generated from glass-orbit 0.23.2. Its files are rewritten when t
 | `chart` | SVG area, line and bar charts, bar list, sparkline and gauge, no chart library | `AreaChart`, `LineChart`, `BarChart`, `BarList`, `Sparkline`, `Gauge`, … | [chart.md](references/components/chart.md) |
 | `checkbox` | Checkbox and checkbox group, with an indeterminate state | `Checkbox`, `CheckboxGroup`, `checkboxVariants` | [checkbox.md](references/components/checkbox.md) |
 | `choice-grid` | Pick one option from cards with an icon, a title and a short example, two columns on phones | `ChoiceGrid`, `ChoiceGridItem` | [choice-grid.md](references/components/choice-grid.md) |
+| `collapsible` | One trigger and one panel, for showing more inside a card or a form | `Collapsible`, `CollapsibleTrigger`, `CollapsiblePanel`, `collapsibleTriggerVariants` | [collapsible.md](references/components/collapsible.md) |
 | `color-picker` | Glass colour picker: area, hue, hex/RGB, eyedropper, swatches; sheet on mobile | `ColorPicker`, `ColorPickerTrigger`, `ColorPickerSwatchTrigger`, `ColorPickerContent`, `ColorPickerArea`, `ColorPickerHue`, … | [color-picker.md](references/components/color-picker.md) |
 | `combobox` | Select with a search box for long lists: sheet on mobile, list on desktop | `Combobox`, `ComboboxContent`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxGroupLabel`, `ComboboxItem`, … | [combobox.md](references/components/combobox.md) |
 | `comparison-list` | Ranked rows with a bar and the earlier period's value, each row tappable | `ComparisonList` | [comparison-list.md](references/components/comparison-list.md) |
+| `confirm-dialog` | Asks before something happens: bottom sheet on mobile, small modal on desktop, waits for a Promise | `ConfirmDialog`, `ConfirmDialogTrigger`, `ConfirmDialogContent`, `ConfirmDialogHeader`, `ConfirmDialogIcon`, `ConfirmDialogTitle`, … | [confirm-dialog.md](references/components/confirm-dialog.md) |
 | `currency-input` | Money field: thousands grouped as you type (Rp 1.250.000), value kept as a whole number | `CurrencyInput`, `groupSeparator`, `formatCurrencyNumber`, `parseCurrencyInput`, `readCurrencyEdit`, `caretAfterDigits`, … | [currency-input.md](references/components/currency-input.md) |
 | `date-picker` | Date field with a calendar sheet on mobile, panel on desktop | `DatePicker`, `DatePickerTrigger`, `DatePickerContent`, `DatePickerCalendar`, `DatePickerPresets`, `DatePickerPreset`, … | [date-picker.md](references/components/date-picker.md) |
-| `dialog` | Bottom sheet on mobile, modal on desktop, swipe down to close | `Dialog`, `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent`, `DialogHeader`, … | [dialog.md](references/components/dialog.md) |
+| `description-list` | Labels with their values, in rows, side by side or as totals, with copy buttons | `DescriptionList`, `DescriptionItem`, `DescriptionTerm`, `DescriptionDetails`, `descriptionListVariants` | [description-list.md](references/components/description-list.md) |
+| `dialog` | Bottom sheet on mobile, modal on desktop, swipe down to close | `DialogCloseContext`, `Dialog`, `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent`, … | [dialog.md](references/components/dialog.md) |
 | `dropdown-menu` | Action sheet on mobile, anchored menu on desktop | `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, … | [dropdown-menu.md](references/components/dropdown-menu.md) |
 | `empty-state` | What an empty list or a search with no results shows, with an illustration and actions | `EmptyState` | [empty-state.md](references/components/empty-state.md) |
 | `field` | Label, hint and error linked to a control for screen readers | `Field`, `FieldContent`, `FieldItem`, `FieldSet`, `FieldLegend`, `FieldLabel`, … | [field.md](references/components/field.md) |
 | `file-upload` | Upload files of any type with progress, cancel and retry, built from parts and a headless hook | `FileUpload`, `FileUploadDropzone`, `FileUploadTrigger`, `FileUploadList`, `FileUploadError`, `FileUploadItem`, … | [file-upload.md](references/components/file-upload.md) |
+| `help-hint` | A small ? next to a label that opens one or two sentences, on phones too | `HelpHint`, `HelpHintTrigger`, `HelpHintContent` | [help-hint.md](references/components/help-hint.md) |
 | `illustration` | 32 recolourable spot illustrations with mini spots, 5 more scenes each, keywords and search, for empty states, dialogs and status | `Illustration`, `illustrationAccents`, `illustrationScenes`, `illustrations`, `searchIllustrations`, `illustrationToSvg`, … | [illustrations.md](references/illustrations.md) |
 | `image-upload` | Photos with preview, remove and reorder: tap to pick on mobile, drop and drag on desktop | `ImageUpload`, `acceptsFile`, `validateImageFiles`, `moveItem`, `createImageItems`, `rejectionMessages` | [image-upload.md](references/components/image-upload.md) |
 | `input` | Text field sized for touch, no zoom on iOS | `Input`, `inputVariants` | [input.md](references/components/input.md) |
+| `input-group` | Text, icons and buttons inside one field, with a ready-made search, password and copy field | `InputGroup`, `InputGroupAddon`, `InputGroupText`, `InputGroupButton`, `InputGroupInput`, `SearchField`, … | [input-group.md](references/components/input-group.md) |
+| `list` | Rows with media, a title and actions, each a link, a button or plain | `List`, `ListGroup`, `ListLabel`, `Item`, `ItemMedia`, `ItemContent`, … | [list.md](references/components/list.md) |
 | `otp-field` | One box per digit for sign-in and 2FA codes, paste and autofill | `OTPField` | [otp-field.md](references/components/otp-field.md) |
+| `page-header` | Breadcrumb, title with status, description and actions at the top of a page | `PageHeader`, `PageHeaderContent`, `PageHeaderTitle`, `PageHeaderDescription`, `PageHeaderActions` | [page-header.md](references/components/page-header.md) |
 | `pagination` | Page links with touch-sized buttons and a page range helper | `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext`, … | [pagination.md](references/components/pagination.md) |
 | `popover` | Bottom sheet on mobile, glass panel by its trigger on desktop | `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription`, … | [popover.md](references/components/popover.md) |
 | `print` | Print layouts at real size: code cards, packing slips and shipping labels, with a preview | `MM_TO_PX`, `PrintArea`, `PrintAvoidBreak`, `PrintGrid`, `PrintPage`, `resolvePageSize`, … | [print.md](references/components/print.md) |
@@ -80,7 +89,7 @@ This skill was generated from glass-orbit 0.23.2. Its files are rewritten when t
 | `stat-card` | One number with its change since the period before, two to a row on mobile | `StatCard`, `StatCardGrid`, `percentChange`, `formatPercentChange`, `estimateValueWidth` | [stat-card.md](references/components/stat-card.md) |
 | `switch` | On/off toggle sized for touch, with a sliding thumb | `Switch`, `switchVariants` | [switch.md](references/components/switch.md) |
 | `table` | Composable table that folds rows, stacks into cards or scrolls on mobile | `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, … | [table.md](references/components/table.md) |
-| `tabs` | Swipeable glass segmented tabs | `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`, `tabsListVariants` | [tabs.md](references/components/tabs.md) |
+| `tabs` | Swipeable glass segmented tabs | `Tabs`, `TabsList`, `TabsTrigger`, `TabsCount`, `TabsContent`, `tabsListVariants` | [tabs.md](references/components/tabs.md) |
 | `textarea` | Multi-line text field, no zoom on iOS, optional auto-resize | `Textarea`, `textareaVariants` | [textarea.md](references/components/textarea.md) |
 | `timeline` | Step-by-step history of an order or a code, with done, current, upcoming and failed steps | `Timeline`, `TimelineDescription`, `TimelineItem`, `TimelineTime`, `TimelineTitle` | [timeline.md](references/components/timeline.md) |
 | `toast` | toast() from anywhere, stacked glass notifications | `Toaster`, `ToastProvider`, `ToastViewport`, `ToastItem`, `toast`, `toastManager`, … | [toast.md](references/components/toast.md) |

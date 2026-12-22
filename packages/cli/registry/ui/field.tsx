@@ -100,7 +100,8 @@ const Field = React.forwardRef<HTMLDivElement, FieldProps>(
       // Disabled fades the label and hint, not the whole field: controls fade themselves
       className={cn(
         "group/field",
-        orientation === "horizontal" ? choiceRow : "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2",
+        orientation === "horizontal" ? choiceRow : // content-start: beside a taller field the rows keep their place
+          "grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2",
         className
       )}
       {...props}
@@ -196,7 +197,7 @@ const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
         "md:group-data-[orientation=horizontal]/field:text-sm md:group-data-[orientation=horizontal]/field:leading-5",
         "group-data-[slot=field-item]/item:cursor-[var(--orbit-cursor,pointer)] group-data-[slot=field-item]/item:text-base group-data-[slot=field-item]/item:leading-6",
         "md:group-data-[slot=field-item]/item:text-sm md:group-data-[slot=field-item]/item:leading-5",
-        "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60",
+        "data-[disabled]:!cursor-not-allowed data-[disabled]:opacity-60",
         className
       )}
       {...props}
@@ -254,13 +255,14 @@ const FieldError = React.forwardRef<HTMLDivElement, WithClassName<FieldPrimitive
       // With your own text it always shows; without, it follows the browser's validity
       match={match ?? (children != null && children !== false ? true : undefined)}
       className={cn(
-        "flex items-start gap-1.5 text-sm font-medium text-[var(--orbit-destructive)]",
+        // Mixed with the text colour, so small red text reaches 4.5:1 on the page and on cards
+        "flex items-start gap-1.5 text-sm font-medium text-[color-mix(in_srgb,var(--orbit-destructive)_85%,var(--orbit-foreground))]",
         className
       )}
       {...props}
-    >
-      {children}
-    </FieldPrimitive.Error>
+      // Left out when empty, so the browser's own message shows
+      {...(children == null ? {} : { children })}
+    />
   )
 );
 FieldError.displayName = "FieldError";
