@@ -117,6 +117,15 @@ const buttonVariants = cva(
           "focus-visible:ring-[var(--orbit-ring)]",
         ].join(" "),
 
+        // ── Link: text only, underlined on hover; mixed with the text colour for 4.5:1 ──
+        link: [
+          "text-[color-mix(in_srgb,var(--orbit-primary)_75%,var(--orbit-foreground))]",
+          "bg-transparent !bg-none",
+          "border-transparent",
+          "underline-offset-4 hover:underline",
+          "focus-visible:ring-[var(--orbit-ring)]",
+        ].join(" "),
+
         // ── Destructive: red glass gradient ──
         destructive: [
           "text-[var(--orbit-destructive-foreground)]",
@@ -174,6 +183,10 @@ const buttonVariants = cva(
         pill: "[--orbit-control-radius:9999px]",
       },
     },
+    compoundVariants: [
+      // Same heights as every button, but only 4px at the sides
+      { variant: "link", size: ["sm", "default", "lg"], className: "px-1 md:px-1" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { ArrowRight, Check, Plus } from "lucide-react";
 import { Button } from "@registry/button";
 import { ComponentPreview } from "@/components/component-preview";
 import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/components/doc-page";
@@ -23,7 +23,7 @@ function LoadingDemo() {
 export default function ButtonPage() {
   return (
     <DocPage
-      usage={{ use: ["One main action: save, send, confirm", "A toolbar button, or a link that should look like a button"], avoid: ["Choosing between views: use Tabs", "Every action of a dense form: keep one primary button"] }}
+      usage={{ use: ["One main action: save, send, confirm", "A toolbar button, or a link that should look like a button"], avoid: ["A link inside a sentence: use a normal, underlined link", "Choosing between views: use Tabs", "Every action of a dense form: keep one primary button"] }}
       accessibility={["A real <button> (or your own element with render): focus, Enter and Space work as usual.", "Icon-only buttons need an aria-label.", "While loading the button announces aria-busy and stays focusable; pass loadingText so the new state is also in words.", "On phones every size has a touch target at least 44px tall. Small is drawn 36px tall and also takes taps 4px above and below it.", "A disabled link button loses its href, so it can't be followed, and is announced as unavailable."]}
       title="Button"
       description="A glass button with a soft shine and a small lift. Rounded or pill, with label and icon-only sizes, and 44px touch targets on phones."
@@ -59,6 +59,7 @@ export default function ButtonPage() {
 <Button variant="secondary">Secondary</Button>
 <Button variant="outline">Outline</Button>
 <Button variant="ghost">Ghost</Button>
+<Button variant="link">Link</Button>
 <Button variant="destructive">Destructive</Button>
 <Button variant="glass">Glass</Button>`}
         >
@@ -66,8 +67,43 @@ export default function ButtonPage() {
           <Button variant="secondary">Secondary</Button>
           <Button variant="outline">Outline</Button>
           <Button variant="ghost">Ghost</Button>
+          <Button variant="link">Link</Button>
           <Button variant="destructive">Destructive</Button>
           <Button variant="glass">Glass</Button>
+        </ComponentPreview>
+      </DocSection>
+
+      <DocSection
+        title="Link variant"
+        description={
+          <>For the quiet action: no fill and no border, underlined on hover. It is as tall as the other buttons, so rows line up, with 4px at the sides; <code>-mr-1</code> or <code>-ml-1</code> lines its text up with an edge. Going to a page is a link, so pass it with <code>render</code>; an action stays a button.</>
+        }
+      >
+        <ComponentPreview
+          code={`<Button variant="link" size="sm" render={<a href="/docs/components/table" />}>View all <ArrowRight /></Button>
+<Button variant="link"><Plus /> Add another address</Button>
+<Button variant="link" size="lg">Read the guide</Button>
+<Button variant="link" loading>View orders</Button>
+<Button variant="link" disabled>View orders</Button>
+
+<Button>Save</Button>
+<Button variant="outline">Preview</Button>
+<Button variant="link">Discard</Button>`}
+        >
+          <Button variant="link" size="sm" render={<a href="/docs/components/table" />}>
+            View all <ArrowRight />
+          </Button>
+          <Button variant="link">
+            <Plus /> Add another address
+          </Button>
+          <Button variant="link" size="lg">Read the guide</Button>
+          <Button variant="link" loading>View orders</Button>
+          <Button variant="link" disabled>View orders</Button>
+          <div className="flex w-full flex-wrap justify-center gap-3">
+            <Button>Save</Button>
+            <Button variant="outline">Preview</Button>
+            <Button variant="link">Discard</Button>
+          </div>
         </ComponentPreview>
       </DocSection>
 
@@ -178,9 +214,9 @@ export default function Page() {
         props={[
           {
             name: "variant",
-            type: '"default" | "secondary" | "outline" | "ghost" | "destructive" | "glass"',
+            type: '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive" | "glass"',
             default: '"default"',
-            description: "How the button looks. Default is the brand color with the glass shine.",
+            description: "How the button looks. Default is the brand color with the glass shine; link is text only, underlined on hover.",
           },
           { name: "size", type: '"sm" | "default" | "lg" | "icon"', default: '"default"', description: "Height and padding. icon is square." },
           { name: "shape", type: '"rounded" | "pill"', default: '"rounded"', description: "rounded follows --orbit-radius; pill is fully round." },
