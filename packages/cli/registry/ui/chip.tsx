@@ -46,7 +46,7 @@ const chipVariants = cva(
     // What shows through the tint: the page (glass) or a solid surface
     "[--orbit-chip-base:color-mix(in_srgb,var(--orbit-popover)_50%,transparent)]",
     "[[data-orbit-glass=off]_&]:[--orbit-chip-base:var(--orbit-popover)] data-[orbit-glass=off]:[--orbit-chip-base:var(--orbit-popover)]",
-    "transition-[background-color,border-color,color,box-shadow] duration-[var(--orbit-duration-press,200ms)] ease-[var(--orbit-ease-press,cubic-bezier(0.4,0,0.2,1))] motion-reduce:transition-none",
+    "transition-[background-color,border-color,color,box-shadow,padding] duration-[var(--orbit-duration-press,200ms)] ease-[var(--orbit-ease-press,cubic-bezier(0.4,0,0.2,1))] motion-reduce:transition-none",
   ].join(" "),
   {
     variants: {
@@ -67,7 +67,7 @@ const chipVariants = cva(
           // Never wider than its row: a long label is cut short
           "max-w-full",
           "border-[color-mix(in_srgb,var(--orbit-primary)_43%,var(--orbit-popover))] bg-[color-mix(in_srgb,var(--orbit-primary)_12%,var(--orbit-chip-base))] text-[var(--orbit-foreground)]",
-          "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+          "data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[disabled]:[&_button]:text-inherit",
         ].join(" "),
       },
       shape: {
@@ -77,12 +77,12 @@ const chipVariants = cva(
       size: {
         default: "h-9 gap-2 rounded-[var(--orbit-chip-radius)] text-[15px] md:h-8 md:text-[13px]",
         // The small chip inside a field (MultiSelect, TagInput)
-        field: "backdrop-blur-none [--orbit-chip-base:transparent] h-8 gap-2 rounded-[var(--orbit-chip-radius)] px-2 text-[15px] md:h-7 md:text-[13px]",
+        field: "backdrop-blur-none [--orbit-chip-base:transparent] h-8 gap-[3px] rounded-[var(--orbit-chip-radius)] ps-[7px] pe-[3px] text-[15px] md:h-7 md:text-[13px]",
       },
     },
     compoundVariants: [
-      { size: "default", variant: "filter", className: "px-3.5 md:px-3" },
-      { size: "default", variant: "removable", className: "pl-3.5 pr-2.5 md:pl-3 md:pr-2" },
+      { size: "default", variant: "filter", className: "px-3 data-[pressed]:ps-[9px] md:px-2.5 md:data-[pressed]:ps-[7px]" },
+      { size: "default", variant: "removable", className: "gap-[3px] ps-[13px] pe-1 md:ps-[11px] md:pe-[3px]" },
     ],
     defaultVariants: { variant: "filter", shape: "pill", size: "default" },
   }
@@ -269,7 +269,7 @@ const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
             <span className="sr-only">, </span>
             <span
               data-slot="chip-count"
-              className="ml-2 font-normal tabular-nums text-[var(--orbit-muted-foreground)] group-data-[pressed]/chip:text-inherit"
+              className="ms-1.5 font-normal tabular-nums text-[var(--orbit-muted-foreground)] group-data-[pressed]/chip:text-inherit"
             >
               {count}
             </span>

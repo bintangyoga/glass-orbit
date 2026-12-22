@@ -198,6 +198,8 @@ const MonthGrid = React.forwardRef<HTMLDivElement, MonthGridProps>(
     };
 
     const yearLabel = names.year.format(january);
+    const canGoPrev = !minMonth || minMonth < january;
+    const canGoNext = !maxMonth || maxMonth.getFullYear() > year;
     const rows = Array.from({ length: 12 / columns }, (_, r) =>
       Array.from({ length: columns }, (_, c) => new Date(year, r * columns + c, 1))
     );
@@ -214,8 +216,9 @@ const MonthGrid = React.forwardRef<HTMLDivElement, MonthGridProps>(
             type="button"
             className={calendarNavButton}
             aria-label={labels?.previousYear ?? "Previous year"}
-            disabled={!!minMonth && minMonth >= january}
-            onClick={() => setYear(year - 1)}
+            // Not `disabled`: that would drop the keyboard focus at the limit
+            aria-disabled={!canGoPrev || undefined}
+            onClick={() => canGoPrev && setYear(year - 1)}
           >
             <ChevronLeft aria-hidden />
           </button>
@@ -230,8 +233,8 @@ const MonthGrid = React.forwardRef<HTMLDivElement, MonthGridProps>(
             type="button"
             className={calendarNavButton}
             aria-label={labels?.nextYear ?? "Next year"}
-            disabled={!!maxMonth && maxMonth.getFullYear() <= year}
-            onClick={() => setYear(year + 1)}
+            aria-disabled={!canGoNext || undefined}
+            onClick={() => canGoNext && setYear(year + 1)}
           >
             <ChevronRight aria-hidden />
           </button>

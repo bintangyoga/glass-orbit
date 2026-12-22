@@ -68,8 +68,8 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
 
         <DocSection id="fields" title="Fields">
           <p className="text-sm text-[var(--orbit-muted-foreground)] mb-4">
-            Input, Textarea, Select, Combobox, Date Picker, Color Picker, Currency Input, OTP Field and Input Group
-            share one look: near white with a clear border in light mode, a little lighter than the page in dark mode.
+            Every text field, picker and select, from Input and Date Picker to Number Field and Tag Input, shares one
+            look: near white with a clear border in light mode, a little lighter than the page in dark mode.
             A grey field with muted text is disabled. Four optional variables change it for every field at once. The
             theme does not set them; left unset, fields mix their colors from the theme.
           </p>

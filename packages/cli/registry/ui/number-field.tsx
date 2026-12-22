@@ -338,7 +338,7 @@ const NumberFieldInput = React.forwardRef<HTMLInputElement, Omit<WithClassName<N
         render={(control, state) => (
           <span data-slot="number-field-value" className="relative flex min-w-0 items-center self-stretch first:ms-3 last:me-3">
             {/* Gives the input its width. The server may write the number in another language. */}
-            <span aria-hidden suppressHydrationWarning className="invisible min-w-[2ch] overflow-hidden whitespace-pre px-0.5">
+            <span aria-hidden suppressHydrationWarning className="invisible min-w-[1ch] overflow-hidden whitespace-pre px-0.5">
               {state.inputValue || (given.placeholder as string | undefined)}
             </span>
             <input

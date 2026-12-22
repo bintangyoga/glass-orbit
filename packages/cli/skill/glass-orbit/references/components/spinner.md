@@ -47,7 +47,7 @@ layout="center" fills its parent, so give the parent a height, and centres both 
 
 ```tsx
 <Spinner size="sm" label="Loading rates" />
-<span className="rounded-lg bg-[var(--orbit-foreground)] px-4 py-3 text-[var(--orbit-background)]">
+<span className="flex rounded-lg bg-[var(--orbit-foreground)] px-4 py-3 text-[var(--orbit-background)]">
   <Spinner size="sm" tone="current" label="Loading rates" />
 </span>
 ```

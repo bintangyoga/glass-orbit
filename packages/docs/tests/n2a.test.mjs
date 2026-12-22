@@ -694,9 +694,9 @@ describe("month picker", () => {
     assert.equal(out.match(/role="row"/g).length, 4);
     assert.equal(out.match(/aria-selected="true"/g).length, 1);
     // January to March and July.
-    assert.equal(out.match(/aria-disabled="true"/g).length, 4);
-    assert.match(out, /aria-label="Previous year" disabled=""/);
-    assert.match(out, /aria-label="Next year" disabled=""/);
+    assert.equal(out.match(/aria-disabled="true"/g).length, 6);
+    assert.match(out, /aria-label="Previous year" aria-disabled="true"/);
+    assert.match(out, /aria-label="Next year" aria-disabled="true"/);
     assert.equal(out.match(/tabindex="0"/gi).length, 1);
     assert.match(out, /data-month="2026-10"[^>]*tabindex="0"/i);
   });

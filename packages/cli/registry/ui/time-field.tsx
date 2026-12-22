@@ -906,7 +906,10 @@ function TimeOptions({ activeRef, times, value, label, text, onPick }: TimeOptio
   React.useLayoutEffect(() => {
     const list = listRef.current;
     const option = activeRef.current;
-    if (list && option) list.scrollTop = option.offsetTop - (list.clientHeight - option.offsetHeight) / 2;
+    if (!list || !option) return;
+    // About in the middle, on a whole row
+    const row = option.offsetHeight || 1;
+    list.scrollTop = Math.round((option.offsetTop - (list.clientHeight - row) / 2) / row) * row;
   }, [activeRef]);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {

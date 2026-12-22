@@ -38,7 +38,7 @@ Animations are customizable the same way. See [Motion](motion.md) for the bouncy
 
 ## Fields
 
-Input, Textarea, Select, Combobox, Date Picker, Color Picker, Currency Input, OTP Field and Input Group share one look: near white with a clear border in light mode, a little lighter than the page in dark mode. A grey field with muted text is disabled. Four optional variables change it for every field at once. The theme does not set them; left unset, fields mix their colors from the theme.
+Every text field, picker and select, from Input and Date Picker to Number Field and Tag Input, shares one look: near white with a clear border in light mode, a little lighter than the page in dark mode. A grey field with muted text is disabled. Four optional variables change it for every field at once. The theme does not set them; left unset, fields mix their colors from the theme.
 
 `--orbit-field`: the fill. Default 1% of the foreground on the background, 7% in dark mode. `variant="solid"` does not use it and stays the page color
 

@@ -165,7 +165,7 @@ const shown = orders.filter((order) =>
         <p id="order-total" className="text-sm font-medium">Order total</p>
         <div className="flex items-center gap-2 text-sm text-[var(--orbit-muted-foreground)]">
           <Input inputMode="decimal" placeholder="Min" aria-label="Lowest total" value={min} onChange={(event) => setMin(event.target.value)} />
-          to
+          <span className="shrink-0">to</span>
           <Input inputMode="decimal" placeholder="Max" aria-label="Highest total" value={max} onChange={(event) => setMax(event.target.value)} />
         </div>
       </div>

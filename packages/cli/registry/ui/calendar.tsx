@@ -137,7 +137,7 @@ function dayForKey(event: React.KeyboardEvent, day: Date, weekStartsOn: WeekStar
 export const calendarNavButton = cn(
   "inline-flex size-11 items-center justify-center rounded-full outline-none md:size-8 cursor-[var(--orbit-cursor,pointer)]",
   "text-[var(--orbit-foreground)] hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)]",
-  "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] disabled:pointer-events-none disabled:opacity-30",
+  "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] aria-disabled:cursor-default aria-disabled:opacity-30 aria-disabled:hover:bg-transparent",
   "[&_svg]:size-5 md:[&_svg]:size-4"
 );
 
@@ -314,8 +314,9 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
             type="button"
             className={calendarNavButton}
             aria-label={labels?.previousMonth ?? "Previous month"}
-            disabled={!canGoPrev}
-            onClick={() => setMonth(prevMonth)}
+            // Not `disabled`: that would drop the keyboard focus at the limit
+            aria-disabled={!canGoPrev || undefined}
+            onClick={() => canGoPrev && setMonth(prevMonth)}
           >
             <ChevronLeft aria-hidden />
           </button>
@@ -330,8 +331,8 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
             type="button"
             className={calendarNavButton}
             aria-label={labels?.nextMonth ?? "Next month"}
-            disabled={!canGoNext}
-            onClick={() => setMonth(nextMonth)}
+            aria-disabled={!canGoNext || undefined}
+            onClick={() => canGoNext && setMonth(nextMonth)}
           >
             <ChevronRight aria-hidden />
           </button>
@@ -664,8 +665,9 @@ const RangeCalendar = React.forwardRef<HTMLDivElement, RangeCalendarProps>(
                     type="button"
                     className={calendarNavButton}
                     aria-label={labels?.previousMonth ?? "Previous month"}
-                    disabled={!canGoPrev}
-                    onClick={() => setMonth(addMonths(first, -1))}
+                    // Not `disabled`: that would drop the keyboard focus at the limit
+                    aria-disabled={!canGoPrev || undefined}
+                    onClick={() => canGoPrev && setMonth(addMonths(first, -1))}
                   >
                     <ChevronLeft aria-hidden />
                   </button>
@@ -684,8 +686,8 @@ const RangeCalendar = React.forwardRef<HTMLDivElement, RangeCalendarProps>(
                     type="button"
                     className={calendarNavButton}
                     aria-label={labels?.nextMonth ?? "Next month"}
-                    disabled={!canGoNext}
-                    onClick={() => setMonth(addMonths(first, 1))}
+                    aria-disabled={!canGoNext || undefined}
+                    onClick={() => canGoNext && setMonth(addMonths(first, 1))}
                   >
                     <ChevronRight aria-hidden />
                   </button>

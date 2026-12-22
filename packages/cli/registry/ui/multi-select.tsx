@@ -351,7 +351,7 @@ const MultiSelectField = React.forwardRef<HTMLButtonElement, MultiSelectFieldPro
             className={cn(
               "pointer-events-none relative me-9 flex min-w-0 flex-1 items-center gap-1 py-[5px] ps-[5px]",
               "peer-data-[disabled]/trigger:text-[var(--orbit-muted-foreground)]",
-              "peer-data-[disabled]/trigger:[&>[data-slot=multi-select-chip]]:border-[color-mix(in_srgb,var(--orbit-primary)_20%,transparent)] peer-data-[disabled]/trigger:[&>[data-slot=multi-select-chip]]:bg-[color-mix(in_srgb,var(--orbit-primary)_6%,transparent)] peer-data-[disabled]/trigger:[&>[data-slot=multi-select-chip]]:text-inherit",
+              "peer-data-[disabled]/trigger:[&>[data-slot=multi-select-chip]]:border-[color-mix(in_srgb,var(--orbit-primary)_20%,transparent)] peer-data-[disabled]/trigger:[&>[data-slot=multi-select-chip]]:bg-[color-mix(in_srgb,var(--orbit-primary)_6%,transparent)] peer-data-[disabled]/trigger:[&>[data-slot=multi-select-chip]]:text-inherit peer-data-[disabled]/trigger:[&>[data-slot=multi-select-chip]]:opacity-100",
               // clip, not hidden: the focus ring of a chip still shows above and below
               overflow === "wrap" ? "flex-wrap" : "[overflow-x:clip]"
             )}

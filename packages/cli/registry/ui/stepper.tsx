@@ -277,7 +277,9 @@ const Stepper = React.forwardRef<HTMLDivElement, StepperProps>(
       if (panelRef.current) focusPanel(panelRef.current);
       // Without panels, only when the pressed step took focus with it
       else if (listRef.current && (!activeElement || activeElement === body)) focusPanel(listRef.current);
-      if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start" });
+      // scroll-padding-top on <html> keeps it clear of a sticky header
+      const padding = parseFloat(getComputedStyle(root.ownerDocument.documentElement).scrollPaddingTop) || 0;
+      if (root.getBoundingClientRect().top < padding) root.scrollIntoView({ block: "start" });
     };
     // After every render: errors may come in a later one, when the server checks the step
     React.useEffect(() => {
@@ -819,7 +821,7 @@ const StepperBack = React.forwardRef<HTMLButtonElement, ButtonProps>(({ classNam
         if (!event.defaultPrevented) select(previous.value);
       }}
       className={cn(
-        "h-12 text-base max-md:flex-1 max-md:border-[var(--orbit-secondary)] max-md:bg-[var(--orbit-secondary)] md:h-10 md:text-sm",
+        "h-12 text-base max-md:flex-1 max-md:px-0 max-md:border-[var(--orbit-secondary)] max-md:bg-[var(--orbit-secondary)] md:h-10 md:text-sm",
         className
       )}
       {...props}
@@ -854,7 +856,7 @@ const StepperNext = React.forwardRef<HTMLButtonElement, ButtonProps>(
           if (next) select(next.value);
           else onComplete?.();
         }}
-        className={cn("h-12 text-base max-md:flex-[2] md:ml-auto md:h-10 md:text-sm", className)}
+        className={cn("h-12 text-base max-md:flex-[2] max-md:px-0 md:ml-auto md:h-10 md:text-sm", className)}
         {...props}
       >
         {children ?? (

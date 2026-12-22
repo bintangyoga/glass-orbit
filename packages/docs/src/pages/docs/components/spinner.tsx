@@ -87,13 +87,13 @@ export default function SpinnerPage() {
       <DocSection title="Colour">
         <ComponentPreview
           code={`<Spinner size="sm" label="Loading rates" />
-<span className="rounded-lg bg-[var(--orbit-foreground)] px-4 py-3 text-[var(--orbit-background)]">
+<span className="flex rounded-lg bg-[var(--orbit-foreground)] px-4 py-3 text-[var(--orbit-background)]">
   <Spinner size="sm" tone="current" label="Loading rates" />
 </span>`}
         >
           <div className="flex flex-wrap items-center gap-4">
             <Spinner size="sm" label="Loading rates" />
-            <span className="rounded-lg bg-[var(--orbit-foreground)] px-4 py-3 text-[var(--orbit-background)]">
+            <span className="flex rounded-lg bg-[var(--orbit-foreground)] px-4 py-3 text-[var(--orbit-background)]">
               <Spinner size="sm" tone="current" label="Loading rates" />
             </span>
           </div>
