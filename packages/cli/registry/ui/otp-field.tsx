@@ -34,16 +34,18 @@ const slotClasses = [
   "h-[52px] w-0 min-w-0 max-w-14 flex-1 text-xl",
   // Desktop: fixed 40 x 44px boxes
   "md:h-11 md:w-10 md:max-w-none md:flex-none md:text-[17px]",
-  "rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))]",
+  "rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))]",
   "p-0 text-center font-medium tabular-nums leading-none text-[var(--orbit-foreground)] caret-[var(--orbit-ring)]",
   "transition-[border-color,box-shadow] duration-150 outline-none",
-  "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
-  "aria-[invalid=true]:border-[var(--orbit-destructive)] aria-[invalid=true]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)]",
-  "disabled:cursor-not-allowed disabled:opacity-50",
-  // Glass (default): a little lighter (dark) or darker (light) than the page, like Input
-  "bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))] backdrop-blur-md",
+  "focus-visible:border-[var(--orbit-ring)] [.dark_&]:focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
+  "aria-[invalid=true]:border-[var(--orbit-destructive)] [.dark_&]:aria-[invalid=true]:border-[var(--orbit-destructive)] aria-[invalid=true]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)]",
+  // Grey and muted, not faded. iOS fades disabled fields by itself, so opacity is set back.
+  "disabled:cursor-not-allowed disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))] disabled:text-[var(--orbit-muted-foreground)] disabled:opacity-100",
+  "[.dark_&]:disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
+  // Glass (default): the same fill as Input
+  "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] backdrop-blur-md",
   // Opaque when glass is off on this field or a parent
-  "[[data-orbit-glass=off]_&]:bg-[var(--orbit-background)] [[data-orbit-glass=off]_&]:backdrop-blur-none",
+  "[[data-orbit-glass=off]_&]:[--orbit-field:var(--orbit-background)] [[data-orbit-glass=off]_&]:backdrop-blur-none",
 ].join(" ");
 
 export interface OTPFieldProps

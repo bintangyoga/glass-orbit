@@ -254,7 +254,8 @@ const FieldError = React.forwardRef<HTMLDivElement, WithClassName<FieldPrimitive
       // With your own text it always shows; without, it follows the browser's validity
       match={match ?? (children != null && children !== false ? true : undefined)}
       className={cn(
-        "flex items-start gap-1.5 text-sm font-medium text-[var(--orbit-destructive)]",
+        // Mixed with the text colour, so small red text reaches 4.5:1 on the page and on cards
+        "flex items-start gap-1.5 text-sm font-medium text-[color-mix(in_srgb,var(--orbit-destructive)_85%,var(--orbit-foreground))]",
         className
       )}
       {...props}

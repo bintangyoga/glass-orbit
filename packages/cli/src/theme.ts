@@ -96,6 +96,14 @@ export interface OrbitDepthConfig {
   "illustration-line"?: string;
   /** Illustration small marks such as dashes and text lines (default: 45% foreground on background) */
   "illustration-ink"?: string;
+  /** Fill of fields such as Input and Select (default: 1% foreground on background in light, 7% in dark) */
+  field?: string;
+  /** Border of fields (default: 36% foreground on input in light, 18% in dark) */
+  "field-border"?: string;
+  /** Fill of disabled fields (default: 7% foreground on background in light, 2.5% in dark) */
+  "field-disabled"?: string;
+  /** Border of disabled fields (default: the border color) */
+  "field-disabled-border"?: string;
 }
 
 export interface OrbitTheme {
