@@ -155,6 +155,15 @@ Mobile first, one import per component: you write the same code for every screen
 | `timeline` | steps with done, current, upcoming and failed | same |
 | `bulk-action-bar` | bar above the bottom edge when rows are picked | floating pill |
 | `print` | A4, A5, A6 and 100×150 label pages, preview scaled to fit | same |
+| `confirm-dialog` | bottom sheet with two full-width buttons | small modal, buttons on the right |
+| `help-hint` | small ? next to a label, opens a short text on tap | same |
+| `input-group` | icon, unit or button inside a 44px field; search, password and copy fields | compact |
+| `description-list` | label above or beside its value, copy buttons | rows, or two pairs side by side |
+| `list` | rows at least 56px tall: a link, a button or plain | value and status on one line |
+| `breadcrumb` | one back link | full trail, the middle folds into a menu |
+| `page-header` | actions under the title | actions on the right |
+| `accordion` | 44px headers that open and close | same |
+| `collapsible` | one trigger, one panel | same |
 
 ```bash
 npx glass-orbit add dialog dropdown-menu tabs

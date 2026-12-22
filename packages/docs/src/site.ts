@@ -269,6 +269,60 @@ export const pages: PageMeta[] = [
     title: "Web View — Glass Orbit",
     description: "React helpers for apps in a web view or in-app browser: safe area for the notch and status bar, keyboard-aware viewport height, web view detection and an iOS scroll lock.",
   },
+  {
+    path: "/docs/components/confirm-dialog",
+    title: "Confirm Dialog — Glass Orbit",
+    description:
+      "A React confirm dialog for deleting, sending or paying: a bottom sheet with full-width buttons on phones, a small modal on desktop, with a loading state while your Promise runs.",
+  },
+  {
+    path: "/docs/components/help-hint",
+    title: "Help Hint — Glass Orbit",
+    description:
+      "A small question mark next to a label that opens a short explanation. Works by press, so it also works on phones, where tooltips do not.",
+  },
+  {
+    path: "/docs/components/input-group",
+    title: "Input Group — Glass Orbit",
+    description:
+      "Put text, icons and buttons inside one React input, with ready-made SearchField, PasswordField and CopyField. Labels, hints and errors come from Field.",
+  },
+  {
+    path: "/docs/components/description-list",
+    title: "Description List — Glass Orbit",
+    description:
+      "Show the details of an order or a customer: labels with their values in rows, two side by side or as totals, with copy buttons and a dash for empty values.",
+  },
+  {
+    path: "/docs/components/list",
+    title: "List — Glass Orbit",
+    description:
+      "Mobile first rows for orders, customers and settings: an icon, picture or avatar, a title, a description, a value and actions. A row can be a link, a button or plain.",
+  },
+  {
+    path: "/docs/components/breadcrumb",
+    title: "Breadcrumb — Glass Orbit",
+    description:
+      "A React breadcrumb that folds long trails into a menu on desktop and becomes one back link on phones.",
+  },
+  {
+    path: "/docs/components/page-header",
+    title: "Page Header — Glass Orbit",
+    description:
+      "The top of an admin page: breadcrumb, title with a status badge, a description and actions that move under the text on phones.",
+  },
+  {
+    path: "/docs/components/accordion",
+    title: "Accordion — Glass Orbit",
+    description:
+      "A React accordion for questions, filters and settings: glass, solid or plain, one or several open, with a smooth height animation. Built on Base UI.",
+  },
+  {
+    path: "/docs/components/collapsible",
+    title: "Collapsible — Glass Orbit",
+    description:
+      "One trigger that shows or hides more content inside a card or a form, with a label for each state. Built on Base UI Collapsible.",
+  },
 ];
 
 export const notFoundMeta: PageMeta = {

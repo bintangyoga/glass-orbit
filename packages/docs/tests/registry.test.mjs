@@ -46,6 +46,15 @@ describe("registry", () => {
     "print",
     "otp-field",
     "chart",
+    "confirm-dialog",
+    "help-hint",
+    "input-group",
+    "description-list",
+    "list",
+    "breadcrumb",
+    "page-header",
+    "accordion",
+    "collapsible",
   ];
 
   test("every new component is listed, with files that exist", async () => {
