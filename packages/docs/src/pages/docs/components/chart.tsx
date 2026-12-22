@@ -56,6 +56,7 @@ export default function ChartPage() {
   summary="Revenue rose 12.4% over the month."
   data={days}                 // [{ day: "1 Dec", revenue: 13600000 }, …]
   index="day"
+  indexLabel="Day"
   series={[{ key: "revenue", label: "Revenue" }]}
   valueFormatter={rupiah}
   locale="id-ID"
@@ -75,6 +76,7 @@ export default function ChartPage() {
                 summary="Revenue rose 12.4% over the month, with the highest day on 27 Dec."
                 data={revenue}
                 index="day"
+                indexLabel="Day"
                 series={[{ key: "revenue", label: "Revenue" }]}
                 valueFormatter={rupiah}
                 locale="id-ID"
@@ -95,6 +97,7 @@ export default function ChartPage() {
   title="Orders by hour"
   data={hours}
   index="hour"
+  indexLabel="Hour"
   series={[
     { key: "today", label: "Today" },
     { key: "yesterday", label: "Yesterday", tone: 3, dashed: true },
@@ -111,6 +114,7 @@ export default function ChartPage() {
                 title="Orders by hour"
                 data={hours}
                 index="hour"
+                indexLabel="Hour"
                 series={[
                   { key: "today", label: "Today" },
                   { key: "yesterday", label: "Yesterday", tone: 3, dashed: true },
@@ -128,6 +132,7 @@ export default function ChartPage() {
   title="Orders per hour, today"
   data={perHour}
   index="hour"
+  indexLabel="Hour"
   series={{ key: "orders", label: "Orders" }}
   highlight={14}               // the current hour in full colour
   valueAxis={false}
@@ -142,6 +147,7 @@ export default function ChartPage() {
                 title="Orders per hour, today"
                 data={perHour}
                 index="hour"
+                indexLabel="Hour"
                 series={{ key: "orders", label: "Orders" }}
                 highlight={14}
                 valueAxis={false}
@@ -239,6 +245,7 @@ export default function ChartPage() {
           { name: "title", type: "string", description: "names the chart for screen readers; required" },
           { name: "summary", type: "ReactNode", description: "one sentence for screen readers, such as the trend" },
           { name: "data / index", type: "object[] / string", description: "rows, and the key of each row's label (x axis)" },
+          { name: "indexLabel", type: "string", description: "heading of the label column in the hidden data table, such as Day; default the index key" },
           { name: "series", type: "{ key, label, tone?, dashed?, area? }[]", description: "lines to draw; BarChart takes one" },
           { name: "valueFormatter", type: "(v) => string", description: "values in the tooltip and table" },
           { name: "haptic", type: "boolean", description: "short vibration each time a finger drag moves to another point (Android only; default false)" },
