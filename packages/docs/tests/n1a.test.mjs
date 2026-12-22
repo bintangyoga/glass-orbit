@@ -94,6 +94,199 @@ const themes = async () => {
   return { light: orbitLight.colors, dark: orbitDark.colors };
 };
 
+describe("confirm dialog", () => {
+  const dialog = async (props, { content, action, cancel, extra } = {}) => {
+    const c = await ui("confirm-dialog");
+    return h(
+      c.ConfirmDialog,
+      props,
+      h(c.ConfirmDialogTrigger, null, "Delete"),
+      h(
+        c.ConfirmDialogContent,
+        content,
+        h(
+          c.ConfirmDialogHeader,
+          null,
+          h(c.ConfirmDialogIcon, null, h("svg")),
+          h(c.ConfirmDialogTitle, null, "Delete it?"),
+          h(c.ConfirmDialogDescription, null, "You can't undo this.")
+        ),
+        extra,
+        h(
+          c.ConfirmDialogFooter,
+          null,
+          h(c.ConfirmDialogCancel, cancel),
+          h(c.ConfirmDialogAction, { loadingText: "Deleting…", ...action }, "Delete it")
+        )
+      )
+    );
+  };
+  const isOpen = () => slot("confirm-dialog-content")?.hasAttribute("data-open") ?? false;
+
+  test("is an alertdialog named by its title and description, with no X", async () => {
+    await render(await dialog({}));
+    assert.equal(slot("confirm-dialog-content"), null);
+    await press("confirm-dialog-trigger");
+    const content = slot("confirm-dialog-content");
+    assert.equal(content.getAttribute("role"), "alertdialog");
+    assert.equal(textOf(content.getAttribute("aria-labelledby")), "Delete it?");
+    assert.equal(textOf(content.getAttribute("aria-describedby")), "You can't undo this.");
+    assert.equal(slot("confirm-dialog-icon").getAttribute("aria-hidden"), "true");
+    assert.equal(slot("dialog-close"), null);
+    assert.ok(content.getAttribute("class").split(" ").includes("md:max-w-sm"), "384px modal");
+  });
+
+  test("focus starts on Cancel when destructive, on confirm otherwise", async () => {
+    await render(await dialog({ defaultOpen: true, tone: "destructive" }));
+    assert.equal(document.activeElement, slot("confirm-dialog-cancel"));
+    assert.equal(slot("confirm-dialog-action").getAttribute("data-variant"), "destructive");
+    await React.act(async () => mounted.pop().unmount());
+
+    await render(await dialog({ defaultOpen: true }));
+    assert.equal(document.activeElement, slot("confirm-dialog-action"));
+    assert.equal(slot("confirm-dialog-action").getAttribute("data-variant"), "default");
+    await React.act(async () => mounted.pop().unmount());
+
+    // A confirm button that can't take the focus yet leaves it to Cancel
+    await render(await dialog({ defaultOpen: true }, { action: { disabled: true } }));
+    assert.equal(document.activeElement, slot("confirm-dialog-cancel"));
+  });
+
+  test("confirm runs onConfirm and closes; Cancel and Escape close without it", async () => {
+    let calls = 0;
+    const changes = [];
+    await render(await dialog({ onConfirm: () => (calls += 1), onOpenChange: (open) => changes.push(open) }));
+    for (const close of [() => press("confirm-dialog-cancel"), escape, () => press("confirm-dialog-action")]) {
+      await press("confirm-dialog-trigger");
+      assert.equal(isOpen(), true);
+      assert.equal(calls, 0);
+      await close();
+      assert.equal(isOpen(), false);
+    }
+    assert.equal(calls, 1);
+    assert.deepEqual(changes, [true, false, true, false, true, false]);
+  });
+
+  test("a Promise keeps it open and busy until it resolves", async () => {
+    const work = deferred();
+    let calls = 0;
+    let cancelled = 0;
+    const onConfirm = () => {
+      calls += 1;
+      return work.promise;
+    };
+    await render(await dialog({ defaultOpen: true, onConfirm }, { cancel: { onClick: () => (cancelled += 1) } }));
+    await press("confirm-dialog-action");
+    const action = slot("confirm-dialog-action");
+    assert.equal(action.getAttribute("aria-busy"), "true");
+    assert.equal(action.textContent, "Deleting…");
+    // Off, but not `disabled`: that would drop the focus out of the dialog
+    assert.equal(slot("confirm-dialog-cancel").getAttribute("aria-disabled"), "true");
+    assert.equal(slot("confirm-dialog-cancel").hasAttribute("disabled"), false);
+
+    await press("confirm-dialog-cancel");
+    await escape();
+    await press("confirm-dialog-action");
+    assert.equal(isOpen(), true);
+    assert.deepEqual([calls, cancelled], [1, 0]);
+
+    await React.act(async () => work.resolve());
+    await settle();
+    assert.equal(isOpen(), false);
+  });
+
+  test("a rejected Promise leaves it open, ready to try again", async (t) => {
+    const logged = t.mock.method(console, "error", () => {});
+    let work = deferred();
+    await render(await dialog({ defaultOpen: true, onConfirm: () => work.promise }));
+    await press("confirm-dialog-action");
+    const error = new Error("offline");
+    await React.act(async () => work.reject(error));
+    await settle();
+    assert.equal(isOpen(), true);
+    assert.equal(slot("confirm-dialog-action").textContent, "Delete it");
+    assert.equal(slot("confirm-dialog-cancel").hasAttribute("aria-disabled"), false);
+    assert.ok(logged.mock.calls.some((call) => call.arguments[0] === error), "the error is not swallowed");
+
+    work = deferred();
+    await press("confirm-dialog-action");
+    await React.act(async () => work.resolve());
+    await settle();
+    assert.equal(isOpen(), false);
+  });
+
+  test("loading from outside: busy, and confirming doesn't close by itself", async () => {
+    let calls = 0;
+    const at = (props) => dialog({ open: true, onConfirm: () => void (calls += 1), ...props });
+    const changes = [];
+    const onOpenChange = (open) => changes.push(open);
+    const update = await render(await at({ loading: false, onOpenChange }));
+    await press("confirm-dialog-action");
+    assert.deepEqual([calls, changes.length], [1, 0]);
+    await update(await at({ loading: true, onOpenChange }));
+    assert.equal(slot("confirm-dialog-action").getAttribute("aria-busy"), "true");
+    await escape();
+    assert.equal(changes.length, 0);
+    // Closing it from outside always works
+    await update(await at({ loading: true, open: false, onOpenChange }));
+    await settle();
+    assert.equal(isOpen(), false);
+  });
+
+  test("a host that keeps it open after confirming gets its button back", async () => {
+    await render(await dialog({ open: true, onConfirm: () => Promise.resolve() }));
+    await press("confirm-dialog-action");
+    assert.equal(slot("confirm-dialog-action").hasAttribute("aria-busy"), false);
+  });
+
+  test("a Promise from an earlier opening doesn't close a later one", async () => {
+    const work = deferred();
+    const at = (open) => dialog({ open, onOpenChange: () => assert.fail("closed by the old one"), onConfirm: () => work.promise });
+    const update = await render(await at(true));
+    await press("confirm-dialog-action");
+    await update(await at(false));
+    await settle();
+    await update(await at(true));
+    await settle();
+    assert.equal(slot("confirm-dialog-action").hasAttribute("aria-busy"), false);
+    await React.act(async () => work.resolve());
+    await settle();
+    assert.equal(isOpen(), true);
+  });
+
+  test("the action's own onClick can stop the confirm", async () => {
+    await render(
+      await dialog(
+        { defaultOpen: true, onConfirm: () => assert.fail("confirmed") },
+        { action: { onClick: (event) => event.preventDefault() } }
+      )
+    );
+    await press("confirm-dialog-action");
+    assert.equal(isOpen(), true);
+  });
+
+  test("glass={false} gives a solid surface", async () => {
+    await render(await dialog({ defaultOpen: true }, { content: { glass: false } }));
+    const content = slot("confirm-dialog-content");
+    assert.equal(content.getAttribute("data-orbit-glass"), "off");
+    assert.ok(content.getAttribute("class").split(" ").includes("bg-[var(--orbit-popover)]"));
+    assert.doesNotMatch(content.getAttribute("class"), /backdrop-blur-2xl/);
+  });
+
+  test("title and description sit beside the icon", async () => {
+    await render(await dialog({ defaultOpen: true }));
+    const css = await rules(slot("confirm-dialog-header").getAttribute("class"));
+    const icon = ":has(>[data-slot=confirm-dialog-icon])";
+    assert.ok(css.some(([sel, body]) => sel.endsWith(icon) && body.includes("auto minmax(0,1fr)")));
+    assert.ok(css.some(([sel, body]) => sel.endsWith(`${icon}>:not([data-slot=confirm-dialog-icon])`) && body === "grid-column-start: 2"));
+  });
+
+  test("parts outside ConfirmDialog say so", async () => {
+    const { ConfirmDialogAction } = await ui("confirm-dialog");
+    assert.throws(() => html(h(ConfirmDialogAction, null, "Go")), /must be inside <ConfirmDialog>/);
+  });
+});
+
 describe("help hint", () => {
   test("a button named after its label that opens the text", async () => {
     const { HelpHint } = await ui("help-hint");
