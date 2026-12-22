@@ -60,6 +60,7 @@ import PageHeaderPage from "@/pages/docs/components/page-header";
 import AccordionPage from "@/pages/docs/components/accordion";
 import CollapsiblePage from "@/pages/docs/components/collapsible";
 import WebViewPage from "@/pages/docs/web-view";
+import HapticsPage from "@/pages/docs/haptics";
 import IconsPage from "@/pages/docs/icons";
 import IllustrationsPage from "@/pages/docs/illustrations";
 import { WebViewSetup } from "@registry/webview";
@@ -138,6 +139,7 @@ function DocRoutes() {
       <Route path="/docs/components/accordion" element={<AccordionPage />} />
       <Route path="/docs/components/collapsible" element={<CollapsiblePage />} />
       <Route path="/docs/web-view" element={<WebViewPage />} />
+      <Route path="/docs/haptics" element={<HapticsPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

@@ -323,6 +323,11 @@ export const pages: PageMeta[] = [
     description:
       "One trigger that shows or hides more content inside a card or a form, with a label for each state. Built on Base UI Collapsible.",
   },
+  {
+    path: "/docs/haptics",
+    title: "Haptics test — Glass Orbit",
+    description: "Test phone vibration in the browser: see if navigator.vibrate works, buzz on tap and on drag, and find out why a phone does not vibrate.",
+  },
 ];
 
 export const notFoundMeta: PageMeta = {
