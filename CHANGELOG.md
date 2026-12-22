@@ -48,7 +48,7 @@ version can contain breaking changes).
 - New (GORB-28): `Accordion` and `Collapsible` open and close with a smooth height; `--orbit-duration-accordion` sets the time.
 - New (GORB-28): `Button` has `variant="link"`, and `Tabs` has `TabsCount`, a count after the label that shows "99+" above `max` and is read out in full.
 - Changed (GORB-28): Input, Textarea, Select, Combobox, Date Picker, Color Picker, Currency Input and OTP Field are near white with a clearer border in the light theme, and grey with muted text while disabled instead of faded. `--orbit-field`, `--orbit-field-border`, `--orbit-field-disabled` and `--orbit-field-disabled-border` change the look. A `bg-*` or `border-*` colour class on a field no longer reaches dark mode: set `--orbit-field` or `--orbit-field-border` there.
-- Fixed (GORB-28): `FieldError` text has at least 4.5:1 contrast on the page and on cards.
+- Fixed (GORB-28): `FieldError` text has at least 4.5:1 contrast on the page and on cards, and without text of its own it shows the browser's message instead of an empty line.
 - New (GORB-29): `DateRangePicker`, a field for a period with quick picks, two months on desktop and a bottom sheet on phones. Nothing is saved until Apply. `RangeCalendar` in `Calendar` is the same grid for on a page.
 - New (GORB-29): `MonthPicker`, a field for a month and year, and `MonthGrid`, the same grid for on a page.
 - New (GORB-29): `TimeField`, a time typed as 0930 with an optional list on desktop, and the device's own picker on phones and touch tablets. The value is always `HH:mm`.

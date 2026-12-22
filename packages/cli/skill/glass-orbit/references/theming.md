@@ -26,7 +26,7 @@ Or put it in a theme file and apply it. The file can be this small:
 npx glass-orbit theme apply brand.json
 ```
 
-Any single color can still be set on its own, for example `--orbit-primary-foreground` for text on the brand color, `--orbit-overlay` for the backdrop behind sheets, `--orbit-surface-opacity` for how solid sheets and menus are (0 to 1), or `--orbit-shadow` for shadow color. Components use no fixed colors of their own.
+Any single color can still be set on its own, for example `--orbit-primary-foreground` for text on the brand color, `--orbit-overlay` for the backdrop behind sheets (half as strong behind a side drawer, or set `--orbit-drawer-overlay`), `--orbit-surface-opacity` for how solid sheets and menus are (0 to 1), or `--orbit-shadow` for shadow color. Components use no fixed colors of their own.
 
 Dialogs and sheets have their own edge, so they stand out from the page in dark mode: `--orbit-dialog-border` for the border and `--orbit-dialog-highlight-opacity` for the light line along the top (0 to 1). The dark theme sets them to `#3a3a66` and `0.18`. Left unset, as in light mode, they use `--orbit-border` and `--orbit-highlight-opacity`.
 
