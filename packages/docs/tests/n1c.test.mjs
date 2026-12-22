@@ -614,3 +614,49 @@ describe("breadcrumb", () => {
     assert.equal(nameOf(slot("breadcrumb-back-link", out)), "Back to Orders");
   });
 });
+
+describe("page-header", () => {
+  test("a header with an h1; the badge is beside it, not in it", async () => {
+    const p = await ui("page-header");
+    const { Badge } = await ui("badge");
+    const out = await mount(
+      h(p.PageHeader, null,
+        h(p.PageHeaderContent, null, h(p.PageHeaderTitle, { badge: h(Badge, null, "Paid") }, "Order #1042"), h(p.PageHeaderDescription, null, "Placed on 14 March")),
+        h(p.PageHeaderActions, null, h("button", null, "Fulfil")))
+    );
+    assert.equal(slot("page-header", out).localName, "header");
+    const title = slot("page-header-title", out);
+    assert.equal(title.localName, "h1");
+    assert.equal(title.textContent, "Order #1042");
+    assert.equal(title.nextSibling, slot("badge", out));
+  });
+
+  test("render sets the heading level and keeps the look", async () => {
+    const p = await ui("page-header");
+    const out = html(h(p.PageHeaderTitle, { render: h("h2"), id: "title", className: "text-3xl" }, "Orders"));
+    assert.match(out, /<h2[^>]*id="title"[^>]*>Orders<\/h2>/);
+    const classes = classOf(out, "page-header-title");
+    assert.ok(classes.includes("text-3xl") && !classes.includes("text-[22px]") && classes.includes("font-semibold"));
+  });
+
+  test("on phones buttons share the row and an icon button keeps its size", async () => {
+    const p = await ui("page-header");
+    const { Button } = await ui("button");
+    const out = html(h(p.PageHeaderActions, null, h(Button, null, "Add"), h(Button, { size: "icon", "aria-label": "More" })));
+    assert.ok(classOf(out, "page-header-actions").includes("max-md:[&amp;&gt;:not([data-size=icon])]:flex-1"));
+    assert.match(out, /data-size="icon"[^>]*aria-label="More"|aria-label="More"[^>]*data-size="icon"/);
+  });
+
+  test("the breadcrumb comes first in the page and in the tab order", async () => {
+    const p = await ui("page-header");
+    const { Breadcrumb, BreadcrumbItem } = await ui("breadcrumb");
+    const out = await mount(
+      h(p.PageHeader, null,
+        h(Breadcrumb, null, h(BreadcrumbItem, { href: "/orders" }, "Orders"), h(BreadcrumbItem, null, "Order #1042")),
+        h(p.PageHeaderContent, null, h(p.PageHeaderTitle, null, "Order #1042")),
+        h(p.PageHeaderActions, null, h("button", null, "Fulfil")))
+    );
+    assert.deepEqual(slot("page-header", out).children.map((el) => el.getAttribute("data-slot")), ["breadcrumb", "page-header-content", "page-header-actions"]);
+    assert.equal(out.querySelectorAll(INTERACTIVE).at(-1).localName, "button");
+  });
+});
