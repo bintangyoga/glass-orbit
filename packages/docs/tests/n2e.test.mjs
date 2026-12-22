@@ -523,6 +523,34 @@ describe("stepper", () => {
     await app.unmount();
   });
 
+  test("the sheet closes with its animation, also when the first step is picked", async () => {
+    const app = await mount(S("Stepper", { defaultValue: "shipping" }, list(), panels()));
+    await click(slot("stepper-trigger"));
+    const { getAnimations } = HTMLElement.prototype;
+    let finish;
+    const finished = new Promise((resolve) => (finish = resolve));
+    HTMLElement.prototype.getAnimations = function () {
+      return this.getAttribute("data-slot") === "dialog-content" ? [{ finished, playState: "running", pending: false }] : [];
+    };
+    try {
+      await click(slots("stepper-sheet-item")[0].querySelector("button"));
+      assert.ok(slot("dialog-content")?.hasAttribute("data-closed"));
+    } finally {
+      HTMLElement.prototype.getAnimations = getAnimations;
+      finish();
+      await app.unmount();
+    }
+  });
+
+  test("Next is a new button when its type changes, so the press that shows the last step can't send the form", async () => {
+    const element = (value) => S("Stepper", { value }, list(), actions({ type: value === "review" ? "submit" : "button" }));
+    const app = await mount(element("shipping"));
+    const next = document.querySelectorAll("button").find((b) => b.textContent === "Next");
+    await app.render(element("review"));
+    assert.ok(!next.isConnected);
+    await app.unmount();
+  });
+
   test("keepMounted hides a panel, whatever its display class", () => {
     const out = renderToString(S("Stepper", { value: "shop" }, list(), S("StepperPanel", { value: "account", keepMounted: true, className: "grid" }, "A")));
     assert.match(out, /hidden=""[^>]*data-slot="stepper-panel"[^>]*!hidden/);

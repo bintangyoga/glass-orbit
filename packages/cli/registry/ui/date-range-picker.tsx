@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import {
   RangeCalendar,
   countDays,
+  dateFormat,
   isRangeAllowed,
   isSameRange,
   normalizeRange,
@@ -168,8 +169,8 @@ function DateRangePicker({
   const formatLocale = locale ?? (hydrated ? undefined : "en-US");
   const formatters = React.useMemo(
     () => ({
-      day: new Intl.DateTimeFormat(formatLocale, formatOptions),
-      start: new Intl.DateTimeFormat(formatLocale, { ...formatOptions, year: undefined }),
+      day: dateFormat(formatLocale, formatOptions),
+      start: dateFormat(formatLocale, { ...formatOptions, year: undefined }),
     }),
     [formatLocale, formatOptions]
   );
@@ -354,15 +355,21 @@ const DateRangePickerCalendar = React.forwardRef<HTMLDivElement, DateRangePicker
     // Apply and the quick picks keep to the same limits. Times, so a new Date() each render is fine.
     const minTime = min && startOfDay(min).getTime();
     const maxTime = max && startOfDay(max).getTime();
+    // An inline `disabled` is new each render; as a dependency it would set the rules forever
+    const latestDisabled = React.useRef(disabled);
+    React.useLayoutEffect(() => {
+      latestDisabled.current = disabled;
+    });
+    const hasDisabled = disabled != null;
     React.useEffect(() => {
       setRules({
         min: minTime === undefined ? undefined : new Date(minTime),
         max: maxTime === undefined ? undefined : new Date(maxTime),
-        disabled,
+        disabled: hasDisabled ? (date) => latestDisabled.current?.(date) ?? false : undefined,
         minDays,
         maxDays,
       });
-    }, [setRules, minTime, maxTime, disabled, minDays, maxDays]);
+    }, [setRules, minTime, maxTime, hasDisabled, minDays, maxDays]);
 
     return (
       <RangeCalendar

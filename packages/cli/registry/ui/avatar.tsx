@@ -370,7 +370,13 @@ const AvatarGroup = React.forwardRef<HTMLUListElement, AvatarGroupProps>(
           // Safari drops the list role when the bullets are gone
           role="list"
           data-slot="avatar-group"
-          className={cn("m-0 flex w-fit list-none items-center p-0", OVERLAP[size], className)}
+          className={cn(
+            "m-0 flex w-fit list-none items-center p-0",
+            // Touch areas reach up and down only, not over the next person; the focused one is on top
+            "[&_:is(a,button)]:before:!inset-x-0 [&_:is(a,button):focus-visible]:z-10",
+            OVERLAP[size],
+            className
+          )}
           {...props}
         >
           {shown.map((person, index) => (

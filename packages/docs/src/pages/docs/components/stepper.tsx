@@ -228,7 +228,8 @@ export default function StepperPage() {
         <p className="text-sm text-[var(--orbit-muted-foreground)]">
           <code>StepperNext</code> goes on by itself. To stay, call <code>event.preventDefault()</code> in its{" "}
           <code>onClick</code>, or leave <code>value</code> as it is in <code>onValueChange</code>. Mark the wrong fields as
-          invalid and focus goes to the first one, also when the answer comes later from your server. In a{" "}
+          invalid and focus goes to the first one, also when the answer comes later from your server. Keep that error state in the component that
+          renders Stepper, or above it. In a{" "}
           <code>&lt;form&gt;</code>, use <code>type="submit"</code>: the browser checks the fields first, and your{" "}
           <code>onSubmit</code> changes the step.
         </p>

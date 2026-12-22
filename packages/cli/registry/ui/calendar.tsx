@@ -76,15 +76,26 @@ export const PLACEHOLDER_MONTH = new Date(2023, 0, 1);
 
 type WeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
+/**
+ * A date formatter that keeps to Gregorian months, as the grid does. fa-IR and ar-SA have
+ * other months by default; Thai and Japanese years are only counted differently, so they stay.
+ */
+export function dateFormat(locale: string | undefined, options: Intl.DateTimeFormatOptions) {
+  const format = new Intl.DateTimeFormat(locale, options);
+  return /^(persian|islamic)/.test(format.resolvedOptions().calendar)
+    ? new Intl.DateTimeFormat(locale, { ...options, calendar: "gregory" })
+    : format;
+}
+
 /** Formatters for names. Without `locale` they follow the browser, which the server doesn't know. */
 function useCalendarNames(locale: string | undefined, hydrated: boolean) {
   const nameLocale = locale ?? (hydrated ? undefined : "en-US");
   return React.useMemo(
     () => ({
-      month: new Intl.DateTimeFormat(nameLocale, { month: "long", year: "numeric" }),
-      weekdayShort: new Intl.DateTimeFormat(nameLocale, { weekday: "short" }),
-      weekdayLong: new Intl.DateTimeFormat(nameLocale, { weekday: "long" }),
-      full: new Intl.DateTimeFormat(nameLocale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
+      month: dateFormat(nameLocale, { month: "long", year: "numeric" }),
+      weekdayShort: dateFormat(nameLocale, { weekday: "short" }),
+      weekdayLong: dateFormat(nameLocale, { weekday: "long" }),
+      full: dateFormat(nameLocale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
     }),
     [nameLocale]
   );
@@ -583,6 +594,8 @@ const RangeCalendar = React.forwardRef<HTMLDivElement, RangeCalendarProps>(
       setFocusState(d);
       if (!canPick(d)) return;
       const next = pickRangeDay(range, d);
+      // Without a month of its own the grid would jump to the month of this press
+      if (monthState === null) setMonthState(first);
       followed.current = next;
       if (valueProp === undefined) setValueState(next);
       onValueChange?.(next);

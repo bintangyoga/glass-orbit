@@ -3,7 +3,7 @@
 import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PLACEHOLDER_MONTH, addMonths, calendarNavButton, isSameMonth, startOfMonth, toKey, useHydrated } from "./calendar";
+import { PLACEHOLDER_MONTH, addMonths, calendarNavButton, dateFormat, isSameMonth, startOfMonth, toKey, useHydrated } from "./calendar";
 import {
   DatePicker,
   DatePickerApply,
@@ -159,9 +159,9 @@ const MonthGrid = React.forwardRef<HTMLDivElement, MonthGridProps>(
     const nameLocale = locale ?? (hydrated ? undefined : "en-US");
     const names = React.useMemo(
       () => ({
-        short: new Intl.DateTimeFormat(nameLocale, { month: "short" }),
-        full: new Intl.DateTimeFormat(nameLocale, { month: "long", year: "numeric" }),
-        year: new Intl.DateTimeFormat(nameLocale, { year: "numeric" }),
+        short: dateFormat(nameLocale, { month: "short" }),
+        full: dateFormat(nameLocale, { month: "long", year: "numeric" }),
+        year: dateFormat(nameLocale, { year: "numeric" }),
       }),
       [nameLocale]
     );
@@ -337,7 +337,7 @@ const MonthPickerTrigger = React.forwardRef<HTMLButtonElement, MonthPickerTrigge
     const { locale } = useDatePicker();
     const hydrated = useHydrated();
     const nameLocale = locale ?? (hydrated ? undefined : "en-US");
-    const short = React.useMemo(() => new Intl.DateTimeFormat(nameLocale, SHORT), [nameLocale]);
+    const short = React.useMemo(() => dateFormat(nameLocale, SHORT), [nameLocale]);
     const text: DatePickerTriggerProps["children"] =
       size === "sm" && !formatOptions ? (month) => (month ? short.format(month) : placeholder) : undefined;
     return (

@@ -443,7 +443,7 @@ function StepperSummary({ className }: { className?: string }) {
   return (
     <div data-slot="stepper-summary" className={cn("grid gap-2.5", className)}>
       <div className="flex min-w-0 items-center justify-between gap-4">
-        {canOpen ? <StepperSheet>{text}</StepperSheet> : <div className="min-w-0">{text}</div>}
+        {interactive ? <StepperSheet canOpen={canOpen}>{text}</StepperSheet> : <div className="min-w-0">{text}</div>}
         {next && (
           <span className="max-w-[45%] shrink-0 truncate text-[13px] text-[var(--orbit-muted-foreground)]">
             {labels.upNext(next.title ?? next.value)}
@@ -457,7 +457,7 @@ function StepperSummary({ className }: { className?: string }) {
 }
 
 /** The title as a button, and the sheet with all the steps (a modal where the list is just narrow). */
-function StepperSheet({ children }: { children: React.ReactNode }) {
+function StepperSheet({ canOpen, children }: { canOpen: boolean; children: React.ReactNode }) {
   const { steps, current, linear, interactive, labels, select, focusStep } = useStepper("StepperList");
   const [open, setOpen] = React.useState(false);
   const picked = React.useRef(false);
@@ -470,13 +470,18 @@ function StepperSheet({ children }: { children: React.ReactNode }) {
         setOpen(next);
       }}
     >
-      <DialogTrigger
-        className="min-h-11 min-w-0 cursor-[var(--orbit-cursor,pointer)] rounded-[calc(var(--orbit-radius)*0.5)] text-left outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--orbit-background)]"
-        data-slot="stepper-trigger"
-      >
-        {children}
-        <span className="sr-only">{labels.allSteps}</span>
-      </DialogTrigger>
+      {/* Only the button goes when no step can be pressed: the sheet may still be closing */}
+      {canOpen ? (
+        <DialogTrigger
+          className="min-h-11 min-w-0 cursor-[var(--orbit-cursor,pointer)] rounded-[calc(var(--orbit-radius)*0.5)] text-left outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--orbit-background)]"
+          data-slot="stepper-trigger"
+        >
+          {children}
+          <span className="sr-only">{labels.allSteps}</span>
+        </DialogTrigger>
+      ) : (
+        <div className="min-w-0">{children}</div>
+      )}
       <DialogContent
         closeLabel={labels.close}
         size="sm"
@@ -837,6 +842,8 @@ const StepperNext = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const next = neighbour(steps, current, 1);
     return (
       <Button
+        // A new button per type: one that turns into "submit" while pressed would send the form
+        key={type}
         ref={ref}
         type={type}
         onClick={(event) => {

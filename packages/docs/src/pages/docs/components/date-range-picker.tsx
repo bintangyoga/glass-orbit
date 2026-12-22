@@ -202,7 +202,12 @@ function month(back = 0): DateRange {
           code={`<DateRangePicker value={range} onValueChange={setRange}>
   <DateRangePickerTrigger placeholder="Pick 2 to 5 days" />
   <DateRangePickerContent title="Rental">
-    <DateRangePickerCalendar min={new Date()} disabled={isWeekend} minDays={2} maxDays={5} />
+    <DateRangePickerCalendar
+      min={new Date()}
+      disabled={(date) => date.getDay() === 0 || date.getDay() === 6}
+      minDays={2}
+      maxDays={5}
+    />
     <DateRangePickerFooter />
   </DateRangePickerContent>
 </DateRangePicker>`}

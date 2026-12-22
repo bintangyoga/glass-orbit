@@ -467,6 +467,24 @@ describe("range calendar", () => {
     assert.deepEqual(captions(), ["February 2026"]);
   });
 
+  test("a start in the second month leaves the months where they are", async () => {
+    const now = new Date();
+    await mount(cal({ numberOfMonths: 2 }));
+    const before = captions();
+    const button = dayButton(keyOf(new Date(now.getFullYear(), now.getMonth() + 1, 10)));
+    await fire(button, "click");
+    assert.deepEqual(captions(), before);
+    assert.ok(button.isConnected);
+  });
+
+  test("month names are Gregorian, as the grid is, also where another calendar is usual", () => {
+    const options = { month: "long", year: "numeric", timeZone: "UTC" };
+    const october = new Date(Date.UTC(2026, 9, 15));
+    const gregorian = new Intl.DateTimeFormat("fa-IR", { ...options, calendar: "gregory" }).format(october);
+    assert.equal(calendar.dateFormat("fa-IR", options).format(october), gregorian);
+    assert.equal(calendar.dateFormat("th-TH", options).resolvedOptions().calendar, "buddhist");
+  });
+
   test("server HTML from another month hydrates without a mismatch", async () => {
     const RealDate = Date;
     const element = h(calendar.RangeCalendar, { numberOfMonths: 2 });
@@ -605,6 +623,18 @@ describe("date range picker", () => {
     assert.deepEqual(saved, []);
     await fire(apply(), "click");
     assert.deepEqual(saved, [["2026-03-02", "2026-03-08"]]);
+  });
+
+  test("an inline `disabled` in a component of your own that reads the draft settles", async () => {
+    let renders = 0;
+    const Days = () => {
+      range.useDateRangePicker();
+      renders += 1;
+      if (renders > 50) throw new Error("renders forever");
+      return h(range.DateRangePickerCalendar, { disabled: (date) => date.getDay() === 0 });
+    };
+    await mount(picker({ defaultOpen: true }, { "aria-label": "Period" }, h(range.DateRangePickerContent, { title: "Period" }, h(Days))));
+    assert.ok(renders < 10, `${renders} renders`);
   });
 
   test("Apply is off for a saved range outside the limits", async () => {
