@@ -1,7 +1,7 @@
 // Tests for the shared field look (Input, Textarea, Select, Combobox, DatePicker,
 // ColorPicker, OTPField) and for Input Group. The look is checked on the CSS Tailwind
 // makes from each component's own classes: which rule wins in which state and theme.
-import { after, before, describe, test } from "node:test";
+import { after, afterEach, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -11,15 +11,19 @@ import tailwind from "tailwindcss";
 import { createServer } from "vite";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { installDom } from "./n1b-dom.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const escapeClass = createRequire(import.meta.url)("tailwindcss/lib/util/escapeClassName").default;
 const h = (...args) => React.createElement(...args);
 const html = (element) => renderToStaticMarkup(element);
 let server;
+let client;
 const ui = (name) => server.ssrLoadModule(`@registry/${name}`);
 
 before(async () => {
+  installDom();
+  client = await import("react-dom/client");
   server = await createServer({
     root,
     configFile: path.join(root, "vite.config.ts"),
@@ -183,5 +187,299 @@ describe("the field look", () => {
     const classes = classOf(html(h(Field, { invalid: true }, h(FieldError, null, "At most 50 kg."))), "field-error");
     assert.ok(classes.includes("text-sm"));
     assert.equal((await styleOf(classes, []))("color"), "color-mix(insrgb,var(--orbit-destructive)85%,var(--orbit-foreground))");
+  });
+});
+
+/* ── Input Group ─────────────────────────────────────────────────────── */
+
+const mounted = [];
+async function render(element) {
+  const container = document.body.appendChild(document.createElement("div"));
+  const app = client.createRoot(container);
+  mounted.push(async () => {
+    await React.act(async () => app.unmount());
+    document.body.removeChild(container);
+  });
+  await React.act(async () => app.render(element));
+  container.render = (next) => React.act(async () => app.render(next));
+  return container;
+}
+const fire = (el, type, extra = {}) =>
+  React.act(async () => {
+    const event = Object.assign(new Event(type, { bubbles: true, cancelable: true }), extra);
+    el.dispatchEvent(event);
+    fire.last = event;
+  });
+const type = (input, text) => {
+  // The prototype's setter, since React listens on the node's own
+  Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value").set.call(input, text);
+  return fire(input, "input");
+};
+const part = (out, slot) => out.querySelector(`[data-slot="${slot}"]`);
+const inputOf = (out) => part(out, "input-group-input");
+const buttonOf = (out) => part(out, "input-group-button");
+
+describe("input group", () => {
+  afterEach(async () => {
+    for (const unmount of mounted.splice(0)) await unmount();
+  });
+
+  const weight = async (group, input) => {
+    const { InputGroup, InputGroupAddon, InputGroupText, InputGroupButton, InputGroupInput } = await ui("input-group");
+    return h(
+      InputGroup,
+      group,
+      h(InputGroupInput, input),
+      h(InputGroupAddon, { align: "end" }, h(InputGroupText, null, "kg"), h(InputGroupButton, { "aria-label": "Weigh" }, "+"))
+    );
+  };
+
+  test("server markup: a group with a bare input and a plain button", async () => {
+    const markup = html(await weight({ size: "sm" }, { name: "weight", defaultValue: "2.5" }));
+    assert.match(tagOf(markup, "input-group"), /role="group"/);
+    assert.match(tagOf(markup, "input-group"), /data-size="sm"/);
+    assert.match(tagOf(markup, "input-group-input"), /type="text"/);
+    assert.match(tagOf(markup, "input-group-input"), /name="weight"/);
+    assert.match(tagOf(markup, "input-group-input"), /value="2.5"/);
+    assert.match(tagOf(markup, "input-group-button"), /type="button"/);
+    const input = classOf(markup, "input-group-input");
+    assert.ok(input.includes("border-0") && input.includes("bg-transparent") && input.includes("outline-none"));
+  });
+
+  for (const theme of ["light", "dark"])
+    test(`${theme}: the group shows the field look and the input's states`, async () => {
+      const at = theme === "dark" ? [".dark"] : [];
+      const classes = classOf(html(await weight()), "input-group");
+      const on = (state) => `:has([data-slot=input-group-input]${state})`;
+      assert.ok(classes.includes("border"));
+      const ready = await styleOf(classes, at);
+      assert.equal(ready("background-color"), LOOK[theme].fill);
+      assert.equal(ready("border-color"), LOOK[theme].border);
+      assert.equal((await styleOf(classes, [...at, on(":focus-visible")]))("border-color"), RING);
+      assert.equal((await styleOf(classes, [...at, on("[aria-invalid=true]")]))("border-color"), RED);
+      const both = await styleOf(classes, [...at, on(":focus-visible"), on("[aria-invalid=true]")]);
+      assert.equal(both("border-color"), RED);
+      assert.match(both("--tw-ring-color"), /orbit-destructive/);
+      const off = await styleOf(classes, [...at, on(":disabled")]);
+      assert.equal(off("background-color"), LOOK[theme].off);
+      assert.equal(off("border-color"), OFF_BORDER);
+
+      const solid = await styleOf(classOf(html(await weight({ glass: false })), "input-group"), at);
+      assert.equal(solid("--orbit-field"), "var(--orbit-background)");
+      assert.equal(solid("backdrop-filter"), undefined);
+    });
+
+  test("sizes follow Input, and a pill sets the shape for the button too", async () => {
+    const { Input } = await ui("input");
+    const px = (value) => parseFloat(value) * 16;
+    for (const size of ["sm", "default", "lg"]) {
+      const group = await styleOf(classOf(html(await weight({ size })), "input-group"), []);
+      const input = await styleOf(classOf(html(h(Input, { size })), "input"), []);
+      assert.equal(px(group("--orbit-group-height")), px(input("height")), size);
+      assert.equal(group("font-size"), input("font-size"), size);
+    }
+    assert.ok(classOf(html(await weight({ shape: "pill" })), "input-group").includes("[--orbit-control-radius:9999px]"));
+  });
+
+  test("a tap on the text focuses the input, a tap on the button does not", async () => {
+    const out = await render(await weight());
+    await fire(part(out, "input-group-text"), "mousedown");
+    assert.ok(fire.last.defaultPrevented, "the input keeps its focus");
+    await fire(part(out, "input-group-text"), "click");
+    assert.equal(document.activeElement, inputOf(out));
+    document.activeElement = document.body;
+    await fire(buttonOf(out), "mousedown");
+    assert.ok(!fire.last.defaultPrevented);
+    await fire(buttonOf(out), "click");
+    assert.equal(document.activeElement, document.body);
+    await fire(part(out, "input-group"), "click");
+    assert.equal(document.activeElement, inputOf(out), "the empty part");
+  });
+
+  test("the text joins the description, next to the Field's hint", async () => {
+    const { Field, FieldLabel, FieldDescription } = await ui("field");
+    const out = await render(h(Field, null, h(FieldLabel, null, "Weight"), await weight({}, { "aria-describedby": "own" }), h(FieldDescription, null, "With the box")));
+    const input = inputOf(out);
+    assert.equal(part(out, "field-label").getAttribute("for"), input.id);
+    assert.equal(input.getAttribute("aria-describedby"), `own ${part(out, "input-group-text").id} ${part(out, "field-description").id}`);
+  });
+
+  test("invalid and disabled come from the group, the input or the Field", async () => {
+    const { Field } = await ui("field");
+    for (const element of [await weight({ invalid: true }), await weight({}, { "aria-invalid": true }), h(Field, { invalid: true }, await weight())]) {
+      const out = await render(element);
+      assert.equal(inputOf(out).getAttribute("aria-invalid"), "true");
+    }
+    for (const element of [await weight({ disabled: true }), await weight({}, { disabled: true }), h(Field, { disabled: true }, await weight())]) {
+      const out = await render(element);
+      assert.ok(inputOf(out).disabled);
+      assert.ok(buttonOf(out).disabled, "the inner button too");
+      assert.ok(part(out, "input-group").hasAttribute("data-disabled"));
+    }
+    // The same children, so only the Field renders again
+    const group = await weight();
+    const out = await render(h(Field, { disabled: true }, group));
+    await out.render(h(Field, { disabled: false }, group));
+    assert.ok(!buttonOf(out).disabled);
+    assert.equal(inputOf(out).getAttribute("aria-invalid"), null);
+  });
+
+  test("render swaps the input and a button for your own element", async () => {
+    const { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } = await ui("input-group");
+    const markup = html(
+      h(InputGroup, null, h(InputGroupInput, { render: h("input", { "data-mask": "date" }) }), h(InputGroupAddon, { align: "end" }, h(InputGroupButton, { render: h("a", { href: "/scan" }) }, "Scan")))
+    );
+    assert.match(tagOf(markup, "input-group-input"), /data-mask="date"/);
+    assert.match(tagOf(markup, "input-group-button"), /^<a (?!.*type=).*href="\/scan"/);
+  });
+
+  test("a part outside the group says so", async () => {
+    const { InputGroupInput } = await ui("input-group");
+    assert.throws(() => html(h(InputGroupInput)), /InputGroupInput must be used inside <InputGroup>/);
+  });
+});
+
+describe("search field", () => {
+  afterEach(async () => {
+    for (const unmount of mounted.splice(0)) await unmount();
+  });
+
+  test("shows Clear while there is text; it empties the input and keeps the focus", async () => {
+    const { SearchField } = await ui("input-group");
+    const seen = [];
+    const out = await render(h(SearchField, { "aria-label": "Products", onValueChange: (v) => seen.push(v), onChange: (e) => seen.push(`change:${e.target.value}`) }));
+    assert.equal(inputOf(out).type, "search");
+    assert.equal(buttonOf(out), null);
+    await type(inputOf(out), "linen");
+    assert.equal(buttonOf(out).getAttribute("aria-label"), "Clear");
+    await fire(buttonOf(out), "click");
+    assert.equal(inputOf(out).value, "");
+    assert.equal(document.activeElement, inputOf(out));
+    assert.equal(buttonOf(out), null);
+    assert.deepEqual(seen.filter((v) => !v.startsWith("change:")), ["linen", ""]);
+    assert.deepEqual(seen.filter((v) => v.startsWith("change:")), ["change:linen", "change:"]);
+  });
+
+  test("Escape clears the text first, and is left alone when there is none", async () => {
+    const { SearchField } = await ui("input-group");
+    let outer = 0;
+    const out = await render(h("div", { onKeyDown: () => outer++ }, h(SearchField, { "aria-label": "Products", defaultValue: "linen", labels: { clear: "Hapus" } })));
+    assert.equal(buttonOf(out).getAttribute("aria-label"), "Hapus");
+    await fire(inputOf(out), "keydown", { key: "Escape" });
+    assert.equal(inputOf(out).value, "");
+    assert.equal(outer, 0, "a dialog around it stays open");
+    await fire(inputOf(out), "keydown", { key: "Escape" });
+    assert.equal(outer, 1);
+    assert.ok(!fire.last.defaultPrevented);
+  });
+
+  test("a controlled value decides, and a read-only one has no Clear", async () => {
+    const { SearchField } = await ui("input-group");
+    let asked;
+    const at = (value, props) => h(SearchField, { "aria-label": "Products", value, onValueChange: (v) => (asked = v), ...props });
+    const out = await render(at("linen"));
+    await fire(buttonOf(out), "click");
+    assert.equal(asked, "");
+    assert.ok(buttonOf(out), "still there until the value changes");
+    await out.render(at(""));
+    assert.equal(buttonOf(out), null);
+    assert.equal(tagOf(html(at("linen", { readOnly: true })), "input-group-button"), undefined);
+  });
+
+  test("a form reset puts Clear away", async () => {
+    const { SearchField } = await ui("input-group");
+    const out = await render(h("form", null, h(SearchField, { "aria-label": "Products" })));
+    await type(inputOf(out), "linen");
+    inputOf(out).value = "";
+    await React.act(async () => {
+      out.querySelector("form").dispatchEvent(new Event("reset", { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    });
+    assert.equal(buttonOf(out), null);
+  });
+});
+
+describe("password field", () => {
+  afterEach(async () => {
+    for (const unmount of mounted.splice(0)) await unmount();
+  });
+
+  test("the toggle shows and hides the text, says so, and keeps the cursor", async () => {
+    const { PasswordField } = await ui("input-group");
+    const out = await render(h(PasswordField, { "aria-label": "Password", defaultValue: "orbit-moon-42" }));
+    const input = inputOf(out);
+    const toggle = buttonOf(out);
+    assert.equal(input.type, "password");
+    assert.equal(toggle.getAttribute("aria-label"), "Show password");
+    assert.equal(toggle.getAttribute("aria-pressed"), "false");
+    input.focus();
+    input.setSelectionRange(5, 5);
+    await fire(toggle, "mousedown");
+    assert.ok(fire.last.defaultPrevented, "the focus stays in the input");
+    let restored;
+    input.setSelectionRange = (...range) => (restored = range);
+    await fire(toggle, "click");
+    assert.equal(input.type, "text");
+    assert.equal(toggle.getAttribute("aria-pressed"), "true");
+    assert.deepEqual(restored, [5, 5]);
+    await fire(toggle, "click");
+    assert.equal(input.type, "password");
+  });
+
+  test("it hides again when the form is sent", async () => {
+    const { PasswordField } = await ui("input-group");
+    const out = await render(h("form", null, h(PasswordField, { "aria-label": "Password" })));
+    await fire(buttonOf(out), "click");
+    assert.equal(inputOf(out).type, "text");
+    await fire(out.querySelector("form"), "submit");
+    assert.equal(inputOf(out).type, "password");
+  });
+});
+
+describe("copy field", () => {
+  let clipboard;
+  before(() => {
+    clipboard = Object.getOwnPropertyDescriptor(globalThis.navigator, "clipboard");
+  });
+  afterEach(async () => {
+    for (const unmount of mounted.splice(0)) await unmount();
+    if (clipboard) Object.defineProperty(globalThis.navigator, "clipboard", clipboard);
+    else delete globalThis.navigator.clipboard;
+    delete document.execCommand;
+  });
+  const setClipboard = (writeText) => Object.defineProperty(globalThis.navigator, "clipboard", { value: { writeText }, configurable: true });
+
+  test("copies the value and says Copied for 2 seconds", async (t) => {
+    const { CopyField } = await ui("input-group");
+    let written, told;
+    setClipboard(async (text) => void (written = text));
+    const out = await render(h(CopyField, { "aria-label": "Invite link", value: "shop.example/i/7Q2K", onCopied: (v) => (told = v) }));
+    const status = () => out.querySelector("[role=status]").textContent;
+    assert.match(tagOf(html(h(CopyField, { value: "a" })), "input-group-input"), /readonly=""/i);
+    assert.equal(buttonOf(out).getAttribute("aria-label"), "Copy");
+    assert.equal(status(), "");
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    await fire(buttonOf(out), "click");
+    assert.equal(written, "shop.example/i/7Q2K");
+    assert.equal(told, "shop.example/i/7Q2K");
+    assert.equal(status(), "Copied");
+    await React.act(async () => t.mock.timers.tick(1999));
+    assert.equal(status(), "Copied");
+    await React.act(async () => t.mock.timers.tick(1));
+    assert.equal(status(), "");
+  });
+
+  test("without clipboard access it selects the text, and only says Copied when it was", async () => {
+    const { CopyField } = await ui("input-group");
+    setClipboard(async () => {
+      throw new Error("NotAllowedError");
+    });
+    const out = await render(h(CopyField, { "aria-label": "Invite link", value: "abc", labels: { copied: "Tersalin" } }));
+    await fire(buttonOf(out), "click");
+    assert.deepEqual([inputOf(out).selectionStart, inputOf(out).selectionEnd], [0, 3]);
+    assert.equal(out.querySelector("[role=status]").textContent, "");
+    document.execCommand = () => true;
+    await fire(buttonOf(out), "click");
+    assert.equal(out.querySelector("[role=status]").textContent, "Tersalin");
   });
 });
