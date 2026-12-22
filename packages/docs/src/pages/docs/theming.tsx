@@ -28,7 +28,8 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
           <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4">
             Any single color can still be set on its own, for example{" "}
             <code>--orbit-primary-foreground</code> for text on the brand color,{" "}
-            <code>--orbit-overlay</code> for the backdrop behind sheets,{" "}
+            <code>--orbit-overlay</code> for the backdrop behind sheets (half as strong behind a side drawer, or set{" "}
+            <code>--orbit-drawer-overlay</code>),{" "}
             <code>--orbit-surface-opacity</code> for how solid sheets and menus are (0 to 1), or{" "}
             <code>--orbit-shadow</code> for shadow color. Components use no fixed colors of their own.
           </p>
@@ -67,8 +68,8 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
 
         <DocSection id="fields" title="Fields">
           <p className="text-sm text-[var(--orbit-muted-foreground)] mb-4">
-            Input, Textarea, Select, Combobox, Date Picker, Color Picker, Currency Input, OTP Field and Input Group
-            share one look: near white with a clear border in light mode, a little lighter than the page in dark mode.
+            Every text field, picker and select, from Input and Date Picker to Number Field and Tag Input, shares one
+            look: near white with a clear border in light mode, a little lighter than the page in dark mode.
             A grey field with muted text is disabled. Four optional variables change it for every field at once. The
             theme does not set them; left unset, fields mix their colors from the theme.
           </p>

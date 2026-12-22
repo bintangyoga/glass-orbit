@@ -1,5 +1,5 @@
 // Tests for the shared field look (Input, Textarea, Select, Combobox, DatePicker,
-// ColorPicker, OTPField) and for Input Group. The look is checked on the CSS Tailwind
+// ColorPicker, OTPField, TimeField, NumberField, TagInput, MultiSelect) and for Input Group. The look is checked on the CSS Tailwind
 // makes from each component's own classes: which rule wins in which state and theme.
 import { after, afterEach, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
@@ -45,7 +45,7 @@ const classOf = (markup, slot) => unescape(tagOf(markup, slot).match(/class="([^
 /* ── The field look ──────────────────────────────────────────────────── */
 
 /** The conditions of a selector around its class: ".dark &:focus-visible" → [".dark", ":focus-visible"]. */
-const conditions = (around) => around.match(/:has\(.*\)|:[\w-]+|\[[^\]]*\]+|\.[\w-]+/g) ?? [];
+const conditions = (around) => around.match(/:has\(.*\)|:not\(.*?\)|:[\w-]+|\[[^\]]*\]+|\.[\w-]+/g) ?? [];
 
 /** What `prop` is for an element with these classes while the `state` conditions hold (phone width). */
 async function styleOf(classes, state) {
@@ -60,14 +60,20 @@ async function styleOf(classes, state) {
     const around = rule.selector.replace(`.${escapeClass(name)}`, "&");
     if (/::|[>~+*]/.test(around)) return;
     const needs = conditions(around).map((c) => c.replace(/"/g, ""));
-    if (!needs.every((c) => state.includes(c))) return;
+    if (!needs.every((c) => (c.startsWith(":not(") ? !state.includes(c.slice(5, -1)) : state.includes(c)))) return;
     // Later rules win a tie, so >= is right
-    const weight = 1 + needs.reduce((sum, c) => sum + (c.startsWith(":has(") ? conditions(c.slice(5, -1)).length : 1), 0);
+    const base = 1 + needs.reduce((sum, c) => sum + (c.startsWith(":has(") ? conditions(c.slice(5, -1)).length + (/^[a-z]/.test(c.slice(5)) ? 0.1 : 0) : 1), 0);
     rule.walkDecls((decl) => {
+      const weight = base + (decl.important ? 1000 : 0);
       if (weight >= (won[decl.prop]?.weight ?? 0)) won[decl.prop] = { weight, value: decl.value.replace(/\s+/g, "") };
     });
   });
-  return (prop) => won[prop]?.value;
+  // A state can also set the variable that the fill or border reads
+  return (prop) => {
+    const value = won[prop]?.value;
+    const name = value?.match(/^var\((--orbit-field(?:-border)?),/)?.[1];
+    return won[name]?.value ?? value;
+  };
 }
 
 const mix = (percent, on) => `color-mix(insrgb,var(--orbit-foreground)${percent}%,var(--orbit-${on}))`;
@@ -123,6 +129,40 @@ const FIELDS = {
     variants: true,
     more: { "[data-popup-open]": RING },
   },
+  "time-field": {
+    of: async (props) => html(h((await ui("time-field")).TimeField, props)),
+    slot: "time-field",
+    disabled: "[data-disabled]",
+    focus: [":has(:is([role=spinbutton],input):focus)", ":has(:is([role=spinbutton],input):focus:not([aria-invalid=true]))"],
+    invalid: ":has(:is([role=spinbutton],input)[aria-invalid=true])",
+    glass: true,
+  },
+  "number-field": {
+    of: async (props) => html(h((await ui("number-field")).NumberField, props)),
+    slot: "number-field",
+    disabled: "[data-disabled]",
+    focus: [":has(input:focus)", ":has(input:focus:not([aria-invalid=true]))"],
+    invalid: ":has(input[aria-invalid=true])",
+    glass: true,
+  },
+  "tag-input": {
+    of: async (props) => html(h((await ui("tag-input")).TagInput, props)),
+    slot: "tag-input-field",
+    disabled: ":has(input:disabled)",
+    focus: ["[data-focused]"],
+    invalid: ":has(input[aria-invalid=true])",
+    glass: true,
+  },
+  "multi-select": {
+    of: async ({ glass, ...props } = {}) => {
+      const { MultiSelect, MultiSelectField } = await ui("multi-select");
+      return html(h(MultiSelect, { items: [], glass }, h(MultiSelectField, props)));
+    },
+    slot: "multi-select-trigger",
+    disabled: "[data-disabled]",
+    glass: true,
+    more: { "[data-invalid]": RED, "[data-popup-open]": RING },
+  },
 };
 
 describe("the field look", () => {
@@ -138,9 +178,11 @@ describe("the field look", () => {
         const ready = await styleOf(classes, at);
         assert.equal(ready("background-color"), look.fill);
         assert.equal(ready("border-color"), look.border);
-        for (const [state, border] of Object.entries({ ":focus-visible": RING, "[aria-invalid=true]": RED, ...field.more }))
+        const { focus = [":focus-visible"], invalid = "[aria-invalid=true]" } = field;
+        assert.equal((await styleOf(classes, [...at, ...focus]))("border-color"), RING, "focus");
+        for (const [state, border] of Object.entries({ [invalid]: RED, ...field.more }))
           assert.equal((await styleOf(classes, [...at, state]))("border-color"), border, state);
-        const both = await styleOf(classes, [...at, ":focus-visible", "[aria-invalid=true]"]);
+        const both = await styleOf(classes, [...at, focus[0], invalid]);
         assert.equal(both("border-color"), RED, "an error stays red with focus");
 
         const off = await styleOf(classes, [...at, field.disabled]);
@@ -159,12 +201,34 @@ describe("the field look", () => {
     }
   }
 
+  for (const [name, field] of Object.entries(FIELDS).filter(([, field]) => field.glass))
+    test(`${name}: glass off, its own or a parent's, takes the page colour`, async () => {
+      const page = "var(--orbit-background)";
+      for (const theme of ["light", "dark"]) {
+        const at = theme === "dark" ? [".dark"] : [];
+        const classes = classOf(await field.of(), field.slot);
+        assert.equal((await styleOf(classes, [...at, "[data-orbit-glass=off]"]))("background-color"), page);
+        const off = await styleOf(classes, [...at, "[data-orbit-glass=off]", field.disabled]);
+        assert.equal(off("background-color"), LOOK[theme].off, "disabled stays grey");
+        const markup = await field.of({ glass: false });
+        const own = tagOf(markup, field.slot).includes('data-orbit-glass="off"') ? ["[data-orbit-glass=off]"] : [];
+        assert.equal((await styleOf(classOf(markup, field.slot), [...at, ...own]))("background-color"), page);
+      }
+    });
+
+  test("number-field: the lines beside the buttons match the border", async () => {
+    const { NumberField } = await ui("number-field");
+    const classes = classOf(html(h(NumberField)), "number-field-decrement");
+    assert.equal((await styleOf(classes, []))("border-color"), LOOK.light.border);
+    assert.equal((await styleOf(classes, [".dark"]))("border-color"), LOOK.dark.border);
+    assert.equal((await styleOf(classes, []))("border-inline-end-width"), "1px");
+  });
+
   test("otp-field: glass off takes the page colour in both themes", async () => {
     const classes = classOf(await FIELDS["otp-field"].of(), "otp-field-slot");
     for (const at of [[], [".dark"]]) {
       const off = await styleOf(classes, [...at, "[data-orbit-glass=off]"]);
-      assert.equal(off("--orbit-field"), "var(--orbit-background)");
-      assert.match(off("background-color"), /^var\(--orbit-field,/);
+      assert.equal(off("background-color"), "var(--orbit-background)");
     }
   });
 

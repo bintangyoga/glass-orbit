@@ -59,6 +59,18 @@ import BreadcrumbPage from "@/pages/docs/components/breadcrumb";
 import PageHeaderPage from "@/pages/docs/components/page-header";
 import AccordionPage from "@/pages/docs/components/accordion";
 import CollapsiblePage from "@/pages/docs/components/collapsible";
+import DateRangePickerPage from "@/pages/docs/components/date-range-picker";
+import MonthPickerPage from "@/pages/docs/components/month-picker";
+import TimeFieldPage from "@/pages/docs/components/time-field";
+import NumberFieldPage from "@/pages/docs/components/number-field";
+import ToggleGroupPage from "@/pages/docs/components/toggle-group";
+import ChipPage from "@/pages/docs/components/chip";
+import MultiSelectPage from "@/pages/docs/components/multi-select";
+import TagInputPage from "@/pages/docs/components/tag-input";
+import StepperPage from "@/pages/docs/components/stepper";
+import AvatarPage from "@/pages/docs/components/avatar";
+import SeparatorPage from "@/pages/docs/components/separator";
+import SpinnerPage from "@/pages/docs/components/spinner";
 import WebViewPage from "@/pages/docs/web-view";
 import HapticsPage from "@/pages/docs/haptics";
 import IconsPage from "@/pages/docs/icons";
@@ -138,6 +150,18 @@ function DocRoutes() {
       <Route path="/docs/components/page-header" element={<PageHeaderPage />} />
       <Route path="/docs/components/accordion" element={<AccordionPage />} />
       <Route path="/docs/components/collapsible" element={<CollapsiblePage />} />
+      <Route path="/docs/components/date-range-picker" element={<DateRangePickerPage />} />
+      <Route path="/docs/components/month-picker" element={<MonthPickerPage />} />
+      <Route path="/docs/components/time-field" element={<TimeFieldPage />} />
+      <Route path="/docs/components/number-field" element={<NumberFieldPage />} />
+      <Route path="/docs/components/toggle-group" element={<ToggleGroupPage />} />
+      <Route path="/docs/components/chip" element={<ChipPage />} />
+      <Route path="/docs/components/multi-select" element={<MultiSelectPage />} />
+      <Route path="/docs/components/tag-input" element={<TagInputPage />} />
+      <Route path="/docs/components/stepper" element={<StepperPage />} />
+      <Route path="/docs/components/avatar" element={<AvatarPage />} />
+      <Route path="/docs/components/separator" element={<SeparatorPage />} />
+      <Route path="/docs/components/spinner" element={<SpinnerPage />} />
       <Route path="/docs/web-view" element={<WebViewPage />} />
       <Route path="/docs/haptics" element={<HapticsPage />} />
       <Route path="*" element={<NotFound />} />

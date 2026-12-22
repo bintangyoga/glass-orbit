@@ -324,6 +324,78 @@ export const pages: PageMeta[] = [
       "One trigger that shows or hides more content inside a card or a form, with a label for each state. Built on Base UI Collapsible.",
   },
   {
+    path: "/docs/components/date-range-picker",
+    title: "Date Range Picker — Glass Orbit",
+    description:
+      "Pick a period for a report: quick picks and two months on desktop, one month in a bottom sheet on phones. Nothing is saved until Apply.",
+  },
+  {
+    path: "/docs/components/month-picker",
+    title: "Month Picker — Glass Orbit",
+    description:
+      "A React field for a month and year, with a bottom sheet on phones and a panel on desktop, and a MonthGrid to place on a page.",
+  },
+  {
+    path: "/docs/components/time-field",
+    title: "Time Field — Glass Orbit",
+    description:
+      "A time field you type as 0930, with an optional list of times on desktop and the device's own time picker on phones. The value is always HH:mm.",
+  },
+  {
+    path: "/docs/components/number-field",
+    title: "Number Field — Glass Orbit",
+    description:
+      "A React number field with large minus and plus buttons, a unit, limits and decimals in the user's language. For quantities, weights and percentages.",
+  },
+  {
+    path: "/docs/components/toggle-group",
+    title: "Toggle Group — Glass Orbit",
+    description:
+      "Buttons joined in one strip for switching a view or picking options: icons, text or both, one choice or several.",
+  },
+  {
+    path: "/docs/components/chip",
+    title: "Chip — Glass Orbit",
+    description:
+      "Filter chips with a check mark and count, removable chips for active filters, and one row that scrolls sideways on phones.",
+  },
+  {
+    path: "/docs/components/multi-select",
+    title: "Multi Select — Glass Orbit",
+    description:
+      "Choose several options from a searchable list, shown as chips: a bottom sheet with Clear all and Done on phones, a list on desktop.",
+  },
+  {
+    path: "/docs/components/tag-input",
+    title: "Tag Input — Glass Orbit",
+    description:
+      "A React text field that collects free words as tags: Enter or a comma adds one, pasted lists are split and duplicates are flagged.",
+  },
+  {
+    path: "/docs/components/stepper",
+    title: "Stepper — Glass Orbit",
+    description:
+      "Split a long form into steps: a row of steps on desktop, \"Step 2 of 4\" with a progress bar and fixed Back and Next buttons on phones.",
+  },
+  {
+    path: "/docs/components/avatar",
+    title: "Avatar — Glass Orbit",
+    description:
+      "A React avatar that shows a photo, then initials, then an icon, with a tint from the name, a status mark and groups.",
+  },
+  {
+    path: "/docs/components/separator",
+    title: "Separator — Glass Orbit",
+    description:
+      "A thin line between content, horizontal or vertical, with optional text that screen readers can read.",
+  },
+  {
+    path: "/docs/components/spinner",
+    title: "Spinner — Glass Orbit",
+    description:
+      "A small loading ring with a label for screen readers, a delay so quick loads do not flash, and a centred layout for whole areas.",
+  },
+  {
     path: "/docs/haptics",
     title: "Haptics test — Glass Orbit",
     description: "Test phone vibration in the browser: see if navigator.vibrate works, buzz on tap and on drag, and find out why a phone does not vibrate.",

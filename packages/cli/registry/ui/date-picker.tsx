@@ -5,7 +5,7 @@ import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { cva, type VariantProps } from "class-variance-authority";
 import { CalendarDays } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Calendar, isSameDay, startOfDay, type CalendarProps } from "./calendar";
+import { Calendar, dateFormat, isSameDay, startOfDay, type CalendarProps } from "./calendar";
 import {
   Popover,
   PopoverContent,
@@ -194,7 +194,7 @@ function DatePicker({
   const hydrated = useHydrated();
   const formatLocale = locale ?? (hydrated ? undefined : "en-US");
   const formatter = React.useMemo(
-    () => new Intl.DateTimeFormat(formatLocale, formatOptions ?? { day: "numeric", month: "short", year: "numeric" }),
+    () => dateFormat(formatLocale, formatOptions ?? { day: "numeric", month: "short", year: "numeric" }),
     [formatLocale, formatOptions]
   );
 

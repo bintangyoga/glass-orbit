@@ -26,7 +26,7 @@ Or put it in a theme file and apply it. The file can be this small:
 npx glass-orbit theme apply brand.json
 ```
 
-Any single color can still be set on its own, for example `--orbit-primary-foreground` for text on the brand color, `--orbit-overlay` for the backdrop behind sheets, `--orbit-surface-opacity` for how solid sheets and menus are (0 to 1), or `--orbit-shadow` for shadow color. Components use no fixed colors of their own.
+Any single color can still be set on its own, for example `--orbit-primary-foreground` for text on the brand color, `--orbit-overlay` for the backdrop behind sheets (half as strong behind a side drawer, or set `--orbit-drawer-overlay`), `--orbit-surface-opacity` for how solid sheets and menus are (0 to 1), or `--orbit-shadow` for shadow color. Components use no fixed colors of their own.
 
 Dialogs and sheets have their own edge, so they stand out from the page in dark mode: `--orbit-dialog-border` for the border and `--orbit-dialog-highlight-opacity` for the light line along the top (0 to 1). The dark theme sets them to `#3a3a66` and `0.18`. Left unset, as in light mode, they use `--orbit-border` and `--orbit-highlight-opacity`.
 
@@ -38,7 +38,7 @@ Animations are customizable the same way. See [Motion](motion.md) for the bouncy
 
 ## Fields
 
-Input, Textarea, Select, Combobox, Date Picker, Color Picker, Currency Input, OTP Field and Input Group share one look: near white with a clear border in light mode, a little lighter than the page in dark mode. A grey field with muted text is disabled. Four optional variables change it for every field at once. The theme does not set them; left unset, fields mix their colors from the theme.
+Every text field, picker and select, from Input and Date Picker to Number Field and Tag Input, shares one look: near white with a clear border in light mode, a little lighter than the page in dark mode. A grey field with muted text is disabled. Four optional variables change it for every field at once. The theme does not set them; left unset, fields mix their colors from the theme.
 
 `--orbit-field`: the fill. Default 1% of the foreground on the background, 7% in dark mode. `variant="solid"` does not use it and stays the page color
 

@@ -55,6 +55,18 @@ describe("registry", () => {
     "page-header",
     "accordion",
     "collapsible",
+    "date-range-picker",
+    "month-picker",
+    "time-field",
+    "number-field",
+    "toggle-group",
+    "chip",
+    "multi-select",
+    "tag-input",
+    "stepper",
+    "avatar",
+    "separator",
+    "spinner",
   ];
 
   test("every new component is listed, with files that exist", async () => {

@@ -99,7 +99,7 @@ function MotionPlayground() {
 }
 
 const variables: { name: string; value: string; what: string }[] = [
-  { name: "--orbit-ease-sheet / --orbit-duration-sheet", value: "cubic-bezier(0.32, 0.72, 0, 1) / 360ms", what: "Sheet sliding up" },
+  { name: "--orbit-ease-sheet / --orbit-duration-sheet", value: "cubic-bezier(0.32, 0.72, 0, 1) / 360ms", what: "Sheet sliding up, side drawer sliding in" },
   { name: "--orbit-ease-snap / --orbit-duration-snap", value: "cubic-bezier(0.32, 0.72, 0, 1) / 240ms", what: "Sheet springing back after a drag" },
   { name: "--orbit-sheet-overscroll", value: "0px", what: "Sheet that runs on below the screen edge, so an overshoot shows no gap" },
   { name: "--orbit-ease-modal / --orbit-duration-modal", value: "ease-out / 200ms", what: "Modal opening" },
