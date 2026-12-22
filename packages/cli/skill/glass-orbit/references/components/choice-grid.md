@@ -29,6 +29,21 @@ Exports of `choice-grid.tsx`:
 
 Make the window narrower than 768px: the grid goes to two columns. Use the arrow keys to move the choice.
 
+## In a Field
+
+```tsx
+<Field invalid>
+  <FieldLabel>What is it for?</FieldLabel>
+  <ChoiceGrid>
+    <ChoiceGridItem value="software" icon={<Laptop />} description="e.g. Canva, Google Workspace">
+      Software
+    </ChoiceGridItem>
+    …
+  </ChoiceGrid>
+  <FieldError>Choose one.</FieldError>
+</Field>
+```
+
 ## Invalid and disabled
 
 ```tsx

@@ -18,7 +18,7 @@ Exports of `field.tsx`:
 ```tsx
 <Field>
   <FieldLabel required>Email</FieldLabel>
-  <Input type="email" placeholder="you@example.com" />
+  <Input type="email" required placeholder="you@example.com" />
   <FieldDescription>We send the code to this address.</FieldDescription>
 </Field>
 ```
@@ -44,7 +44,7 @@ Exports of `field.tsx`:
 
 ## Control beside the label
 
-`orientation="horizontal"` puts a switch or checkbox on the same row as its label. The whole row is the tap target, at least 44px tall on phones. Wrap the label and hint in `FieldContent`.
+`orientation="horizontal"` puts a switch or checkbox on the same row as its label. The whole row is the tap target, the hint included, at least 44px tall on phones. Links and buttons in the row keep their own tap. Wrap the label and hint in `FieldContent`.
 
 ```tsx
 <Field orientation="horizontal">
@@ -90,10 +90,11 @@ import { Field, FieldLabel, FieldDescription, FieldError } from "@/components/gl
 | Prop | Type | Description |
 | --- | --- | --- |
 | `Field invalid / disabled / name` | `boolean / string` | Base UI Field.Root props; validate and validationMode work too |
-| `FieldLabel required` | `boolean` | adds a star after the label |
+| `FieldLabel required` | `boolean` | adds a star after the label; also set required on the control so forms check it |
+| `FieldLabel requiredText` | `string` | the hidden word for the star, default "required" |
 | `FieldError match` | `boolean \| ValidityState key` | when to show it; with children and no match it always shows |
 | `FieldGroup` | `div` | stacks fields with even spacing |
 | `Field orientation` | `"vertical" \| "horizontal"` | horizontal puts a switch or checkbox beside its label, in a 44px row on phones |
 | `FieldContent` | `div` | holds a label and hint next to a control |
-| `FieldSet / FieldLegend` | `Base UI Fieldset` | a group of choices and its title; render the group into FieldSet |
+| `FieldSet / FieldLegend` | `Base UI Fieldset` | a group of choices and its title; render the group into FieldSet, whose classes give way to the group's own |
 | `FieldItem` | `Base UI Field.Item` | one option in a group, a 44px row on phones |
