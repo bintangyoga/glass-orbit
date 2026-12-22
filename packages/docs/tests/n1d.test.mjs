@@ -435,6 +435,119 @@ describe("collapsible", () => {
   });
 });
 
+describe("avatar", () => {
+  test("initials: the first and last word, letters only", async () => {
+    const { avatarInitials } = await ui("avatar");
+    assert.equal(avatarInitials("Ada Park"), "AP");
+    assert.equal(avatarInitials("  mary ann  smith "), "MS");
+    assert.equal(avatarInitials("Cher"), "C");
+    assert.equal(avatarInitials("Ada (Ops)"), "AO");
+    assert.equal(avatarInitials("Élodie Ñuñez"), "ÉÑ");
+    assert.equal(avatarInitials("王小明"), "王");
+    assert.equal(avatarInitials("Ada 🎉"), "A");
+    assert.equal(avatarInitials("—"), "");
+    assert.equal(avatarInitials(""), "");
+  });
+
+  test("a name keeps its tint, whatever its case or spacing, and all six are used", async () => {
+    const { avatarTint } = await ui("avatar");
+    assert.equal(avatarTint("Ada Park"), "blue");
+    assert.equal(avatarTint(" ada  PARK "), "blue");
+    assert.equal(avatarTint("Noor Hadi"), "violet");
+    assert.equal(avatarTint("Leo Marsh"), "amber");
+    const seen = new Set(Array.from({ length: 60 }, (_, i) => avatarTint(`Person ${i}`)));
+    assert.equal(seen.size, 6);
+  });
+
+  test("the tints read at 4.5:1 or more on both default themes", async () => {
+    const { avatarVariants } = await ui("avatar");
+    const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const mix = (a, b, part) => a.map((v, i) => v * part + b[i] * (1 - part));
+    const light = (c) => {
+      const [r, g, b] = c.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    for (const tone of ["blue", "teal", "green", "amber", "rose", "violet"]) {
+      const classes = avatarVariants({ tone });
+      assert.match(classes, /tint\)_18%,var\(--orbit-background/);
+      assert.match(classes, /tint\)_60%,var\(--orbit-foreground/);
+      const hue = rgb(classes.match(new RegExp(`--orbit-avatar-${tone},(#[0-9a-f]{6})`))[1]);
+      for (const [page, ink] of [["#ffffff", "#0a0a0f"], ["#0a0a0f", "#fafafa"]]) {
+        const pair = [light(mix(hue, rgb(page), 0.18)), light(mix(hue, rgb(ink), 0.6))].sort((a, b) => b - a);
+        const ratio = (pair[0] + 0.05) / (pair[1] + 0.05);
+        assert.ok(ratio >= 4.5, `${tone} on ${page}: ${ratio.toFixed(2)}`);
+      }
+    }
+  });
+
+  test("the name is read once, then the status", async () => {
+    const { Avatar, AvatarStatus, AvatarFallback } = await ui("avatar");
+    assert.equal(heard(html(h(Avatar, { name: "Ada Park", status: "online" }))), "Ada Park, online");
+    assert.equal(heard(html(h(Avatar, { name: "Ada Park", alt: "", status: "busy", statusLabel: "sibuk" }))), "sibuk");
+    assert.equal(heard(html(h(Avatar, { name: "Ada Park", alt: "" }))), "");
+    assert.equal(heard(html(h(Avatar))), "");
+    const parts = html(h(Avatar, { name: "Ada Park" }, h(AvatarFallback, null, "AP"), h(AvatarStatus, { status: "away" })));
+    assert.equal(heard(parts), "Ada Park, away");
+    assert.equal(count(parts, 'data-slot="avatar-fallback"'), 1);
+  });
+
+  test("an icon takes the place of the initials and is neutral, unless you choose a tone", async () => {
+    const { Avatar } = await ui("avatar");
+    const store = html(h(Avatar, { name: "Harbour Goods" }, h("svg", { id: "store" })));
+    assert.match(store, /id="store"/);
+    assert.doesNotMatch(store, />HG</);
+    assert.doesNotMatch(store, /--orbit-avatar-tint/);
+    assert.equal(heard(store), "Harbour Goods");
+    assert.match(html(h(Avatar, { tone: "rose" }, h("svg"))), /--orbit-avatar-rose/);
+    assert.match(html(h(Avatar)), /<svg/);
+    assert.doesNotMatch(html(h(Avatar, { name: "Ada Park", tone: "neutral" })), /--orbit-avatar-tint/);
+  });
+
+  test("the fallback shows until the photo loads, and when it fails", async () => {
+    const { Avatar } = await ui("avatar");
+    const out = await render(h(Avatar, { name: "Ada Park", src: "/ada.jpg" }));
+    assert.equal(slot(out, "avatar-image"), null);
+    assert.ok(slot(out, "avatar-fallback"));
+    await React.act(() => photo.onload());
+    assert.equal(slot(out, "avatar-image").getAttribute("alt"), "Ada Park");
+    assert.equal(slot(out, "avatar-fallback"), null);
+
+    const failed = await render(h(Avatar, { name: "Ada Park", src: "/gone.jpg" }));
+    await React.act(() => photo.onerror());
+    assert.equal(slot(failed, "avatar-image"), null);
+    assert.ok(slot(failed, "avatar-fallback"));
+  });
+
+  test("a group shows max people and counts the rest", async () => {
+    const { Avatar, AvatarGroup, AvatarGroupCount } = await ui("avatar");
+    const people = ["Ada Park", "Noor Hadi", "Leo Marsh"].map((name) => h(Avatar, { key: name, name }));
+    const group = (props, ...extra) => html(h(AvatarGroup, props, people, ...extra));
+
+    const two = group({ max: 2, size: "sm", "aria-label": "Team" });
+    assert.match(two, /^<ul[^>]*role="list"[^>]*aria-label="Team"/);
+    assert.equal(count(two, "<li"), 3);
+    assert.equal(count(two, 'data-slot="avatar" data-size="sm"'), 2);
+    assert.match(two, /aria-hidden="true">\+1</);
+    assert.ok(heard(two).endsWith("1 more person"));
+
+    assert.match(group({ max: 2, total: 6 }), /\+4<.*4 more people/);
+    assert.match(group({ max: 2, moreLabel: (n) => `${n} lainnya` }), />1 lainnya</);
+    assert.doesNotMatch(group({}), /avatar-group-count/);
+
+    const button = group({ max: 1 }, h(AvatarGroupCount, { render: h("button", { type: "button" }) }));
+    assert.equal(count(button, 'data-slot="avatar-group-count"'), 1);
+    assert.match(button, /<li[^>]*><button[^>]*type="button"[^>]*>.*\+2</);
+    assert.doesNotMatch(group({}, h(AvatarGroupCount)), /avatar-group-count/);
+  });
+
+  test("render makes it a link", async () => {
+    const { Avatar } = await ui("avatar");
+    const link = html(h(Avatar, { name: "Noor Hadi", render: h("a", { href: "/noor" }) }));
+    assert.match(link, /^<a [^>]*href="\/noor"/);
+    assert.equal(heard(link), "Noor Hadi");
+  });
+});
+
 describe("docs pages", () => {
   // As on the server, where the pages are rendered ahead: no document
   const dom = {};
@@ -448,7 +561,7 @@ describe("docs pages", () => {
 
   test("render with their previews", async () => {
     const { MemoryRouter } = await server.ssrLoadModule("/test-router");
-    for (const name of ["accordion", "collapsible"]) {
+    for (const name of ["accordion", "collapsible", "avatar"]) {
       const { default: Page } = await server.ssrLoadModule(`/src/pages/docs/components/${name}.tsx`);
       const out = html(h(MemoryRouter, { initialEntries: [`/docs/components/${name}`] }, h(Page)));
       assert.match(out, /<h1/, name);
