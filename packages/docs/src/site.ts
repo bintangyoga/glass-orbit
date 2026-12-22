@@ -395,6 +395,11 @@ export const pages: PageMeta[] = [
     description:
       "A small loading ring with a label for screen readers, a delay so quick loads do not flash, and a centred layout for whole areas.",
   },
+  {
+    path: "/docs/haptics",
+    title: "Haptics test — Glass Orbit",
+    description: "Test phone vibration in the browser: see if navigator.vibrate works, buzz on tap and on drag, and find out why a phone does not vibrate.",
+  },
 ];
 
 export const notFoundMeta: PageMeta = {

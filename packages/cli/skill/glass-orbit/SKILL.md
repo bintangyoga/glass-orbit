@@ -119,6 +119,7 @@ This skill was generated from glass-orbit 0.23.2. Its files are rewritten when t
 | [Motion](references/motion.md) | Glass Orbit moves calmly by default. Switch to the bouncy preset for a small overshoot that settles, or tune each animation with CSS variables. Closing always stays quick. |
 | [Icons](references/icons.md) | Glass Orbit has no icon set of its own. For animated icons, use iconimotion: icons that draw in and move a little on hover, with pure CSS. They take the colour of the text around them, so they fit every glass-orbit component in light and dark mode. |
 | [Illustrations](references/illustrations.md) | 32 illustrations for empty states, dialogs, onboarding and status moments, each with a mini spot for small places and more scenes of the same subject. Each one can move, and you control when and how fast. Search, pick an accent, then copy the SVG or download it. |
+| [Haptics test](references/haptics.md) | Check if your phone vibrates, and why not. Built for the haptic prop on the charts. |
 
 ## Styles and helpers
 

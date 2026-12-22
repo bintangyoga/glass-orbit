@@ -72,6 +72,7 @@ import AvatarPage from "@/pages/docs/components/avatar";
 import SeparatorPage from "@/pages/docs/components/separator";
 import SpinnerPage from "@/pages/docs/components/spinner";
 import WebViewPage from "@/pages/docs/web-view";
+import HapticsPage from "@/pages/docs/haptics";
 import IconsPage from "@/pages/docs/icons";
 import IllustrationsPage from "@/pages/docs/illustrations";
 import { WebViewSetup } from "@registry/webview";
@@ -162,6 +163,7 @@ function DocRoutes() {
       <Route path="/docs/components/separator" element={<SeparatorPage />} />
       <Route path="/docs/components/spinner" element={<SpinnerPage />} />
       <Route path="/docs/web-view" element={<WebViewPage />} />
+      <Route path="/docs/haptics" element={<HapticsPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

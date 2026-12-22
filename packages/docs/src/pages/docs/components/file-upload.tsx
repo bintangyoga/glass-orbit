@@ -1,3 +1,6 @@
+import { useRef } from "react";
+import { Button } from "@registry/button";
+import { ProgressCircle } from "@registry/progress";
 import {
   FileUpload,
   FileUploadDropzone,
@@ -11,7 +14,9 @@ import {
   FileUploadItemStatus,
   FileUploadList,
   FileUploadTrigger,
+  type FileUploadItemData,
   type UploadContext,
+  type UseFileUploadReturn,
 } from "@registry/file-upload";
 import { ComponentPreview } from "@/components/component-preview";
 import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/components/doc-page";
@@ -36,10 +41,15 @@ function fakeUpload(file: File, { onProgress, signal }: UploadContext) {
   });
 }
 
+const SAMPLE: FileUploadItemData[] = [
+  { id: "s1", name: "report.pdf", size: 2_400_000, type: "application/pdf", status: "done" },
+]
+
 const FAKE = `const upload = (file, { onProgress, signal }) =>
   uploadFile("/api/files", file, { onProgress, signal })`;
 
 export default function FileUploadPage() {
+  const controller = useRef<UseFileUploadReturn>(null);
   return (
     <DocPage
       usage={{
@@ -125,27 +135,73 @@ ${FAKE}`}
       </DocSection>
 
       <DocSection title="One file">
+        <p className="mb-3 text-sm text-muted-foreground">
+          <code>multiple={"{false}"}</code> keeps one file: a new pick replaces the old one. Here it is a compact picker with a ring.
+        </p>
         <ComponentPreview
-          code={`<FileUpload multiple={false} accept="image/*" onUpload={upload} />`}
+          code={`<FileUpload multiple={false} accept="image/*" onUpload={upload}>
+  <FileUploadList>
+    {(item) => (
+      <FileUploadItem key={item.id} item={item}>
+        <ProgressCircle value={item.status === "done" ? 100 : item.progress ?? 0} diameter={36} thickness={4} />
+        <FileUploadItemName />
+        <FileUploadItemAction action="remove" />
+      </FileUploadItem>
+    )}
+  </FileUploadList>
+  <FileUploadTrigger variant="outline">Choose a photo</FileUploadTrigger>
+</FileUpload>`}
         >
-          <FileUpload multiple={false} accept="image/*" onUpload={fakeUpload} className="w-full max-w-lg" />
+          <FileUpload multiple={false} accept="image/*" onUpload={fakeUpload} className="w-full max-w-sm">
+            <FileUploadList>
+              {(item) => (
+                <FileUploadItem key={item.id} item={item}>
+                  <ProgressCircle
+                    value={item.status === "done" ? 100 : (item.progress ?? 0)}
+                    tone={item.status === "failed" ? "danger" : item.status === "done" ? "success" : "default"}
+                    diameter={36}
+                    thickness={4}
+                    aria-label={item.name}
+                  />
+                  <FileUploadItemName />
+                  <FileUploadItemAction action="remove" />
+                </FileUploadItem>
+              )}
+            </FileUploadList>
+            <FileUploadTrigger variant="outline">Choose a photo</FileUploadTrigger>
+          </FileUpload>
         </ComponentPreview>
       </DocSection>
 
       <DocSection title="Start it yourself">
+        <p className="mb-3 text-sm text-muted-foreground">
+          With <code>autoUpload={"{false}"}</code> files wait in the list. Pick two files, then press Upload all.
+        </p>
         <ComponentPreview
           code={`const ref = useRef<UseFileUploadReturn>(null)
 
 <FileUpload autoUpload={false} controllerRef={ref} onUpload={upload} />
 <Button onClick={() => ref.current?.start()}>Upload all</Button>`}
         >
-          <FileUpload autoUpload={false} onUpload={fakeUpload} className="w-full max-w-lg" />
+          <div className="grid w-full max-w-lg gap-3">
+            <FileUpload autoUpload={false} controllerRef={controller} onUpload={fakeUpload} />
+            <Button className="justify-self-start" onClick={() => controller.current?.start()}>
+              Upload all
+            </Button>
+          </div>
         </ComponentPreview>
       </DocSection>
 
       <DocSection title="Glass off">
-        <ComponentPreview code={`<FileUpload glass={false} onUpload={upload} />`}>
-          <FileUpload glass={false} onUpload={fakeUpload} className="w-full max-w-lg" />
+        <p className="mb-3 text-sm text-muted-foreground">Glass on the left, <code>glass={"{false}"}</code> on the right: solid surfaces, same borders and radius.</p>
+        <ComponentPreview
+          code={`<FileUpload description="Glass" defaultValue={files} onUpload={upload} />
+<FileUpload glass={false} description="Solid" defaultValue={files} onUpload={upload} />`}
+        >
+          <div className="grid w-full gap-4 rounded-2xl bg-gradient-to-br from-sky-300 via-fuchsia-300 to-amber-200 p-4 sm:grid-cols-2">
+            <FileUpload description="Glass" defaultValue={SAMPLE} onUpload={fakeUpload} />
+            <FileUpload glass={false} description="Solid" defaultValue={SAMPLE} onUpload={fakeUpload} />
+          </div>
         </ComponentPreview>
       </DocSection>
 
