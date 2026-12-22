@@ -245,7 +245,7 @@ const keyAt = (names: readonly string[], index: number) =>
 
 const useIsoLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
-const CHIP = cn(chipVariants({ variant: "removable", shape: "rounded", size: "field" }), "max-w-full");
+const CHIP = cn(chipVariants({ variant: "removable", shape: "rounded", size: "field" }), "max-w-full max-md:pe-[7px]");
 const MORE =
   "inline-flex h-8 shrink-0 items-center rounded-[calc(var(--orbit-radius)*0.75)] bg-[color-mix(in_srgb,var(--orbit-foreground)_8%,transparent)] px-2 text-[15px] font-semibold tabular-nums md:h-7 md:text-[13px]";
 

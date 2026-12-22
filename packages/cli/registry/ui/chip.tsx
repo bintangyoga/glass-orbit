@@ -94,7 +94,7 @@ const chipRemoveClassName = [
   "text-[color-mix(in_srgb,var(--orbit-muted-foreground)_78%,var(--orbit-foreground))] [&_svg]:size-3.5",
   "after:absolute after:inset-x-0 after:-inset-y-[5px] after:content-[''] md:relative md:after:-inset-0.5",
   "[@media(hover:hover)]:hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_12%,transparent)] [@media(hover:hover)]:hover:text-[var(--orbit-foreground)]",
-  "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] disabled:cursor-not-allowed",
+  "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] disabled:cursor-not-allowed disabled:text-inherit",
 ].join(" ");
 
 /** Which sides of a sideways scroller have more to show. 1px of slack, for fractional widths. */

@@ -184,7 +184,7 @@ const shown = orders.filter((order) =>
             <FieldItem key={name}>
               <Checkbox value={name} />
               <FieldLabel>{name}</FieldLabel>
-              <span className="ml-auto text-sm tabular-nums text-[var(--orbit-muted-foreground)]">
+              <span className="ml-auto text-sm tabular-nums max-md:leading-6 text-[var(--orbit-muted-foreground)]">
                 {orders.filter((order) => order.status === name).length}
               </span>
             </FieldItem>
@@ -566,7 +566,7 @@ function FiltersDrawerDemo() {
                     <FieldItem key={name}>
                       <Checkbox value={name} />
                       <FieldLabel>{name}</FieldLabel>
-                      <span className={`ml-auto text-sm tabular-nums ${muted}`}>
+                      <span className={`ml-auto text-sm tabular-nums max-md:leading-6 ${muted}`}>
                         {orders.filter((order) => order.status === name).length}
                       </span>
                     </FieldItem>

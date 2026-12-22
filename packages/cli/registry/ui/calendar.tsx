@@ -137,7 +137,7 @@ function dayForKey(event: React.KeyboardEvent, day: Date, weekStartsOn: WeekStar
 export const calendarNavButton = cn(
   "inline-flex size-11 items-center justify-center rounded-full outline-none md:size-8 cursor-[var(--orbit-cursor,pointer)]",
   "text-[var(--orbit-foreground)] hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)]",
-  "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] aria-disabled:cursor-default aria-disabled:opacity-30 aria-disabled:hover:bg-transparent",
+  "focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)] aria-disabled:cursor-default aria-disabled:[&_svg]:opacity-30 aria-disabled:hover:bg-transparent",
   "[&_svg]:size-5 md:[&_svg]:size-4"
 );
 
