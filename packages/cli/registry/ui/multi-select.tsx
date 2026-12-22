@@ -48,7 +48,8 @@ import { useIsDesktop } from "./popover";
  * `max` limits how many: the other options turn off and a line says why. The search is
  * the one of Combobox: the label, plus itemToKeywords or a `keywords` field on the item.
  * Items can be objects (itemToStringLabel, isItemEqualToValue) and groups
- * (MultiSelectGroup). In a <form>, `name` posts each item's `value` or `id`.
+ * (MultiSelectGroup). In a <form>, `name` posts each item's `value` or `id`, and a reset
+ * brings `defaultValue` back.
  *
  * Keyboard: Down or Enter opens, Enter picks and stays open, Escape closes. On the field,
  * Left goes to the chips; there Backspace or Delete takes one off.
@@ -141,6 +142,7 @@ function MultiSelect<Value, Item = Value>({
   labels: labelsProp,
   onInputValueChange,
   actionsRef: actionsRefProp,
+  inputRef,
   children,
   ...props
 }: MultiSelectProps<Value, Item>) {
@@ -151,6 +153,24 @@ function MultiSelect<Value, Item = Value>({
   const labels = { ...defaultLabels, ...labelsProp };
   const ownActionsRef = React.useRef<ComboboxPrimitive.Root.Actions | null>(null);
   const actionsRef = actionsRefProp ?? ownActionsRef;
+
+  const hiddenRef = React.useRef<HTMLInputElement | null>(null);
+  const setHiddenRef = React.useCallback(
+    (node: HTMLInputElement | null) => {
+      hiddenRef.current = node;
+      if (typeof inputRef === "function") inputRef(node);
+      else if (inputRef) inputRef.current = node;
+    },
+    [inputRef]
+  );
+  // A form reset brings the first choice back
+  const [initial] = React.useState(own);
+  React.useEffect(() => {
+    const owner = hiddenRef.current?.form;
+    const reset = (event: Event) => setTimeout(() => !event.defaultPrevented && setOwn(initial), 0);
+    owner?.addEventListener("reset", reset);
+    return () => owner?.removeEventListener("reset", reset);
+  }, [props.form, initial]);
 
   const { itemToStringLabel, isItemEqualToValue = Object.is } = props;
   const labelOf = (item: unknown) => (itemToStringLabel ? itemToStringLabel(item as Value) : defaultLabel(item));
@@ -190,6 +210,7 @@ function MultiSelect<Value, Item = Value>({
           onInputValueChange?.(next, details);
         }}
         actionsRef={actionsRef}
+        inputRef={setHiddenRef}
       >
         {children}
       </Combobox>
@@ -296,7 +317,11 @@ const MultiSelectField = React.forwardRef<HTMLButtonElement, MultiSelectFieldPro
           shape={shape}
           data-slot="multi-select-trigger"
           // Round ends on one line, round corners once it grows
-          className="peer/trigger absolute inset-0 h-full rounded-[min(var(--orbit-control-radius,var(--orbit-radius)),1.375rem)] data-[popup-open]:ring-[3px] data-[popup-open]:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)] md:h-full"
+          className={cn(
+            "peer/trigger absolute inset-0 h-full rounded-[min(var(--orbit-control-radius,var(--orbit-radius)),1.375rem)] data-[popup-open]:ring-[3px] data-[popup-open]:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)] md:h-full",
+            // Glass off on a parent
+            "[[data-orbit-glass=off]_&]:[--orbit-field:var(--orbit-background)] [[data-orbit-glass=off]_&]:backdrop-blur-none"
+          )}
           onKeyDown={(event) => {
             onKeyDown?.(event);
             // Base UI expects the search box beside the chips, so the way in from the button is ours
@@ -337,7 +362,8 @@ const MultiSelectField = React.forwardRef<HTMLButtonElement, MultiSelectFieldPro
                 data-slot="multi-select-chip"
                 className={cn(
                   CHIP,
-                  shown === 1 && "shrink",
+                  // Cut short, so +N is never pushed out
+                  shown === 1 && "min-w-0 shrink",
                   "focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]"
                 )}
                 onKeyDown={(event) => {
@@ -346,6 +372,8 @@ const MultiSelectField = React.forwardRef<HTMLButtonElement, MultiSelectFieldPro
                   if (leaves) {
                     event.preventDefault();
                     event.preventBaseUIHandler();
+                    // The first Escape only leaves the chips; the next one closes a dialog around the field
+                    if (event.key === "Escape") event.stopPropagation();
                     triggerRef.current?.focus();
                   } else if (event.key === "Backspace" || event.key === "Delete") {
                     // Base UI moves to the next chip. When there is none in sight, go on from the end

@@ -157,6 +157,7 @@ class HTMLInputElement extends HTMLElement {
   }
   get validationMessage() { return this.validity.valid ? "" : "Please fill out this field."; }
   setCustomValidity() {}
+  get form() { return this.closest("form"); }
   get selectionStart() { return this.#value.length; }
   get selectionEnd() { return this.#value.length; }
 }
@@ -248,6 +249,15 @@ const type = async (input, value) => {
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, value);
   return fire(input, "input", { inputType: "insertText" });
 };
+/** Whether a key pressed on `node` gets as far as the document, where a Dialog listens for Escape. */
+const reachesDocument = async (node, key) => {
+  let heard = false;
+  const listen = () => (heard = true);
+  document.addEventListener("keydown", listen);
+  await press(node, key);
+  document.removeEventListener("keydown", listen);
+  return heard;
+};
 const texts = (name) => slots(name).map((node) => node.textContent);
 
 before(async () => {
@@ -322,6 +332,21 @@ describe("toggle group", () => {
     assert.match(out, /data-orbit-glass="off"/);
     assert.equal(out.match(/flex-1/g).length, 3);
   });
+
+  test("a strip wider than the screen scrolls; fullWidth cuts its text short instead", () => {
+    const icon = h("svg", { key: "i" });
+    const item = h(toggle.ToggleGroupItem, { value: "a" }, icon, " Gallery ", 12);
+    const strip = html(group({}, item));
+    assert.match(strip, /^<div[^>]*overflow-x-auto/);
+    assert.doesNotMatch(strip, /<span/);
+    const full = html(group({ fullWidth: true }, item));
+    assert.doesNotMatch(full, /overflow-x-auto/);
+    assert.match(full, /<svg><\/svg><span class="min-w-0 truncate"> Gallery 12<\/span><\/button>/);
+    // Rounded and joined at the start and the end, also from right to left
+    assert.match(strip, /first:rounded-s-\[/);
+    assert.match(strip, /last:rounded-e-\[/);
+    assert.doesNotMatch(strip, /-ml-px|rounded-[lr]-/);
+  });
 });
 
 describe("chip", () => {
@@ -378,6 +403,12 @@ describe("chip", () => {
     assert.match(html(h(chip.RemovableChip, { label: "Lampu", removeLabel: "Hapus Lampu", onRemove() {} })), /aria-label="Hapus Lampu"/);
   });
 
+  test("a long label is cut short instead of running off the row", () => {
+    const out = html(h(chip.RemovableChip, { label: "x".repeat(200), onRemove() {} }));
+    assert.match(out, /^<span[^>]*class="[^"]*max-w-full/);
+    assert.match(out, /data-slot="chip-label" class="min-w-0 truncate"/);
+  });
+
   test("after a removal the focus goes to the next chip, the one before, then the row", async () => {
     await mount(h(Removable, { start: ["a", "b", "c"] }));
     const take = async (index) => {
@@ -423,7 +454,11 @@ describe("tag input", () => {
     await mount(h(tag.TagInput, { "aria-label": "Tags" }));
     await type(box(), "にほん");
     await press(box(), "Enter", { isComposing: true });
+    // Safari
+    await press(box(), "Enter", { isComposing: false, keyCode: 229 });
     assert.deepEqual(texts("chip-label"), []);
+    await press(box(), "Enter", { keyCode: 13 });
+    assert.deepEqual(texts("chip-label"), ["にほん"]);
   });
 
   test("a pasted list becomes several tags; one word is pasted as usual", async () => {
@@ -434,6 +469,39 @@ describe("tag input", () => {
     assert.deepEqual(texts("chip-label"), ["oak", "linen", "wool", "ash"]);
     assert.equal(slot("tag-input-error").textContent, "“oak” is already in the list.");
     assert.equal(box().value, "");
+  });
+
+  test("words a paste left in the box can be corrected one letter at a time", async () => {
+    const seen = [];
+    const validate = (word) => (/^\S+@\S+\.\S+$/.test(word) ? null : "Not an address");
+    await mount(h(tag.TagInput, { "aria-label": "E-mail", splitOn: [",", " "], validate, onValueChange: (value) => seen.push(value) }));
+    await fire(box(), "paste", { clipboardData: { getData: () => "sam@company, dewi@shop" } });
+    assert.equal(box().value, "sam@company, dewi@shop");
+    for (const text of ["sam@company., dewi@shop", "sam@company.c, dewi@shop", "sam@company.co, dewi@shop"]) {
+      await type(box(), text);
+      assert.equal(box().value, text);
+    }
+    assert.deepEqual(seen, []);
+    await type(box(), "sam@company.co,, dewi@shop");
+    assert.deepEqual([seen, box().value], [[["sam@company.co"]], "dewi@shop"]);
+  });
+
+  test("Escape on a tag goes back to the box and stays in the field", async () => {
+    await mount(h(tag.TagInput, { "aria-label": "Tags", defaultValue: ["a"] }));
+    await React.act(async () => slot("chip-remove").focus());
+    assert.equal(await reachesDocument(slot("chip-remove"), "Escape"), false);
+    assert.equal(document.activeElement, box());
+    assert.equal(await reachesDocument(box(), "Escape"), true);
+  });
+
+  test("a form reset brings the first tags back and empties the box", async () => {
+    await mount(h("form", null, h(tag.TagInput, { "aria-label": "Tags", defaultValue: ["a", "b"] })));
+    await click(slot("chip-remove"));
+    await type(box(), "B");
+    await press(box(), "Enter");
+    assert.ok(slot("tag-input-error"));
+    await fire(document.querySelector("form"), "reset");
+    assert.deepEqual([texts("chip-label"), box().value, slots("tag-input-error").length], [["a", "b"], "", 0]);
   });
 
   test("a tag that is already there is flagged until the word changes", async () => {
@@ -563,6 +631,36 @@ describe("multi select", () => {
     await press(document.activeElement, "Delete");
     assert.deepEqual(seen.at(-1), []);
     assert.equal(document.activeElement, trigger());
+  });
+
+  test("Escape on a chip goes back to the field and stays in it", async () => {
+    desktop = true;
+    await mount(select({ defaultValue: ["Kitchen", "Garden"] }, { overflow: "wrap" }));
+    const [first] = slots("multi-select-chip");
+    await React.act(async () => first.focus());
+    assert.equal(await reachesDocument(first, "Escape"), false);
+    assert.equal(document.activeElement, trigger());
+  });
+
+  test("one chip beside +N gives way, several do not", async () => {
+    const app = await mount(select({ defaultValue: ROOMS }));
+    const chipClasses = () => slot("multi-select-chip").getAttribute("class").split(" ");
+    assert.ok(chipClasses().includes("shrink-0"));
+    slot("multi-select-chips").clientWidth = 200;
+    await app.render(select({ defaultValue: ROOMS, value: ["Kitchen", "Garden"] }));
+    assert.equal(slot("multi-select-more").textContent, "+1");
+    assert.ok(chipClasses().includes("min-w-0") && chipClasses().includes("shrink") && !chipClasses().includes("shrink-0"));
+  });
+
+  test("a form reset brings the first choice back", async () => {
+    desktop = true;
+    const inputRef = { current: null };
+    await mount(h("form", null, select({ defaultValue: ["Kitchen", "Garden"], inputRef }, { overflow: "wrap" })));
+    assert.equal(inputRef.current.localName, "input");
+    await click(slot("multi-select-chip-remove"));
+    assert.deepEqual(texts("multi-select-chip"), ["Garden"]);
+    await fire(document.querySelector("form"), "reset");
+    assert.deepEqual(texts("multi-select-chip"), ["Kitchen", "Garden"]);
   });
 
   test("desktop: the X on a chip takes it off", async () => {

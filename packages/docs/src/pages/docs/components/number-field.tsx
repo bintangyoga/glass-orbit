@@ -198,7 +198,7 @@ export default function NumberFieldPage() {
 
       <DocSection
         title="Languages and forms"
-        description="locale decides how the number is written and read. In id-ID a comma starts the decimals and a dot only groups thousands, so 2,5 is 2.5 and 1.250 is 1250. Without a locale it is the browser's. name posts the plain number."
+        description="locale decides how the number is written and read. In id-ID a comma starts the decimals and a dot only groups thousands, so 2,5 is 2.5 and 1.250 is 1250. Without a locale it is the browser's. name posts the plain number, and a form reset brings defaultValue back."
       >
         <ComponentPreview
           code={`<NumberField locale="id-ID" name="weight" defaultValue={1250.5} step={0.5} min={0} unit="kg" aria-label="Berat" />

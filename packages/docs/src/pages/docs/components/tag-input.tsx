@@ -98,8 +98,18 @@ export default function TagInputPage() {
       <DocSection title="In a form">
         <CodeBlock>{`<TagInput name="tags" defaultValue={["ceramic", "gift"]} />   // posts tags=ceramic&tags=gift`}</CodeBlock>
         <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
-          A word that is still in the box is not sent. Enter never submits the form from this field.
+          A word that is still in the box is not sent. Enter never submits the form from this field. A form reset brings{" "}
+          <code>defaultValue</code> back.
         </p>
+        <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
+          The Field's own <code>validate</code>, and <code>onFormSubmit</code> of a Base UI Form, get the text in the box, not
+          the tags. Check each word with <code>validate</code> on TagInput, and the whole list yourself:
+        </p>
+        <CodeBlock>{`<Field name="tags" invalid={tags.length > 5}>
+  <FieldLabel>Tags</FieldLabel>
+  <TagInput value={tags} onValueChange={setTags} />
+  {tags.length > 5 && <FieldError>At most 5 tags.</FieldError>}
+</Field>`}</CodeBlock>
       </DocSection>
 
       <InstallSection name="tag-input" />
@@ -114,7 +124,7 @@ export default function TagInputPage() {
           { name: "onValueChange", type: "(tags) => void", description: "called with the new list" },
           { name: "max", type: "number", description: "the most tags" },
           { name: "allowDuplicates", type: "boolean", default: "false", description: "let the same tag in twice" },
-          { name: "validate", type: "(tag, tags) => string | null", description: "return a message to turn a word away" },
+          { name: "validate", type: "(tag, tags) => string | null", description: "checks one word; return a message to turn it away" },
           { name: "splitOn", type: "string[]", default: '[","]', description: "what ends a tag besides Enter; pasted text is also split on tabs and new lines" },
           { name: "onReject", type: "(rejections) => void", description: 'words that were not added: tag and reason ("duplicate", "limit" or "invalid")' },
           { name: "name / form / required", type: "string / string / boolean", description: "each tag is posted under the name; required asks for at least one" },

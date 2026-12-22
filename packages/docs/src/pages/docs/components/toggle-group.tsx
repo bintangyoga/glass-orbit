@@ -121,6 +121,10 @@ export default function ToggleGroupPage() {
             </ToggleGroup>
           </div>
         </ComponentPreview>
+        <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
+          Text that does not fit is cut short. Without <code>fullWidth</code>, a strip wider than its container scrolls
+          sideways.
+        </p>
       </DocSection>
 
       <DocSection title="Size, shape and glass">
@@ -165,7 +169,7 @@ export default function ToggleGroupPage() {
           { name: "ToggleGroup allowEmpty", type: "boolean", default: "false", description: "one choice: pressing the item that is on turns it off" },
           { name: "ToggleGroup size", type: '"sm" | "default"', default: '"default"', description: "32px or 40px tall from 768px up; 44px on phones" },
           { name: "ToggleGroup shape", type: '"rounded" | "pill"', description: "default: --orbit-shape, else rounded" },
-          { name: "ToggleGroup fullWidth", type: "boolean", default: "false", description: "as wide as its container, items share it evenly" },
+          { name: "ToggleGroup fullWidth", type: "boolean", default: "false", description: "as wide as its container, items share it evenly and long text is cut short" },
           { name: "ToggleGroup glass", type: "boolean", default: "true", description: "false gives a solid surface" },
           { name: "ToggleGroup disabled", type: "boolean", default: "false", description: "turns the whole group off" },
           { name: "ToggleGroupItem value", type: "string", description: "what the group's value holds; not an empty string" },

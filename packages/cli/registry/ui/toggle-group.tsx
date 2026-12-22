@@ -24,8 +24,9 @@ import { cn } from "@/lib/utils";
  * An item with only an icon needs an aria-label, which also makes it square.
  *
  * Mobile first: 44px tall on phones, 40px (size="sm": 32px) from the md breakpoint
- * (768px) up. fullWidth shares the row evenly. shape="pill" rounds the ends, and
- * glass={false} gives a solid surface.
+ * (768px) up. A strip wider than the screen scrolls sideways. fullWidth shares the row
+ * evenly and cuts long text short. shape="pill" rounds the ends, and glass={false} gives
+ * a solid surface.
  *
  * Built on Base UI Toggle Group and Toggle: Tab goes into the group, arrow keys move,
  * Home and End jump, Space or Enter presses.
@@ -35,7 +36,7 @@ import { cn } from "@/lib/utils";
 
 const toggleGroupVariants = cva(
   [
-    "isolate inline-flex max-w-full align-middle rounded-[var(--orbit-control-radius,var(--orbit-radius))]",
+    "isolate max-w-full align-middle rounded-[var(--orbit-control-radius,var(--orbit-radius))]",
     "bg-[color-mix(in_srgb,var(--orbit-popover)_50%,transparent)] backdrop-blur-md",
     "data-[orbit-glass=off]:bg-[var(--orbit-popover)] data-[orbit-glass=off]:backdrop-blur-none",
     "[[data-orbit-glass=off]_&]:bg-[var(--orbit-popover)] [[data-orbit-glass=off]_&]:backdrop-blur-none",
@@ -47,7 +48,11 @@ const toggleGroupVariants = cva(
         rounded: "[--orbit-control-radius:var(--orbit-radius)]",
         pill: "[--orbit-control-radius:9999px]",
       },
-      fullWidth: { true: "flex w-full", false: "" },
+      fullWidth: {
+        true: "flex w-full",
+        // Wider than the screen: it scrolls sideways. shrink-0, so text beside it gives way first
+        false: "inline-flex shrink-0 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+      },
     },
     defaultVariants: { fullWidth: false },
   }
@@ -57,8 +62,8 @@ const toggleGroupItemVariants = cva(
   [
     "relative inline-flex shrink-0 cursor-[var(--orbit-cursor,pointer)] select-none items-center justify-center gap-2 whitespace-nowrap font-medium outline-none",
     // Neighbours share one line; the item that is on draws its own over it
-    "-ml-px border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))] first:ml-0",
-    "first:rounded-l-[var(--orbit-control-radius,var(--orbit-radius))] last:rounded-r-[var(--orbit-control-radius,var(--orbit-radius))]",
+    "-ms-px border border-[color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))] first:ms-0",
+    "first:rounded-s-[var(--orbit-control-radius,var(--orbit-radius))] last:rounded-e-[var(--orbit-control-radius,var(--orbit-radius))]",
     "text-[var(--orbit-muted-foreground)] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
     "transition-[background-color,border-color,color] duration-[var(--orbit-duration-press,200ms)] ease-[var(--orbit-ease-press,cubic-bezier(0.4,0,0.2,1))] motion-reduce:transition-none",
     // Only where there is a real pointer, so an item does not stay grey after a tap
@@ -87,6 +92,8 @@ const toggleGroupItemVariants = cva(
       { size: "sm", iconOnly: true, className: "w-12 px-0 md:w-8" },
       { size: "default", iconOnly: false, className: "md:px-3.5" },
       { size: "sm", iconOnly: false, className: "md:px-2.5" },
+      // The items share the row, so the padding only counts when it is tight
+      { fullWidth: true, iconOnly: false, className: "px-2 md:px-2" },
     ],
     defaultVariants: { size: "default", iconOnly: false, fullWidth: false },
   }
@@ -198,6 +205,25 @@ const ToggleGroup = ToggleGroupRoot as unknown as {
   displayName?: string;
 };
 
+/** Puts each run of plain text in a span that can be cut short. Icons and elements stay as they are. */
+function truncateText(parts: React.ReactNode[]) {
+  const out: React.ReactNode[] = [];
+  let text = "";
+  const flush = () => {
+    if (text.trim()) out.push(<span key={`text-${out.length}`} className="min-w-0 truncate">{text}</span>);
+    text = "";
+  };
+  for (const part of parts) {
+    if (typeof part === "string" || typeof part === "number") text += part;
+    else {
+      flush();
+      out.push(part);
+    }
+  }
+  flush();
+  return out;
+}
+
 export interface ToggleGroupItemProps extends Omit<TogglePrimitive.Props, "className" | "value"> {
   className?: string;
   /** What the group's value holds when this item is on. Not an empty string. */
@@ -217,7 +243,7 @@ const ToggleGroupItem = React.forwardRef<HTMLButtonElement, ToggleGroupItemProps
         className={cn(toggleGroupItemVariants({ size, fullWidth, iconOnly }), className)}
         {...props}
       >
-        {children}
+        {fullWidth ? truncateText(parts) : children}
       </TogglePrimitive>
     );
   }

@@ -34,6 +34,8 @@ import { Popover, PopoverContent, PopoverTrigger, useIsDesktop } from "./popover
  *
  * `min` and `max` do not block typing: a time outside them, or a half filled one, is
  * marked invalid when the field loses focus. A `min` later than `max` runs past midnight.
+ * A form can't be sent while it is half filled. Its value is null already then, so to
+ * empty it from outside give the field a new `key`; a form reset empties it too.
  *
  * Inside a Field it takes the label, hint, error, invalid and disabled state. `name` posts
  * "HH:mm" in a form. glass={false} gives a solid field. All words change with `labels`.
@@ -189,6 +191,8 @@ export interface TimeFieldLabels {
   empty: string;
   /** The list button and the list. */
   list: string;
+  /** The browser's message when a form is sent with a half filled time. */
+  incomplete: string;
   /** Default: what the locale uses, e.g. "AM". */
   am?: string;
   pm?: string;
@@ -200,6 +204,7 @@ const defaultLabels: TimeFieldLabels = {
   period: "AM / PM",
   empty: "empty",
   list: "Choose a time",
+  incomplete: "Fill in the whole time.",
 };
 
 type Control = React.ComponentPropsWithRef<"input">;
@@ -244,7 +249,7 @@ const timeFieldVariants = cva(
   [
     "relative flex w-full min-w-0 cursor-text items-center gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border text-[var(--orbit-foreground)]",
     "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] backdrop-blur-md",
-    "border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,transparent))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))]",
+    "border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))]",
     "outline-none transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none",
     // The list is open
     "has-[button[data-popup-open]]:border-[var(--orbit-ring)]",
@@ -255,6 +260,7 @@ const timeFieldVariants = cva(
     "[[data-orbit-glass=off]_&:not([data-disabled])]:[--orbit-field:var(--orbit-background)] [&[data-orbit-glass=off]:not([data-disabled])]:[--orbit-field:var(--orbit-background)]",
     "[[data-orbit-glass=off]_&]:backdrop-blur-none data-[orbit-glass=off]:backdrop-blur-none",
     "data-[disabled]:[--orbit-field:var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] data-[disabled]:[--orbit-field-border:var(--orbit-field-disabled-border,var(--orbit-border))]",
+    "[.dark_&]:data-[disabled]:[--orbit-field:var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))]",
     "data-[disabled]:cursor-not-allowed data-[disabled]:text-[var(--orbit-muted-foreground)]",
   ].join(" "),
   {
@@ -327,6 +333,7 @@ const TimeField = React.forwardRef<HTMLDivElement, TimeFieldProps>(
     ref
   ) => {
     const [own, setOwn] = React.useState<string | null>(defaultValue);
+    const [initial] = React.useState(own);
     const at = toMinutes(valueProp !== undefined ? valueProp : own);
     const value = at === null ? null : fromMinutes(at);
     const setValue = (next: string | null) => {
@@ -355,6 +362,7 @@ const TimeField = React.forwardRef<HTMLDivElement, TimeFieldProps>(
             ariaLabelledBy={ariaLabelledBy ?? (ariaLabel ? undefined : control["aria-labelledby"])}
             value={value}
             setValue={setValue}
+            onFormReset={() => setOwn(initial)}
             disabled={state.disabled}
           />
         )}
@@ -371,6 +379,7 @@ interface TimeFieldRootProps extends Omit<TimeFieldProps, "value" | "defaultValu
   ariaLabelledBy?: string;
   value: string | null;
   setValue: (value: string | null) => void;
+  onFormReset: () => void;
 }
 
 const TimeFieldRoot = React.forwardRef<HTMLDivElement, TimeFieldRootProps>(
@@ -382,6 +391,7 @@ const TimeFieldRoot = React.forwardRef<HTMLDivElement, TimeFieldRootProps>(
       ariaLabelledBy,
       value,
       setValue,
+      onFormReset,
       min,
       max,
       step,
@@ -424,11 +434,12 @@ const TimeFieldRoot = React.forwardRef<HTMLDivElement, TimeFieldRootProps>(
     );
 
     const [own, setOwn] = React.useState<Draft>(() => toDraft(value, cycle));
-    const [seen, setSeen] = React.useState({ value, cycle });
+    // null: start again from the value, whatever was typed
+    const [seen, setSeen] = React.useState<{ value: string | null; cycle: HourCycle } | null>({ value, cycle });
     // Changed from outside: start again from the value. A part cleared here also gives null, and stays.
-    if (seen.value !== value || seen.cycle !== cycle) {
+    if (!seen || seen.value !== value || seen.cycle !== cycle) {
       setSeen({ value, cycle });
-      if (seen.cycle !== cycle || fromDraft(own, cycle) !== value) setOwn(toDraft(value, cycle));
+      if (!seen || seen.cycle !== cycle || fromDraft(own, cycle) !== value) setOwn(toDraft(value, cycle));
     }
     // A full time that the parent did not take shows the parent's value
     const full = fromDraft(own, cycle);
@@ -444,6 +455,29 @@ const TimeFieldRoot = React.forwardRef<HTMLDivElement, TimeFieldRootProps>(
     const ariaInvalid = control["aria-invalid"];
     const invalid =
       !disabled && ((ariaInvalid != null && ariaInvalid !== "false" && ariaInvalid !== false) || (!editing && (unfinished || outside)));
+
+    const formInput = () => rootRef.current?.querySelector<HTMLInputElement>('input[type="time"]');
+    // The device's own input reports a half filled time by itself
+    const problem = parts && unfinished && !disabled ? labels.incomplete : "";
+    React.useLayoutEffect(() => {
+      const input = formInput();
+      if (!input || !problem) return;
+      input.setCustomValidity(problem);
+      return () => input.setCustomValidity("");
+    }, [problem]);
+
+    React.useEffect(() => {
+      const owner = formInput()?.form;
+      const reset = (event: Event) =>
+        setTimeout(() => {
+          if (event.defaultPrevented) return;
+          onFormReset();
+          setSeen(null);
+          setEditing(false);
+        }, 0);
+      owner?.addEventListener("reset", reset);
+      return () => owner?.removeEventListener("reset", reset);
+    });
 
     const edit = (next: Draft) => {
       live.current = next;
@@ -556,6 +590,8 @@ const TimeFieldRoot = React.forwardRef<HTMLDivElement, TimeFieldRootProps>(
             if (parts) {
               // The Field checks the value of the input that holds it, not of this box
               const input = { value: fromDraft(live.current, cycle) ?? "" };
+              // The last digit can complete the time right here, before the next render
+              if (input.value) formInput()?.setCustomValidity("");
               control.onBlur?.(Object.create(event, { currentTarget: { value: input } }) as React.FocusEvent<HTMLInputElement>);
             }
           }}

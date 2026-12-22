@@ -218,6 +218,9 @@ export default function MultiSelectPage() {
       <DocSection title="In a form">
         <CodeBlock>{`<MultiSelect name="room" items={rooms} ...>        // posts room=Kitchen&room=Garden
 <MultiSelect name="person" items={people} ...>     // objects post their value or id: person=u1&person=u4`}</CodeBlock>
+        <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
+          A form reset brings <code>defaultValue</code> back.
+        </p>
       </DocSection>
 
       <DocSection title="Another language">

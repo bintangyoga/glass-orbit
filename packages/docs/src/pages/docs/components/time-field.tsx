@@ -155,7 +155,7 @@ export default function TimeFieldPage() {
 
       <DocSection
         title="Limits and forms"
-        description="min and max do not block typing. A time outside them, or a half filled one, turns the field invalid when it loses focus; the message is yours to write. name posts HH:mm, and required, min and max also stop the form in the browser."
+        description="min and max do not block typing. A time outside them, or a half filled one, turns the field invalid when it loses focus; the message is yours to write. name posts HH:mm, and required, min, max and a half filled time also stop the form in the browser. A form reset brings defaultValue back."
       >
         <ComponentPreview
           code={`const early = time !== null && !isTimeInRange(time, "09:00", "17:00");
@@ -177,6 +177,12 @@ export default function TimeFieldPage() {
         >
           <Limits />
         </ComponentPreview>
+        <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
+          The value of a half filled field is already <code>null</code>, so setting it to <code>null</code> again changes
+          nothing. To empty the field from outside, give it a new <code>key</code>:
+        </p>
+        <CodeBlock>{`<TimeField key={round} value={time} onValueChange={setTime} />
+<Button onClick={() => { setTime(null); setRound(round + 1); }}>Clear</Button>`}</CodeBlock>
       </DocSection>
 
       <DocSection title="Sizes and glass" description="The same heights as Input: 36, 44 and 56px on phones, 32, 40 and 48px from 768px up.">
@@ -223,7 +229,7 @@ timeOptions("08:00", "09:00", 30)             // ["08:00", "08:30", "09:00"]`}</
           { name: "shape", type: '"rounded" | "pill"', description: "corner shape; without it, data-orbit-shape decides" },
           { name: "glass", type: "boolean", description: "false gives a solid field and list" },
           { name: "icon", type: "ReactNode", description: "replaces the clock; null hides it" },
-          { name: "labels", type: "Partial<TimeFieldLabels>", description: "hour, minute, period, empty, list, am, pm" },
+          { name: "labels", type: "Partial<TimeFieldLabels>", description: "hour, minute, period, empty, list, am, pm, and incomplete: the browser's message for a half filled time" },
           { name: "TimeFieldInput", type: "part", description: "the time itself; TimeField renders it for you when it has no children" },
           { name: "TimeFieldList", type: "part", description: "the button and its list, desktop only; className goes to the list, triggerClassName to the button" },
         ]}

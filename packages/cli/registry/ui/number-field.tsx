@@ -38,8 +38,9 @@ import { cn } from "@/lib/utils";
  * loses focus. With `allowOutOfRange` it stays as typed and the field turns invalid.
  *
  * `locale` decides how numbers are written and read: "id-ID" takes 2,5 and shows 1.250.
- * `name` posts the plain number (2.5). Inside a Field it takes the label, hint, error,
- * invalid and disabled state. glass={false} gives a solid field. All words change with `labels`.
+ * `name` posts the plain number (2.5), and a form reset brings `defaultValue` back. Inside
+ * a Field it takes the label, hint, error, invalid and disabled state. glass={false} gives
+ * a solid field. All words change with `labels`.
  *
  * Built on Base UI Number Field; its props pass through (smallStep, largeStep, format,
  * allowWheelScrub, onValueCommitted...).
@@ -93,7 +94,7 @@ const numberFieldVariants = cva(
   [
     "group/number-field flex min-w-0 cursor-text items-center overflow-hidden rounded-[var(--orbit-control-radius,var(--orbit-radius))] border text-[var(--orbit-foreground)] tabular-nums",
     "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] backdrop-blur-md",
-    "border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,transparent))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))]",
+    "border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))]",
     "outline-none transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none",
     "has-[input:focus]:ring-[3px]",
     "has-[input:focus:not([aria-invalid=true])]:border-[var(--orbit-ring)] has-[input:focus:not([aria-invalid=true])]:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
@@ -102,6 +103,7 @@ const numberFieldVariants = cva(
     "[[data-orbit-glass=off]_&:not([data-disabled])]:[--orbit-field:var(--orbit-background)] [&[data-orbit-glass=off]:not([data-disabled])]:[--orbit-field:var(--orbit-background)]",
     "[[data-orbit-glass=off]_&]:backdrop-blur-none data-[orbit-glass=off]:backdrop-blur-none",
     "data-[disabled]:[--orbit-field:var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] data-[disabled]:[--orbit-field-border:var(--orbit-field-disabled-border,var(--orbit-border))]",
+    "[.dark_&]:data-[disabled]:[--orbit-field:var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))]",
     "data-[disabled]:cursor-not-allowed data-[disabled]:text-[var(--orbit-muted-foreground)]",
   ].join(" "),
   {
@@ -152,7 +154,10 @@ const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(
       smallStep,
       format,
       allowOutOfRange = false,
+      value,
+      defaultValue,
       onValueChange,
+      inputRef,
       onBlur,
       onMouseDown,
       onClick,
@@ -166,6 +171,25 @@ const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(
     },
     ref
   ) => {
+    const [own, setOwn] = React.useState<number | null>(defaultValue ?? null);
+    const hiddenRef = React.useRef<HTMLInputElement | null>(null);
+    const setHiddenRef = React.useCallback(
+      (node: HTMLInputElement | null) => {
+        hiddenRef.current = node;
+        if (typeof inputRef === "function") inputRef(node);
+        else if (inputRef) inputRef.current = node;
+      },
+      [inputRef]
+    );
+    // A form reset brings the first number back
+    const [initial] = React.useState(own);
+    React.useEffect(() => {
+      const owner = hiddenRef.current?.form;
+      const reset = (event: Event) => setTimeout(() => !event.defaultPrevented && setOwn(initial), 0);
+      owner?.addEventListener("reset", reset);
+      return () => owner?.removeEventListener("reset", reset);
+    }, [props.form, initial]);
+
     // A number out of range is marked once it is final, not at the "4" of "48"
     const [typing, setTyping] = React.useState(false);
     const [unitId, setUnitId] = React.useState<string>();
@@ -188,7 +212,10 @@ const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(
 
     /** A press on the unit or the empty space around the number. */
     const onSpace = (event: React.MouseEvent) =>
-      !event.defaultPrevented && !(event.target as Element).closest("button,input");
+      !event.defaultPrevented &&
+      // A portal's clicks (a hint in the unit) bubble here through React, not the DOM
+      event.currentTarget.contains(event.target as Element) &&
+      !(event.target as Element).closest("button,input");
 
     return (
       <NumberFieldContext.Provider value={context}>
@@ -201,9 +228,12 @@ const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(
           smallStep={smallStep ?? (hasDecimals(step, format) ? 0.1 : 1)}
           format={format}
           allowOutOfRange={allowOutOfRange}
-          onValueChange={(value, details) => {
+          value={value === undefined ? own : value}
+          inputRef={setHiddenRef}
+          onValueChange={(next, details) => {
             setTyping(details.reason === "input-change" || details.reason === "input-paste");
-            onValueChange?.(value, details);
+            onValueChange?.(next, details);
+            if (!details.isCanceled) setOwn(next);
           }}
           onBlur={(event) => {
             onBlur?.(event);
@@ -220,7 +250,11 @@ const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(
           }}
           onClick={(event) => {
             onClick?.(event);
-            if (onSpace(event)) event.currentTarget.querySelector("input")?.focus();
+            const input = onSpace(event) && event.currentTarget.querySelector("input");
+            if (!input) return;
+            // The cursor goes after the number, not before it
+            input.setSelectionRange(input.value.length, input.value.length);
+            input.focus();
           }}
           {...props}
         >
@@ -242,7 +276,7 @@ NumberField.displayName = "NumberField";
 // ── Buttons ──
 const BUTTON =
   "inline-flex w-[var(--orbit-step)] shrink-0 cursor-[var(--orbit-cursor,pointer)] touch-manipulation select-none items-center justify-center self-stretch outline-none " +
-  "border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,transparent))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))] " +
+  "border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))] " +
   "transition-colors duration-150 motion-reduce:transition-none hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,transparent)] active:bg-[color-mix(in_srgb,var(--orbit-foreground)_12%,transparent)] " +
   "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--orbit-ring)] " +
   // At the limit only this button fades; a disabled field has its own colour
@@ -257,7 +291,7 @@ const NumberFieldDecrement = React.forwardRef<HTMLButtonElement, WithClassName<N
       ref={ref}
       data-slot="number-field-decrement"
       aria-label={useNumberField("NumberFieldDecrement").labels.decrease}
-      className={cn(BUTTON, "mr-auto border-r", className)}
+      className={cn(BUTTON, "me-auto border-e", className)}
       {...props}
     >
       {children ?? <Minus className={ICON} aria-hidden />}
@@ -273,7 +307,7 @@ const NumberFieldIncrement = React.forwardRef<HTMLButtonElement, WithClassName<N
       ref={ref}
       data-slot="number-field-increment"
       aria-label={useNumberField("NumberFieldIncrement").labels.increase}
-      className={cn(BUTTON, "ml-auto border-l", className)}
+      className={cn(BUTTON, "ms-auto border-s", className)}
       {...props}
     >
       {children ?? <Plus className={ICON} aria-hidden />}
@@ -302,7 +336,7 @@ const NumberFieldInput = React.forwardRef<HTMLInputElement, Omit<WithClassName<N
           className
         )}
         render={(control, state) => (
-          <span data-slot="number-field-value" className="relative flex min-w-0 items-center self-stretch first:ml-3 last:mr-3">
+          <span data-slot="number-field-value" className="relative flex min-w-0 items-center self-stretch first:ms-3 last:me-3">
             {/* Gives the input its width. The server may write the number in another language. */}
             <span aria-hidden suppressHydrationWarning className="invisible min-w-[2ch] overflow-hidden whitespace-pre px-0.5">
               {state.inputValue || (given.placeholder as string | undefined)}
@@ -338,7 +372,7 @@ const NumberFieldUnit = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<H
         id={id}
         data-slot="number-field-unit"
         className={cn(
-          "ml-0.5 shrink-0 select-none whitespace-nowrap pr-1 text-[0.93em] font-normal text-[color-mix(in_srgb,var(--orbit-foreground)_70%,transparent)] group-data-[disabled]/number-field:text-inherit",
+          "ms-0.5 shrink-0 select-none whitespace-nowrap pe-1 text-[0.93em] font-normal text-[color-mix(in_srgb,var(--orbit-foreground)_70%,transparent)] group-data-[disabled]/number-field:text-inherit",
           className
         )}
         {...props}

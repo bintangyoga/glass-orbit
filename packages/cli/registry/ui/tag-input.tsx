@@ -29,8 +29,9 @@ import { RemovableChip } from "./chip";
  * whole tag is the button that removes it; 28px with an X from the md breakpoint (768px)
  * up. The text is 17px on phones, so iOS does not zoom.
  *
- * In a <form>, `name` posts every tag under that name. Inside a Field the label, hint
- * and error are linked to it. Every built-in text changes with `labels`.
+ * In a <form>, `name` posts every tag under that name, and a reset brings `defaultValue`
+ * back. Inside a Field the label, hint and error are linked to it; the Field's own
+ * `validate` gets the text in the box, not the tags. All built-in text changes with `labels`.
  *
  * @see https://orbit.bintangyoga.dev/docs/components/tag-input
  */
@@ -123,6 +124,7 @@ const FIELD = [
   "group/tag-input relative flex w-full min-w-0 cursor-text flex-wrap items-center gap-x-1 gap-y-2 rounded-[min(var(--orbit-control-radius,var(--orbit-radius)),1.375rem)] p-[3px] min-h-11 md:min-h-10 md:gap-1 md:p-[5px]",
   "border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))]",
   "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] backdrop-blur-md",
+  "data-[orbit-glass=off]:[--orbit-field:var(--orbit-background)] [[data-orbit-glass=off]_&]:[--orbit-field:var(--orbit-background)]",
   "data-[orbit-glass=off]:backdrop-blur-none [[data-orbit-glass=off]_&]:backdrop-blur-none",
   "text-[var(--orbit-foreground)] transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none",
   // ! because the states must win over the dark border above
@@ -194,6 +196,21 @@ const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
       [forwardedRef]
     );
 
+    // A form reset brings the first tags back and empties the box
+    const [initial] = React.useState(own);
+    React.useEffect(() => {
+      const owner = inputRef.current?.form;
+      const reset = (event: Event) =>
+        setTimeout(() => {
+          if (event.defaultPrevented) return;
+          setOwn(initial);
+          setDraft("");
+          setError(null);
+        }, 0);
+      owner?.addEventListener("reset", reset);
+      return () => owner?.removeEventListener("reset", reset);
+    }, [form, initial]);
+
     const commit = (next: string[]) => {
       if (value === undefined) setOwn(next);
       onValueChange?.(next);
@@ -230,7 +247,16 @@ const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
       setMessage(labels.removed(tags[index], next.length));
     };
 
+    const countSeparators = (text: string) =>
+      splitOn.reduce((sum, separator) => sum + (separator ? text.split(separator).length - 1 : 0), 0);
+
     const change = (text: string) => {
+      // Only a new separator ends a tag, not the ones between words a paste left in the box
+      if (countSeparators(text) <= countSeparators(draft)) {
+        setDraft(text);
+        setError(null);
+        return;
+      }
       const last = Math.max(
         0,
         ...splitOn.map((separator) => (separator && text.includes(separator) ? text.lastIndexOf(separator) + separator.length : 0))
@@ -260,6 +286,8 @@ const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
       // Enter that ends a word in an input method (Japanese, Chinese) is not ours
       if (event.nativeEvent.isComposing || readOnly) return;
       if (event.key === "Enter") {
+        // Safari ends the composition first; its Enter still has the input method's key code
+        if (event.keyCode === 229) return;
         const words = splitTags(draft, splitOn);
         // Never submits the form: a second Enter after a tag is too easy a slip
         event.preventDefault();
@@ -298,6 +326,8 @@ const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
         return;
       }
       event.preventDefault();
+      // The first Escape only leaves the tag; the next one closes a dialog around the field
+      if (event.key === "Escape") event.stopPropagation();
       next?.focus();
     };
 

@@ -158,10 +158,12 @@ class HTMLInputElement extends HTMLElement {
   get willValidate() { return this.type !== "hidden" && !this.disabled; }
   get validity() {
     const valueMissing = this.willValidate && this.required && !this.value;
-    return { valueMissing, valid: !valueMissing };
+    const customError = this.willValidate && !!this.custom;
+    return { valueMissing, customError, valid: !valueMissing && !customError };
   }
-  get validationMessage() { return this.validity.valid ? "" : "Please fill out this field."; }
-  setCustomValidity() {}
+  get validationMessage() { return this.validity.valid ? "" : this.custom || "Please fill out this field."; }
+  setCustomValidity(message) { this.custom = message; }
+  get form() { return this.closest("form"); }
 }
 
 const fakeEvent = (type, extra = {}) => ({
@@ -212,6 +214,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const h = React.createElement;
 const { createRoot, hydrateRoot } = await import("react-dom/client");
+const { createPortal } = await import("react-dom");
 let server;
 let time, number, date, field;
 
@@ -275,10 +278,19 @@ const fire = async (node, type, extra) => {
   await settle();
 };
 /** Accessible name from aria-labelledby / aria-label, as text. */
+/** A form reset, and the moment after it. */
+const reset = () => fire(document.querySelector("form"), "reset");
 const nameOf = (node, chasing = false) => {
   const ids = !chasing && node.getAttribute("aria-labelledby");
   if (ids) return ids.split(" ").map((id) => nameOf(document.getElementById(id), true)).join(" ");
   return node.getAttribute("aria-label") ?? node.labels[0]?.textContent ?? node.textContent;
+};
+/** Like fire, and gives the event back. */
+const send = async (node, type) => {
+  const event = fakeEvent(type);
+  await React.act(async () => void node.dispatchEvent(event));
+  await settle();
+  return event;
 };
 const press = (key, node = document.activeElement) => fire(node, "keydown", { key });
 const type = async (keys) => {
@@ -529,6 +541,63 @@ describe("time field", () => {
     assert.equal(slot("time-field").hasAttribute("data-invalid"), true);
   });
 
+  test("a half filled time stops the form, until it is filled in, emptied or disabled", async () => {
+    desktop = true;
+    const element = (props) => h("form", null, h(time.TimeField, { hourCycle: 24, "aria-label": "Opens", labels: { incomplete: "Lengkapi jamnya" }, ...props }));
+    const view = await mount(element());
+    await at(0);
+    await type("09");
+    await leave();
+    assert.equal(input().validationMessage, "Lengkapi jamnya");
+    // The browser focuses the input it complains about
+    await React.act(async () => input().focus());
+    assert.equal(document.activeElement, parts()[1]);
+    await type("30");
+    assert.deepEqual([input().value, input().validity.valid], ["09:30", true]);
+    await press("Backspace");
+    assert.equal(input().validity.valid, false);
+    await view.render(element({ disabled: true }));
+    assert.equal(input().custom, "");
+    await view.render(element());
+    assert.equal(input().validity.valid, false);
+    await at(0);
+    await press("Backspace");
+    assert.deepEqual([shown(), input().validity.valid], ["-- --", true]);
+  });
+
+  test("a Field shows the half filled message, and no longer once the last digit counts on blur", async () => {
+    desktop = true;
+    const { Field: FieldPrimitive } = await import("@base-ui/react/field");
+    await mount(h(field.Field, { validationMode: "onBlur" }, h(time.TimeField, { hourCycle: 24, "aria-label": "Opens" }), h(FieldPrimitive.Error, { "data-slot": "error" })));
+    await at(0);
+    await type("09");
+    await leave();
+    assert.equal(slot("error").textContent, "Fill in the whole time.");
+    await at(1);
+    await press("5");
+    await leave();
+    assert.equal(shown(), "09 05");
+    assert.equal(slot("error"), null);
+  });
+
+  test("a form reset brings the first time back, and empties a half filled one", async () => {
+    desktop = true;
+    const { unmount } = await mount(h("form", null, h(time.TimeField, { hourCycle: 24, defaultValue: "09:30" })));
+    await at(0);
+    await type("11");
+    assert.equal(shown(), "11 30");
+    await reset();
+    assert.deepEqual([shown(), input().value], ["09 30", "09:30"]);
+    await unmount();
+    await mount(h("form", null, h(time.TimeField, { hourCycle: 24, value: null })));
+    await at(0);
+    await type("11");
+    await leave();
+    await reset();
+    assert.equal(shown(), "-- --");
+    assert.equal(slot("time-field").hasAttribute("data-invalid"), false);
+  });
+
   test("controlled: follows the value, and keeps it when the parent does", async () => {
     desktop = true;
     const changes = [];
@@ -666,7 +735,7 @@ describe("number field", () => {
     // tailwind-merge must not take the border colour for a width and drop the border
     assert.match(html, /tabular-nums[^"]*border-\[color:var\(--orbit-field-border/);
     assert.match(html.match(/<div[^>]*data-slot="number-field"[^>]*>/)[0], / border /);
-    assert.match(html.match(/<button[^>]*decrement[^>]*>/)[0], / border-r/);
+    assert.match(html.match(/<button[^>]*decrement[^>]*>/)[0], / border-e/);
   });
 
   test("44px on phones in every size; sm is compact from md up only", () => {
@@ -765,6 +834,28 @@ describe("number field", () => {
     await app({ unit: "pcs", defaultValue: 4 });
     await fire(slot("number-field-unit"), "click");
     assert.equal(document.activeElement, box());
+  });
+
+  test("a press beside the number puts the cursor after it", async () => {
+    await app({ defaultValue: 250 });
+    await fire(slot("number-field-value"), "click");
+    assert.deepEqual([box().selectionStart, box().selectionEnd], [3, 3]);
+  });
+
+  test("a press in a popup opened from the unit leaves the focus alone", async () => {
+    await app({ defaultValue: 2, unit: createPortal(h("p", { "data-slot": "popup" }, "Help"), document.body) });
+    assert.equal((await send(slot("popup"), "mousedown")).defaultPrevented, false);
+    await send(slot("popup"), "click");
+    assert.notEqual(document.activeElement, box());
+  });
+
+  test("a form reset brings the first number back; a cancelled change is not kept", async () => {
+    await mount(h("form", null, h(number.NumberField, { name: "n", defaultValue: 4, max: 6, onValueChange: (value, details) => value === 6 && details.cancel() })));
+    await fire(plus(), "click", { detail: 0 });
+    await fire(plus(), "click", { detail: 0 });
+    assert.equal(box().value, "5");
+    await reset();
+    assert.deepEqual([box().value, document.querySelector('input[name="n"]').value], ["4", "4"]);
   });
 
   test("parts by hand, labels and glass", async () => {

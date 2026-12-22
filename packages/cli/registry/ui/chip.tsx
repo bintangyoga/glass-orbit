@@ -64,6 +64,8 @@ const chipVariants = cva(
           "data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
         ].join(" "),
         removable: [
+          // Never wider than its row: a long label is cut short
+          "max-w-full",
           "border-[color-mix(in_srgb,var(--orbit-primary)_43%,var(--orbit-popover))] bg-[color-mix(in_srgb,var(--orbit-primary)_12%,var(--orbit-chip-base))] text-[var(--orbit-foreground)]",
           "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         ].join(" "),
