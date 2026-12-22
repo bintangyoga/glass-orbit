@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { ImageUpload, type ImageRejection, type ImageUploadItem } from "@registry/image-upload";
+import { ImageUpload, type ImageUploadItem } from "@registry/image-upload";
 import { Field, FieldDescription, FieldLabel } from "@registry/field";
 import { ComponentPreview } from "@/components/component-preview";
 import { ApiReference, CodeBlock, DocPage, DocSection, InstallSection } from "@/components/doc-page";
 
 export default function ImageUploadPage() {
   const [photos, setPhotos] = useState<ImageUploadItem[]>([]);
-  const [rejected, setRejected] = useState<ImageRejection[]>([]);
 
   // A pretend upload, so the progress bar shows
   const fakeUpload = (added: ImageUploadItem[]) => {
@@ -27,8 +26,8 @@ export default function ImageUploadPage() {
 
   return (
     <DocPage
-      usage={{ use: ["One or several images chosen from the device", "A preview before the user submits"], avoid: ["Other file types: use a plain file input", "Image editing"] }}
-      accessibility={["The drop zone is a real button, so the keyboard can open the picker.", "Each preview has a button to remove it, with a label.", "Errors such as a file that is too large are announced."]}
+      usage={{ use: ["One or several images chosen from the device", "A preview before the user submits"], avoid: ["Other file types: use File Upload", "Image editing"] }}
+      accessibility={["The add tile is a real file input, so the keyboard can open the picker. In a Field, the label, hint and error are linked to it.", "Each photo has buttons to move and remove it, with labels.", "Why a file was not added, such as too big, is read out."]}
       title="Image Upload"
       description="Photos for a product: pick or drop them, see them right away, remove one and put them in order. The first photo is the cover."
     >
@@ -45,7 +44,6 @@ export default function ImageUploadPage() {
     maxFiles={8}
     maxSize={5 * 1024 * 1024}
     description="JPG, PNG or WebP, up to 5 MB"
-    onReject={(rejected) => toast.error(\`\${rejected.length} file not added\`)}
   />
   <FieldDescription>The first photo is the cover.</FieldDescription>
 </Field>`}
@@ -59,18 +57,14 @@ export default function ImageUploadPage() {
               maxFiles={8}
               maxSize={5 * 1024 * 1024}
               description="JPG, PNG or WebP, up to 5 MB"
-              onReject={setRejected}
             />
-            <FieldDescription>
-              The first photo is the cover.
-              {rejected.length > 0 &&
-                ` Not added: ${rejected.map((r) => `${r.file.name} (${r.reason === "size" ? "too big" : r.reason === "type" ? "not an image" : "too many"})`).join(", ")}.`}
-            </FieldDescription>
+            <FieldDescription>The first photo is the cover.</FieldDescription>
           </Field>
         </ComponentPreview>
         <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
           On phones, tap the add tile and use the arrows on a photo to move it. On desktop you can also drop files on
-          the grid and drag photos into place. Every move and removal is read out to screen readers.
+          the grid and drag photos into place. Every move and removal is read out to screen readers. Files that cannot
+          be added get a short message under the grid. Pass <code>onReject</code> to show your own instead.
         </p>
       </DocSection>
 
@@ -101,6 +95,11 @@ export default function ImageUploadPage() {
     moveEarlier: (n) => \`Geser foto \${n} ke depan\`,
     moveLater: (n) => \`Geser foto \${n} ke belakang\`,
     moved: (n, total) => \`Foto dipindah ke urutan \${n} dari \${total}\`,
+    rejected: {
+      type: (names) => \`Bukan foto: \${names.join(", ")}\`,
+      size: (names) => \`Terlalu besar: \${names.join(", ")}\`,
+      count: (names) => \`Terlalu banyak foto: \${names.length} tidak ditambahkan\`,
+    },
   }}
 />`}</CodeBlock>
       </DocSection>
@@ -116,13 +115,15 @@ export default function ImageUploadPage() {
           { name: "value / defaultValue", type: "ImageUploadItem[]", description: "{ id, src, file?, alt?, status?, progress?, error? }" },
           { name: "onValueChange", type: "(items) => void", description: "after an add, remove or move" },
           { name: "onAdd", type: "(added) => void", description: "the new items only, to start their uploads" },
-          { name: "onReject", type: "(rejected) => void", description: '{ file, reason: "type" | "size" | "count" }[]' },
+          { name: "onReject", type: "(rejected) => void", description: '{ file, reason: "type" | "size" | "count" }[]; replaces the built-in message' },
+          { name: "showRejected", type: "boolean", description: "show the built-in message; default: when there is no onReject" },
           { name: "accept", type: "string", description: 'default "image/*"' },
           { name: "maxFiles", type: "number", description: "default 10" },
           { name: "maxSize", type: "number", description: "largest file in bytes" },
           { name: "description", type: "ReactNode", description: "under the add text while the list is empty" },
           { name: "labels", type: "Partial<ImageUploadLabels>", description: "every word on screen and for screen readers" },
-          { name: "disabled / inputId", type: "boolean / string", description: "inputId links a Field label" },
+          { name: "disabled / invalid", type: "boolean", description: "also set by a Field around it" },
+          { name: "inputId", type: "string", description: "id of the file input, for a label of your own; a Field label links by itself" },
         ]}
       />
     </DocPage>
