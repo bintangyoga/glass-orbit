@@ -200,3 +200,35 @@ describe("table on phones", () => {
     assert.doesNotMatch(out, /tabindex|role="region"|scrollLabel/i);
   });
 });
+
+describe("bulk-action-bar on phones", () => {
+  test("actions wrap onto rows of 44px targets instead of scrolling", async () => {
+    const { BulkActionBar } = await ui("bulk-action-bar");
+    const out = html(h(BulkActionBar, { count: 1 }, h("button", null, "Delete")));
+    const bar = classOf(out, "bulk-action-bar");
+    assert.ok(bar.includes("flex-wrap") && bar.includes("md:flex-nowrap"));
+    const actions = classOf(out, "bulk-action-bar-actions");
+    assert.ok(actions.includes("max-md:flex-wrap") && actions.includes("max-md:[&>*]:min-h-11"));
+    // Scrolls sideways on desktop only
+    assert.ok(!actions.includes("overflow-x-auto") && actions.includes("md:overflow-x-auto"));
+  });
+
+  test("focus goes back to the latest element that can take it", async () => {
+    const { focusFirstAvailable } = await ui("bulk-action-bar");
+    const page = { activeElement: null };
+    const element = (isConnected, focusable = true) => ({
+      isConnected,
+      ownerDocument: page,
+      focus() {
+        if (focusable) page.activeElement = this;
+      },
+    });
+    const deleted = element(false);
+    const hidden = element(true, false);
+    const row = element(true);
+    assert.equal(focusFirstAvailable([deleted, hidden, row, element(true)]), row);
+    assert.equal(page.activeElement, row);
+    assert.equal(focusFirstAvailable([deleted]), null);
+    assert.equal(focusFirstAvailable([]), null);
+  });
+});

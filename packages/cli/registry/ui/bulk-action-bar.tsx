@@ -21,15 +21,17 @@ import { cn } from "@/lib/utils";
  *
  * It shows while `count` is above 0 and slides away when it drops to 0, keeping
  * the last count on screen while it leaves. Mobile first: on phones it is a glass
- * bar across the bottom, clear of the home indicator, and the actions scroll
- * sideways when there are many; pass aboveBottomNavigation when the page has a
+ * bar across the bottom, clear of the home indicator, and actions that don't fit
+ * beside the count go on rows below it, so every one is in view and at least 44px
+ * tall; pass aboveBottomNavigation when the page has a
  * BottomNavigation so it sits on top of it. From the md breakpoint (768px) up it
  * floats as a pill at the bottom centre. position="inline" puts it in the flow
  * instead (sticky to the bottom of its scrolling parent), for a table in a card.
  *
  * The count is read to screen readers as it changes (a polite live region), the
  * bar is a labelled region, Escape inside it clears the selection, and the clear
- * button has a label ("Clear selection"). While hidden it is out of the tab order.
+ * button has a label ("Clear selection"). While hidden it is out of the tab order;
+ * if focus was in the bar when it closed, it goes back to where it was before.
  * Motion uses the sheet duration and easing and stops with reduced motion.
  * glass={false} gives a solid bar.
  *
@@ -61,6 +63,23 @@ export interface BulkActionBarProps extends Omit<React.HTMLAttributes<HTMLDivEle
 
 const defaultLabel = (n: number) => `${n} selected`;
 
+/**
+ * Focuses the first element that is still on the page and takes focus. Returns it,
+ * or null when none did (rows that were deleted, a menu that has closed).
+ */
+export function focusFirstAvailable<T extends Pick<HTMLElement, "isConnected" | "focus" | "ownerDocument">>(
+  elements: T[]
+) {
+  for (const element of elements) {
+    if (!element.isConnected) continue;
+    element.focus({ preventScroll: true });
+    if (element.ownerDocument.activeElement === (element as unknown)) return element;
+  }
+  return null;
+}
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+
 const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
   (
     {
@@ -75,6 +94,7 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
       aboveBottomNavigation = false,
       glass = true,
       onKeyDown,
+      onFocus,
       children,
       ...props
     },
@@ -85,6 +105,24 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
     const lastCount = React.useRef(count);
     if (open) lastCount.current = count;
     const shown = open ? count : lastCount.current;
+
+    const barRef = React.useRef<HTMLDivElement>(null);
+    React.useImperativeHandle(ref, () => barRef.current as HTMLDivElement);
+
+    // Where focus came from, latest first: a closing bar would drop focus to the top of the page
+    const cameFrom = React.useRef<HTMLElement[]>([]);
+    const handleFocus = (event: React.FocusEvent<HTMLDivElement>) => {
+      onFocus?.(event);
+      const from = event.relatedTarget;
+      const bar = barRef.current;
+      if (!(from instanceof HTMLElement) || !bar || bar.contains(from) || !bar.contains(event.target)) return;
+      cameFrom.current = [from, ...cameFrom.current.filter((element) => element !== from)].slice(0, 5);
+    };
+    useIsomorphicLayoutEffect(() => {
+      if (open) return;
+      if (barRef.current?.contains(document.activeElement)) focusFirstAvailable(cameFrom.current);
+      cameFrom.current = [];
+    }, [open]);
 
     const spoken = open
       ? announcement
@@ -102,7 +140,7 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
           {spoken}
         </span>
         <div
-          ref={ref}
+          ref={barRef}
           role="region"
           aria-label={ariaLabel}
           aria-hidden={open ? undefined : true}
@@ -110,6 +148,7 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
           data-open={open ? "true" : "false"}
           data-position={position}
           data-orbit-glass={glass ? undefined : "off"}
+          onFocus={handleFocus}
           onKeyDown={(event) => {
             onKeyDown?.(event);
             if (event.key === "Escape" && onClear && !event.defaultPrevented) {
@@ -118,7 +157,7 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
             }
           }}
           className={cn(
-            "z-40 flex items-center gap-2 border border-[var(--orbit-border)] text-[var(--orbit-foreground)]",
+            "z-40 flex flex-wrap items-center gap-2 border border-[var(--orbit-border)] text-[var(--orbit-foreground)] md:flex-nowrap",
             "bg-[color-mix(in_srgb,var(--orbit-popover)_calc(var(--orbit-surface-opacity,0.92)*100%),transparent)] backdrop-blur-2xl backdrop-saturate-150",
             "data-[orbit-glass=off]:bg-[var(--orbit-popover)] data-[orbit-glass=off]:backdrop-blur-none",
             "[[data-orbit-glass=off]_&]:bg-[var(--orbit-popover)] [[data-orbit-glass=off]_&]:backdrop-blur-none",
@@ -168,7 +207,12 @@ const BulkActionBar = React.forwardRef<HTMLDivElement, BulkActionBarProps>(
           {children != null && (
             <div
               data-slot="bulk-action-bar-actions"
-              className="-my-1 ml-auto flex min-w-0 items-center gap-2 overflow-x-auto py-1 [scrollbar-width:none] md:ml-2 [&::-webkit-scrollbar]:hidden [&>*]:shrink-0"
+              className={cn(
+                "flex min-w-0 items-center gap-2",
+                // Phone: beside the count when they fit, else on rows of their own that fill the width
+                "max-md:flex-auto max-md:flex-wrap max-md:[&>*]:min-h-11 max-md:[&>*]:min-w-11 max-md:[&>*]:grow",
+                "md:-my-1 md:ml-2 md:overflow-x-auto md:py-1 md:[scrollbar-width:none] md:[&::-webkit-scrollbar]:hidden md:[&>*]:shrink-0"
+              )}
             >
               {children}
             </div>
