@@ -151,7 +151,7 @@ const AccordionTrigger = React.forwardRef<HTMLButtonElement, AccordionTriggerPro
             "transition-colors duration-150 motion-reduce:transition-none",
             "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
             plain
-              ? "rounded-[calc(var(--orbit-radius)*0.5)] focus-visible:[outline:2px_solid_var(--orbit-ring)] focus-visible:[outline-offset:2px]"
+              ? "rounded-[calc(var(--orbit-radius)*0.5)] focus-visible:[outline:2px_solid_var(--orbit-ring)] focus-visible:[outline-offset:2px] data-[panel-open]:focus-visible:[outline-offset:0px]"
               : [
                   "rounded-[inherit] px-4 data-[panel-open]:rounded-b-none",
                   "hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_3%,transparent)]",

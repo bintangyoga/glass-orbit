@@ -234,7 +234,8 @@ const Item = React.forwardRef<HTMLLIElement, ItemProps>(
                 : "[&:has([data-slot=item-target]:hover:not(:active))]:bg-[color-mix(in_srgb,var(--orbit-secondary)_60%,transparent)] [&:has([data-slot=item-target]:active)]:bg-[var(--orbit-secondary)]",
               "[&:has([data-slot=item-target]:focus-visible)]:shadow-[inset_0_0_0_2px_var(--orbit-ring)]",
             ],
-            disabled && "opacity-50",
+            // Not the row itself: its line stays as strong as the others
+            disabled && "[&>*]:opacity-50",
             className
           )}
           {...props}

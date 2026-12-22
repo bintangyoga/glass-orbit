@@ -153,6 +153,7 @@ const Breadcrumb = React.forwardRef<HTMLElement, BreadcrumbProps>(
           {levels.map((level, index) => {
             if (hides(wide, index)) return null;
             const current = index === last;
+            const name = plainText(level.props.children);
             return (
               <React.Fragment key={level.key ?? index}>
                 {index === wide?.end && more(wide, sameFold ? undefined : "max-md:hidden")}
@@ -162,7 +163,7 @@ const Breadcrumb = React.forwardRef<HTMLElement, BreadcrumbProps>(
                   className={cn(
                     "relative flex items-center gap-1.5",
                     // The trail stays on one line: the current page gives way first, then longer names
-                    current ? "min-w-16 shrink-[99999]" : (plainText(level.props.children)?.length ?? 99) > 12 ? "min-w-16" : "shrink-0",
+                    current ? "min-w-16 shrink-[99999]" : name === undefined ? "min-w-4" : name.length > 12 ? "min-w-16" : "shrink-0",
                     !sameFold && hides(narrow, index) && "max-md:hidden"
                   )}
                 >

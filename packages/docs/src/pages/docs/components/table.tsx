@@ -42,7 +42,7 @@ function CopyButton({ value }: { value: string }) {
         setCopied(true);
         window.setTimeout(() => setCopied(false), 1500);
       }}
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-[calc(var(--orbit-radius)*0.75)] text-[var(--orbit-muted-foreground)] outline-none hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] hover:text-[var(--orbit-foreground)] focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]"
+      className="relative inline-flex size-8 shrink-0 align-middle after:absolute after:-inset-1.5 md:after:hidden items-center justify-center rounded-[calc(var(--orbit-radius)*0.75)] text-[var(--orbit-muted-foreground)] outline-none hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,transparent)] hover:text-[var(--orbit-foreground)] focus-visible:ring-2 focus-visible:ring-[var(--orbit-ring)]"
     >
       {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
     </button>
@@ -118,8 +118,8 @@ function CodesTable({ layout, selectable = false }: { layout: "scroll" | "stack"
                   </label>
                 </TableCell>
               )}
-              <TableCell label="Code" className="whitespace-nowrap font-mono">
-                {r.code}
+              <TableCell label="Code" className="whitespace-nowrap">
+                <span className="font-mono">{r.code}</span>
                 <CopyButton value={r.code} />
               </TableCell>
               <TableCell label="Email">{r.email}</TableCell>

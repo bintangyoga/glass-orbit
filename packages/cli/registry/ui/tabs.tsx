@@ -298,7 +298,9 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, WithClassName<TabsPrimit
       "text-[var(--orbit-muted-foreground)] hover:text-[var(--orbit-foreground)]",
       // Keyboard focus ring drawn inside the tab, so it never covers the track's padding
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--orbit-ring)]",
-      "data-[pointer]:focus-visible:ring-0 [-webkit-tap-highlight-color:transparent]",
+      // On the filled pill the ring takes the text colour, or it would be blue on blue
+      "group-data-[variant=segmented]/tabs-list:group-data-[accent=primary]/tabs-list:data-[active]:focus-visible:ring-[var(--orbit-primary-foreground)]",
+      "data-[pointer]:focus-visible:!ring-0 [-webkit-tap-highlight-color:transparent]",
       // Base UI marks a disabled tab with data-disabled, not the disabled attribute
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       "md:min-h-9 md:flex-none",

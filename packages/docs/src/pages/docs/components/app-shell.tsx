@@ -67,7 +67,7 @@ export default function AppShellPage() {
   </AppShellBody>
 </AppShell>`}
         >
-          <AppShell className="h-[520px] min-h-0 w-full overflow-hidden rounded-[var(--orbit-radius)] border border-[var(--orbit-border)]">
+          <AppShell className="h-[520px] min-h-0 w-full overflow-hidden rounded-[var(--orbit-radius)] [clip-path:inset(0_round_var(--orbit-radius))] border border-[var(--orbit-border)]">
             <Sidebar className="h-full">
               <SidebarHeader>
                 <span className="flex size-8 items-center justify-center rounded-lg bg-[var(--orbit-primary)] text-sm font-bold text-[var(--orbit-primary-foreground)]">
