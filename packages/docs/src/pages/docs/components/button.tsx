@@ -24,9 +24,9 @@ export default function ButtonPage() {
   return (
     <DocPage
       usage={{ use: ["One main action: save, send, confirm", "A toolbar button, or a link that should look like a button"], avoid: ["Choosing between views: use Tabs", "Every action of a dense form: keep one primary button"] }}
-      accessibility={["A real <button> (or your own element with render): focus, Enter and Space work as usual.", "Icon-only buttons need an aria-label.", "While loading the button announces aria-busy and stays focusable; pass loadingText so the new state is also in words.", "On phones every size is at least 44px tall."]}
+      accessibility={["A real <button> (or your own element with render): focus, Enter and Space work as usual.", "Icon-only buttons need an aria-label.", "While loading the button announces aria-busy and stays focusable; pass loadingText so the new state is also in words.", "On phones every size has a touch target at least 44px tall. Small is drawn 36px tall and also takes taps 4px above and below it.", "A disabled link button loses its href, so it can't be followed, and is announced as unavailable."]}
       title="Button"
-      description="A glass button with a soft shine and a small lift. Rounded or pill, with label and icon-only sizes, 44px tall on phones."
+      description="A glass button with a soft shine and a small lift. Rounded or pill, with label and icon-only sizes, and 44px touch targets on phones."
     >
       <DocSection title="Default">
         <ComponentPreview code={`<Button>Label</Button>`}>
@@ -86,6 +86,21 @@ export default function ButtonPage() {
           <Button loading loadingText="Saving…" variant="secondary">Save changes</Button>
           <Button loading size="icon" aria-label="Saving" />
           <LoadingDemo />
+        </ComponentPreview>
+      </DocSection>
+
+      <DocSection
+        title="As a link"
+        description={
+          <>Pass your own element with <code>render</code>. <code>loading</code> and <code>disabled</code> work there too: a disabled link has no <code>href</code>, so it can't be followed.</>
+        }
+      >
+        <ComponentPreview
+          code={`<Button render={<a href="/docs/components/card" />}>Open Card</Button>
+<Button disabled render={<a href="/docs/components/card" />}>Not available</Button>`}
+        >
+          <Button render={<a href="/docs/components/card" />}>Open Card</Button>
+          <Button disabled render={<a href="/docs/components/card" />}>Not available</Button>
         </ComponentPreview>
       </DocSection>
 
@@ -169,6 +184,7 @@ export default function Page() {
           },
           { name: "size", type: '"sm" | "default" | "lg" | "icon"', default: '"default"', description: "Height and padding. icon is square." },
           { name: "shape", type: '"rounded" | "pill"', default: '"rounded"', description: "rounded follows --orbit-radius; pill is fully round." },
+          { name: "disabled", type: "boolean", default: "false", description: "Fades the button and ignores clicks, also when it renders as a link." },
           { name: "loading", type: "boolean", default: "false", description: "Shows a spinner and ignores clicks. Sets aria-busy and aria-disabled; focus stays on the button." },
           { name: "loadingText", type: "ReactNode", description: "Label shown while loading, for example \"Saving…\". Defaults to the normal label." },
           {
