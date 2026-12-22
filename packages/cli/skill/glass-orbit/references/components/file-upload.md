@@ -55,11 +55,26 @@ With children, nothing is added for you. Place the parts where you want them, sw
 
 ## One file
 
+`multiple={false}` keeps one file: a new pick replaces the old one. Here it is a compact picker with a ring.
+
 ```tsx
-<FileUpload multiple={false} accept="image/*" onUpload={upload} />
+<FileUpload multiple={false} accept="image/*" onUpload={upload}>
+  <FileUploadList>
+    {(item) => (
+      <FileUploadItem key={item.id} item={item}>
+        <ProgressCircle value={item.status === "done" ? 100 : item.progress ?? 0} diameter={36} thickness={4} />
+        <FileUploadItemName />
+        <FileUploadItemAction action="remove" />
+      </FileUploadItem>
+    )}
+  </FileUploadList>
+  <FileUploadTrigger variant="outline">Choose a photo</FileUploadTrigger>
+</FileUpload>
 ```
 
 ## Start it yourself
+
+With `autoUpload={false}` files wait in the list. Pick two files, then press Upload all.
 
 ```tsx
 const ref = useRef<UseFileUploadReturn>(null)
@@ -70,8 +85,11 @@ const ref = useRef<UseFileUploadReturn>(null)
 
 ## Glass off
 
+Glass on the left, `glass={false}` on the right: solid surfaces, same borders and radius.
+
 ```tsx
-<FileUpload glass={false} onUpload={upload} />
+<FileUpload description="Glass" defaultValue={files} onUpload={upload} />
+<FileUpload glass={false} description="Solid" defaultValue={files} onUpload={upload} />
 ```
 
 ## Installation
