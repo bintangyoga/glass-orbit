@@ -391,6 +391,50 @@ describe("accordion", () => {
   });
 });
 
+describe("collapsible", () => {
+  test("opens and closes, with a label for each state", async () => {
+    const { Collapsible, CollapsibleTrigger, CollapsiblePanel } = await ui("collapsible");
+    const calls = [];
+    const out = await render(
+      h(
+        Collapsible,
+        { onOpenChange: (open) => calls.push(open) },
+        h(CollapsiblePanel, { className: "px-4" }, "Weight"),
+        h(CollapsibleTrigger, { openLabel: "Show fewer" }, "Show more")
+      )
+    );
+    const button = out.querySelector("button");
+    assert.equal(slot(out, "collapsible-panel"), null);
+    const [closed, open] = button.childNodes;
+    assert.equal(closed.textContent, "Show more");
+    assert.match(closed.getAttribute("class"), /group-data-\[panel-open\]\/collapsible-trigger:hidden/);
+    assert.equal(open.textContent, "Show fewer");
+    assert.match(open.getAttribute("class"), /^hidden /);
+    await tap(button);
+    assert.equal(button.getAttribute("aria-expanded"), "true");
+    assert.ok(button.hasAttribute("data-panel-open"));
+    assert.equal(button.getAttribute("aria-controls"), slot(out, "collapsible-panel").id);
+    assert.match(slot(out, "collapsible-content").getAttribute("class"), /px-4/);
+    await tap(button);
+    await wait(5);
+    assert.equal(slot(out, "collapsible-panel"), null);
+    assert.deepEqual(calls, [true, false]);
+  });
+
+  test("unstyled leaves the look to your own button", async () => {
+    const { Collapsible, CollapsibleTrigger } = await ui("collapsible");
+    const { Button } = await ui("button");
+    const out = html(
+      h(Collapsible, null, h(CollapsibleTrigger, { variant: "unstyled", render: h(Button, { variant: "outline" }) }, "Note"))
+    );
+    assert.equal(count(out, "<button"), 1);
+    assert.match(out, /data-variant="outline"/);
+    assert.match(out, /aria-expanded="false"/);
+    assert.doesNotMatch(out, /w-full|border-t /);
+    assert.match(html(h(Collapsible, null, h(CollapsibleTrigger, null, "More"))), /border-t /);
+  });
+});
+
 describe("docs pages", () => {
   // As on the server, where the pages are rendered ahead: no document
   const dom = {};
@@ -404,7 +448,7 @@ describe("docs pages", () => {
 
   test("render with their previews", async () => {
     const { MemoryRouter } = await server.ssrLoadModule("/test-router");
-    for (const name of ["accordion"]) {
+    for (const name of ["accordion", "collapsible"]) {
       const { default: Page } = await server.ssrLoadModule(`/src/pages/docs/components/${name}.tsx`);
       const out = html(h(MemoryRouter, { initialEntries: [`/docs/components/${name}`] }, h(Page)));
       assert.match(out, /<h1/, name);
