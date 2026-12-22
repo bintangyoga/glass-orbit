@@ -352,3 +352,138 @@ describe("description-list", () => {
     assert.match(tag(html(h(dl.DescriptionList, { layout: "grid", align: "end" })), "description-list"), /data-align="start"/);
   });
 });
+
+describe("list", () => {
+  const row = (l, item, ...extra) =>
+    h(l.Item, { key: "row", ...item }, h(l.ItemMedia, null, h("svg")), h(l.ItemContent, null, h(l.ItemTitle, null, "Mug set"), h(l.ItemDescription, null, "2 items")), ...extra);
+  const link = { render: h("a", { href: "/orders/1" }) };
+
+  test("is a ul of li rows, named by the group's label", async () => {
+    const l = await ui("list");
+    const out = await mount(h(l.ListGroup, null, h(l.ListLabel, { action: h("a", { href: "/orders" }, "View all") }, "Recent orders"), h(l.List, null, row(l))));
+    const list = slot("list", out);
+    assert.equal(list.localName, "ul");
+    assert.equal(list.getAttribute("role"), "list");
+    assert.equal(nameOf(list), "Recent orders");
+    assert.equal(slot("list-label", out).localName, "h3");
+    assert.equal(slot("list-label", out).querySelector("a"), null, "the action is not in the heading");
+    assert.deepEqual(list.children.map((el) => el.localName), ["li"]);
+    assert.match(html(h(l.ListLabel, { render: h("h2") }, "Team")), /<h2[^>]*>Team<\/h2>/);
+    assert.match(html(h(l.ListGroup, null, h(l.List, { "aria-label": "Team" }))), /<ul(?![^>]*aria-labelledby)[^>]*aria-label="Team"/);
+  });
+
+  test("a link row: one link with the title as its name, beside the actions", async () => {
+    const l = await ui("list");
+    const out = await mount(h(l.List, null, row(l, link, h(l.ItemActions, null, h("button", null, "More")))));
+    const anchor = out.querySelector("a");
+    assert.equal(nameOf(anchor), "Mug set");
+    assert.equal(anchor.getAttribute("href"), "/orders/1");
+    assert.equal(anchor.getAttribute("type"), null);
+    assert.equal(document.getElementById(anchor.getAttribute("aria-describedby")).textContent, "2 items");
+    assert.deepEqual(nested(out), []);
+    assert.deepEqual(out.querySelectorAll(INTERACTIVE).map((el) => el.localName), ["a", "button"], "tab order: the row, then its actions");
+    assert.ok(slot("item-chevron", out));
+  });
+
+  test("the link covers the row and the actions sit above it", async () => {
+    const l = await ui("list");
+    const out = html(h(l.List, null, row(l, link, h(l.ItemActions))));
+    const target = classOf(out, "item-target");
+    for (const name of ["after:absolute", "after:inset-0", "after:z-[1]"]) assert.ok(target.includes(name), name);
+    assert.ok(!target.includes("relative") && !classOf(out, "item-title").includes("relative"), "the area belongs to the row");
+    assert.ok(classOf(out, "item").includes("relative") && classOf(out, "item").includes("isolate"));
+    assert.ok(classOf(out, "item-actions").includes("z-[2]"));
+  });
+
+  test("a click row is a button, a plain row has nothing to press", async () => {
+    const l = await ui("list");
+    let clicks = 0;
+    const out = await mount(h(l.List, null, row(l, { onClick: () => clicks++, selected: false })));
+    const button = out.querySelector("button");
+    assert.equal(button.getAttribute("type"), "button");
+    assert.equal(button.getAttribute("aria-pressed"), "false");
+    assert.equal(slot("item-chevron", out), null);
+    await fire(button, "click");
+    assert.equal(clicks, 1);
+
+    const still = html(h(l.List, null, row(l)));
+    assert.doesNotMatch(still, /<a |<button|item-chevron|:hover/);
+    assert.match(html(h(l.List, null, row(l, { onClick() {} }))), /<button(?![^>]*aria-pressed)/);
+  });
+
+  test("selected: a check, and aria-pressed, aria-current or words", async () => {
+    const l = await ui("list");
+    const out = (props) => html(h(l.List, null, row(l, { selected: true, ...props })));
+    assert.match(out({ onClick() {} }), /<button[^>]*aria-pressed="true"/);
+    assert.match(out(link), /<a [^>]*aria-current="true"/);
+    assert.match(out({ render: h("a", { href: "/", "aria-current": "page" }) }), /<a [^>]*aria-current="page"/);
+    assert.match(out({ selectedLabel: "Dipilih" }), /<span class="sr-only">Dipilih<\/span>/);
+    for (const props of [{ onClick() {} }, link, {}]) {
+      assert.ok(tag(out(props), "item-check"));
+      assert.equal(tag(out(props), "item-chevron"), undefined);
+    }
+    assert.doesNotMatch(out(link), /sr-only/);
+  });
+
+  test("chevron can be hidden or added", async () => {
+    const l = await ui("list");
+    const has = (props) => html(h(l.List, null, row(l, props))).includes("item-chevron");
+    assert.equal(has({ ...link, chevron: false }), false);
+    assert.equal(has({ onClick() {}, chevron: true }), true);
+  });
+
+  test("disabled rows leave the tab order and can't be followed", async () => {
+    const l = await ui("list");
+    let clicks = 0;
+    const onClick = () => clicks++;
+    const button = html(h(l.List, null, row(l, { onClick, disabled: true })));
+    assert.match(button, /<button[^>]* disabled=""/);
+
+    const out = await mount(h(l.List, null, row(l, { render: h("a", { href: "/orders/1", onClick }), disabled: true, onClick })));
+    const anchor = out.querySelector("a");
+    assert.equal(anchor.getAttribute("href"), null);
+    assert.equal(anchor.getAttribute("role"), "link");
+    assert.equal(anchor.getAttribute("aria-disabled"), "true");
+    assert.equal(anchor.getAttribute("tabindex"), "-1");
+    const event = await fire(anchor, "click");
+    assert.ok(event.defaultPrevented);
+    assert.equal(clicks, 0);
+  });
+
+  test("works with a router's Link, also when disabled", async () => {
+    const l = await ui("list");
+    let props;
+    const Link = ({ to, ...rest }) => ((props = rest), h("a", { href: to, ...rest }));
+    const out = (item) => html(h(l.List, null, row(l, { render: h(Link, { to: "/orders/1" }), ...item })));
+    assert.match(out(), /<a href="\/orders\/1"[^>]*>Mug set<\/a>/);
+    assert.match(out({ disabled: true }), /tabindex="-1"/i);
+    let stopped = false;
+    props.onClick({ preventDefault: () => (stopped = true) });
+    assert.ok(stopped);
+  });
+
+  test("titles can be headings, with the link inside", async () => {
+    const l = await ui("list");
+    const out = html(h(l.List, null, h(l.Item, link, h(l.ItemTitle, { render: h("h4") }, "Orders"))));
+    assert.match(out, /<h4[^>]*><a [^>]*>Orders<\/a><\/h4>/);
+  });
+
+  test("icons and initials are hidden from screen readers, pictures are not", async () => {
+    const l = await ui("list");
+    const media = (props, child) => tag(html(h(l.ItemMedia, props, child)), "item-media");
+    assert.match(media({}, h("svg")), /aria-hidden="true"/);
+    assert.match(media({ variant: "avatar" }, "MC"), /aria-hidden="true"/);
+    assert.doesNotMatch(media({ variant: "avatar" }, h("img", { alt: "Maya" })), /aria-hidden/);
+    assert.doesNotMatch(media({ variant: "image" }, h("img", { alt: "" })), /aria-hidden/);
+  });
+
+  test("glass={false} is solid, plain has no surface", async () => {
+    const l = await ui("list");
+    const list = (props) => classOf(html(h(l.List, props)), "list");
+    assert.ok(list().includes("backdrop-blur-xl"));
+    for (const props of [{ glass: false }, { variant: "solid" }]) {
+      assert.ok(list(props).includes("bg-[var(--orbit-card)]") && !list(props).includes("backdrop-blur-xl"));
+    }
+    assert.ok(!list({ variant: "plain" }).some((name) => name.startsWith("bg-") || name === "border"));
+  });
+});
