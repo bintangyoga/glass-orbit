@@ -222,7 +222,7 @@ export const registryEntries: RegistryEntry[] = [
     type: "registry:ui",
     description: "Composable table that folds rows, stacks into cards or scrolls on mobile",
     dependencies: ["class-variance-authority", "lucide-react"],
-    registryDependencies: ["utils"],
+    registryDependencies: ["utils", "dropdown-menu"],
     files: [{ source: "ui/table.tsx", path: "table.tsx", type: "registry:component" }],
   },
   {

@@ -10,7 +10,7 @@ Docs: https://orbit.bintangyoga.dev/docs/components/currency-input
 
 Exports of `currency-input.tsx`:
 
-- Components and helpers: `CurrencyInput`, `groupSeparator`, `formatCurrencyNumber`, `parseCurrencyInput`, `caretAfterDigits`, `currencyLabel`
+- Components and helpers: `CurrencyInput`, `groupSeparator`, `formatCurrencyNumber`, `parseCurrencyInput`, `readCurrencyEdit`, `caretAfterDigits`, `currencyLabel`
 
 ## Rupiah
 
@@ -24,7 +24,7 @@ const [price, setPrice] = useState<number | null>(125000);
 </Field>
 ```
 
-Only digits count: a pasted "Rp 1.250.000" or "1,250,000" both become 1250000. The caret stays next to the digit you typed, and an empty field gives `null`, not 0.
+While typing, only digits count. A pasted "Rp 1.250.000,00" or "1,250,000.00" becomes 1250000: exactly 3 digits after a single kind of separator are thousands ("1.250" is 1250), anything else after the last one is decimals and is dropped ("1.25" and "1,5" are 1). The caret stays next to the digit you typed, and an empty field gives `null`, not 0.
 
 ## Other currencies
 
@@ -56,7 +56,7 @@ Pass a `currency` code and the symbol is added for you, before the number or aft
 ```
 formatCurrencyNumber(1250000)            // "${formatCurrencyNumber(1250000)}"
 formatCurrencyNumber(1250000, "en-US")   // "${formatCurrencyNumber(1250000, "en-US")}"
-parseCurrencyInput("Rp 1.250.000")       // 1250000
+parseCurrencyInput("Rp 1.250.000,00")    // 1250000
 ```
 
 ## Installation
