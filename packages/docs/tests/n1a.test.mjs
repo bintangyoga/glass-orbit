@@ -94,6 +94,81 @@ const themes = async () => {
   return { light: orbitLight.colors, dark: orbitDark.colors };
 };
 
+describe("help hint", () => {
+  test("a button named after its label that opens the text", async () => {
+    const { HelpHint } = await ui("help-hint");
+    await render(h(HelpHint, { label: "Lead time" }, "Days until the goods arrive."));
+    const trigger = slot("help-hint-trigger");
+    assert.equal(trigger.localName, "button");
+    assert.equal(trigger.getAttribute("aria-label"), "Help: Lead time");
+    assert.equal(trigger.getAttribute("aria-expanded"), "false");
+    assert.equal(slot("help-hint-content"), null);
+
+    await press("help-hint-trigger");
+    const content = slot("help-hint-content");
+    assert.equal(trigger.getAttribute("aria-expanded"), "true");
+    assert.ok(trigger.hasAttribute("data-popup-open"));
+    // A small panel on phones too, with no sheet around it
+    assert.equal(content.getAttribute("data-layout"), "popover");
+    assert.equal(slot("popover-backdrop"), null);
+    assert.equal(content.getAttribute("aria-label"), "Lead time");
+    assert.equal(textOf(content.getAttribute("aria-describedby")), "Days until the goods arrive.");
+    await escape();
+    assert.equal(trigger.getAttribute("aria-expanded"), "false");
+  });
+
+  test("a title names the panel instead of the label", async () => {
+    const { HelpHint } = await ui("help-hint");
+    await render(h(HelpHint, { label: "Repeat rate", title: "Repeat rate, 60 days", defaultOpen: true }, "Buyers who came back."));
+    const content = slot("help-hint-content");
+    assert.equal(textOf(content.getAttribute("aria-labelledby")), "Repeat rate, 60 days");
+    assert.equal(content.hasAttribute("aria-label"), false);
+  });
+
+  test('layout="responsive" is a sheet titled by the label', async () => {
+    const { HelpHint } = await ui("help-hint");
+    await render(h(HelpHint, { label: "Lead time", layout: "responsive", closeLabel: "Tutup", defaultOpen: true }, "Days."));
+    const content = slot("help-hint-content");
+    assert.equal(content.getAttribute("data-layout"), "responsive");
+    assert.equal(textOf(content.getAttribute("aria-labelledby")), "Lead time");
+    assert.ok(slot("popover-header").getAttribute("class").split(" ").includes("md:hidden"));
+    assert.equal(slot("popover-close-button").getAttribute("aria-label"), "Tutup");
+  });
+
+  test("works as controlled, with your own trigger name, and solid", async () => {
+    const { HelpHint } = await ui("help-hint");
+    const changes = [];
+    await render(
+      h(HelpHint, { label: "Lead time", triggerLabel: "Bantuan: Lead time", glass: false, open: true, onOpenChange: (open) => changes.push(open) }, "Days.")
+    );
+    assert.equal(slot("help-hint-trigger").getAttribute("aria-label"), "Bantuan: Lead time");
+    assert.equal(slot("help-hint-content").getAttribute("data-orbit-glass"), "off");
+    await escape();
+    assert.deepEqual(changes, [false]);
+    assert.ok(slot("help-hint-content").hasAttribute("data-open"), "the host decides");
+  });
+
+  test("has a 44px touch area on phones that stops at the input in a Field", async () => {
+    const { HelpHint } = await ui("help-hint");
+    const out = html(h(HelpHint, { label: "Lead time" }, "Days."));
+    const css = await rules(out.match(/<button[^>]*class="([^"]*)"/)[1].replaceAll("&amp;", "&"));
+    const px = (inField, side) => {
+      const rule = css.find(([sel, body]) => sel.startsWith("[data-slot=field-label-row]") === inField && new RegExp(`(^|; )${side}: `).test(body));
+      return Number(rule[1].match(new RegExp(`${side}: (-?[\\d.]+)px`))[1]);
+    };
+    for (const inField of [false, true]) assert.equal(18 - px(inField, "top") - px(inField, "bottom"), 44);
+    // Row 20px, icon 18px: 1px below the icon, then the Field's 8px gap
+    assert.equal(-px(true, "bottom"), 9);
+    assert.ok(css.some(([sel, body, media]) => sel.startsWith(".md:after:hidden") && body.includes("display: none") && media));
+  });
+
+  test("a word joiner keeps the ? with the last word", async () => {
+    const { HelpHint } = await ui("help-hint");
+    const out = html(h("p", null, "Repeat rate", h(HelpHint, { label: "Repeat rate" }, "Buyers.")));
+    assert.match(out, /Repeat rate<span data-slot="help-hint" class="[^"]*whitespace-nowrap[^"]*">\u2060<button/);
+  });
+});
+
 describe("button, link variant", () => {
   test("has no fill, a 4px side padding and the usual heights", async () => {
     const { buttonVariants } = await ui("button");
