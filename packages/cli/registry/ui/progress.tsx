@@ -77,7 +77,7 @@ const ProgressTrack = React.forwardRef<HTMLDivElement, Omit<ProgressPrimitive.Tr
         "relative h-1.5 w-full overflow-hidden rounded-full",
         "group-data-[size=sm]/progress:h-1 group-data-[size=lg]/progress:h-2.5",
         "bg-[color-mix(in_srgb,var(--orbit-foreground)_12%,transparent)]",
-        "[[data-orbit-glass=off]_&]:bg-[var(--orbit-muted)]",
+        "[[data-orbit-glass=off]_&]:bg-[color-mix(in_srgb,var(--orbit-foreground)_12%,var(--orbit-card))]",
         className
       )}
       {...props}
@@ -169,7 +169,10 @@ const ProgressCircle = React.forwardRef<HTMLDivElement, ProgressCircleProps>(
             r={radius}
             fill="none"
             strokeWidth={thickness}
-            className="stroke-[color-mix(in_srgb,var(--orbit-foreground)_12%,transparent)]"
+            className={cn(
+              "stroke-[color-mix(in_srgb,var(--orbit-foreground)_12%,transparent)]",
+              "[[data-orbit-glass=off]_&]:stroke-[color-mix(in_srgb,var(--orbit-foreground)_12%,var(--orbit-card))]"
+            )}
           />
           <circle
             cx={diameter / 2}

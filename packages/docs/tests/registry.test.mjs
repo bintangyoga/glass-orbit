@@ -812,7 +812,20 @@ describe("file upload and progress (GORB-20)", () => {
 
   test("glass={false} sets data-orbit-glass off", async () => {
     const { FileUpload } = await ui("file-upload");
-    assert.match(html(h(FileUpload, { glass: false })), /data-orbit-glass="off"/);
+    const out = html(h(FileUpload, { glass: false }));
+    assert.match(out, /data-orbit-glass="off"/);
+    // The dropzone and the outline button get a solid fill
+    const solid = "[[data-orbit-glass=off]_&amp;]:bg-[var(--orbit-card)]";
+    for (const slot of ["file-upload-dropzone", "file-upload-trigger"]) {
+      const tag = out.match(new RegExp(`<[^>]*data-slot="${slot}"[^>]*>`))?.[0];
+      assert.ok(tag?.includes(solid), slot);
+    }
+  });
+
+  test("a trigger with its own fill keeps it with glass off", async () => {
+    const { FileUpload, FileUploadTrigger } = await ui("file-upload");
+    const out = html(h(FileUpload, { glass: false }, h(FileUploadTrigger, { variant: "default" })));
+    assert.ok(!out.includes("[[data-orbit-glass=off]_&amp;]:bg-[var(--orbit-card)]"));
   });
 
   test("progress renders a progressbar, indeterminate without value", async () => {

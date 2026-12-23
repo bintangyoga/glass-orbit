@@ -85,7 +85,7 @@ const ref = useRef<UseFileUploadReturn>(null)
 
 ## Glass off
 
-Glass on the left, `glass={false}` on the right: solid surfaces, same borders and radius.
+The first one is glass, the second has `glass={false}`: solid surfaces, same borders and radius.
 
 ```tsx
 <FileUpload description="Glass" defaultValue={files} onUpload={upload} />

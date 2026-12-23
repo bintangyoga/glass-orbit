@@ -68,7 +68,9 @@ version can contain breaking changes).
 - Fixed (GORB-25): Date Picker reads out its label with the chosen date, wraps quick picks (44px on phones) and follows the Field's state. New: `required` and `disabled`.
 - Fixed (GORB-25): Color Picker reads out its label with the colour, has 44px swatch touch areas on phones and follows the Field's state. New: `labels`, and named swatches with `{ color, label }`.
 - Fixed (GORB-25): Button rendered as a link can no longer be followed while `disabled`, `loading` shows its spinner with `asChild`, and `size="sm"` has a 44px touch area on phones.
-- Fixed (GORB-25): a disabled tab in Tabs is faded and ignores the pointer, and the indeterminate Progress bar stays still with reduced motion.
+- Fixed (GORB-25): a disabled tab in Tabs is faded and ignores the pointer.
+- Fixed (GORB-25): the indeterminate Progress bar stays still with reduced motion.
+- Fixed (GORB-31): with glass off, the File Upload dropzone and its button are solid, and the Progress track is as clear as with glass.
 - Fixed (GORB-28): fields side by side stay level when one of them shows an error or a longer hint. An invalid Select, Combobox or date field has a red focus ring, like Input. The close button of Popover sheets is level with the title, RGB values in Color Picker are no longer cut off on phones, and the focus ring shows on the active blue tab.
 - Fixed (GORB-28): `FieldError` text has at least 4.5:1 contrast on the page and on cards, and without text of its own it shows the browser's message instead of an empty line.
 

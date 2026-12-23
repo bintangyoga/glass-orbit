@@ -633,6 +633,9 @@ const FileUploadDropzone = React.forwardRef<HTMLDivElement, FileUploadDropzonePr
           "md:transition-[background-color,border-color] md:duration-150 motion-reduce:md:transition-none",
           "md:data-[dragging]:border-solid md:data-[dragging]:border-[var(--orbit-primary)]",
           "md:data-[dragging]:bg-[color-mix(in_srgb,var(--orbit-primary)_10%,transparent)]",
+          // Glass off: a solid zone, also while dragging
+          "md:[[data-orbit-glass=off]_&]:bg-[var(--orbit-card)]",
+          "md:[[data-orbit-glass=off]_&]:data-[dragging]:bg-[color-mix(in_srgb,var(--orbit-primary)_10%,var(--orbit-card))]",
           "md:data-[invalid]:border-[var(--orbit-destructive)]",
           "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
           className
@@ -662,7 +665,15 @@ const FileUploadTrigger = React.forwardRef<HTMLButtonElement, FileUploadTriggerP
         data-slot="file-upload-trigger"
         variant={variant}
         {...ctx.getTriggerProps()}
-        className={cn("max-md:min-h-12 max-md:w-full", className)}
+        className={cn(
+          "max-md:min-h-12 max-md:w-full",
+          // The outline button has no fill of its own, so glass off gives it one
+          variant === "outline" && [
+            "[[data-orbit-glass=off]_&]:bg-[var(--orbit-card)]",
+            "[[data-orbit-glass=off]_&]:hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_6%,var(--orbit-card))]",
+          ],
+          className
+        )}
         {...props}
         onClick={(event) => {
           onClick?.(event);
