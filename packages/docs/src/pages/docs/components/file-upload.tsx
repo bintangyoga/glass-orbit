@@ -193,12 +193,12 @@ ${FAKE}`}
       </DocSection>
 
       <DocSection title="Glass off">
-        <p className="mb-3 text-sm text-muted-foreground">Glass on the left, <code>glass={"{false}"}</code> on the right: solid surfaces, same borders and radius.</p>
+        <p className="mb-3 text-sm text-muted-foreground">The first one is glass, the second has <code>glass={"{false}"}</code>: solid surfaces, same borders and radius.</p>
         <ComponentPreview
           code={`<FileUpload description="Glass" defaultValue={files} onUpload={upload} />
 <FileUpload glass={false} description="Solid" defaultValue={files} onUpload={upload} />`}
         >
-          <div className="grid w-full gap-4 rounded-2xl bg-gradient-to-br from-sky-300 via-fuchsia-300 to-amber-200 p-4 sm:grid-cols-2">
+          <div className="grid w-full gap-4 rounded-2xl bg-gradient-to-br from-sky-300 via-fuchsia-300 to-amber-200 p-4 dark:from-sky-900 dark:via-fuchsia-900 dark:to-amber-900 sm:grid-cols-2">
             <FileUpload description="Glass" defaultValue={SAMPLE} onUpload={fakeUpload} />
             <FileUpload glass={false} description="Solid" defaultValue={SAMPLE} onUpload={fakeUpload} />
           </div>
