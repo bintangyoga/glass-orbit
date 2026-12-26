@@ -362,13 +362,24 @@ export default function Home() {
           </div>
 
           <div className="scene" ref={sceneRef} aria-label="Seven components orbiting the brand core">
-            <div className="cam">
+            {/* Rings, comet, moon and glow sit in their own layer, so they always pass behind the cards. */}
+            <div className="cam" aria-hidden>
               <div className="plane">
                 <div className="ring dash" style={{ "--k": 0.66 } as CSSProperties} />
                 <div className="ring" />
                 <div className="ring" style={{ "--k": 1.42, opacity: 0.6 } as CSSProperties} />
                 <div className="spin">
                   <div className="ring comet" />
+                </div>
+                <div className="spin s2">
+                  <div className="moon" />
+                </div>
+                <div className="halo" />
+              </div>
+            </div>
+            <div className="cam">
+              <div className="plane">
+                <div className="spin">
                   {COMPONENTS.map((c, i) => (
                     <a
                       key={c.id}
@@ -389,10 +400,6 @@ export default function Home() {
                     </a>
                   ))}
                 </div>
-                <div className="spin s2">
-                  <div className="moon" />
-                </div>
-                <div className="halo" aria-hidden />
                 <button type="button" className="core" aria-label="Brand core: change colours" onClick={nextCore}>
                   <span>Your brand</span>
                 </button>

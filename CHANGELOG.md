@@ -6,6 +6,10 @@ version can contain breaking changes).
 
 ## Unreleased
 
+### Docs
+
+- Changed (GORB-33): the cards orbiting on the landing page are nearly solid with a soft gloss, and the orbit lines pass behind them instead of across their text.
+
 ## 0.24.0 (2026-12-22)
 
 23 new components, a side drawer for Dialog, and fixes to most of the others.
