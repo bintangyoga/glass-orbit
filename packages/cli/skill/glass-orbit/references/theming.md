@@ -38,7 +38,7 @@ Animations are customizable the same way. See [Motion](motion.md) for the bouncy
 
 ## Fields
 
-Every text field, picker and select, from Input and Date Picker to Number Field and Tag Input, shares one look: near white with a clear border in light mode, a little lighter than the page in dark mode. A grey field with muted text is disabled. Four optional variables change it for every field at once. The theme does not set them; left unset, fields mix their colors from the theme.
+Every text field, picker and select, from Input and Date Picker to Number Field and Tag Input, shares one look: near white with a clear border in light mode, a little lighter than the page in dark mode. A grey field with muted text is disabled; the same grey with normal text is read-only. The border gets a little darker on hover (lighter in dark mode), unless the field is disabled, read-only, in error or has the focus. Six optional variables change it for every field at once. The theme does not set them; left unset, fields mix their colors from the theme.
 
 `--orbit-field`: the fill. Default 1% of the foreground on the background, 7% in dark mode. `variant="solid"` does not use it and stays the page color
 
@@ -47,6 +47,10 @@ Every text field, picker and select, from Input and Date Picker to Number Field 
 `--orbit-field-disabled`: the fill of a disabled field. Default 7% of the foreground on the background, 2.5% in dark mode
 
 `--orbit-field-disabled-border`: its border. Default `--orbit-border`
+
+`--orbit-field-readonly`: the fill of a read-only field. Default the same as a disabled one
+
+`--orbit-field-hover`: how much of the foreground the border takes on hover. Default `20%`; `0%` turns it off
 
 A value in `:root` holds in dark mode too, so set it in `.dark` as well when the two differ. To get the earlier grey fill and softer border back in light mode, add this after the theme block:
 

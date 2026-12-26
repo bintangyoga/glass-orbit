@@ -34,8 +34,9 @@ export default function InputPage() {
         title="States"
         description={
           <>
-            A grey field with muted text is disabled; a field you can type in is near white, or a little lighter than
-            the page in dark mode. The colors are{" "}
+            A grey field with muted text is disabled, and the same grey with normal text is read-only. A field you can
+            type in is near white, or a little lighter than the page in dark mode, with a darker border on hover. The
+            colors are{" "}
             <a href="/docs/theming#fields" className="text-[var(--orbit-foreground)] underline underline-offset-4">
               optional theme variables
             </a>
@@ -46,11 +47,13 @@ export default function InputPage() {
         <ComponentPreview
           code={`<Input aria-invalid="true" defaultValue="not-an-email" />
 <Input disabled placeholder="Disabled" />
+<Input readOnly defaultValue="Read-only" />
 <Input variant="solid" placeholder="Solid" />`}
         >
           <div className="grid w-full max-w-sm gap-3">
             <Input aria-invalid="true" defaultValue="not-an-email" aria-label="Email with error" />
             <Input disabled placeholder="Disabled" aria-label="Disabled" />
+            <Input readOnly defaultValue="Read-only" aria-label="Read-only" />
             <Input variant="solid" placeholder="Solid" aria-label="Solid" />
           </div>
         </ComponentPreview>
@@ -87,6 +90,7 @@ export default function InputPage() {
           { name: "variant", type: '"glass" | "solid"', description: "default glass; solid takes the page color" },
           { name: "size", type: '"sm" | "default" | "lg"', description: "36 / 44 / 56px tall on phones, 32 / 40 / 48px from 768px up. Phone text stays 16px or more to avoid zoom" },
           { name: "aria-invalid", type: "boolean", description: "shows the error style" },
+          { name: "readOnly", type: "boolean", description: "grey, but the text can still be selected, copied and sent with a form" },
         ]}
       />
     </DocPage>

@@ -372,7 +372,7 @@ describe("time field", () => {
     for (const bit of ['type="time"', 'name="at"', 'value="09:30"', 'min="08:00"', 'max="17:00"', 'required=""', 'aria-label="Opens"']) assert.ok(tag.includes(bit), bit);
     assert.doesNotMatch(html, /role="spinbutton"/);
     // tailwind-merge must not take the border colour for a width and drop `border`
-    assert.match(html, /class="[^"]* border [^"]*border-\[color:var\(--orbit-field-border/);
+    assert.match(html, /class="[^"]* border [^"]*border-\[color:color-mix\([^\]]*var\(--orbit-field-border/);
     assert.match(html, /h-11/);
     assert.match(html, /text-\[17px\]/);
   });
@@ -733,7 +733,7 @@ describe("number field", () => {
     assert.ok(inputs[0].includes('value="1.250,5"') && inputs[0].includes('aria-label="Weight"') && !inputs[0].includes("name="));
     assert.ok(inputs[1].includes('name="weight"') && inputs[1].includes('value="1250.5"'));
     // tailwind-merge must not take the border colour for a width and drop the border
-    assert.match(html, /tabular-nums[^"]*border-\[color:var\(--orbit-field-border/);
+    assert.match(html, /tabular-nums[^"]*border-\[color:color-mix\([^\]]*var\(--orbit-field-border/);
     assert.match(html.match(/<div[^>]*data-slot="number-field"[^>]*>/)[0], / border /);
     assert.match(html.match(/<button[^>]*decrement[^>]*>/)[0], / border-e/);
   });

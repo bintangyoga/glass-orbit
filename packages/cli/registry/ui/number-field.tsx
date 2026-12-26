@@ -94,16 +94,20 @@ const numberFieldVariants = cva(
   [
     "group/number-field flex min-w-0 cursor-text items-center overflow-hidden rounded-[var(--orbit-control-radius,var(--orbit-radius))] border text-[var(--orbit-foreground)] tabular-nums",
     "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] backdrop-blur-md",
-    "border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))]",
+    "border-[color:color-mix(in_srgb,var(--orbit-foreground)_var(--orbit-field-lift,0%),var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input))))] [.dark_&]:border-[color:color-mix(in_srgb,var(--orbit-foreground)_var(--orbit-field-lift,0%),var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))))]",
     "outline-none transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none",
     "has-[input:focus]:ring-[3px]",
     "has-[input:focus:not([aria-invalid=true])]:border-[var(--orbit-ring)] has-[input:focus:not([aria-invalid=true])]:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
     "has-[input[aria-invalid=true]]:border-[var(--orbit-destructive)] has-[input[aria-invalid=true]]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)]",
     // Glass off and disabled only change the variables, so both themes follow
-    "[[data-orbit-glass=off]_&:not([data-disabled])]:[--orbit-field:var(--orbit-background)] [&[data-orbit-glass=off]:not([data-disabled])]:[--orbit-field:var(--orbit-background)]",
+    "[[data-orbit-glass=off]_&:not([data-disabled]):not([data-readonly])]:[--orbit-field:var(--orbit-background)] [&[data-orbit-glass=off]:not([data-disabled]):not([data-readonly])]:[--orbit-field:var(--orbit-background)]",
     "[[data-orbit-glass=off]_&]:backdrop-blur-none data-[orbit-glass=off]:backdrop-blur-none",
     "data-[disabled]:[--orbit-field:var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] data-[disabled]:[--orbit-field-border:var(--orbit-field-disabled-border,var(--orbit-border))]",
     "[.dark_&]:data-[disabled]:[--orbit-field:var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))]",
+    // Read-only: the same grey as disabled, with the text and border of a ready field
+    "[&[data-readonly]:not([data-disabled])]:[--orbit-field:var(--orbit-field-readonly,var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))))] [.dark_&[data-readonly]:not([data-disabled])]:[--orbit-field:var(--orbit-field-readonly,var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background))))]",
+    // Hover mixes some of the text colour into the border. Focus and error have borders of their own
+    "[@media(hover:hover)]:[&:hover:not([data-readonly]):not([data-disabled])]:[--orbit-field-lift:var(--orbit-field-hover,20%)]",
     "data-[disabled]:cursor-not-allowed data-[disabled]:text-[var(--orbit-muted-foreground)]",
   ].join(" "),
   {
@@ -276,11 +280,11 @@ NumberField.displayName = "NumberField";
 // ── Buttons ──
 const BUTTON =
   "inline-flex w-[var(--orbit-step)] shrink-0 cursor-[var(--orbit-cursor,pointer)] touch-manipulation select-none items-center justify-center self-stretch outline-none " +
-  "border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))] " +
+  "border-[color:color-mix(in_srgb,var(--orbit-foreground)_var(--orbit-field-lift,0%),var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input))))] [.dark_&]:border-[color:color-mix(in_srgb,var(--orbit-foreground)_var(--orbit-field-lift,0%),var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))))] " +
   "transition-colors duration-150 motion-reduce:transition-none hover:bg-[color-mix(in_srgb,var(--orbit-foreground)_7%,transparent)] active:bg-[color-mix(in_srgb,var(--orbit-foreground)_12%,transparent)] " +
   "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--orbit-ring)] " +
   // At the limit only this button fades; a disabled field has its own colour
-  "data-[disabled]:cursor-not-allowed data-[disabled]:bg-transparent data-[disabled]:text-[color-mix(in_srgb,var(--orbit-foreground)_35%,transparent)] group-data-[disabled]/number-field:text-inherit";
+  "data-[readonly]:cursor-default data-[readonly]:bg-transparent data-[disabled]:cursor-not-allowed data-[disabled]:bg-transparent data-[disabled]:text-[color-mix(in_srgb,var(--orbit-foreground)_35%,transparent)] group-data-[disabled]/number-field:text-inherit";
 
 const ICON = "size-4 md:size-3.5";
 

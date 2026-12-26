@@ -122,7 +122,7 @@ const SHAPE = {
 // A pill field stays a pill on one line, and gets round corners, not half circles, when it grows
 const FIELD = [
   "group/tag-input relative flex w-full min-w-0 cursor-text flex-wrap items-center gap-x-1 gap-y-2 rounded-[min(var(--orbit-control-radius,var(--orbit-radius)),1.375rem)] p-[3px] min-h-11 md:min-h-10 md:gap-1 md:p-[5px]",
-  "border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))]",
+  "border border-[color:color-mix(in_srgb,var(--orbit-foreground)_var(--orbit-field-lift,0%),var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input))))] [.dark_&]:border-[color:color-mix(in_srgb,var(--orbit-foreground)_var(--orbit-field-lift,0%),var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))))]",
   "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] backdrop-blur-md",
   "data-[orbit-glass=off]:[--orbit-field:var(--orbit-background)] [[data-orbit-glass=off]_&]:[--orbit-field:var(--orbit-background)]",
   "data-[orbit-glass=off]:backdrop-blur-none [[data-orbit-glass=off]_&]:backdrop-blur-none",
@@ -132,6 +132,10 @@ const FIELD = [
   "has-[input[aria-invalid=true]]:!border-[var(--orbit-destructive)] has-[input[aria-invalid=true]]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)]",
   "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:!border-[var(--orbit-field-disabled-border,var(--orbit-border))] has-[input:disabled]:!bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] has-[input:disabled]:text-[var(--orbit-muted-foreground)]",
   "[.dark_&]:has-[input:disabled]:!bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))]",
+  // Read-only: the same grey as disabled, with the text and border of a ready field
+  "has-[input[readonly]:not(:disabled)]:!bg-[var(--orbit-field-readonly,var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))))] [.dark_&]:has-[input[readonly]:not(:disabled)]:!bg-[var(--orbit-field-readonly,var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background))))]",
+  // Hover mixes some of the text colour into the border. Focus, error and disabled have borders of their own
+  "[@media(hover:hover)]:[&:hover:not(:has(input[readonly]))]:[--orbit-field-lift:var(--orbit-field-hover,20%)]",
 ].join(" ");
 
 // The ring is on the whole tag, not on its X

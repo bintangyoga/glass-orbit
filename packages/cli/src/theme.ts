@@ -104,6 +104,10 @@ export interface OrbitDepthConfig {
   "field-disabled"?: string;
   /** Border of disabled fields (default: the border color) */
   "field-disabled-border"?: string;
+  /** Fill of read-only fields (default: the fill of disabled fields) */
+  "field-readonly"?: string;
+  /** How much foreground the border of a field takes on hover (default: "20%", "0%" turns it off) */
+  "field-hover"?: string;
 }
 
 export interface OrbitTheme {
