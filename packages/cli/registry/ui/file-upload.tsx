@@ -362,7 +362,7 @@ export function useFileUpload(options: UseFileUploadOptions = {}): UseFileUpload
       if (!multiple) files = files.slice(0, 1);
       const rejected: FileRejection[] = [];
       const accepted: File[] = [];
-      let room = multiple ? maxFiles - itemsRef.current.length : 1;
+      const room = multiple ? maxFiles - itemsRef.current.length : 1;
       for (const file of files) {
         if (!acceptsFile(file, accept)) rejected.push({ file, reason: "type" });
         else if (maxSize != null && file.size > maxSize) rejected.push({ file, reason: "size" });

@@ -145,9 +145,9 @@ export function initCommand(): Command {
           console.log(chalk.gray("  Commit it with your code. ") + chalk.cyan("npx glass-orbit skill remove") + chalk.gray(" takes it out."));
         }
         console.log();
-      } catch (err: any) {
+      } catch (err) {
         spinner.fail(chalk.red("Failed to initialize"));
-        console.error(err.message);
+        console.error((err as Error).message);
         process.exit(1);
       }
     });

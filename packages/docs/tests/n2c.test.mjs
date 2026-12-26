@@ -692,6 +692,43 @@ describe("multi select", () => {
     assert.deepEqual(opened, [false]);
   });
 
+  const pull = async (node, distance, ms) => {
+    await fire(node, "pointerdown", { clientY: 0, timeStamp: 1 });
+    await fire(node, "pointermove", { clientY: distance, timeStamp: ms });
+    const during = slot("multi-select-content").style.transform;
+    await fire(node, "pointerup", { clientY: distance, timeStamp: ms });
+    return during;
+  };
+
+  test("phone: pulling the grab bar or title down far or fast closes the sheet and keeps the choice", async () => {
+    for (const [part, distance, ms, closes] of [
+      ["combobox-handle", 200, 2000, true],
+      ["combobox-handle", 40, 50, true],
+      ["combobox-sheet-title", 200, 2000, true],
+      ["combobox-sheet-title", 40, 2000, false],
+    ]) {
+      const opened = [];
+      const seen = [];
+      const app = await mount(select({ defaultOpen: true, defaultValue: ["Kitchen"], onOpenChange: (open) => opened.push(open), onValueChange: (value) => seen.push(value) }));
+      assert.equal(await pull(slot(part), distance, ms), `translate3d(0, ${distance}px, 0)`);
+      assert.deepEqual(opened, closes ? [false] : []);
+      assert.deepEqual(seen, []);
+      await app.unmount();
+    }
+  });
+
+  test("the list, swipeToClose={false} and the desktop panel don't move", async () => {
+    const still = async (part, contentProps) => {
+      const app = await mount(select({ defaultOpen: true }, {}, contentProps));
+      assert.equal(await pull(slot(part), 200, 2000), undefined, part);
+      await app.unmount();
+    };
+    await still("multi-select-list");
+    await still("combobox-handle", { swipeToClose: false });
+    desktop = true;
+    await still("combobox-sheet-title");
+  });
+
   test("at the limit the other options turn off and a line says why", async () => {
     desktop = true;
     const seen = [];

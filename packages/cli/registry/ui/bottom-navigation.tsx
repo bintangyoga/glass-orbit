@@ -96,7 +96,6 @@ function useSlidingIndicator<T extends HTMLElement>(target: string, measureOf?: 
       mutations.disconnect();
       resize?.disconnect();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target]);
   return { ref, box };
 }

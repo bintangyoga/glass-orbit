@@ -262,6 +262,8 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
 
     // Show the new day's month when the value changes from outside, e.g. a quick pick.
     const followedValue = React.useRef(value);
+    // Runs after every render on purpose: it compares with the value of the last one
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     React.useEffect(() => {
       const before = followedValue.current;
       followedValue.current = value;
@@ -573,6 +575,8 @@ const RangeCalendar = React.forwardRef<HTMLDivElement, RangeCalendarProps>(
 
     // Show a range that is set from outside, e.g. a quick pick. Own presses leave the months alone.
     const followed = React.useRef(range);
+    // Runs after every render on purpose: it compares with the value of the last one
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     React.useEffect(() => {
       const before = followed.current;
       followed.current = range;

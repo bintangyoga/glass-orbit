@@ -28,6 +28,7 @@ export function ComponentPreview({ children, code }: ComponentPreviewProps) {
   const section = useContext(SectionContext);
   const frame = useFrame();
   const { phone } = useOrbit();
+  const { pathname } = useLocation();
 
   // The Orbit panel's "Phone preview" opens every card on its Phone tab (from 768px up).
   useEffect(() => {
@@ -53,7 +54,7 @@ export function ComponentPreview({ children, code }: ComponentPreviewProps) {
   }
 
   // "button-variants.tsx": the page and the section it sits in
-  const page = useLocation().pathname.split("/").filter(Boolean).pop() ?? "preview";
+  const page = pathname.split("/").filter(Boolean).pop() ?? "preview";
   const fileName = `${page}${section && section !== page ? `-${section}` : ""}.tsx`;
 
   const trigger = "min-h-9 flex-none gap-1.5 px-3.5 text-[13px] md:min-h-8 [&_svg]:size-3.5";

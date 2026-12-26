@@ -8,7 +8,7 @@ import { themeCommand } from "./commands/theme";
 import { skillCommand } from "./commands/skill";
 
 // Read from package.json so `glass-orbit --version` always matches the published version.
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { version } = require("../package.json") as { version: string };
 
 const program = new Command();

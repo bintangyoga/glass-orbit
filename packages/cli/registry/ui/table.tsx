@@ -515,7 +515,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
     };
 
     let content: React.ReactNode = children;
-    let detailIds: string[] = [];
+    const detailIds: string[] = [];
     let summaryCount = 0;
     if (collapsible) {
       const cells = React.Children.toArray(children);

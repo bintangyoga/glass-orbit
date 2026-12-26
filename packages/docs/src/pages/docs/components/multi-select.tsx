@@ -44,6 +44,7 @@ export default function MultiSelectPage() {
         "From 768px up, Left on the field goes to the chips, Left and Right move between them, and Backspace or Delete takes one off. \"Garden removed, 5 selected\" is read out.",
         "The chips and the button that opens the list sit side by side, never a button in a button. On phones the closed field is one button, and chips come off in the sheet.",
         "When the limit is reached, the other options turn off and the line that says why is read out.",
+        "The sheet closes with a swipe down on its grab bar or title, with Done, the X or Escape.",
         "The sheet on phones does not put the focus in the search box after a tap, so the keyboard does not cover the list.",
       ]}
       title="Multi Select"
@@ -267,6 +268,7 @@ export default function MultiSelectPage() {
           { name: "MultiSelectContent title", type: "ReactNode", description: "heading of the sheet on phones" },
           { name: "MultiSelectContent searchPlaceholder", type: "string", default: '"Search"' },
           { name: "MultiSelectContent layout", type: '"responsive" | "popover" | "sheet"', default: '"responsive"' },
+          { name: "MultiSelectContent swipeToClose", type: "boolean", default: "true", description: "pull the sheet down by its grab bar or title to close it" },
           { name: "MultiSelectContent doneLabel", type: "ReactNode", default: '"Done"', description: "the button that closes the sheet" },
           { name: "MultiSelectItem value", type: "Item", description: "the option; it turns off by itself when max is reached" },
           { name: "MultiSelectItem description / leading", type: "ReactNode", description: "a second line, and something before the label" },
