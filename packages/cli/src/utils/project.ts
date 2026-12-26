@@ -17,8 +17,15 @@ interface PathAliases {
   paths: Record<string, string[]>;
 }
 
+/** The parts of a tsconfig read here. */
+interface TsConfig {
+  compilerOptions?: { baseUrl?: string; paths?: Record<string, string[]> };
+  extends?: string | string[];
+  references?: { path?: unknown }[];
+}
+
 /** Strips comments and trailing commas from tsconfig-style JSON, leaving strings alone. */
-export function parseJsonc(text: string): any {
+export function parseJsonc(text: string): unknown {
   let out = "";
   let inString = false;
   for (let i = 0; i < text.length; i++) {
@@ -54,9 +61,9 @@ export function parseJsonc(text: string): any {
 function readCompilerOptions(file: string, seen = new Set<string>()): PathAliases | null {
   if (seen.has(file) || !fs.existsSync(file)) return null;
   seen.add(file);
-  let json: any;
+  let json: TsConfig | null;
   try {
-    json = parseJsonc(fs.readFileSync(file, "utf-8"));
+    json = parseJsonc(fs.readFileSync(file, "utf-8")) as TsConfig | null;
   } catch {
     return null;
   }
@@ -66,7 +73,7 @@ function readCompilerOptions(file: string, seen = new Set<string>()): PathAliase
     return { baseUrl: path.resolve(dir, options.baseUrl ?? "."), paths: options.paths };
   }
   // Follow a relative "extends" (package presets such as astro/tsconfigs carry no paths)
-  const parents: string[] = [].concat(json?.extends ?? []);
+  const parents = ([] as string[]).concat(json?.extends ?? []);
   for (const parent of parents) {
     if (!parent.startsWith(".")) continue;
     const target = path.resolve(dir, parent.endsWith(".json") ? parent : `${parent}.json`);

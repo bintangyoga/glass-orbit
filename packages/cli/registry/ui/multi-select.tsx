@@ -42,8 +42,9 @@ import { useIsDesktop } from "./popover";
  *
  * Mobile first: on phones the field is one button, and the list is a bottom sheet with
  * search, the chosen chips, rows of 52px, Clear all and Done. Every tap counts right
- * away; Done only closes. From the md breakpoint (768px) up it is a list under the
- * field that stays open while people choose, and the chips have an X.
+ * away; Done only closes, and so does pulling the sheet down by its grab bar or title.
+ * From the md breakpoint (768px) up it is a list under the field that stays open while
+ * people choose, and the chips have an X.
  *
  * `max` limits how many: the other options turn off and a line says why. The search is
  * the one of Combobox: the label, plus itemToKeywords or a `keywords` field on the item.

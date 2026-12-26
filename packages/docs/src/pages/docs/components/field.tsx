@@ -149,7 +149,7 @@ export default function FieldPage() {
           { name: "FieldGroup", type: "div", description: "stacks fields with even spacing" },
           { name: "Field orientation", type: '"vertical" | "horizontal"', description: "horizontal puts a switch or checkbox beside its label, in a 44px row on phones" },
           { name: "FieldContent", type: "div", description: "holds a label and hint next to a control" },
-          { name: "FieldSet / FieldLegend", type: "Base UI Fieldset", description: "a group of choices and its title; render the group into FieldSet, whose classes give way to the group\'s own" },
+          { name: "FieldSet / FieldLegend", type: "Base UI Fieldset", description: "a group of choices and its title; render the group into FieldSet, whose classes give way to the group's own" },
           { name: "FieldItem", type: "Base UI Field.Item", description: "one option in a group, a 44px row on phones" },
         ]}
       />

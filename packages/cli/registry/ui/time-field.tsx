@@ -920,7 +920,7 @@ function TimeOptions({ activeRef, times, value, label, text, onPick }: TimeOptio
     const options = Array.from(event.currentTarget.children) as HTMLElement[];
     const at = options.indexOf(event.target as HTMLElement);
     const { key } = event;
-    let next = -1;
+    let next: number;
     if (key === "Enter" || key === " ") {
       event.preventDefault();
       if (at !== -1) onPick(times[at]);

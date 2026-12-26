@@ -21,7 +21,8 @@ import { Input, type InputProps } from "./input";
  *
  * Mobile first: the number keypad opens on phones (inputMode="numeric"), the field is
  * 44px tall with 16px text like Input. Pasting "Rp 1.250.000,00" or "1,250,000.00"
- * gives 1250000: the cents are dropped, never read as part of the number.
+ * gives 1250000: the cents are dropped, never read as part of the number. Cents typed
+ * after the decimal mark show while people type, are not in the value, and go on blur.
  * `name` adds a hidden input with the plain number, so a plain <form> posts 1250000.
  * The caret stays next to the digit you typed, even when a separator is added.
  *
@@ -83,6 +84,40 @@ export function readCurrencyEdit(text: string, caret: number, insertedFrom: numb
     value: toAmount(before + digitsOf(text.slice(caret))),
     /** How many digits sit left of the caret, for caretAfterDigits. */
     digitsBefore: before.replace(/^0+(?=\d)/, "").length,
+  };
+}
+
+/** The marks that start decimals in a locale: "," for id-ID, "." for en-US, both where neither groups. */
+export function decimalMarks(locale: string) {
+  const group = groupSeparator(locale);
+  return [",", "."].filter((mark) => mark !== group);
+}
+
+/**
+ * Takes the decimals off the end of the field after an edit, so their digits never join the number.
+ * `had`: the decimals the field showed before the edit ("" for none). A mark typed between digits is
+ * grouping, not decimals.
+ */
+export function splitDecimals(text: string, caret: number, insertedFrom: number | null, had: string, marks: string[]) {
+  const from = insertedFrom ?? caret;
+  let cut = -1;
+  if (had) {
+    // Right of the caret, or left of what was just typed: the old mark is still there
+    const right = text.indexOf(had[0], caret);
+    const left = text.slice(0, from).indexOf(had[0]);
+    cut = right !== -1 ? right : left;
+    // It is gone, and what is right of the caret are the decimals it left behind
+    if (cut === -1) text = text.slice(0, caret);
+  }
+  const typed = insertedFrom == null ? text[caret - 1] : undefined;
+  if (cut === -1 && typed && marks.includes(typed) && !/\d/.test(text.slice(caret))) cut = caret - 1;
+  if (cut === -1) return { whole: text, decimals: "", decimalsBefore: 0 };
+  const decimals = digitsOf(text.slice(cut)).slice(0, 2);
+  return {
+    whole: text.slice(0, cut),
+    decimals: text[cut] + decimals,
+    /** Characters of the decimals left of the caret, the mark included; 0 while the caret is in the number. */
+    decimalsBefore: caret > cut ? 1 + Math.min(digitsOf(text.slice(cut, caret)).length, decimals.length) : 0,
   };
 }
 
@@ -207,6 +242,9 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
     const inputRef = React.useRef<HTMLInputElement | null>(null);
     const caret = React.useRef<number | null>(null);
     const pastedAt = React.useRef<number | null>(null);
+    // Typed decimals, only shown: they belong to the amount they were typed after
+    const [typed, setTyped] = React.useState<{ decimals: string; value: number | null } | null>(null);
+    const decimals = typed && typed.value === value ? typed.decimals : "";
 
     const setRef = React.useCallback(
       (node: HTMLInputElement | null) => {
@@ -222,7 +260,7 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
       if (next !== value) onValueChange?.(next);
     };
 
-    const text = formatCurrencyNumber(value, locale);
+    const text = formatCurrencyNumber(value, locale) + decimals;
 
     // Put the caret back next to the digit that was typed, after React wrote the new text.
     React.useLayoutEffect(() => {
@@ -237,13 +275,21 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
       const range = insertedRange(event.nativeEvent as InputEvent, input, pastedAt.current);
       pastedAt.current = null;
       const end = range?.[1] ?? input.selectionStart ?? input.value.length;
-      const edit = readCurrencyEdit(input.value, end, range?.[0] ?? null);
+      const from = range?.[0] ?? null;
+      const split = splitDecimals(input.value, end, from, decimals, decimalMarks(locale));
+      const inNumber = Math.min(end, split.whole.length);
+      const edit = readCurrencyEdit(split.whole, inNumber, from != null && from < inNumber ? from : null);
       const next = clamp(edit.value, undefined, max ?? Number.MAX_SAFE_INTEGER);
       const formatted = formatCurrencyNumber(next, locale);
-      caret.current = caretAfterDigits(formatted, edit.digitsBefore);
-      // A typed separator alone changes nothing: restore the text and the caret now.
-      if (next === value) {
-        input.value = formatted;
+      caret.current = split.decimalsBefore
+        ? formatted.length + split.decimalsBefore
+        : caretAfterDigits(formatted, edit.digitsBefore);
+      if (split.decimals !== decimals || next !== value) {
+        setTyped(split.decimals ? { decimals: split.decimals, value: next } : null);
+      }
+      // A typed grouping mark changes nothing: restore the text and the caret now.
+      if (next === value && split.decimals === decimals) {
+        input.value = formatted + decimals;
         input.setSelectionRange(caret.current, caret.current);
         caret.current = null;
         return;
@@ -252,6 +298,7 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
     };
 
     const handleBlur: NonNullable<InputProps["onBlur"]> = (event) => {
+      setTyped(null);
       const clamped = clamp(value, min, max);
       if (clamped !== value) commit(clamped);
       onBlur?.(event);

@@ -32,8 +32,8 @@ export function listCommand(): Command {
         console.log(chalk.gray(`  Total: ${items.length} components`));
         console.log(chalk.gray("  Add a component: ") + chalk.cyan("npx glass-orbit add <name>"));
         console.log();
-      } catch (err: any) {
-        console.error(chalk.red("Failed to load registry:"), err.message);
+      } catch (err) {
+        console.error(chalk.red("Failed to load registry:"), (err as Error).message);
         process.exit(1);
       }
     });

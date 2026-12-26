@@ -162,9 +162,9 @@ export function addCommand(): Command {
           console.log(skillNote);
         }
         console.log();
-      } catch (err: any) {
+      } catch (err) {
         spinner.fail(chalk.red("Failed to add components"));
-        console.error(err.message);
+        console.error((err as Error).message);
         process.exit(1);
       }
     });

@@ -877,3 +877,101 @@ describe("number field", () => {
     assert.deepEqual(await hydrate(at("id-ID"), renderToString(at("en-US"))), []);
   });
 });
+
+describe("currency input: typed decimals", () => {
+  let currency;
+  before(async () => {
+    currency = await server.ssrLoadModule("@registry/currency-input");
+  });
+  const input = () => slot("currency-input").querySelector("input");
+  const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+  const mountInput = async (props) => {
+    const changes = [];
+    await mount(h(currency.CurrencyInput, { "aria-label": "Price", name: "price", onValueChange: (next) => changes.push(next), ...props }));
+    await React.act(async () => input().focus());
+    return changes;
+  };
+  const edit = async (text, caret, extra) => {
+    setValue.call(input(), text);
+    input().setSelectionRange(caret, caret);
+    await fire(input(), "input", extra);
+  };
+  /** Types at the cursor, one key at a time, the way a browser does. */
+  const write = async (keys) => {
+    for (const key of keys) {
+      const { value, selectionStart: at, selectionEnd: end } = input();
+      await edit(value.slice(0, at) + key + value.slice(end), at + 1, { inputType: "insertText", data: key });
+    }
+  };
+  const backspace = async () => {
+    const { value, selectionStart: at } = input();
+    await edit(value.slice(0, at - 1) + value.slice(at), at - 1, { inputType: "deleteContentBackward" });
+  };
+  const at = (index) => input().setSelectionRange(index, index);
+  const posted = () => document.querySelector('input[name="price"]').value;
+
+  test("the decimals show while typing, never join the amount, and go on blur", async () => {
+    for (const [locale, keys, shown, left] of [["id-ID", "1250,505", "1.250,50", "1.250"], ["en-US", "1250.505", "1,250.50", "1,250"]]) {
+      const changes = await mountInput({ locale });
+      await write(keys);
+      assert.equal(input().value, shown);
+      assert.equal(input().selectionStart, shown.length);
+      assert.equal(posted(), "1250");
+      assert.deepEqual(changes, [1, 12, 125, 1250]);
+      await fire(input(), "focusout");
+      assert.equal(input().value, left);
+      assert.deepEqual(changes, [1, 12, 125, 1250]);
+      for (const unmount of mounted) await unmount();
+    }
+  });
+
+  test("the grouping mark stays grouping, also when typed by hand", async () => {
+    await mountInput();
+    await write("1.250.000");
+    assert.deepEqual([input().value, posted()], ["1.250.000", "1250000"]);
+    // A comma in the middle of the number is not the start of decimals
+    at(3);
+    await write(",");
+    assert.deepEqual([input().value, posted()], ["1.250.000", "1250000"]);
+  });
+
+  test("deleting the mark takes the decimals with it", async () => {
+    await mountInput();
+    await write("1250,50");
+    at(6);
+    await backspace();
+    assert.deepEqual([input().value, posted(), input().selectionStart], ["1.250", "1250", 5]);
+  });
+
+  test("the number can be changed while decimals show", async () => {
+    await mountInput();
+    await write("1250,5");
+    at(5);
+    await write("7");
+    assert.deepEqual([input().value, posted(), input().selectionStart], ["12.507,5", "12507", 6]);
+    at(8);
+    await backspace();
+    await backspace();
+    await write("8");
+    assert.deepEqual([input().value, posted()], ["125.078", "125078"]);
+  });
+
+  test("a paste over everything, and a value set from outside, start without decimals", async () => {
+    await mountInput();
+    await write("12,5");
+    input().setSelectionRange(0, 4);
+    await fire(input(), "paste");
+    await edit("Rp 2.000,75", 11, { inputType: "insertFromPaste" });
+    assert.deepEqual([input().value, posted()], ["2.000", "2000"]);
+    for (const unmount of mounted) await unmount();
+
+    const at = (value) => h(currency.CurrencyInput, { "aria-label": "Price", name: "price", value });
+    const app = await mount(at(12));
+    await React.act(async () => input().focus());
+    input().setSelectionRange(2, 2);
+    await write(",5");
+    assert.equal(input().value, "12,5");
+    await app.render(at(40));
+    assert.deepEqual([input().value, posted()], ["40", "40"]);
+  });
+});

@@ -3,7 +3,6 @@ import { Button } from "@registry/button";
 import { ProgressCircle } from "@registry/progress";
 import {
   FileUpload,
-  FileUploadDropzone,
   FileUploadError,
   FileUploadItem,
   FileUploadItemAction,

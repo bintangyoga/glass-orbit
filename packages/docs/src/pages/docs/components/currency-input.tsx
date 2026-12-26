@@ -32,7 +32,9 @@ export default function CurrencyInputPage() {
           </Field>
         </ComponentPreview>
         <p className="mt-4 text-sm text-[var(--orbit-muted-foreground)]">
-          While typing, only digits count. A pasted "Rp 1.250.000,00" or "1,250,000.00" becomes 1250000: exactly 3
+          While typing, only whole digits count. The decimal mark of the locale (a comma for id-ID, a dot for en-US)
+          starts the decimals: they show while people type, are not saved, and go when the field loses focus, so
+          "12,50" is 12 and never 1250. A pasted "Rp 1.250.000,00" or "1,250,000.00" becomes 1250000: exactly 3
           digits after a single kind of separator are thousands ("1.250" is 1250), anything else after the last one is
           decimals and is dropped ("1.25" and "1,5" are 1). The caret stays next to the digit you typed, and an empty
           field gives <code>null</code>, not 0.

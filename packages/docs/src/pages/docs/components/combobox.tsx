@@ -42,7 +42,7 @@ export default function ComboboxPage() {
   return (
     <DocPage
       usage={{ use: ["Choosing from a long list you can search", "Finding an item by its name or a code, like a SKU"], avoid: ["Short lists: use Select", "Two or three options: use Radio Group", "Free text: the value is always an item from the list, so use Input"] }}
-      accessibility={["Typing filters the list and highlights the first match; arrow keys move, Enter picks, Escape closes.", "The input has the combobox role. ComboboxEmpty and ComboboxStatus are read out when their text changes; the number of results is not announced unless you put it in ComboboxStatus.", "The list is a bottom sheet on phones, named by its title, with a close button."]}
+      accessibility={["Typing filters the list and highlights the first match; arrow keys move, Enter picks, Escape closes.", "The input has the combobox role. ComboboxEmpty and ComboboxStatus are read out when their text changes; the number of results is not announced unless you put it in ComboboxStatus.", "The list is a bottom sheet on phones, named by its title. It closes with a swipe down, the close button or Escape."]}
       title="Combobox"
       description="A select with a search box, for long lists like products, variants and customers. A sheet with big rows on phones, a list under the field on desktop."
     >
@@ -197,6 +197,7 @@ const { data: customers = [], isFetching } = useCustomers(query);
           { name: "ComboboxContent clearLabel", type: "string", description: 'label of the X in the search box, default "Clear search"' },
           { name: "ComboboxContent clearSelectionLabel", type: "ReactNode", description: 'button that removes the choice, default "Clear selection"; null for none' },
           { name: "ComboboxContent showCloseButton / closeLabel", type: "boolean / string", description: 'the X of the sheet on phones, default true / "Close"' },
+          { name: "ComboboxContent swipeToClose", type: "boolean", description: "pull the sheet down by its grab bar or title to close it, default true" },
           { name: "ComboboxContent layout", type: '"responsive" | "popover" | "sheet"', description: 'default "responsive"' },
           { name: "ComboboxItem description / leading", type: "ReactNode", description: "second line, and something before the label" },
         ]}

@@ -33,7 +33,8 @@ import { cn } from "@/lib/utils";
  * </Combobox>
  *
  * Mobile first: on phones the list opens as a bottom sheet with the search box at
- * the top, big rows (52px) and room for the keyboard (--orbit-keyboard-inset); from
+ * the top, big rows (52px) and room for the keyboard (--orbit-keyboard-inset). Pull it
+ * down by the grab bar or the title to close it (swipeToClose={false} turns that off). From
  * the md breakpoint (768px) up it is a glass list under the trigger. The search box
  * takes focus when it opens and filters as people type, accents ignored: by the
  * item's label and by its keywords (itemToKeywords, or a `keywords` field on the
@@ -54,6 +55,8 @@ import { cn } from "@/lib/utils";
 
 type WithClassName<P> = Omit<P, "className"> & { className?: string };
 type Layout = "responsive" | "popover" | "sheet";
+
+const DESKTOP_QUERY = "(min-width: 768px)";
 
 type Keywords = string | readonly string[] | null | undefined;
 
@@ -130,6 +133,75 @@ function Combobox<Value, Multiple extends boolean | undefined = false, Item = Va
 Combobox.displayName = "Combobox";
 
 const LayoutContext = React.createContext<Layout>("responsive");
+
+/**
+ * Pointer handlers for the grab bar and title, the same as in Popover: the sheet follows
+ * the finger and closes when pulled down far or fast enough, otherwise it springs back.
+ */
+function useSwipeToClose(contentRef: React.RefObject<HTMLDivElement | null>, enabled: boolean) {
+  const close = React.useContext(CloseContext);
+  const drag = React.useRef<{ startY: number; startTime: number; dy: number } | null>(null);
+
+  if (!enabled) return {};
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    const node = contentRef.current;
+    if (!node || event.button !== 0) return;
+    if (node.dataset.layout !== "sheet" && window.matchMedia(DESKTOP_QUERY).matches) return;
+    if ((event.target as HTMLElement).closest("button, a, input, select, textarea, [contenteditable]")) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = { startY: event.clientY, startTime: event.timeStamp, dy: 0 };
+    node.style.transition = "none";
+  };
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const node = contentRef.current;
+    if (!node || !drag.current) return;
+    // Pulling up gives a little resistance, pulling down follows the finger.
+    const raw = event.clientY - drag.current.startY;
+    const dy = raw < 0 ? raw / 6 : raw;
+    drag.current.dy = dy;
+    node.style.transform = `translate3d(0, ${dy}px, 0)`;
+  };
+
+  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const node = contentRef.current;
+    const state = drag.current;
+    drag.current = null;
+    if (!node || !state) return;
+    const velocity = state.dy / Math.max(1, event.timeStamp - state.startTime);
+    const shouldClose = state.dy > Math.min(140, node.offsetHeight * 0.3) || (state.dy > 20 && velocity > 0.5);
+
+    if (shouldClose) {
+      // The close animation starts from where the finger let go.
+      node.style.setProperty("--orbit-sheet-drag", `${state.dy}px`);
+      node.style.transform = "";
+      node.style.transition = "";
+      close();
+    } else {
+      // Springs back with --orbit-ease-snap / --orbit-duration-snap (see the motion styles).
+      node.style.transition =
+        "transform var(--orbit-duration-snap, 240ms) var(--orbit-ease-snap, cubic-bezier(0.32, 0.72, 0, 1))";
+      node.style.transform = "translate3d(0, 0, 0)";
+      const snapMs = cssTimeToMs(getComputedStyle(node).getPropertyValue("--orbit-duration-snap"), 240);
+      window.setTimeout(() => {
+        // Not while a new pull is under way
+        if (drag.current) return;
+        node.style.transform = "";
+        node.style.transition = "";
+      }, snapMs + 20);
+    }
+  };
+
+  return { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp };
+}
+
+/** "380ms" or "0.38s" in milliseconds; the fallback when unset or not a time. */
+function cssTimeToMs(value: string, fallback: number) {
+  const match = value.trim().match(/^([\d.]+)(ms|s)$/);
+  if (!match) return fallback;
+  return parseFloat(match[1]) * (match[2] === "s" ? 1000 : 1);
+}
 
 const comboboxTriggerVariants = cva(
   [
@@ -304,6 +376,8 @@ export interface ComboboxContentProps
   showCloseButton?: boolean;
   /** Label of that X, for screen readers. Default "Close". */
   closeLabel?: string;
+  /** Let people pull the sheet down by its grab bar or title to close it. Default true. */
+  swipeToClose?: boolean;
 }
 
 /** Empties the search box the way a person would, so Base UI filters again and keeps the choice. */
@@ -329,6 +403,7 @@ const ComboboxContent = React.forwardRef<HTMLDivElement, ComboboxContentProps>(
       clearSelectionLabel = "Clear selection",
       showCloseButton = true,
       closeLabel = "Close",
+      swipeToClose = true,
       side = "bottom",
       sideOffset = 6,
       align = "start",
@@ -336,12 +411,23 @@ const ComboboxContent = React.forwardRef<HTMLDivElement, ComboboxContentProps>(
       collisionPadding = 8,
       ...props
     },
-    ref
+    forwardedRef
   ) => {
     const resolved: Layout = layout ?? "responsive";
     const sheetOnly = resolved === "responsive" ? "md:hidden" : undefined;
     const close = React.useContext(CloseContext);
     const inputRef = React.useRef<HTMLInputElement | null>(null);
+    const contentRef = React.useRef<HTMLDivElement | null>(null);
+    const ref = React.useCallback(
+      (node: HTMLDivElement | null) => {
+        contentRef.current = node;
+        if (typeof forwardedRef === "function") forwardedRef(node);
+        else if (forwardedRef) forwardedRef.current = node;
+      },
+      [forwardedRef]
+    );
+    const canSwipe = swipeToClose && resolved !== "popover";
+    const swipe = useSwipeToClose(contentRef, canSwipe);
     const titleId = React.useId();
     const hasTitle = title != null && resolved !== "popover";
     // The popup is a dialog, so it needs a name: the title, or what the search box says
@@ -377,7 +463,18 @@ const ComboboxContent = React.forwardRef<HTMLDivElement, ComboboxContentProps>(
               {...props}
             >
               {resolved !== "popover" && (
-                <div aria-hidden className={cn("flex shrink-0 justify-center pb-1", sheetOnly)}>
+                <div
+                  aria-hidden
+                  data-slot="combobox-handle"
+                  {...swipe}
+                  className={cn(
+                    "flex shrink-0 justify-center pb-1",
+                    // The grab area: full width, from the top edge of the sheet to the title
+                    canSwipe &&
+                      "relative cursor-grab touch-none active:cursor-grabbing after:absolute after:inset-x-0 after:-top-2 after:bottom-0 after:content-['']",
+                    sheetOnly
+                  )}
+                >
                   <div className="h-1.5 w-12 rounded-full bg-[color-mix(in_srgb,var(--orbit-foreground)_25%,transparent)]" />
                 </div>
               )}
@@ -385,8 +482,10 @@ const ComboboxContent = React.forwardRef<HTMLDivElement, ComboboxContentProps>(
                 <div
                   id={hasTitle ? titleId : undefined}
                   data-slot="combobox-sheet-title"
+                  {...swipe}
                   className={cn(
                     "min-h-10 shrink-0 px-5 pb-2 pt-1 text-lg font-semibold tracking-tight",
+                    canSwipe && "touch-none select-none",
                     showCloseButton && "pr-16",
                     sheetOnly
                   )}

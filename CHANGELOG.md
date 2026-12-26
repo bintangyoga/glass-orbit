@@ -10,6 +10,11 @@ version can contain breaking changes).
 
 - Changed (GORB-35): read-only fields are grey like disabled ones but keep their normal text and border, and the border of a field gets a little darker on hover (lighter in dark mode). This covers Input, Currency Input, Textarea, Select, Combobox, Multi Select, OTP Field, Input Group, Search Field, Password Field, Copy Field, Number Field, Time Field and Tag Input; the date, month, date range and color pickers have no read-only state and take the hover. `--orbit-field-readonly` and `--orbit-field-hover` change them, and `--orbit-field-hover: 0%` turns the hover off.
 
+### Fixed
+
+- Fixed (GORB-32): Currency Input no longer adds typed decimals to the amount. "12,50" (id-ID) or "12.50" (en-US) is 12, not 1250: the decimals show while people type and go when the field loses focus.
+- Fixed (GORB-32): Combobox and Multi Select close when the sheet on phones is pulled down by its grab bar or title, like Dialog and Popover. `swipeToClose={false}` turns it off.
+
 ### Docs
 
 - Changed (GORB-33): the cards orbiting on the landing page are nearly solid with a soft gloss, and the orbit lines pass behind them instead of across their text.

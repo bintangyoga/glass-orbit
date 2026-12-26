@@ -1,7 +1,6 @@
 import { Command } from "commander";
 import inquirer from "inquirer";
 import fs from "fs-extra";
-import path from "path";
 import chalk from "chalk";
 import ora from "ora";
 import {
@@ -9,7 +8,6 @@ import {
   orbitDark,
   orbitLight,
   generateThemeCSS,
-  themeToCSS,
 } from "../theme";
 import { OrbitUIConfig, readConfig } from "../config";
 import { replaceThemeBlock } from "../utils/theme-block";
@@ -182,9 +180,9 @@ export function themeCommand(): Command {
             spinner.succeed(chalk.green(`Theme "${theme.name ?? theme.brand ?? themeFile}" applied! 🎨`));
             console.log(chalk.gray(`  Updated: ${config.tailwind.css}`));
             console.log();
-          } catch (err: any) {
+          } catch (err) {
             spinner.fail(chalk.red("Failed to apply theme"));
-            console.error(err.message);
+            console.error((err as Error).message);
             process.exit(1);
           }
         })

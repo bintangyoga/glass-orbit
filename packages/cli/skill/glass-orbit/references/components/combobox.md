@@ -123,5 +123,6 @@ import {
 | `ComboboxContent clearLabel` | `string` | label of the X in the search box, default "Clear search" |
 | `ComboboxContent clearSelectionLabel` | `ReactNode` | button that removes the choice, default "Clear selection"; null for none |
 | `ComboboxContent showCloseButton / closeLabel` | `boolean / string` | the X of the sheet on phones, default true / "Close" |
+| `ComboboxContent swipeToClose` | `boolean` | pull the sheet down by its grab bar or title to close it, default true |
 | `ComboboxContent layout` | `"responsive" \| "popover" \| "sheet"` | default "responsive" |
 | `ComboboxItem description / leading` | `ReactNode` | second line, and something before the label |

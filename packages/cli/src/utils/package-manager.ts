@@ -26,7 +26,9 @@ export function detectPackageManager(cwd?: string): PackageManager {
           return pm as PackageManager;
         }
       }
-    } catch {}
+    } catch {
+      // Not readable as JSON: go by the lock file
+    }
   }
 
   // Check lock files
