@@ -11,6 +11,10 @@ version can contain breaking changes).
 - Fixed (GORB-32): Currency Input no longer adds typed decimals to the amount. "12,50" (id-ID) or "12.50" (en-US) is 12, not 1250: the decimals show while people type and go when the field loses focus.
 - Fixed (GORB-32): Combobox and Multi Select close when the sheet on phones is pulled down by its grab bar or title, like Dialog and Popover. `swipeToClose={false}` turns it off.
 
+### Docs
+
+- Changed (GORB-33): the cards orbiting on the landing page are nearly solid with a soft gloss, and the orbit lines pass behind them instead of across their text.
+
 ## 0.24.0 (2026-12-22)
 
 23 new components, a side drawer for Dialog, and fixes to most of the others.
