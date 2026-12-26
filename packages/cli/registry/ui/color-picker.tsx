@@ -323,7 +323,7 @@ function ColorPicker({
 // ── Triggers ──
 const triggerVariants = cva(
   [
-    "flex w-full min-w-0 items-center gap-2.5 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))] text-left",
+    "flex w-full min-w-0 items-center gap-2.5 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:color-mix(in_srgb,var(--orbit-foreground)_var(--orbit-field-lift,0%),var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input))))] [.dark_&]:border-[color:color-mix(in_srgb,var(--orbit-foreground)_var(--orbit-field-lift,0%),var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))))] text-left",
     "text-[var(--orbit-foreground)] outline-none transition-[border-color,box-shadow] duration-150",
     "focus-visible:border-[var(--orbit-ring)] [.dark_&]:focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
     "data-[popup-open]:border-[var(--orbit-ring)] [.dark_&]:data-[popup-open]:border-[var(--orbit-ring)]",
@@ -331,6 +331,8 @@ const triggerVariants = cva(
     // Grey and muted, not faded
     "disabled:cursor-not-allowed disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))] disabled:text-[var(--orbit-muted-foreground)]",
     "[.dark_&]:disabled:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:disabled:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
+    // Hover mixes some of the text colour into the border. Focus, error and disabled have borders of their own
+    "[@media(hover:hover)]:hover:[--orbit-field-lift:var(--orbit-field-hover,20%)]",
   ].join(" "),
   {
     variants: {
@@ -732,11 +734,12 @@ ColorPickerHue.displayName = "ColorPickerHue";
 
 // ── Fields ──
 const BOX = [
-  "flex h-11 min-w-0 items-center gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))] px-3 md:h-9 md:px-2.5",
+  "flex h-11 min-w-0 items-center gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:color-mix(in_srgb,var(--orbit-foreground)_var(--orbit-field-lift,0%),var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input))))] [.dark_&]:border-[color:color-mix(in_srgb,var(--orbit-foreground)_var(--orbit-field-lift,0%),var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))))] px-3 md:h-9 md:px-2.5",
   "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] backdrop-blur-md transition-[border-color,box-shadow] duration-150",
   "focus-within:border-[var(--orbit-ring)] [.dark_&]:focus-within:border-[var(--orbit-ring)] focus-within:ring-[3px] focus-within:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
   "has-[:disabled]:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] has-[:disabled]:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
   "[.dark_&]:has-[:disabled]:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:has-[:disabled]:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
+  "[@media(hover:hover)]:hover:[--orbit-field-lift:var(--orbit-field-hover,20%)]",
 ].join(" ");
 
 // 16px on phones so iOS Safari does not zoom in on focus.

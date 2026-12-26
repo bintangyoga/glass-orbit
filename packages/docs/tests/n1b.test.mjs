@@ -45,7 +45,9 @@ const classOf = (markup, slot) => unescape(tagOf(markup, slot).match(/class="([^
 /* ── The field look ──────────────────────────────────────────────────── */
 
 /** The conditions of a selector around its class: ".dark &:focus-visible" → [".dark", ":focus-visible"]. */
-const conditions = (around) => around.match(/:has\(.*\)|:not\(.*?\)|:[\w-]+|\[[^\]]*\]+|\.[\w-]+/g) ?? [];
+const conditions = (around) => around.match(/:has\(.*\)|:not\((?:[^()]|\([^()]*\))*\)|:[\w-]+|\[[^\]]*\]+|\.[\w-]+/g) ?? [];
+
+const LIFTED = /^color-mix\(insrgb,var\(--orbit-foreground\)var\(--orbit-field-lift,0%\),(.*)\)$/;
 
 /** What `prop` is for an element with these classes while the `state` conditions hold (phone width). */
 async function styleOf(classes, state) {
@@ -54,7 +56,8 @@ async function styleOf(classes, state) {
   ]).process("@tailwind utilities;", { from: undefined });
   const won = {};
   sheet.root.walkRules((rule) => {
-    if (rule.parent.type === "atrule") return;
+    const { type, name: at, params } = rule.parent;
+    if (type === "atrule" && `${at}${params}` !== "media(hover:hover)") return;
     const name = classes.filter((c) => rule.selector.includes(`.${escapeClass(c)}`)).sort((a, b) => b.length - a.length)[0];
     if (!name) return;
     const around = rule.selector.replace(`.${escapeClass(name)}`, "&");
@@ -70,7 +73,10 @@ async function styleOf(classes, state) {
   });
   // A state can also set the variable that the fill or border reads
   return (prop) => {
-    const value = won[prop]?.value;
+    const [whole, inner] = won[prop]?.value.match(LIFTED) ?? [];
+    // Hover mixes some of the text colour in; without it the share is 0%
+    if (whole && won["--orbit-field-lift"]) return whole.replace("var(--orbit-field-lift,0%)", won["--orbit-field-lift"].value);
+    const value = inner ?? won[prop]?.value;
     const name = value?.match(/^var\((--orbit-field(?:-border)?),/)?.[1];
     return won[name]?.value ?? value;
   };
@@ -81,14 +87,16 @@ const LOOK = {
   light: { fill: `var(--orbit-field,${mix(1, "background")})`, border: `var(--orbit-field-border,${mix(36, "input")})`, off: `var(--orbit-field-disabled,${mix(7, "background")})` },
   dark: { fill: `var(--orbit-field,${mix(7, "background")})`, border: `var(--orbit-field-border,${mix(18, "input")})`, off: `var(--orbit-field-disabled,${mix(2.5, "background")})` },
 };
+const lifted = (border) => `color-mix(insrgb,var(--orbit-foreground)var(--orbit-field-hover,20%),${border})`;
+const readOnlyFill = (off) => `var(--orbit-field-readonly,${off})`;
 const OFF_BORDER = "var(--orbit-field-disabled-border,var(--orbit-border))";
 const RING = "var(--orbit-ring)";
 const RED = "var(--orbit-destructive)";
 
 const FIELDS = {
-  input: { of: async (props) => html(h((await ui("input")).Input, props)), slot: "input", disabled: ":disabled", variants: true, more: { "[data-invalid]": RED } },
-  textarea: { of: async (props) => html(h((await ui("textarea")).Textarea, props)), slot: "textarea", disabled: ":disabled", variants: true, more: { "[data-invalid]": RED } },
-  "otp-field": { of: async (props) => html(h((await ui("otp-field")).OTPField, props)), slot: "otp-field-slot", disabled: ":disabled" },
+  input: { of: async (props) => html(h((await ui("input")).Input, props)), slot: "input", disabled: ":disabled", readOnly: "[readonly]", variants: true, more: { "[data-invalid]": RED } },
+  textarea: { of: async (props) => html(h((await ui("textarea")).Textarea, props)), slot: "textarea", disabled: ":disabled", readOnly: "[readonly]", variants: true, more: { "[data-invalid]": RED } },
+  "otp-field": { of: async (props) => html(h((await ui("otp-field")).OTPField, props)), slot: "otp-field-slot", disabled: ":disabled", readOnly: "[readonly]" },
   select: {
     of: async (props) => {
       const { Select, SelectTrigger } = await ui("select");
@@ -96,6 +104,7 @@ const FIELDS = {
     },
     slot: "select-trigger",
     disabled: "[data-disabled]",
+    readOnly: "[data-readonly]",
     variants: true,
     more: { "[data-invalid]": RED, "[data-popup-open]": RING },
   },
@@ -106,6 +115,7 @@ const FIELDS = {
     },
     slot: "combobox-trigger",
     disabled: "[data-disabled]",
+    readOnly: "[data-readonly]",
     variants: true,
     more: { "[data-invalid]": RED, "[data-popup-open]": RING },
   },
@@ -133,6 +143,7 @@ const FIELDS = {
     of: async (props) => html(h((await ui("time-field")).TimeField, props)),
     slot: "time-field",
     disabled: "[data-disabled]",
+    readOnly: "[data-readonly]",
     focus: [":has(:is([role=spinbutton],input):focus)", ":has(:is([role=spinbutton],input):focus:not([aria-invalid=true]))"],
     invalid: ":has(:is([role=spinbutton],input)[aria-invalid=true])",
     glass: true,
@@ -141,6 +152,7 @@ const FIELDS = {
     of: async (props) => html(h((await ui("number-field")).NumberField, props)),
     slot: "number-field",
     disabled: "[data-disabled]",
+    readOnly: "[data-readonly]",
     focus: [":has(input:focus)", ":has(input:focus:not([aria-invalid=true]))"],
     invalid: ":has(input[aria-invalid=true])",
     glass: true,
@@ -149,6 +161,7 @@ const FIELDS = {
     of: async (props) => html(h((await ui("tag-input")).TagInput, props)),
     slot: "tag-input-field",
     disabled: ":has(input:disabled)",
+    readOnly: [":has(input[readonly])", ":has(input[readonly]:not(:disabled))"],
     focus: ["[data-focused]"],
     invalid: ":has(input[aria-invalid=true])",
     glass: true,
@@ -160,6 +173,7 @@ const FIELDS = {
     },
     slot: "multi-select-trigger",
     disabled: "[data-disabled]",
+    readOnly: "[data-readonly]",
     glass: true,
     more: { "[data-invalid]": RED, "[data-popup-open]": RING },
   },
@@ -191,6 +205,33 @@ describe("the field look", () => {
         assert.equal(off("color"), "var(--orbit-muted-foreground)");
         assert.ok([undefined, "1"].includes(off("opacity")), "not faded");
       });
+
+      test(`${name}, ${theme}: hover darkens the border of a ready field only`, async () => {
+        const classes = classOf(await field.of(), field.slot);
+        const { focus = [":focus-visible"], invalid = "[aria-invalid=true]" } = field;
+        const hovered = async (...state) => (await styleOf(classes, [...at, ":hover", ...state]))("border-color");
+        assert.equal(await hovered(), lifted(look.border));
+        assert.equal(await hovered(...focus), RING, "focus");
+        assert.equal(await hovered(field.disabled), OFF_BORDER, "disabled");
+        for (const [state, border] of Object.entries({ [invalid]: RED, ...field.more })) assert.equal(await hovered(state), border, state);
+        if (field.readOnly) assert.equal(await hovered(...[field.readOnly].flat()), look.border, "read-only");
+      });
+
+      if (field.readOnly)
+        test(`${name}, ${theme}: read-only is grey with the text and border of a ready field`, async () => {
+          for (const props of [{}, field.variants ? { variant: "solid" } : { glass: false }]) {
+            const markup = await field.of(props);
+            const own = tagOf(markup, field.slot).includes('data-orbit-glass="off"') ? ["[data-orbit-glass=off]"] : [];
+            const classes = classOf(markup, field.slot);
+            const ready = await styleOf(classes, [...at, ...own]);
+            const fixed = await styleOf(classes, [...at, ...own, ...[field.readOnly].flat()]);
+            assert.equal(fixed("background-color"), readOnlyFill(look.off));
+            assert.equal(fixed("color"), ready("color"));
+            assert.equal(fixed("border-color"), look.border);
+            const off = await styleOf(classes, [...at, ...own, [field.readOnly].flat()[0], field.disabled, ":disabled"]);
+            assert.equal(off("background-color"), look.off, "disabled wins");
+          }
+        });
 
       if (field.variants)
         test(`${name}, ${theme}: solid takes the page colour`, async () => {
@@ -327,6 +368,12 @@ describe("input group", () => {
       const off = await styleOf(classes, [...at, on(":disabled")]);
       assert.equal(off("background-color"), LOOK[theme].off);
       assert.equal(off("border-color"), OFF_BORDER);
+
+      const hover = await styleOf(classes, [...at, ":hover"]);
+      assert.equal(hover("border-color"), lifted(LOOK[theme].border));
+      const fixed = await styleOf(classes, [...at, ":hover", on("[readonly]:not(:disabled)"), ":has([data-slot=input-group-input][readonly])"]);
+      assert.equal(fixed("background-color"), readOnlyFill(LOOK[theme].off));
+      assert.equal(fixed("border-color"), LOOK[theme].border);
 
       const solid = await styleOf(classOf(html(await weight({ glass: false })), "input-group"), at);
       assert.equal(solid("--orbit-field"), "var(--orbit-background)");

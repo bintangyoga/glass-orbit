@@ -67,7 +67,7 @@ const inputGroupVariants = cva(
     "h-[var(--orbit-group-height)] [line-height:1.5rem] text-[var(--orbit-foreground)] transition-[border-color,box-shadow] duration-150",
     // The same fill and border as Input
     "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))]",
-    "border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))]",
+    "border border-[color:color-mix(in_srgb,var(--orbit-foreground)_var(--orbit-field-lift,0%),var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input))))] [.dark_&]:border-[color:color-mix(in_srgb,var(--orbit-foreground)_var(--orbit-field-lift,0%),var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))))]",
     // Focus on the input rings the whole group; an inner button has a ring of its own
     "has-[[data-slot=input-group-input]:focus-visible]:border-[var(--orbit-ring)] [.dark_&]:has-[[data-slot=input-group-input]:focus-visible]:border-[var(--orbit-ring)]",
     "has-[[data-slot=input-group-input]:focus-visible]:ring-[3px] has-[[data-slot=input-group-input]:focus-visible]:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
@@ -76,6 +76,10 @@ const inputGroupVariants = cva(
     // Grey and muted, not faded
     "has-[[data-slot=input-group-input]:disabled]:cursor-not-allowed has-[[data-slot=input-group-input]:disabled]:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] has-[[data-slot=input-group-input]:disabled]:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
     "[.dark_&]:has-[[data-slot=input-group-input]:disabled]:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:has-[[data-slot=input-group-input]:disabled]:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
+    // Read-only: the same grey as disabled, with the text and border of a ready field
+    "has-[[data-slot=input-group-input][readonly]:not(:disabled)]:bg-[var(--orbit-field-readonly,var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))))] [.dark_&]:has-[[data-slot=input-group-input][readonly]:not(:disabled)]:bg-[var(--orbit-field-readonly,var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background))))]",
+    // Hover mixes some of the text colour into the border. Focus, error and disabled have borders of their own
+    "[@media(hover:hover)]:[&:hover:not(:has([data-slot=input-group-input][readonly]))]:[--orbit-field-lift:var(--orbit-field-hover,20%)]",
   ].join(" "),
   {
     variants: {

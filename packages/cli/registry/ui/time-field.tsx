@@ -249,7 +249,7 @@ const timeFieldVariants = cva(
   [
     "relative flex w-full min-w-0 cursor-text items-center gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border text-[var(--orbit-foreground)]",
     "bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_1%,var(--orbit-background)))] [.dark_&]:bg-[var(--orbit-field,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] backdrop-blur-md",
-    "border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))]",
+    "border-[color:color-mix(in_srgb,var(--orbit-foreground)_var(--orbit-field-lift,0%),var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input))))] [.dark_&]:border-[color:color-mix(in_srgb,var(--orbit-foreground)_var(--orbit-field-lift,0%),var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))))]",
     "outline-none transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none",
     // The list is open
     "has-[button[data-popup-open]]:border-[var(--orbit-ring)]",
@@ -257,10 +257,14 @@ const timeFieldVariants = cva(
     "has-[:is([role=spinbutton],input):focus:not([aria-invalid=true])]:border-[var(--orbit-ring)] has-[:is([role=spinbutton],input):focus:not([aria-invalid=true])]:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
     "has-[:is([role=spinbutton],input)[aria-invalid=true]]:border-[var(--orbit-destructive)] has-[:is([role=spinbutton],input)[aria-invalid=true]]:ring-[color-mix(in_srgb,var(--orbit-destructive)_25%,transparent)]",
     // Glass off and disabled only change the variables, so both themes follow
-    "[[data-orbit-glass=off]_&:not([data-disabled])]:[--orbit-field:var(--orbit-background)] [&[data-orbit-glass=off]:not([data-disabled])]:[--orbit-field:var(--orbit-background)]",
+    "[[data-orbit-glass=off]_&:not([data-disabled]):not([data-readonly])]:[--orbit-field:var(--orbit-background)] [&[data-orbit-glass=off]:not([data-disabled]):not([data-readonly])]:[--orbit-field:var(--orbit-background)]",
     "[[data-orbit-glass=off]_&]:backdrop-blur-none data-[orbit-glass=off]:backdrop-blur-none",
     "data-[disabled]:[--orbit-field:var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] data-[disabled]:[--orbit-field-border:var(--orbit-field-disabled-border,var(--orbit-border))]",
     "[.dark_&]:data-[disabled]:[--orbit-field:var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))]",
+    // Read-only: the same grey as disabled, with the text and border of a ready field
+    "[&[data-readonly]:not([data-disabled])]:[--orbit-field:var(--orbit-field-readonly,var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))))] [.dark_&[data-readonly]:not([data-disabled])]:[--orbit-field:var(--orbit-field-readonly,var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background))))]",
+    // Hover mixes some of the text colour into the border. Focus and error have borders of their own
+    "[@media(hover:hover)]:[&:hover:not([data-readonly]):not([data-disabled])]:[--orbit-field-lift:var(--orbit-field-hover,20%)]",
     "data-[disabled]:cursor-not-allowed data-[disabled]:text-[var(--orbit-muted-foreground)]",
   ].join(" "),
   {

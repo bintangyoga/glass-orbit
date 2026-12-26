@@ -70,14 +70,18 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
           <p className="text-sm text-[var(--orbit-muted-foreground)] mb-4">
             Every text field, picker and select, from Input and Date Picker to Number Field and Tag Input, shares one
             look: near white with a clear border in light mode, a little lighter than the page in dark mode.
-            A grey field with muted text is disabled. Four optional variables change it for every field at once. The
-            theme does not set them; left unset, fields mix their colors from the theme.
+            A grey field with muted text is disabled; the same grey with normal text is read-only. The border gets a
+            little darker on hover (lighter in dark mode), unless the field is disabled, read-only, in error or has the
+            focus. Six optional variables change it for every field at once. The theme does not set them; left unset,
+            fields mix their colors from the theme.
           </p>
           <div className="text-sm text-[var(--orbit-muted-foreground)] space-y-2">
             <p><code>--orbit-field</code>: the fill. Default 1% of the foreground on the background, 7% in dark mode. <code>variant="solid"</code> does not use it and stays the page color</p>
             <p><code>--orbit-field-border</code>: the border. Default 36% of the foreground on <code>--orbit-input</code>, 18% in dark mode. Focus and errors keep their own colors</p>
             <p><code>--orbit-field-disabled</code>: the fill of a disabled field. Default 7% of the foreground on the background, 2.5% in dark mode</p>
             <p><code>--orbit-field-disabled-border</code>: its border. Default <code>--orbit-border</code></p>
+            <p><code>--orbit-field-readonly</code>: the fill of a read-only field. Default the same as a disabled one</p>
+            <p><code>--orbit-field-hover</code>: how much of the foreground the border takes on hover. Default <code>20%</code>; <code>0%</code> turns it off</p>
           </div>
           <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4 mb-2">
             A value in <code>:root</code> holds in dark mode too, so set it in <code>.dark</code> as well when the two

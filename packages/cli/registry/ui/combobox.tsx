@@ -133,7 +133,7 @@ const LayoutContext = React.createContext<Layout>("responsive");
 
 const comboboxTriggerVariants = cva(
   [
-    "group/combobox-trigger cursor-[var(--orbit-cursor,pointer)] flex w-full min-w-0 items-center justify-between gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input)))] [.dark_&]:border-[color:var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input)))]",
+    "group/combobox-trigger cursor-[var(--orbit-cursor,pointer)] flex w-full min-w-0 items-center justify-between gap-2 rounded-[var(--orbit-control-radius,var(--orbit-radius))] border border-[color:color-mix(in_srgb,var(--orbit-foreground)_var(--orbit-field-lift,0%),var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_36%,var(--orbit-input))))] [.dark_&]:border-[color:color-mix(in_srgb,var(--orbit-foreground)_var(--orbit-field-lift,0%),var(--orbit-field-border,color-mix(in_srgb,var(--orbit-foreground)_18%,var(--orbit-input))))]",
     "text-left text-[var(--orbit-foreground)] whitespace-nowrap select-none",
     "transition-[border-color,box-shadow] duration-150 outline-none",
     "focus-visible:border-[var(--orbit-ring)] [.dark_&]:focus-visible:border-[var(--orbit-ring)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_30%,transparent)]",
@@ -142,6 +142,11 @@ const comboboxTriggerVariants = cva(
     // Grey and muted, not faded
     "data-[disabled]:cursor-not-allowed data-[disabled]:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background)))] data-[disabled]:border-[var(--orbit-field-disabled-border,var(--orbit-border))] data-[disabled]:text-[var(--orbit-muted-foreground)]",
     "[.dark_&]:data-[disabled]:bg-[var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background)))] [.dark_&]:data-[disabled]:border-[var(--orbit-field-disabled-border,var(--orbit-border))]",
+    // Read-only: the same grey as disabled, with the text and border of a ready field
+    "[&[data-readonly]:not([data-disabled])]:cursor-default",
+    "[&[data-readonly]:not([data-disabled])]:bg-[var(--orbit-field-readonly,var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_7%,var(--orbit-background))))] [.dark_&[data-readonly]:not([data-disabled])]:bg-[var(--orbit-field-readonly,var(--orbit-field-disabled,color-mix(in_srgb,var(--orbit-foreground)_2.5%,var(--orbit-background))))]",
+    // Hover mixes some of the text colour into the border. Focus, error and disabled have borders of their own
+    "[@media(hover:hover)]:[&:hover:not([data-readonly])]:[--orbit-field-lift:var(--orbit-field-hover,20%)]",
   ].join(" "),
   {
     variants: {
