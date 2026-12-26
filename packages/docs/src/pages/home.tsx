@@ -401,7 +401,7 @@ export default function Home() {
                   ))}
                 </div>
                 <button type="button" className="core" aria-label="Brand core: change colours" onClick={nextCore}>
-                  <span>Your brand</span>
+                  <OrbitMark />
                 </button>
               </div>
             </div>
