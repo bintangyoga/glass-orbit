@@ -59,7 +59,7 @@ export function replaceThemeBlock(existing: string, themeCss: string): string | 
   if (!header) return null;
   const start = header.index;
 
-  let result: string | null = null;
+  let result: string;
   const marker = css.indexOf(THEME_END_MARKER, start);
   if (marker !== -1) {
     result = css.slice(0, start) + next + css.slice(marker + THEME_END_MARKER.length);

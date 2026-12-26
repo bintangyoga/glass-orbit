@@ -145,6 +145,7 @@ import {
 | `MultiSelectContent title` | `ReactNode` | heading of the sheet on phones |
 | `MultiSelectContent searchPlaceholder` | `string` |  |
 | `MultiSelectContent layout` | `"responsive" \| "popover" \| "sheet"` |  |
+| `MultiSelectContent swipeToClose` | `boolean` | pull the sheet down by its grab bar or title to close it |
 | `MultiSelectContent doneLabel` | `ReactNode` | the button that closes the sheet |
 | `MultiSelectItem value` | `Item` | the option; it turns off by itself when max is reached |
 | `MultiSelectItem description / leading` | `ReactNode` | a second line, and something before the label |

@@ -25,11 +25,11 @@ export function skillCommand(): Command {
       switch (result) {
         case "missing-bundle":
           console.error(chalk.red("\n  This glass-orbit package has no skill bundled. Update it: npx glass-orbit@latest skill\n"));
-          process.exit(1);
+          return process.exit(1);
         case "not-ours":
           console.log(chalk.yellow(`\n  ${dir}/SKILL.md was not written by glass-orbit, so it was left alone.`));
           console.log(chalk.gray("  Use --force to replace it, or --path to put the skill somewhere else.\n"));
-          process.exit(1);
+          return process.exit(1);
         case "unchanged":
           console.log(chalk.gray(`\n  The agent skill in ${dir} is already up to date (${version}).\n`));
           break;

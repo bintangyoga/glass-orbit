@@ -147,6 +147,8 @@ const MonthGrid = React.forwardRef<HTMLDivElement, MonthGridProps>(
 
     // Show the year of a value that changes from outside.
     const followed = React.useRef(value);
+    // Runs after every render on purpose: it compares with the value of the last one
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     React.useEffect(() => {
       const before = followed.current;
       followed.current = value;
