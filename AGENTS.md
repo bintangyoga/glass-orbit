@@ -15,7 +15,7 @@ Every component works on a phone first, even in a dashboard. Below the md breakp
 | Select | list in a bottom sheet | menu under the field |
 | Popover, DatePicker | bottom sheet | popover next to its trigger |
 | Table | each row a card, cells labelled | table with sortable headers |
-| Sidebar | drawer from the left, opened from the top bar | fixed rail, 248px, collapses to 76px |
+| Sidebar | drawer from its own side, opened from the top bar | fixed rail, 248px, collapses to 76px |
 | Pagination | previous, "2 / 8", next | numbered pages |
 | Toast | full width above the home indicator | stack in the bottom right corner |
 

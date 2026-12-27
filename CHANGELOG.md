@@ -6,7 +6,14 @@ version can contain breaking changes).
 
 ## Unreleased
 
+### New options
+
+- New (GORB-36): the App Shell sidebar has submenus (`SidebarSub`, `SidebarSubTrigger`, `SidebarSubContent`, `SidebarSubItem`), which open in a panel beside the icon while the sidebar is folded, an action on an item (`SidebarItemRow`, `SidebarItemAction`) or on a group's label (`SidebarGroupAction`), `SidebarItemSkeleton` while the menu loads, and `SidebarRail`, which folds the sidebar with a click on its edge.
+- New (GORB-36): `Sidebar` in App Shell takes `variant` ("sidebar", "floating" or "inset") and `side` ("left" or "right"; the phone drawer comes from the same side). Without them it looks as before.
+
 ### Changed
+
+- Changed (GORB-36): Ctrl+B, or Cmd+B on a Mac, folds the App Shell sidebar and opens the drawer on phones. `shortcut={false}` on `Sidebar` turns it off, another letter changes it. The collapse button now shows a Tooltip with the keys. `app-shell` brings `collapsible`, `popover`, `skeleton` and `tooltip` along.
 
 - Changed (GORB-35): read-only fields are grey like disabled ones but keep their normal text and border, and the border of a field gets a little darker on hover (lighter in dark mode). This covers Input, Currency Input, Textarea, Select, Combobox, Multi Select, OTP Field, Input Group, Search Field, Password Field, Copy Field, Number Field, Time Field and Tag Input; the date, month, date range and color pickers have no read-only state and take the hover. `--orbit-field-readonly` and `--orbit-field-hover` change them, and `--orbit-field-hover: 0%` turns the hover off.
 

@@ -281,9 +281,9 @@ export const registryEntries: RegistryEntry[] = [
   {
     name: "app-shell",
     type: "registry:ui",
-    description: "Dashboard frame: sidebar rail that folds to icons on desktop, drawer from the left on mobile",
+    description: "Dashboard frame: sidebar with submenus that folds to icons on desktop, a drawer on mobile",
     dependencies: ["@base-ui/react", "lucide-react"],
-    registryDependencies: ["utils", "motion"],
+    registryDependencies: ["utils", "motion", "collapsible", "popover", "skeleton", "tooltip"],
     files: [{ source: "ui/app-shell.tsx", path: "app-shell.tsx", type: "registry:component" }],
   },
   {

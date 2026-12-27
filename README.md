@@ -143,7 +143,7 @@ Mobile first, one import per component: you write the same code for every screen
 | `tabs` | full width, swipe sideways | fits its tabs |
 | `bottom-navigation` | tab bar on the bottom edge, safe-area padding | hidden (sidebar takes over) |
 | `skeleton` | loading placeholders with a soft shimmer | same |
-| `app-shell` | top bar and a sidebar drawer from the left | fixed sidebar that collapses to icons |
+| `app-shell` | top bar and a sidebar drawer | sidebar with submenus that collapses to icons, flush, floating or inset, left or right |
 | `stat-card` | figure with its change up or down, two to a row | up to four in a row |
 | `currency-input` | numeric keypad, thousands grouped as you type (Rp 1.250.000), whole number value | same |
 | `empty-state` | illustration, title and full-width actions | actions in a row |
