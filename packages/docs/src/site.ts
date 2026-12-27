@@ -182,7 +182,7 @@ export const pages: PageMeta[] = [
   {
     path: "/docs/components/app-shell",
     title: "App Shell — Glass Orbit",
-    description: "A glass React dashboard shell: a sidebar rail that folds to icons on desktop, a drawer from the left on phones, a sticky top bar and safe-area padding.",
+    description: "A glass React dashboard shell: a sidebar with submenus and actions that folds to icons on desktop, a drawer on phones, a sticky top bar and safe-area padding.",
   },
   {
     path: "/docs/components/stat-card",

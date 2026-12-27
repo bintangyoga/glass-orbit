@@ -46,7 +46,7 @@ This skill was generated from glass-orbit 0.24.0. Its files are rewritten when t
 | --- | --- | --- | --- |
 | `accordion` | A list of headers that open and close, on a glass card or plain on the page | `Accordion`, `AccordionItem`, `AccordionTrigger`, `AccordionTitle`, `AccordionHint`, `AccordionPanel`, … | [accordion.md](references/components/accordion.md) |
 | `alert` | A message in the page: info, success, warning or error, with an optional action | `Alert`, `AlertTitle`, `AlertDescription`, `AlertAction`, `alertVariants` | [alert.md](references/components/alert.md) |
-| `app-shell` | Dashboard frame: sidebar rail that folds to icons on desktop, drawer from the left on mobile | `AppShell`, `AppShellBody`, `AppShellHeader`, `AppShellMain`, `Sidebar`, `SidebarCollapseButton`, … | [app-shell.md](references/components/app-shell.md) |
+| `app-shell` | Dashboard frame: sidebar with submenus that folds to icons on desktop, a drawer on mobile | `AppShell`, `AppShellBody`, `AppShellHeader`, `AppShellMain`, `Sidebar`, `SidebarCollapseButton`, … | [app-shell.md](references/components/app-shell.md) |
 | `avatar` | A photo, then initials, then an icon, with a status mark and groups | `Avatar`, `AvatarImage`, `AvatarFallback`, `AvatarStatus`, `AvatarGroup`, `AvatarGroupCount`, … | [avatar.md](references/components/avatar.md) |
 | `badge` | Small glass status label | `Badge`, `badgeVariants` | [badge.md](references/components/badge.md) |
 | `bottom-navigation` | Tab bar at the bottom of the phone screen, safe-area aware, hidden on desktop | `BottomNavigation`, `BottomNavigationItem`, `BottomNavigationIcon`, `BottomNavigationLabel`, `BottomNavigationBadge`, `BottomNavigationSpacer`, … | [bottom-navigation.md](references/components/bottom-navigation.md) |
