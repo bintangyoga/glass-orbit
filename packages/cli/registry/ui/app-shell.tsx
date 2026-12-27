@@ -821,6 +821,8 @@ const SidebarSub = React.forwardRef<HTMLDivElement, SidebarSubProps>(
     const folded = place === "rail" && collapsed;
     const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);
     const [flyout, setFlyout] = React.useState(false);
+    // Unfolding ends the panel, so it doesn't come back at the next fold
+    if (flyout && !folded) setFlyout(false);
     const [title, setTitle] = React.useState("");
     const [currentCount, setCurrentCount] = React.useState(0);
     const triggerRef = React.useRef<HTMLButtonElement | null>(null);

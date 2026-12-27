@@ -138,6 +138,19 @@ describe("submenu", () => {
     assert.equal(changes, 0, "the submenu itself stays as it was");
   });
 
+  test("the panel does not come back after unfolding and folding again", async () => {
+    setPlatform("Win32");
+    await mount(shell({ defaultCollapsed: true }, {}, products()));
+    await click(slot("sidebar-sub-trigger"));
+    assert.ok(slot("sidebar-sub-flyout"));
+    await press("b", { ctrlKey: true });
+    await settle();
+    await press("b", { ctrlKey: true });
+    await settle();
+    assert.equal(slot("sidebar").getAttribute("data-collapsed"), "true");
+    assert.equal(slot("sidebar-sub-trigger").getAttribute("aria-expanded"), "false");
+  });
+
   test("open and onOpenChange control it", async () => {
     const seen = [];
     await mount(shell({}, {}, products({ open: false, onOpenChange: (open) => seen.push(open) })));

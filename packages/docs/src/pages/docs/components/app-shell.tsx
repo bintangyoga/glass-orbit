@@ -47,7 +47,7 @@ const PAGES = [
 ];
 
 const FRAME =
-  "h-[520px] min-h-0 w-full overflow-hidden rounded-[var(--orbit-radius)] [clip-path:inset(0_round_var(--orbit-radius))] border border-[var(--orbit-border)]";
+  "min-h-0 w-full overflow-hidden rounded-[var(--orbit-radius)] [clip-path:inset(0_round_var(--orbit-radius))] border border-[var(--orbit-border)]";
 
 function Brand() {
   return (
@@ -63,7 +63,7 @@ function Brand() {
 /** A small App Shell for the demos below the first. Their shortcut is off, so one key press moves one demo. */
 function DemoShell({ title, children, rail, footer = true, ...sidebar }: SidebarProps & { title: string; rail?: boolean; footer?: boolean }) {
   return (
-    <AppShell className={FRAME}>
+    <AppShell className={`h-[600px] ${FRAME}`}>
       <Sidebar className="h-full" shortcut={false} {...sidebar}>
         <Brand />
         <SidebarContent>{children}</SidebarContent>
@@ -173,7 +173,7 @@ export default function AppShellPage() {
   </AppShellBody>
 </AppShell>`}
         >
-          <AppShell className={FRAME}>
+          <AppShell className={`h-[520px] ${FRAME}`}>
             <Sidebar className="h-full">
               <Brand />
               <SidebarContent>
