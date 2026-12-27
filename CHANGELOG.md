@@ -4,7 +4,25 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
-## Unreleased
+## 0.25.0 (2026-12-27)
+
+A fuller App Shell sidebar, grey read-only fields, and fixes to Currency Input, Combobox and Multi Select.
+
+### Upgrading from 0.24
+
+1. Save your own edits first, then update the components you use, for example
+   `npx glass-orbit@latest add app-shell input currency-input combobox multi-select --overwrite`.
+   `app-shell` now also adds `collapsible`, `popover`, `skeleton` and `tooltip`, and `--overwrite`
+   replaces your copies of those too.
+2. Nothing to do for the theme or your global CSS: `--orbit-field-readonly` and `--orbit-field-hover`
+   are optional.
+3. Look for these in your app:
+   - Ctrl+B, or Cmd+B on a Mac, now folds the App Shell sidebar. If your app uses those keys itself,
+     set `shortcut={false}` on `Sidebar`.
+   - Currency Input reads the decimal mark of its locale as the start of decimals, which are not part
+     of the value: "12,50" typed in an id-ID field is 12, and "1,250,000" typed by hand there is 1.
+     Pasting "1,250,000" still gives 1250000.
+   - Copy Field is always read-only, so it is now always grey.
 
 ### New options
 
@@ -14,7 +32,6 @@ version can contain breaking changes).
 ### Changed
 
 - Changed (GORB-36): Ctrl+B, or Cmd+B on a Mac, folds the App Shell sidebar and opens the drawer on phones. `shortcut={false}` on `Sidebar` turns it off, another letter changes it. The collapse button now shows a Tooltip with the keys. `app-shell` brings `collapsible`, `popover`, `skeleton` and `tooltip` along.
-
 - Changed (GORB-35): read-only fields are grey like disabled ones but keep their normal text and border, and the border of a field gets a little darker on hover (lighter in dark mode). This covers Input, Currency Input, Textarea, Select, Combobox, Multi Select, OTP Field, Input Group, Search Field, Password Field, Copy Field, Number Field, Time Field and Tag Input; the date, month, date range and color pickers have no read-only state and take the hover. `--orbit-field-readonly` and `--orbit-field-hover` change them, and `--orbit-field-hover: 0%` turns the hover off.
 
 ### Fixed
