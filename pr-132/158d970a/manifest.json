@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "pr": 132,
+  "head": "158d970a245fcc46a897fd55fd72a34677135e06",
+  "files": [
+    {
+      "path": "design/docs-code-block.figcraft",
+      "frames": [
+        {
+          "page": "Code block",
+          "frame": "Code block / Phone / Light / Today",
+          "before": "pr-132/158d970a/f0-0-before.png"
+        },
+        {
+          "page": "Code block",
+          "frame": "Code block / Phone / Light",
+          "before": "pr-132/158d970a/f0-1-before.png"
+        },
+        {
+          "page": "Code block",
+          "frame": "Code block / Phone / Dark",
+          "before": "pr-132/158d970a/f0-2-before.png"
+        },
+        {
+          "page": "Code block",
+          "frame": "Code block / Desktop / Light",
+          "before": "pr-132/158d970a/f0-3-before.png"
+        },
+        {
+          "page": "Code block",
+          "frame": "Code block / Desktop / Dark",
+          "before": "pr-132/158d970a/f0-4-before.png"
+        },
+        {
+          "page": "Code block",
+          "frame": "Preview and Code tabs / Phone / Light",
+          "before": "pr-132/158d970a/f0-5-before.png"
+        },
+        {
+          "page": "Code block",
+          "frame": "Preview and Code tabs / Phone / Dark",
+          "before": "pr-132/158d970a/f0-6-before.png"
+        },
+        {
+          "page": "Code block",
+          "frame": "Code block / Anatomy",
+          "before": "pr-132/158d970a/f0-7-before.png"
+        }
+      ]
+    }
+  ]
+}
