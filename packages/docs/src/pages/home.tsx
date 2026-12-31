@@ -9,6 +9,7 @@ import {
   DialogTrigger,
 } from "@registry/dialog";
 import { ColorPicker, ColorPickerContent, ColorPickerSwatchTrigger } from "@registry/color-picker";
+import { HighlightedCode } from "@/components/highlighted-code";
 import "./landing/landing.css";
 import { VERSION } from "@/lib/version";
 import { OrbitMark } from "@/components/orbit-mark";
@@ -469,7 +470,7 @@ export default function Home() {
                 </button>
               </div>
               <pre>
-                <code>{DIALOG_CODE}</code>
+                <HighlightedCode>{DIALOG_CODE}</HighlightedCode>
               </pre>
             </div>
           </div>
@@ -553,9 +554,9 @@ export default function Home() {
                 </a>
               </div>
               <pre>
-                <code>
+                <HighlightedCode>
                   {`{\n  "name": "my-brand",\n  "colors": {\n    "primary": "${core.p}",\n    "accent": "${core.a}"\n  },\n  "shape": "pill"\n}`}
-                </code>
+                </HighlightedCode>
               </pre>
             </div>
           </div>
@@ -577,17 +578,23 @@ export default function Home() {
           <div className="steps">
             <div className="panel step">
               <h3>Initialise</h3>
-              <pre>npx glass-orbit init</pre>
+              <pre>
+                <HighlightedCode>npx glass-orbit init</HighlightedCode>
+              </pre>
               <p>Writes glass-orbit.json and the theme variables.</p>
             </div>
             <div className="panel step">
               <h3>Add components</h3>
-              <pre>npx glass-orbit add dialog button</pre>
+              <pre>
+                <HighlightedCode>npx glass-orbit add dialog button</HighlightedCode>
+              </pre>
               <p>The source lands in components/glass-orbit.</p>
             </div>
             <div className="panel step">
               <h3>Pick your core</h3>
-              <pre>npx glass-orbit theme create</pre>
+              <pre>
+                <HighlightedCode>npx glass-orbit theme create</HighlightedCode>
+              </pre>
               <p>One primary, one accent. Done.</p>
             </div>
           </div>

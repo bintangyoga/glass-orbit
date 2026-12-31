@@ -3,6 +3,7 @@ import { useLocation } from "react-router";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Code2, Copy, FileText, List, Pencil } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { SectionContext } from "@/components/frame";
+import { HighlightedCode } from "@/components/highlighted-code";
 import { latestChange } from "@/lib/changelog";
 import { findNav, normalizePath } from "@/lib/nav";
 import { articleToMarkdown } from "@/lib/page-markdown";
@@ -538,12 +539,12 @@ export function CodeHeader({
   );
 }
 
-/** The code part of a code block: scrolls sideways on its own. */
+/** The code part of a code block, in editor colours: scrolls sideways on its own. */
 export function CodeArea({ children, className }: { children: string; className?: string }) {
   return (
     <div className={cn("overflow-x-auto p-4 font-mono text-[13px] leading-[22px] text-[var(--orbit-foreground)]", className)}>
       <pre>
-        <code>{children}</code>
+        <HighlightedCode>{children}</HighlightedCode>
       </pre>
     </div>
   );

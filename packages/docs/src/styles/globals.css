@@ -120,6 +120,39 @@ body {
   border-radius: 3px;
 }
 
+/* ── Code blocks: editor colours, at least 4.5:1 on every code background ── */
+:root {
+  --code-keyword: #a626a4;
+  --code-tag: #0b62c4;
+  --code-attribute: #9a4b00;
+  --code-string: #1a7431;
+  --code-number: #b3261e;
+  --code-function: #6b3fd4;
+  --code-comment: #666a80;
+  --code-punctuation: #5a5e75;
+}
+/* The landing page (.gol) is dark in both themes. */
+.dark,
+.gol {
+  --code-keyword: #d58cf0;
+  --code-tag: #6cb8ff;
+  --code-attribute: #f2b36b;
+  --code-string: #8fd694;
+  --code-number: #ff9a8b;
+  --code-function: #b3a4ff;
+  --code-comment: #8a8fac;
+  --code-punctuation: #a3a8c4;
+}
+/* One class for each token kind of lib/highlight.ts */
+.code-k { color: var(--code-keyword); }
+.code-t { color: var(--code-tag); }
+.code-a { color: var(--code-attribute); }
+.code-s { color: var(--code-string); }
+.code-n { color: var(--code-number); }
+.code-f { color: var(--code-function); }
+.code-c { color: var(--code-comment); }
+.code-p { color: var(--code-punctuation); }
+
 /* ── ResponsiveSheet: responsive positioning ── */
 /* Mobile: bottom drawer */
 .orbit-rs-content {
