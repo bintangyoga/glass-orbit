@@ -7,7 +7,7 @@
  */
 
 .orbit-video-player {
-  --orbit-video-subtitles: 0px;
+  --orbit-video-subtitles: -0.5rem;
 }
 
 .dark .orbit-video-player,
@@ -15,18 +15,28 @@
   --orbit-video-opacity: 0.68;
 }
 
+/* A player under 215px high has no room between the play button and the bar: there they go above the button. */
 .orbit-video-player[data-controls-visible]:has([data-slot="video-player-controls"]) {
-  --orbit-video-subtitles: -4.5rem;
+  --orbit-video-subtitles: clamp(-70%, (100% - 215px) * 1000, -4.5rem);
 }
 
+/* Browsers size them by the height of the video, too small to read on a phone. */
 .orbit-video-player video::cue {
   background: rgb(0 0 0 / 0.72);
   color: #fff;
+  font-size: max(1em, 0.875rem);
 }
 
 .orbit-video-player video::-webkit-media-text-track-container {
   transform: translateY(var(--orbit-video-subtitles));
   transition: transform 200ms ease-out;
+}
+
+/* Room for the time above the timeline */
+@container (min-width: 480px) {
+  .orbit-video-player[data-controls-visible]:has([data-slot="video-player-controls"]) video::-webkit-media-text-track-container {
+    transform: translateY(-6rem);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

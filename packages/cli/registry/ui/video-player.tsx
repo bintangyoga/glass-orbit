@@ -366,6 +366,7 @@ function useFirstLoad() {
 
 function VideoPlayerCenter({ hasPoster }: { hasPoster: boolean }) {
   const { labels } = usePlayerContext("VideoPlayerCenter");
+  const container = useContainer();
   const started = usePlayer((state) => state.started || state.autoplaying);
   const ended = usePlayer((state) => state.ended);
   const visible = usePlayer((state) => state.controlsVisible);
@@ -379,7 +380,7 @@ function VideoPlayerCenter({ hasPoster }: { hasPoster: boolean }) {
 
   if (loading && !started && !hasPoster) {
     return (
-      <div data-slot="video-player-loading" className="absolute inset-0 grid place-items-center bg-[var(--orbit-muted)]">
+      <div data-slot="video-player-loading" className="absolute inset-0 grid place-items-center rounded-[inherit] border border-[var(--orbit-border)] bg-[var(--orbit-muted)]">
         <Spinner size="lg" label={labels.loading} hideLabel />
       </div>
     );
@@ -398,6 +399,8 @@ function VideoPlayerCenter({ hasPoster }: { hasPoster: boolean }) {
               <PlayButton
                 type="button"
                 data-slot="video-player-big-play"
+                // This button can go away once the video runs: the keys go on from the player
+                onClick={() => container?.focus({ preventScroll: true })}
                 className={cn(
                   circle,
                   FOCUS,
@@ -642,6 +645,7 @@ const VideoPlayerSettings = React.forwardRef<HTMLButtonElement, { className?: st
       </PopoverTrigger>
       <PopoverContent
         side="top"
+        align="end"
         sideOffset={14}
         variant={glass ? "glass" : "solid"}
         // Only what is inside a full screen element shows there
@@ -708,6 +712,7 @@ VideoPlayerSettings.displayName = "VideoPlayerSettings";
 // ── Failed to load ──
 function VideoPlayerError() {
   const { labels } = usePlayerContext("VideoPlayerError");
+  const container = useContainer();
   const failed = usePlayer((state) => state.error != null);
   const started = usePlayer((state) => state.started);
   const media = useMedia() as unknown as HTMLVideoElement | null;
@@ -721,6 +726,8 @@ function VideoPlayerError() {
 
   const retry = () => {
     if (!media) return;
+    // This button goes away while the video loads
+    container?.focus({ preventScroll: true });
     const from = position.current;
     media.addEventListener("loadedmetadata", () => { if (from > 0) media.currentTime = from; }, { once: true });
     media.load();
@@ -732,7 +739,7 @@ function VideoPlayerError() {
       role="alert"
       data-slot="video-player-error"
       data-interactive=""
-      className="absolute inset-0 flex cursor-auto flex-col items-center justify-center overflow-auto bg-[var(--orbit-card)] p-4 text-center text-[var(--orbit-card-foreground)]"
+      className="absolute inset-0 flex cursor-auto flex-col items-center justify-center overflow-auto rounded-[inherit] border border-[var(--orbit-border)] bg-[var(--orbit-card)] p-4 text-center text-[var(--orbit-card-foreground)]"
     >
       <VideoOff aria-hidden className="size-7 shrink-0 text-[var(--orbit-muted-foreground)]" />
       <p className="mt-2 text-[15px] font-semibold">{labels.errorTitle}</p>
