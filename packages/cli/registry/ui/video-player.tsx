@@ -282,6 +282,8 @@ const VideoPlayerFrame = React.forwardRef<HTMLDivElement, Omit<VideoPlayerProps,
             "rounded-[calc(var(--orbit-radius)*1.5)] text-sm text-[var(--orbit-foreground)]",
             "outline-none focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--orbit-ring)_55%,transparent)]",
             "[&:not([data-controls-visible])]:cursor-none",
+            // No black edge around these two
+            "[&:has([data-slot=video-player-error])]:bg-[var(--orbit-card)] [&:has([data-slot=video-player-loading])]:bg-[var(--orbit-muted)]",
             typeof ratio === "string" && RATIOS[ratio],
             "[&:fullscreen]:aspect-auto [&:fullscreen]:size-full [&:fullscreen]:rounded-none",
             className
