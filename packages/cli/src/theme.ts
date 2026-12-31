@@ -108,6 +108,8 @@ export interface OrbitDepthConfig {
   "field-readonly"?: string;
   /** How much foreground the border of a field takes on hover (default: "20%", "0%" turns it off) */
   "field-hover"?: string;
+  /** Strength of the drop shadow under cards and the App Shell's floating and inset cards (default: "0%", none; "25%" is a soft one) */
+  "card-shadow"?: string;
 }
 
 export interface OrbitTheme {

@@ -31,7 +31,8 @@ npx glass-orbit theme apply brand.json`}</CodeBlock>
             <code>--orbit-overlay</code> for the backdrop behind sheets (half as strong behind a side drawer, or set{" "}
             <code>--orbit-drawer-overlay</code>),{" "}
             <code>--orbit-surface-opacity</code> for how solid sheets and menus are (0 to 1), or{" "}
-            <code>--orbit-shadow</code> for shadow color. Components use no fixed colors of their own.
+            <code>--orbit-shadow</code> for shadow color. Cards have no drop shadow; set{" "}
+            <code>--orbit-card-shadow</code> to its strength, for example <code>25%</code>, to turn one on. Components use no fixed colors of their own.
           </p>
           <p className="text-sm text-[var(--orbit-muted-foreground)] mt-4">
             Dialogs and sheets have their own edge, so they stand out from the page in dark mode:{" "}

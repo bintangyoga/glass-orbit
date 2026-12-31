@@ -96,7 +96,7 @@ Folded, a submenu opens in a panel beside its icon, and the actions wait until t
 </AppShell>
 ```
 
-Variants are for desktop; phones keep the drawer, which comes from the same side. `SidebarRail`, last in the sidebar, turns its edge into a handle: hover it for the line, click it to fold or unfold. In the inset variant `--orbit-sidebar-inset` sets the colour behind the page.
+Variants are for desktop; phones keep the drawer, which comes from the same side. `SidebarRail`, last in the sidebar, turns its edge into a handle: hover it for the line, click it to fold or unfold. In the inset variant `--orbit-sidebar-inset` sets the colour behind the page. The floating sidebar and the inset page have a border and no shadow, like [Card](card.md#shadow); `--orbit-card-shadow` turns one on for all of them.
 
 ## Loading
 
