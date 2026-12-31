@@ -4,6 +4,11 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## Unreleased
+
+- New (GORB-38): Image Preview opens an image or a gallery over the whole screen. On phones people swipe between images, pinch or double tap to zoom, and pull down to close; from 768px up there are arrows, a zoom toolbar and the mouse wheel. It has thumbnails, a caption, an optional download button, and loading and failed states, all as parts you can arrange yourself. `glass-orbit add image-preview` also installs `yet-another-react-lightbox` (MIT), which does the swiping and zooming; no other component uses it.
+- New (GORB-38): `onPreview` on Image Upload makes each photo a button, to open it in Image Preview or anywhere else. Without it nothing changes.
+
 ## 0.25.0 (2026-12-27)
 
 A fuller App Shell sidebar, grey read-only fields, and fixes to Currency Input, Combobox and Multi Select.

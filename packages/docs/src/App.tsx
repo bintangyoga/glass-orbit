@@ -38,6 +38,7 @@ import StatCardPage from "@/pages/docs/components/stat-card";
 import CurrencyInputPage from "@/pages/docs/components/currency-input";
 import EmptyStatePage from "@/pages/docs/components/empty-state";
 import FileUploadPage from "@/pages/docs/components/file-upload";
+import ImagePreviewPage from "@/pages/docs/components/image-preview";
 import ImageUploadPage from "@/pages/docs/components/image-upload";
 import ProgressPage from "@/pages/docs/components/progress";
 import ComboboxPage from "@/pages/docs/components/combobox";
@@ -130,6 +131,7 @@ function DocRoutes() {
       <Route path="/docs/components/empty-state" element={<EmptyStatePage />} />
       <Route path="/docs/components/file-upload" element={<FileUploadPage />} />
       <Route path="/docs/components/progress" element={<ProgressPage />} />
+      <Route path="/docs/components/image-preview" element={<ImagePreviewPage />} />
       <Route path="/docs/components/image-upload" element={<ImageUploadPage />} />
       <Route path="/docs/components/combobox" element={<ComboboxPage />} />
       <Route path="/docs/components/alert" element={<AlertPage />} />

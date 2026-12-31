@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Field as FieldPrimitive } from "@base-ui/react/field";
-import { AlertCircle, ChevronLeft, ChevronRight, ImagePlus, X } from "lucide-react";
+import { AlertCircle, ChevronLeft, ChevronRight, ImagePlus, X, ZoomIn } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -37,6 +37,8 @@ import { cn } from "@/lib/utils";
  * Files that are not images, too big or past maxFiles are not added, and a short message
  * under the grid says why. With onReject you get them with a reason and show your own
  * message instead; showRejected keeps the built-in one. All words can be changed with `labels`.
+ *
+ * With onPreview a photo can be pressed to look at it up close, for example in ImagePreview.
  *
  * @see https://orbit.bintangyoga.dev/docs/components/image-upload
  */
@@ -136,6 +138,7 @@ export interface ImageUploadLabels {
   drop: string;
   cover: string;
   remove: (position: number) => string;
+  preview: (position: number) => string;
   moveEarlier: (position: number) => string;
   moveLater: (position: number) => string;
   moved: (position: number, total: number) => string;
@@ -153,6 +156,7 @@ const DEFAULT_LABELS: ImageUploadLabels = {
   drop: "Drop to add",
   cover: "Cover",
   remove: (n) => `Remove photo ${n}`,
+  preview: (n) => `View photo ${n}`,
   moveEarlier: (n) => `Move photo ${n} earlier`,
   moveLater: (n) => `Move photo ${n} later`,
   moved: (n, total) => `Photo moved to position ${n} of ${total}`,
@@ -176,6 +180,8 @@ export interface ImageUploadProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   onAdd?: (added: ImageUploadItem[]) => void;
   /** Files that were not added, with the reason. Replaces the built-in message. */
   onReject?: (rejected: ImageRejection[]) => void;
+  /** Makes each photo a button that opens it, for example in ImagePreview. */
+  onPreview?: (item: ImageUploadItem, index: number) => void;
   /** Show the built-in message for files that were not added. Default: when there is no onReject. */
   showRejected?: boolean;
   /** Default "image/*". */
@@ -221,6 +227,7 @@ const ImageUploadRoot = React.forwardRef<HTMLDivElement, ImageUploadRootProps>(
       onValueChange,
       onAdd,
       onReject,
+      onPreview,
       showRejected = !onReject,
       accept = "image/*",
       maxFiles = 10,
@@ -259,7 +266,7 @@ const ImageUploadRoot = React.forwardRef<HTMLDivElement, ImageUploadRootProps>(
       focusAfter.current = null;
       const tile = tileRefs.current.get(pending.id);
       const wanted = tile?.querySelector<HTMLButtonElement>(`[data-action="${pending.action}"]:not(:disabled)`);
-      const fallback = tile?.querySelector<HTMLButtonElement>("[data-action]:not(:disabled)");
+      const fallback = tile?.querySelector<HTMLButtonElement>("[data-action]:not([data-action=preview]):not(:disabled)");
       (wanted ?? fallback)?.focus();
     });
 
@@ -391,6 +398,33 @@ const ImageUploadRoot = React.forwardRef<HTMLDivElement, ImageUploadRootProps>(
                   draggable={false}
                   className={cn("size-full object-cover", uploading && "opacity-60")}
                 />
+                {onPreview && (
+                  // Not a <button>: Firefox does not start a drag from one, and photos are dragged into order
+                  <div
+                    role="button"
+                    tabIndex={disabled ? -1 : 0}
+                    data-action="preview"
+                    aria-label={labels.preview(position)}
+                    aria-disabled={disabled || undefined}
+                    onClick={() => !disabled && onPreview(item, index)}
+                    onKeyDown={(event) => {
+                      if (disabled || (event.key !== "Enter" && event.key !== " ")) return;
+                      event.preventDefault();
+                      onPreview(item, index);
+                    }}
+                    className={cn(
+                      "absolute inset-0 flex cursor-[var(--orbit-cursor,zoom-in)] items-center justify-center rounded-[inherit] outline-none",
+                      "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--orbit-ring)]"
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className="hidden size-11 items-center justify-center rounded-full bg-[rgb(0_0_0/0.55)] text-white opacity-0 transition-opacity group-hover/tile:opacity-100 md:flex [&_svg]:size-5 [:focus-visible>&]:opacity-100"
+                    >
+                      <ZoomIn />
+                    </span>
+                  </div>
+                )}
                 {index === 0 && (
                   <span
                     data-slot="image-upload-cover"
