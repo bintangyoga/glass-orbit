@@ -167,6 +167,15 @@ describe("card", () => {
     assert.match(html(h(CardTitle, null, "Hi")), /^<h3 data-slot="card-title"[^>]*>Hi<\/h3>$/);
     assert.match(html(h(CardTitle, { render: h("h2") }, "Hi")), /^<h2 data-slot="card-title" class="[^"]*font-semibold[^"]*">Hi<\/h2>$/);
   });
+
+  test("no drop shadow unless --orbit-card-shadow is set; glass keeps its top line, interactive its focus ring", async () => {
+    const { cardVariants } = await ui("card");
+    const shadow = (props) => cardVariants(props).split(/\s+/).find((name) => name.startsWith("shadow-"));
+    assert.match(shadow({}), /^shadow-\[0_8px_32px_-12px_color-mix\(in_srgb,var\(--orbit-shadow,#000\)_var\(--orbit-card-shadow,0%\),transparent\),inset_0_1px_0_0_/);
+    assert.match(shadow({ variant: "solid" }), /_calc\(var\(--orbit-card-shadow,0%\)\*0\.2\),transparent\)\]$/);
+    assert.equal(shadow({ variant: "outline" }), undefined);
+    assert.match(cardVariants({ interactive: true }), /focus-visible:ring-2/);
+  });
 });
 
 describe("latest change", () => {

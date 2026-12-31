@@ -4,6 +4,21 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## Unreleased
+
+### Upgrading from 0.26
+
+1. Cards lose their shadow only in the files you update. Save your own edits first, then run
+   `npx glass-orbit@latest add card app-shell --overwrite`, which also replaces your copies of
+   `collapsible`, `popover`, `skeleton` and `tooltip`. Stat Card follows Card, no update needed.
+2. To keep files you edited, add the CSS from
+   https://orbit.bintangyoga.dev/docs/components/card#remove-shadow to your global CSS instead.
+3. To keep the shadow after updating, set `--orbit-card-shadow: 25%` in `:root`.
+
+### Changed
+
+- Changed (GORB-41): Card, Stat Card, and the floating sidebar and inset page of App Shell have no drop shadow by default; the border sets them apart from the page. `--orbit-card-shadow` turns it on, for the whole app or one card, and `25%` is the shadow they had. The light line along the top of a glass card and the focus ring stay, and so do the shadows of dialogs, menus, popovers and the phone drawer.
+
 ## 0.26.0 (2026-12-31)
 
 Two new components: Image Preview and Video Player.

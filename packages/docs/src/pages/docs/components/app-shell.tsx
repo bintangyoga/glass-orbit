@@ -327,6 +327,11 @@ export default function AppShellPage() {
           Variants are for desktop; phones keep the drawer, which comes from the same side. <code>SidebarRail</code>, last in
           the sidebar, turns its edge into a handle: hover it for the line, click it to fold or unfold. In the inset variant{" "}
           <code>--orbit-sidebar-inset</code> sets the colour behind the page.
+          The floating sidebar and the inset page have a border and no shadow, like{" "}
+          <a href="/docs/components/card#shadow" className="text-[var(--orbit-foreground)] underline underline-offset-4">
+            Card
+          </a>
+          ; <code>--orbit-card-shadow</code> turns one on for all of them.
         </p>
       </DocSection>
 

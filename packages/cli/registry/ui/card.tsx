@@ -21,6 +21,9 @@ import { cn } from "@/lib/utils";
  *   <CardFooter>...</CardFooter>
  * </Card>
  *
+ * No drop shadow by default. Set --orbit-card-shadow (25% is a soft one) in :root for every
+ * card, or on one card: <Card className="[--orbit-card-shadow:25%]">
+ *
  * Use `render` to make the whole card a link: <Card render={<a href="/x" />} interactive>...</Card>
  *
  * @see https://orbit.bintangyoga.dev/docs/components/card
@@ -38,9 +41,9 @@ const cardVariants = cva(
         glass: [
           "bg-[color-mix(in_srgb,var(--orbit-card)_65%,transparent)]",
           "backdrop-blur-xl backdrop-saturate-150",
-          "shadow-[0_8px_32px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_25%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
+          "shadow-[0_8px_32px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_var(--orbit-card-shadow,0%),transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--orbit-highlight)_calc(var(--orbit-highlight-opacity)*100%),transparent)]",
         ].join(" "),
-        solid: "bg-[var(--orbit-card)] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]",
+        solid: "bg-[var(--orbit-card)] shadow-[0_1px_2px_0_color-mix(in_srgb,var(--orbit-shadow,#000)_calc(var(--orbit-card-shadow,0%)*0.2),transparent)]",
         outline: "bg-transparent",
       },
       /** Hover and press feedback, for cards that are links or buttons */

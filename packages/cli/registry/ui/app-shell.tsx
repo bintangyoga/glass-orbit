@@ -57,6 +57,7 @@ import { Tooltip, TooltipContent, TooltipShortcut, TooltipTrigger } from "./tool
  *
  * On Sidebar, `variant` is "sidebar" (default), "floating" or "inset", `side` is "left"
  * (default) or "right", and Ctrl+B (Cmd+B on a Mac) folds it; shortcut={false} turns that off.
+ * The floating sidebar and the inset page are cards: no drop shadow unless --orbit-card-shadow is set.
  *
  * More parts, each optional:
  *
@@ -390,7 +391,7 @@ const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
               "flex min-h-0 flex-1 flex-col",
               variant === "floating" && [
                 "relative rounded-[calc(var(--orbit-radius)*1.75)] border border-[var(--orbit-border)]",
-                "shadow-[0_8px_24px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_30%,transparent)]",
+                "shadow-[0_8px_24px_-12px_color-mix(in_srgb,var(--orbit-shadow,#000)_calc(var(--orbit-card-shadow,0%)*1.2),transparent)]",
                 GLASS_SURFACE,
               ]
             )}
@@ -1157,7 +1158,7 @@ const AppShellBody = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
         // Beside an inset sidebar the page is a card
         "md:[:has([data-slot=sidebar][data-variant=inset])>&]:my-2.5 md:[:has([data-slot=sidebar][data-variant=inset])>&]:rounded-[calc(var(--orbit-radius)*1.75)] md:[:has([data-slot=sidebar][data-variant=inset])>&]:border",
         "md:[:has([data-slot=sidebar][data-variant=inset])>&]:border-[var(--orbit-border)] md:[:has([data-slot=sidebar][data-variant=inset])>&]:bg-[var(--orbit-background)]",
-        "md:[:has([data-slot=sidebar][data-variant=inset])>&]:shadow-[0_4px_16px_-8px_color-mix(in_srgb,var(--orbit-shadow,#000)_20%,transparent)]",
+        "md:[:has([data-slot=sidebar][data-variant=inset])>&]:shadow-[0_4px_16px_-8px_color-mix(in_srgb,var(--orbit-shadow,#000)_calc(var(--orbit-card-shadow,0%)*0.8),transparent)]",
         "md:[:has([data-slot=sidebar][data-variant=inset][data-side=left])>&]:mr-2.5 md:[:has([data-slot=sidebar][data-variant=inset][data-side=right])>&]:ml-2.5",
         className
       )}

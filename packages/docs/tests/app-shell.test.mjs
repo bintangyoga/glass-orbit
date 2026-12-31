@@ -229,6 +229,17 @@ describe("variants and side", () => {
     assert.match(out, /<nav[^>]*class="[^"]*rounded-/);
   });
 
+  test("the floating sidebar and the inset page have no drop shadow unless --orbit-card-shadow is set", () => {
+    const shadows = (text) => [...text.matchAll(/(?:^|[\s":])shadow-\[([^\s"]*)\]/g)].map((hit) => hit[1]);
+    const floating = html(shell({}, { variant: "floating" })).match(/<nav[^>]*class="([^"]*)"/)[1];
+    const inset = classOf(html(h(m.AppShellBody)), "app-shell-body");
+    for (const classes of [floating, inset]) {
+      const found = shadows(classes);
+      assert.equal(found.length, 1);
+      assert.match(found[0], /_calc\(var\(--orbit-card-shadow,0%\)\*[\d.]+\),transparent\)$/);
+    }
+  });
+
   test("right goes last, with its border and its icon on the inner side", () => {
     const out = html(shell({}, { side: "right" }));
     const classes = classOf(out, "sidebar").split(" ");
