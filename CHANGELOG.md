@@ -4,6 +4,11 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## Unreleased
+
+- New (GORB-39): `video-player`, a video with glass controls on Video.js 10: timeline, volume, WebVTT subtitles, speed, picture in picture and full screen, with loading and failed states and 16:9, 9:16 and 1:1 shapes. A narrow player has a big play button and a settings sheet. `add video-player` installs `@videojs/react`; no other component uses it.
+- New (GORB-39): `PopoverContent` takes `container`, the element the panel is added to, so a popover also shows inside a full screen element.
+
 ## 0.25.0 (2026-12-27)
 
 A fuller App Shell sidebar, grey read-only fields, and fixes to Currency Input, Combobox and Multi Select.

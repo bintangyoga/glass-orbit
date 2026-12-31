@@ -1,0 +1,36 @@
+/* glass-orbit video-player */
+/* Subtitles for VideoPlayer. Added once by `glass-orbit add video-player`. */
+/*
+ * The browser draws the subtitles, so only these rules reach them. They sit above the
+ * bar while it shows and slide down when it hides (Chrome, Edge and Safari).
+ *   --orbit-video-opacity   how solid the glass bar is (0.78, and 0.68 in the dark theme)
+ */
+
+.orbit-video-player {
+  --orbit-video-subtitles: 0px;
+}
+
+.dark .orbit-video-player,
+.orbit-video-player.dark {
+  --orbit-video-opacity: 0.68;
+}
+
+.orbit-video-player[data-controls-visible]:has([data-slot="video-player-controls"]) {
+  --orbit-video-subtitles: -4.5rem;
+}
+
+.orbit-video-player video::cue {
+  background: rgb(0 0 0 / 0.72);
+  color: #fff;
+}
+
+.orbit-video-player video::-webkit-media-text-track-container {
+  transform: translateY(var(--orbit-video-subtitles));
+  transition: transform 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-video-player video::-webkit-media-text-track-container {
+    transition: none;
+  }
+}

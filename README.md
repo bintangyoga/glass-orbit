@@ -176,6 +176,7 @@ Mobile first, one import per component: you write the same code for every screen
 | `avatar` | photo, initials or icon, with status and groups | same |
 | `separator` | thin line, with optional text | same |
 | `spinner` | loading ring with a label and a delay | same |
+| `video-player` | big play button in the middle, short bar, settings in a bottom sheet | one bar with every control, settings in a panel |
 
 ```bash
 npx glass-orbit add dialog dropdown-menu tabs

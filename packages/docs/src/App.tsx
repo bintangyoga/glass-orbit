@@ -50,6 +50,7 @@ import TimelinePage from "@/pages/docs/components/timeline";
 import BulkActionBarPage from "@/pages/docs/components/bulk-action-bar";
 import PrintDocPage from "@/pages/docs/components/print";
 import TooltipPage from "@/pages/docs/components/tooltip";
+import VideoPlayerPage from "@/pages/docs/components/video-player";
 import ConfirmDialogPage from "@/pages/docs/components/confirm-dialog";
 import HelpHintPage from "@/pages/docs/components/help-hint";
 import InputGroupPage from "@/pages/docs/components/input-group";
@@ -141,6 +142,7 @@ function DocRoutes() {
       <Route path="/docs/components/bulk-action-bar" element={<BulkActionBarPage />} />
       <Route path="/docs/components/print" element={<PrintDocPage />} />
       <Route path="/docs/components/tooltip" element={<TooltipPage />} />
+      <Route path="/docs/components/video-player" element={<VideoPlayerPage />} />
       <Route path="/docs/components/confirm-dialog" element={<ConfirmDialogPage />} />
       <Route path="/docs/components/help-hint" element={<HelpHintPage />} />
       <Route path="/docs/components/input-group" element={<InputGroupPage />} />

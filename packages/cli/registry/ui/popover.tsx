@@ -186,6 +186,8 @@ export interface PopoverContentProps
   extends WithClassName<PopoverPrimitive.Popup.Props>,
     PositionerProps,
     VariantProps<typeof popupVariants> {
+  /** Where the panel is added. Default: the end of <body>. A full screen element only shows what is inside it. */
+  container?: PopoverPrimitive.Portal.Props["container"];
   /** The X button in the top corner of the sheet (hidden where it is a panel). Default: true */
   showCloseButton?: boolean;
   /** Label of the X button, for screen readers. Default: "Close" */
@@ -209,6 +211,7 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
       collisionAvoidance = STAY_ON_AXIS,
       sticky,
       anchor,
+      container,
       showCloseButton = true,
       closeLabel = "Close",
       swipeToClose = true,
@@ -231,7 +234,7 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
       [resolved, swipeToClose]
     );
     return (
-      <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Portal container={container}>
         {resolved !== "popover" && (
           <PopoverPrimitive.Backdrop
             data-slot="popover-backdrop"

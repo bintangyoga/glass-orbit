@@ -556,4 +556,13 @@ export const registryEntries: RegistryEntry[] = [
     registryDependencies: ["utils"],
     files: [{ source: "ui/spinner.tsx", path: "spinner.tsx", type: "registry:component" }],
   },
+  {
+    name: "video-player",
+    type: "registry:ui",
+    description: "A video with glass controls: timeline, subtitles, speed, picture in picture and full screen, on Video.js 10",
+    dependencies: ["@videojs/react", "lucide-react"],
+    registryDependencies: ["utils", "button", "popover", "radio-group", "spinner", "toggle-group"],
+    files: [{ source: "ui/video-player.tsx", path: "video-player.tsx", type: "registry:component" }],
+    css: "styles/video-player.css",
+  },
 ];
