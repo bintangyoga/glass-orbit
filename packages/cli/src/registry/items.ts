@@ -327,6 +327,14 @@ export const registryEntries: RegistryEntry[] = [
     files: [{ source: "ui/image-upload.tsx", path: "image-upload.tsx", type: "registry:component" }],
   },
   {
+    name: "image-preview",
+    type: "registry:ui",
+    description: "Look at an image or gallery full screen: swipe, pinch and pull down to close on phones, arrows and zoom on desktop",
+    dependencies: ["@base-ui/react", "lucide-react", "yet-another-react-lightbox"],
+    registryDependencies: ["utils", "motion", "spinner"],
+    files: [{ source: "ui/image-preview.tsx", path: "image-preview.tsx", type: "registry:component" }],
+  },
+  {
     name: "progress",
     type: "registry:ui",
     description: "Progress bar and ring built from parts, with an indeterminate state and size and tone options",

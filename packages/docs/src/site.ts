@@ -215,6 +215,11 @@ export const pages: PageMeta[] = [
     description: "A React image upload for product photos: instant previews, remove and reorder with buttons on phones or drag and drop on desktop, the first photo as cover.",
   },
   {
+    path: "/docs/components/image-preview",
+    title: "Image Preview — Glass Orbit",
+    description: "A React image preview and gallery: full screen, with swipe, pinch zoom and pull down to close on phones, arrows, wheel zoom and thumbnails on desktop. Glass, light and dark.",
+  },
+  {
     path: "/docs/components/combobox",
     title: "Combobox — Glass Orbit",
     description: "A glass React combobox: a select with a search box for long lists, a bottom sheet on phones and a list on desktop. Built on Base UI Combobox.",

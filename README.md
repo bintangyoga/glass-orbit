@@ -148,6 +148,7 @@ Mobile first, one import per component: you write the same code for every screen
 | `currency-input` | numeric keypad, thousands grouped as you type (Rp 1.250.000), whole number value | same |
 | `empty-state` | illustration, title and full-width actions | actions in a row |
 | `image-upload` | 3 photos to a row, first one is the cover, move buttons | drag to reorder, up to 5 to a row |
+| `image-preview` | full screen, swipe between images, pinch to zoom, pull down to close | arrows, a zoom toolbar and thumbnails |
 | `combobox` | searchable list in a bottom sheet above the keyboard | searchable list under the field |
 | `alert` | icon, title and text; the action goes under the text, full width | action on the right |
 | `otp-field` | one box per digit, 52px tall, boxes share the width | 40 x 44px boxes |

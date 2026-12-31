@@ -109,6 +109,7 @@ export const navGroups: NavGroup[] = [
       component("Dialog", "dialog"),
       component("Dropdown Menu", "dropdown-menu"),
       component("Help Hint", "help-hint"),
+      component("Image Preview", "image-preview"),
       component("Popover", "popover"),
       component("Responsive Sheet", "responsive-sheet"),
       component("Toast", "toast"),

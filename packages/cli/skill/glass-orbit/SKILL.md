@@ -40,7 +40,7 @@ This skill was generated from glass-orbit 0.25.0. Its files are rewritten when t
 
 ## Components
 
-64 items. Add any of them with `npx glass-orbit add <name>`.
+65 items. Add any of them with `npx glass-orbit add <name>`.
 
 | Add | What it is | Main exports | Reference |
 | --- | --- | --- | --- |
@@ -75,6 +75,7 @@ This skill was generated from glass-orbit 0.25.0. Its files are rewritten when t
 | `file-upload` | Upload files of any type with progress, cancel and retry, built from parts and a headless hook | `FileUpload`, `FileUploadDropzone`, `FileUploadTrigger`, `FileUploadList`, `FileUploadError`, `FileUploadItem`, … | [file-upload.md](references/components/file-upload.md) |
 | `help-hint` | A small ? next to a label that opens one or two sentences, on phones too | `HelpHint`, `HelpHintTrigger`, `HelpHintContent` | [help-hint.md](references/components/help-hint.md) |
 | `illustration` | 32 recolourable spot illustrations with mini spots, 5 more scenes each, keywords and search, for empty states, dialogs and status | `Illustration`, `illustrationAccents`, `illustrationScenes`, `illustrations`, `searchIllustrations`, `illustrationToSvg`, … | [illustrations.md](references/illustrations.md) |
+| `image-preview` | Look at an image or gallery full screen: swipe, pinch and pull down to close on phones, arrows and zoom on desktop | `ImagePreview`, `ImagePreviewTrigger`, `ImagePreviewContent`, `ImagePreviewHandle`, `ImagePreviewHeader`, `ImagePreviewCounter`, … | [image-preview.md](references/components/image-preview.md) |
 | `image-upload` | Photos with preview, remove and reorder: tap to pick on mobile, drop and drag on desktop | `ImageUpload`, `acceptsFile`, `validateImageFiles`, `moveItem`, `createImageItems`, `rejectionMessages` | [image-upload.md](references/components/image-upload.md) |
 | `input` | Text field sized for touch, no zoom on iOS | `Input`, `inputVariants` | [input.md](references/components/input.md) |
 | `input-group` | Text, icons and buttons inside one field, with a ready-made search, password and copy field | `InputGroup`, `InputGroupAddon`, `InputGroupText`, `InputGroupButton`, `InputGroupInput`, `SearchField`, … | [input-group.md](references/components/input-group.md) |
