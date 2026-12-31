@@ -40,6 +40,7 @@ describe("registry", () => {
     "currency-input",
     "empty-state",
     "image-upload",
+    "image-preview",
     "combobox",
     "timeline",
     "bulk-action-bar",

@@ -85,6 +85,19 @@ export default function ImageUploadPage() {
 }`}</CodeBlock>
       </DocSection>
 
+      <DocSection title="Open a photo">
+        <p className="mb-4 text-sm text-[var(--orbit-muted-foreground)]">
+          With <code>onPreview</code> each photo can be pressed. Open it in{" "}
+          <a href="/docs/components/image-preview" className="text-[var(--orbit-primary)] hover:underline">Image Preview</a>,
+          which you add on its own.
+        </p>
+        <CodeBlock>{`<ImageUpload
+  value={photos}
+  onValueChange={setPhotos}
+  onPreview={(photo, index) => openPreview(index)}
+/>`}</CodeBlock>
+      </DocSection>
+
       <DocSection title="Words">
         <CodeBlock>{`<ImageUpload
   labels={{
@@ -92,6 +105,7 @@ export default function ImageUploadPage() {
     addHint: "atau taruh di sini",
     cover: "Sampul",
     remove: (n) => \`Hapus foto \${n}\`,
+    preview: (n) => \`Lihat foto \${n}\`,
     moveEarlier: (n) => \`Geser foto \${n} ke depan\`,
     moveLater: (n) => \`Geser foto \${n} ke belakang\`,
     moved: (n, total) => \`Foto dipindah ke urutan \${n} dari \${total}\`,
@@ -116,6 +130,7 @@ export default function ImageUploadPage() {
           { name: "onValueChange", type: "(items) => void", description: "after an add, remove or move" },
           { name: "onAdd", type: "(added) => void", description: "the new items only, to start their uploads" },
           { name: "onReject", type: "(rejected) => void", description: '{ file, reason: "type" | "size" | "count" }[]; replaces the built-in message' },
+          { name: "onPreview", type: "(item, index) => void", description: "makes each photo a button, for example to open it in Image Preview" },
           { name: "showRejected", type: "boolean", description: "show the built-in message; default: when there is no onReject" },
           { name: "accept", type: "string", description: 'default "image/*"' },
           { name: "maxFiles", type: "number", description: "default 10" },

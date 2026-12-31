@@ -50,6 +50,18 @@ async function upload(item: ImageUploadItem) {
 }
 ```
 
+## Open a photo
+
+With `onPreview` each photo can be pressed. Open it in [Image Preview](image-preview.md), which you add on its own.
+
+```tsx
+<ImageUpload
+  value={photos}
+  onValueChange={setPhotos}
+  onPreview={(photo, index) => openPreview(index)}
+/>
+```
+
 ## Words
 
 ```tsx
@@ -59,6 +71,7 @@ async function upload(item: ImageUploadItem) {
     addHint: "atau taruh di sini",
     cover: "Sampul",
     remove: (n) => `Hapus foto ${n}`,
+    preview: (n) => `Lihat foto ${n}`,
     moveEarlier: (n) => `Geser foto ${n} ke depan`,
     moveLater: (n) => `Geser foto ${n} ke belakang`,
     moved: (n, total) => `Foto dipindah ke urutan ${n} dari ${total}`,
@@ -91,6 +104,7 @@ import { ImageUpload, type ImageUploadItem } from "@/components/glass-orbit/imag
 | `onValueChange` | `(items) => void` | after an add, remove or move |
 | `onAdd` | `(added) => void` | the new items only, to start their uploads |
 | `onReject` | `(rejected) => void` | { file, reason: "type" \| "size" \| "count" }[]; replaces the built-in message |
+| `onPreview` | `(item, index) => void` | makes each photo a button, for example to open it in Image Preview |
 | `showRejected` | `boolean` | show the built-in message; default: when there is no onReject |
 | `accept` | `string` | default "image/*" |
 | `maxFiles` | `number` | default 10 |
