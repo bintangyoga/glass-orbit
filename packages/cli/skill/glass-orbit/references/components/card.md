@@ -66,7 +66,7 @@ Components are copied into your app, so updating the npm package does not change
 npx glass-orbit@latest add card app-shell --overwrite
 ```
 
-**You edited them.** Keep your files and add this to your global CSS. It works with every version, on Tailwind 3 and 4, and keeps the focus ring. It also takes off the thin light line along the top of a glass card, and any `shadow-*` class you gave a card yourself. Remove it again once you take the new files.
+**You edited them.** Keep your files and add this to your global CSS. It works without updating, on Tailwind 3 and 4, and keeps the focus ring. It also takes off the thin light line along the top of a glass card, and any `shadow-*` class you gave a card yourself. Remove it again once you take the new files.
 
 `globals.css`:
 

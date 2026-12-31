@@ -67,7 +67,7 @@ export default function CardPage() {
           code={`<Card>…</Card>
 <Card className="[--orbit-card-shadow:25%]">…</Card>`}
         >
-          {([["Default", "No shadow", ""], ["With shadow", "--orbit-card-shadow: 25%", "[--orbit-card-shadow:25%]"]] as const).map(
+          {([["Default", "No shadow", ""], ["With shadow", "Strength 25%", "[--orbit-card-shadow:25%]"]] as const).map(
             ([title, text, className]) => (
               <Card key={title} className={cn("w-full sm:w-56", className)}>
                 <CardHeader>
@@ -101,7 +101,7 @@ export default function CardPage() {
         <CodeBlock>{`npx glass-orbit@latest add card app-shell --overwrite`}</CodeBlock>
         <p className="mb-2 mt-4 text-sm text-[var(--orbit-muted-foreground)]">
           <strong className="text-[var(--orbit-foreground)]">You edited them.</strong> Keep your files and add this to your
-          global CSS. It works with every version, on Tailwind 3 and 4, and keeps the focus ring. It also takes off the thin
+          global CSS. It works without updating, on Tailwind 3 and 4, and keeps the focus ring. It also takes off the thin
           light line along the top of a glass card, and any <code>shadow-*</code> class you gave a card yourself. Remove it
           again once you take the new files.
         </p>
