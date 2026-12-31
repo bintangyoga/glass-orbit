@@ -376,6 +376,10 @@ function VideoPlayerCenter({ hasPoster }: { hasPoster: boolean }) {
   if (failed) return null;
 
   const always = !started || ended;
+  // This button can go away once the video starts: the keys go on from the player
+  const focusPlayer = () => {
+    if (always) container?.focus({ preventScroll: true });
+  };
   const circle = cn(GLASS, "flex size-16 items-center justify-center rounded-full [@container(min-width:480px)]:size-[72px]");
 
   if (loading && !started && !hasPoster) {
@@ -399,8 +403,9 @@ function VideoPlayerCenter({ hasPoster }: { hasPoster: boolean }) {
               <PlayButton
                 type="button"
                 data-slot="video-player-big-play"
-                // This button can go away once the video runs: the keys go on from the player
-                onClick={() => container?.focus({ preventScroll: true })}
+                onClick={focusPlayer}
+                onKeyDown={(event) => event.key === "Enter" && focusPlayer()}
+                onKeyUp={(event) => event.key === " " && focusPlayer()}
                 className={cn(
                   circle,
                   FOCUS,
