@@ -4,11 +4,31 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
-## Unreleased
+## 0.26.0 (2026-12-31)
+
+Two new components: Image Preview and Video Player.
+
+### Upgrading from 0.25
+
+1. Save your own edits first, then add what you need: `npx glass-orbit@latest add image-preview video-player`.
+   For `onPreview`, also update Image Upload: `npx glass-orbit@latest add image-upload --overwrite`.
+2. `video-player` needs the new Popover. If the CLI asks to overwrite `popover.tsx`, say yes: with the
+   old one the player does not pass the type check, and its settings do not show in full screen.
+   `video-player` also brings `button`, `radio-group`, `spinner` and `toggle-group`, and `image-preview`
+   brings `spinner`. The CLI asks before it replaces a copy that is different; `--overwrite` does not ask.
+3. Each new component installs one npm package: `yet-another-react-lightbox` for `image-preview` and
+   `@videojs/react` (React 18 or 19) for `video-player`. `video-player` also adds a small block to your
+   global CSS.
+4. Nothing to do for the theme, and components you do not update stay as they are.
+
+### New components
 
 - New (GORB-38): Image Preview opens an image or a gallery over the whole screen. On phones people swipe between images, pinch or double tap to zoom, and pull down to close; from 768px up there are arrows, a zoom toolbar and the mouse wheel. It has thumbnails, a caption, an optional download button, and loading and failed states, all as parts you can arrange yourself. `glass-orbit add image-preview` also installs `yet-another-react-lightbox` (MIT), which does the swiping and zooming; no other component uses it.
-- New (GORB-38): `onPreview` on Image Upload makes each photo a button, to open it in Image Preview or anywhere else. Without it nothing changes.
 - New (GORB-39): `video-player`, a video with glass controls on Video.js 10: timeline, volume, WebVTT subtitles, speed, picture in picture and full screen, with loading and failed states and 16:9, 9:16 and 1:1 shapes. A narrow player has a big play button and a settings sheet. `add video-player` installs `@videojs/react`; no other component uses it.
+
+### New options
+
+- New (GORB-38): `onPreview` on Image Upload makes each photo a button, to open it in Image Preview or anywhere else. Without it nothing changes.
 - New (GORB-39): `PopoverContent` takes `container`, the element the panel is added to, so a popover also shows inside a full screen element.
 
 ## 0.25.0 (2026-12-27)
