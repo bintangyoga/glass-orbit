@@ -4,6 +4,12 @@ All notable changes to the `glass-orbit` CLI and its components are listed here.
 Versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor
 version can contain breaking changes).
 
+## Unreleased
+
+### Docs
+
+- Changed (GORB-42): code on the docs site and the landing page has colours like a code editor, in the light and the dark theme. Copy and Copy page still give plain code.
+
 ## 0.26.0 (2026-12-31)
 
 Two new components: Image Preview and Video Player.
