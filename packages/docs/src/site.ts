@@ -270,6 +270,11 @@ export const pages: PageMeta[] = [
     description: "A glass React tooltip for icon buttons: hover or focus on desktop, press and hold on phones. Built on Base UI Tooltip.",
   },
   {
+    path: "/docs/components/video-player",
+    title: "Video Player — Glass Orbit",
+    description: "A glass React video player on Video.js 10: big play button and a settings sheet on phones, one bar on desktop, with subtitles, speed, picture in picture and full screen.",
+  },
+  {
     path: "/docs/web-view",
     title: "Web View — Glass Orbit",
     description: "React helpers for apps in a web view or in-app browser: safe area for the notch and status bar, keyboard-aware viewport height, web view detection and an iOS scroll lock.",

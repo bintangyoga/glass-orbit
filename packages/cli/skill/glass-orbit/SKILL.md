@@ -40,7 +40,7 @@ This skill was generated from glass-orbit 0.25.0. Its files are rewritten when t
 
 ## Components
 
-64 items. Add any of them with `npx glass-orbit add <name>`.
+65 items. Add any of them with `npx glass-orbit add <name>`.
 
 | Add | What it is | Main exports | Reference |
 | --- | --- | --- | --- |
@@ -107,6 +107,7 @@ This skill was generated from glass-orbit 0.25.0. Its files are rewritten when t
 | `toast` | toast() from anywhere, stacked glass notifications | `Toaster`, `ToastProvider`, `ToastViewport`, `ToastItem`, `toast`, `toastManager`, … | [toast.md](references/components/toast.md) |
 | `toggle-group` | Buttons joined in one strip: icons, text or both, one choice or several | `ToggleGroup`, `ToggleGroupItem`, `toggleGroupVariants`, `toggleGroupItemVariants` | [toggle-group.md](references/components/toggle-group.md) |
 | `tooltip` | Glass hint for icon buttons: hover, focus, or press and hold on touch | `Tooltip`, `TooltipProvider`, `TooltipTrigger`, `TooltipContent`, `TooltipShortcut` | [tooltip.md](references/components/tooltip.md) |
+| `video-player` | A video with glass controls: timeline, subtitles, speed, picture in picture and full screen, on Video.js 10 | `VideoPlayer`, `VideoPlayerControls`, `VideoPlayerPlayButton`, `VideoPlayerMuteButton`, `VideoPlayerVolume`, `VideoPlayerTime`, … | [video-player.md](references/components/video-player.md) |
 | `webview` | Safe area, keyboard-aware viewport height, web view detection, status bar and scroll lock helpers | `WebViewSetup`, `SafeArea`, `StatusBarSpacer`, `detectWebView`, `useWebView`, `setSafeAreaInsets`, … | [web-view.md](references/web-view.md) |
 
 ## Guides

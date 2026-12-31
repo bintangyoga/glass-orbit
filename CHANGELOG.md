@@ -8,6 +8,8 @@ version can contain breaking changes).
 
 - New (GORB-38): Image Preview opens an image or a gallery over the whole screen. On phones people swipe between images, pinch or double tap to zoom, and pull down to close; from 768px up there are arrows, a zoom toolbar and the mouse wheel. It has thumbnails, a caption, an optional download button, and loading and failed states, all as parts you can arrange yourself. `glass-orbit add image-preview` also installs `yet-another-react-lightbox` (MIT), which does the swiping and zooming; no other component uses it.
 - New (GORB-38): `onPreview` on Image Upload makes each photo a button, to open it in Image Preview or anywhere else. Without it nothing changes.
+- New (GORB-39): `video-player`, a video with glass controls on Video.js 10: timeline, volume, WebVTT subtitles, speed, picture in picture and full screen, with loading and failed states and 16:9, 9:16 and 1:1 shapes. A narrow player has a big play button and a settings sheet. `add video-player` installs `@videojs/react`; no other component uses it.
+- New (GORB-39): `PopoverContent` takes `container`, the element the panel is added to, so a popover also shows inside a full screen element.
 
 ## 0.25.0 (2026-12-27)
 

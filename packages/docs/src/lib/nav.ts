@@ -99,6 +99,7 @@ export const navGroups: NavGroup[] = [
       component("Table", "table"),
       component("Tabs", "tabs"),
       component("Timeline", "timeline"),
+      component("Video Player", "video-player"),
     ],
   },
   {
