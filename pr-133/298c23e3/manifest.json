@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "pr": 133,
+  "head": "298c23e3b07a2a8528bd2c51705f7e34325ee5d4",
+  "files": [
+    {
+      "path": "design/app-shell-sidebar.figcraft",
+      "frames": [
+        {
+          "page": "Page 1",
+          "frame": "Sidebar / Desktop / Floating / Light",
+          "changedRatio": 0.017589285714285714,
+          "before": "pr-133/298c23e3/f0-0-before.png",
+          "after": "pr-133/298c23e3/f0-0-after.png",
+          "diff": "pr-133/298c23e3/f0-0-diff.png"
+        },
+        {
+          "page": "Page 1",
+          "frame": "Sidebar / Desktop / Floating / Dark",
+          "changedRatio": 0,
+          "before": "pr-133/298c23e3/f0-1-before.png",
+          "after": "pr-133/298c23e3/f0-1-after.png",
+          "diff": "pr-133/298c23e3/f0-1-diff.png"
+        },
+        {
+          "page": "Page 1",
+          "frame": "Sidebar / Desktop / Inset / Light",
+          "changedRatio": 0.009304511278195489,
+          "before": "pr-133/298c23e3/f0-2-before.png",
+          "after": "pr-133/298c23e3/f0-2-after.png",
+          "diff": "pr-133/298c23e3/f0-2-diff.png"
+        },
+        {
+          "page": "Page 1",
+          "frame": "Sidebar / Desktop / Inset / Dark",
+          "changedRatio": 0,
+          "before": "pr-133/298c23e3/f0-3-before.png",
+          "after": "pr-133/298c23e3/f0-3-after.png",
+          "diff": "pr-133/298c23e3/f0-3-diff.png"
+        },
+        {
+          "page": "Page 1",
+          "frame": "Sidebar / Desktop / Right / Floating / Light",
+          "changedRatio": 0.01788533834586466,
+          "before": "pr-133/298c23e3/f0-4-before.png",
+          "after": "pr-133/298c23e3/f0-4-after.png",
+          "diff": "pr-133/298c23e3/f0-4-diff.png"
+        },
+        {
+          "page": "Page 1",
+          "frame": "Sidebar / Desktop / Right / Floating / Dark",
+          "changedRatio": 0,
+          "before": "pr-133/298c23e3/f0-5-before.png",
+          "after": "pr-133/298c23e3/f0-5-after.png",
+          "diff": "pr-133/298c23e3/f0-5-diff.png"
+        },
+        {
+          "page": "Page 1",
+          "frame": "Sidebar / Desktop / Right / Inset / Light",
+          "changedRatio": 0.009304511278195489,
+          "before": "pr-133/298c23e3/f0-6-before.png",
+          "after": "pr-133/298c23e3/f0-6-after.png",
+          "diff": "pr-133/298c23e3/f0-6-diff.png"
+        },
+        {
+          "page": "Page 1",
+          "frame": "Sidebar / Desktop / Right / Inset / Dark",
+          "changedRatio": 0,
+          "before": "pr-133/298c23e3/f0-7-before.png",
+          "after": "pr-133/298c23e3/f0-7-after.png",
+          "diff": "pr-133/298c23e3/f0-7-diff.png"
+        }
+      ]
+    }
+  ]
+}
