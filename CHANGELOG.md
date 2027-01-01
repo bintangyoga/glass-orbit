@@ -75,6 +75,7 @@ A fuller App Shell sidebar, grey read-only fields, and fixes to Currency Input, 
 ### Docs
 
 - Changed (GORB-33): the cards orbiting on the landing page are nearly solid with a soft gloss, and the orbit lines pass behind them instead of across their text.
+- Changed (GORB-34): the core in the middle of the landing page shows the Glass Orbit logo instead of the words "Your brand".
 
 ## 0.24.0 (2026-12-22)
 

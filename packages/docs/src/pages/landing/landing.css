@@ -197,7 +197,8 @@
 .gol .core {
   position: absolute; left: 0; top: 0; width: calc(var(--R) * 0.56); aspect-ratio: 1; border: 0; padding: 0; border-radius: 50%; cursor: pointer;
   transform: translate(-50%, -50%) rotateX(calc(-1 * var(--tilt)));
-  background: radial-gradient(circle at 34% 28%, #fff 0 4%, color-mix(in oklab, var(--gol-a), #fff 30%) 14%, var(--gol-a) 26%, var(--gol-p) 58%, var(--pd) 86%, #02030a);
+  /* The highlight sits high on the left, clear of the white logo. */
+  background: radial-gradient(circle at 30% 20%, #fff 0 4%, color-mix(in oklab, var(--gol-a), #fff 30%) 14%, var(--gol-a) 26%, var(--gol-p) 58%, var(--pd) 86%, #02030a);
   box-shadow: inset -12px -16px 30px rgba(0, 0, 0, 0.45);
 }
 /* The core's glow lives on its own element. As a box-shadow on the core, the browser clipped it to a hard-edged
@@ -210,11 +211,10 @@
     radial-gradient(circle closest-side, var(--glow) calc(var(--r) - 2px), calc(var(--r) + 10px), transparent calc(var(--r) + 46px)),
     radial-gradient(circle closest-side, color-mix(in oklab, var(--gol-p) 22%, transparent) calc(var(--r) + 20px), calc(var(--r) + 60px), transparent calc(var(--r) + 175px));
 }
-/* The label sits on the core itself, so satellites passing in front never hide it. */
-.gol .core span {
-  position: absolute; inset: 0; display: grid; place-items: center; padding: 0 14%;
-  font-size: clamp(11px, calc(var(--R) * 0.055), 14px); font-weight: 600; line-height: 1.15; text-align: center;
-  color: #fff; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+/* The logo is white on every core colour; the shadow keeps its edge clear on light accents. */
+.gol .core svg {
+  position: absolute; inset: 0; margin: auto; width: 48%; height: 48%;
+  color: #fff; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.4));
 }
 .gol .sat {
   transform: rotateZ(calc(360deg / var(--n) * var(--i))) translateX(var(--R)) rotateZ(calc(-360deg / var(--n) * var(--i)));
